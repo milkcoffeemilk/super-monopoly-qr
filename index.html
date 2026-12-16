@@ -578,6 +578,256 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .scene-box .scene-player{width:54px;height:54px}
 }
 
+/* ================= phone layout (portrait first) ================= */
+@media (max-width:640px){
+  .wrap{padding:10px 8px 26px}
+  /* setup / menu */
+  .hero{padding:4px 0 2px}
+  .hero h1{font-size:36px}
+  .hero p{font-size:14px;line-height:1.55}
+  .rule-chips{gap:6px;margin:10px 0 12px}
+  .rule-chips span{font-size:12px;padding:5px 10px}
+  .mode-row{gap:7px;margin-bottom:12px}
+  .mode-btn{padding:10px 13px;font-size:14.5px}
+  .card{padding:14px;border-radius:18px}
+  .card h2{font-size:17px;margin-bottom:9px}
+  .count-row{gap:6px;margin-bottom:12px}
+  .count-btn{min-width:0;padding:8px 0;font-size:17px;border-radius:11px}
+  .slot{gap:9px;padding:7px 10px;margin-bottom:7px;border-radius:13px}
+  .slot .ava{width:44px;height:44px}
+  .slot .nm{font-size:15.5px}
+  .slot .sub{font-size:12px}
+  .slot .badge{font-size:12px;padding:3px 9px}
+  .edit-row{gap:8px;margin-bottom:11px}
+  .edit-row input[type=text]{min-width:0;font-size:16px;padding:10px 12px}
+  .toggle button{padding:8px 13px;font-size:15px}
+  .char-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  .char-btn{padding:7px 2px 5px;border-radius:13px}
+  .char-btn .ava{width:46px;height:46px}
+  .char-btn .cn{font-size:13px;white-space:nowrap}
+  .char-wrap .char-btn{padding-bottom:34px}
+  .make-btn{padding:13px;font-size:17px;margin-top:11px}
+  .make-note{font-size:12px}
+  .swatches{gap:8px}
+  .swatch{width:40px;height:40px}
+  .start-btn{padding:15px;margin-top:14px}
+  .creator-preview .big-ava{width:124px;height:124px}
+  .opt-chip{padding:7px 11px;font-size:14px;min-height:40px}
+  .opt-swatch{width:38px;height:38px;min-height:38px}
+  .qr-box{padding:10px}
+  .qr-box img,.qr-box canvas{width:min(210px,58vw)}
+  .room-code{font-size:36px;letter-spacing:.14em}
+  .lobby-slot{min-width:96px;padding:8px 10px}
+  .lobby-slot .ava{width:52px;height:52px}
+  .join-row input{max-width:190px;font-size:19px}
+  /* guest phone controller */
+  .phone-head{gap:9px;padding:10px 12px;border-radius:16px}
+  .phone-head .ava{width:52px;height:52px}
+  .phone-head .pname{font-size:17px}
+  .phone-head .pmeta{font-size:12.5px}
+  .phone-money{font-size:22px}
+  .phone-status{padding:10px 12px;font-size:14.5px}
+  .phone-prompt{padding:14px;border-radius:18px;min-height:0}
+  .phone-prompt h2{font-size:21px}
+  .big-action{padding:18px;font-size:23px}
+  /* board */
+  .game-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .board-shell{padding:2px;border-radius:16px;border-width:3px}
+  .board-stage{aspect-ratio:1/1.02}
+  .board{width:96%;left:49%;top:50%;gap:2.5px;padding:3px;border-radius:12px}
+  .board::before{height:20px}
+  .board::after{width:20px}
+  .tile{border-radius:5px;padding:1px 0}
+  .tile::before{height:7px}
+  .tile::after{width:7px}
+  .tile .strip{height:16%;min-height:5px;border-radius:5px 5px 0 0}
+  .tile .ticon-sm{display:none}
+  .tile .tname{margin-top:19% !important;font-size:11px;line-height:1.1;white-space:nowrap}
+  .tile.corner .tname,.tile.special .tname{margin-top:1px !important}
+  .tile .tprice{font-size:9.5px;line-height:1.15;white-space:nowrap}
+  .tile .ticon{font-size:16px;margin-top:2px}
+  .arch{width:66%;height:40%;border-width:4px;margin-top:4%}
+  .arch span{font-size:12px;top:-10px}
+  .jail-bars{inset:12% 6% 6%}
+  .tile .owner-dot{top:19%;left:2px;width:8px;height:8px}
+  .house3d{width:32%;top:17%;right:-1px}
+  .tokens{bottom:-3px}
+  .token{width:40%;max-width:22px;margin:0}
+  .tokens[data-count="2"] .token{width:37%}
+  .tokens[data-count="3"] .token{width:31%}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,.tokens[data-count="6"] .token{width:26%}
+  .token-inner .tok-front svg{border-width:2.5px}
+  .center{padding:5px 4px;gap:3px;border-radius:12px}
+  .center .ctitle{font-size:15px;letter-spacing:.04em}
+  .center .taiwan-map{width:min(58%,240px);flex:0 1 auto;min-height:0}
+  .era-badge{font-size:11px;padding:2px 9px}
+  .turn-banner{font-size:12px;padding:3px 10px 3px 4px;gap:6px;max-width:96%}
+  .turn-banner .ava{width:24px;height:24px;border-width:2px}
+  .turn-banner span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .view-tools{top:3px;right:4px}
+  .view-btn{padding:4px 10px;font-size:11.5px;min-height:27px}
+  /* HUD: dice + roll on one row, message below, sticks to thumb reach */
+  .hud-bar{position:sticky;bottom:8px;z-index:30;gap:9px;padding:10px;margin-top:9px;border-radius:16px}
+  .dice-row{gap:9px;padding:2px 0}
+  .die-scene{width:40px;height:40px}
+  .face-front{transform:translateZ(20px)} .face-back{transform:rotateY(180deg) translateZ(20px)}
+  .face-right{transform:rotateY(90deg) translateZ(20px)} .face-left{transform:rotateY(-90deg) translateZ(20px)}
+  .face-top{transform:rotateX(90deg) translateZ(20px)} .face-bottom{transform:rotateX(-90deg) translateZ(20px)}
+  .roll-btn{flex:1;padding:13px 10px;font-size:19px}
+  .hud-main{flex:1 1 100%;order:3;min-width:0}
+  .hud-turn{font-size:15px}
+  .hud-msg{font-size:13.5px}
+  /* player cards: one swipeable row, never squeezes the board */
+  .side{display:flex;flex-direction:column;gap:9px;align-items:stretch;min-width:0}
+  .side-tools{gap:7px}
+  .tool-btn{font-size:13px;padding:8px 2px;border-radius:10px}
+  #playerCards{display:flex !important;gap:8px;overflow-x:auto;padding:2px 2px 8px;max-width:100%;min-width:0;
+    scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .pcard{flex:0 0 206px;scroll-snap-align:start;padding:8px 9px;gap:8px;border-radius:14px}
+  .pcard.current{transform:none}
+  .pcard .ava{width:38px;height:38px}
+  .pcard .pname{font-size:14px}
+  .pcard .pmeta{font-size:11px}
+  .pcard .pmoney{font-size:17px}
+  .lap-dots i{width:11px;height:7px}
+  .log-card{padding:10px 12px;border-radius:14px}
+  .log{max-height:128px;font-size:13px}
+  /* overlays: near full-screen, scrollable, buttons never overlap */
+  .overlay{padding:8px}
+  .panel{padding:16px 14px;border-radius:20px;max-height:calc(100dvh - 16px)}
+  .panel h2{font-size:22px}
+  .panel p{font-size:14.5px}
+  .big-ava{width:78px;height:78px}
+  .btn-row{gap:10px;margin-top:14px}
+  .btn{flex:1 1 128px;padding:13px 10px;font-size:16px}
+  .money-big{font-size:28px}
+  .vs-row{gap:10px}
+  .vs-side .ava{width:58px;height:58px}
+  .vs-mark{font-size:26px}
+  .scene-box{border-radius:14px;margin:8px auto}
+  .scene-box .scene-player{width:46px;height:46px;left:8px;bottom:6px}
+  .scene-cap{font-size:14px}
+  .animal-3d{font-size:68px;right:4%}
+  /* battle lobby */
+  .lobby-track{gap:12px;padding:16px calc(50% - 36vw)}
+  .game-card{flex-basis:72vw;padding:16px 14px;border-radius:18px}
+  .game-card .gicon{font-size:50px}
+  .game-card h3{font-size:21px}
+  .game-card p{font-size:13.5px;min-height:2.6em}
+  .game-card .play{padding:12px;font-size:17px}
+  /* mini games */
+  .stage{min-height:252px;margin:10px auto;border-radius:14px}
+  .score-row{gap:8px;font-size:14px}
+  .score-chip{padding:5px 11px}
+  .mini-msg{font-size:16px}
+  .meter,.blow-meter{max-width:100%}
+  .goal{top:18px;width:78%;height:96px}
+  .goal-zones{top:18px;left:11%;width:78%;height:96px}
+  .keeper{top:38px;width:50px;height:50px}
+  .shooter-ava{width:54px;height:54px;left:8px;bottom:8px}
+  .ball{width:38px;height:38px;font-size:34px;line-height:38px;margin-left:-19px;bottom:18px}
+  .aim-arrow{bottom:64px;font-size:28px}
+  .zone-grid{gap:7px}
+  .zone-btn{min-height:50px;padding:11px 2px;font-size:15px;border-radius:12px}
+  .track{height:56px;left:3%;right:3%}
+  .track .runner{width:46px;height:46px}
+  .hurdle{font-size:26px;top:10px}
+  .rps-row{gap:9px;margin:12px 0}
+  .rps-btn{flex:1;max-width:110px;padding:13px 0 9px;border-radius:16px}
+  .rps-btn .hand{font-size:42px}
+  .rps-btn .rl{font-size:15px}
+  .target{width:min(66vw,250px);height:min(66vw,250px)}
+  .sea-lane{height:88px;left:3%;right:3%}
+  .boat{width:62px;bottom:12px}
+  .boat .sail{font-size:42px}
+  .boat .crew{width:30px;height:30px;margin-top:-13px}
+  .sea-lane .waves{font-size:15px}
+  .blow-note{font-size:13.5px}
+  .battle-tap{font-size:62px;padding:6px 22px}
+  /* work zone */
+  .job-grid{gap:10px;margin-top:12px}
+  .job-card{padding:15px 12px;border-radius:16px}
+  .job-card .jicon{font-size:42px}
+  .job-card h3{font-size:18px}
+  .clock{font-size:42px;padding:9px 14px;border-radius:14px}
+  .work-stats{gap:8px;margin:11px 0}
+  .work-stat{padding:8px 12px;font-size:13.5px}
+  .work-stat .v{font-size:20px}
+  .work-stage{min-height:205px}
+  .brick-btn{font-size:76px;min-height:96px}
+  .dish-btn{font-size:82px;min-height:104px}
+  .pkg{font-size:50px;min-height:62px}
+  .brick-stack{font-size:21px}
+  /* results */
+  .rank-row{gap:8px;padding:9px 11px;border-radius:13px}
+  .rank-row .medal{font-size:25px;width:34px}
+  .rank-row .ava{width:44px;height:44px}
+  .rank-row .rname{font-size:16px}
+  .rank-row .rmeta{font-size:12px}
+}
+/* phone landscape: board left, info column right, everything inside the short height */
+@media (max-width:920px) and (max-height:500px){
+  .wrap{padding:8px}
+  .hero h1{font-size:30px}
+  .hero p{font-size:13px}
+  .rule-chips{display:none}
+  .mode-row{margin-bottom:10px}
+  .game-grid{grid-template-columns:minmax(0,1fr) 248px;gap:10px}
+  .board-shell{padding:2px;border-radius:14px}
+  .board-stage{aspect-ratio:auto;height:calc(100dvh - 122px);min-height:286px}
+  .board{width:min(97%,calc((100dvh - 122px)*1.16));left:50%;top:50%;gap:2.5px;padding:3px}
+  .tile .ticon-sm{display:none}
+  .tile .tname{margin-top:19% !important;font-size:10.5px;line-height:1.1;white-space:nowrap}
+  .tile.corner .tname,.tile.special .tname{margin-top:1px !important}
+  .tile .tprice{font-size:9px;white-space:nowrap}
+  .tile .ticon{font-size:15px;margin-top:2px}
+  .token{width:38%;max-width:20px}
+  .tokens[data-count="3"] .token{width:30%}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,.tokens[data-count="6"] .token{width:25%}
+  .center{padding:4px;gap:2px}
+  .center .ctitle{font-size:14px}
+  .center .taiwan-map{width:min(66%,200px);max-height:52%}
+  .era-badge{font-size:10.5px;padding:2px 8px}
+  .turn-banner{font-size:11.5px;padding:3px 9px 3px 4px;gap:5px}
+  .turn-banner .ava{width:22px;height:22px}
+  .view-tools{top:3px;right:4px}
+  .view-btn{padding:4px 9px;font-size:11px;min-height:26px}
+  .hud-bar{gap:8px;padding:8px 10px;margin-top:8px;border-radius:14px;flex-wrap:nowrap}
+  .dice-row{gap:8px}
+  .die-scene{width:36px;height:36px}
+  .face-front{transform:translateZ(18px)} .face-back{transform:rotateY(180deg) translateZ(18px)}
+  .face-right{transform:rotateY(90deg) translateZ(18px)} .face-left{transform:rotateY(-90deg) translateZ(18px)}
+  .face-top{transform:rotateX(90deg) translateZ(18px)} .face-bottom{transform:rotateX(-90deg) translateZ(18px)}
+  .hud-main{flex:1;min-width:0}
+  .hud-turn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud-msg{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .roll-btn{padding:11px 18px;font-size:17px}
+  .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0;max-height:calc(100dvh - 16px);overflow-y:auto;padding-right:2px}
+  .tool-btn{font-size:12.5px;padding:7px 2px}
+  #playerCards{display:flex !important;flex-direction:column;gap:8px;overflow:visible;padding:0}
+  .pcard{flex:none;padding:7px 9px;gap:8px}
+  .pcard.current{transform:none}
+  .pcard .ava{width:38px;height:38px}
+  .pcard .pname{font-size:13.5px}
+  .pcard .pmeta{font-size:10.5px}
+  .pcard .pmoney{font-size:16px}
+  .log{max-height:110px}
+  .overlay{padding:6px}
+  .panel{padding:13px 16px;max-height:calc(100dvh - 12px);border-radius:16px}
+  .panel h2{font-size:20px}
+  .stage{min-height:208px;margin:8px auto}
+  .job-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .job-card{padding:12px 8px}
+  .job-card .jicon{font-size:38px}
+  .clock{font-size:38px;padding:7px 14px}
+  .work-stage{min-height:170px}
+  .lobby-track{padding:12px calc(50% - 120px)}
+  .game-card{flex-basis:240px;padding:13px}
+  .game-card .gicon{font-size:42px}
+  .target{width:190px;height:190px}
+  .char-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
@@ -1400,6 +1650,17 @@ function tileName(t){
   if(eraKind()==="future") return t.futureName||t.name;
   return t.name;
 }
+/* phone board: short keyword per tile so name + price + tokens never overlap;
+   the full name still shows in the landing scene popup */
+var SHORT_NAMES=["出發","淡水","野柳","機會","基隆","九份","宜蘭","時光機","監獄","太魯閣",
+  "七星潭","稅金","台東","綠島","命運","墾丁","休息","高雄","台南","澎湖",
+  "嘉義","阿里山","山林","日月潭","進監獄","台中","鹿港","機會","新竹","桃園","命運","101"];
+function phoneBoard(){
+  return window.innerWidth<=640||(window.innerWidth<=920&&window.innerHeight<=500);
+}
+function tileLabel(t,i){
+  return (phoneBoard()&&SHORT_NAMES[i])?SHORT_NAMES[i]:tileName(t);
+}
 function eraPriceMult(){ return eraKind()==="past"?0.6:(eraKind()==="future"?1.6:1); }
 function eraRentMult(){ return eraKind()==="past"?0.6:(eraKind()==="future"?1.8:1); }
 function effPrice(t){ return Math.round(t.price*eraPriceMult()/10)*10; }
@@ -1739,17 +2000,17 @@ function renderBoard(){
       d.innerHTML='<div class="strip" style="background:'+t.strip+'"></div>'
         +'<div class="owner-dot"></div><div class="house3d" style="display:none"></div>'
         +'<div class="ticon-sm standee">'+t.icon+'</div>'
-        +'<div class="tname">'+tileName(t)+'</div><div class="tprice">$'+effPrice(t)+'</div>'
+        +'<div class="tname">'+tileLabel(t,i)+'</div><div class="tprice">$'+effPrice(t)+'</div>'
         +'<div class="tokens"></div>';
     }else if(t.type==="start"){
-      d.innerHTML='<div class="arch"><span>🏁</span></div><div class="tname" style="margin-top:2%">'+tileName(t)+'</div>'
+      d.innerHTML='<div class="arch"><span>🏁</span></div><div class="tname" style="margin-top:2%">'+tileLabel(t,i)+'</div>'
         +'<div class="tokens"></div>';
     }else if(t.type==="jail"){
       d.innerHTML='<div class="jail-bars"></div><div class="ticon standee">⛓️</div>'
-        +'<div class="tname" style="margin-top:0">'+tileName(t)+'</div><div class="tokens"></div>';
+        +'<div class="tname" style="margin-top:0">'+tileLabel(t,i)+'</div><div class="tokens"></div>';
     }else{
       var icon=t.type==="chance"?"🎁":t.icon;
-      d.innerHTML='<div class="ticon standee">'+icon+'</div><div class="tname" style="margin-top:0">'+tileName(t)+'</div>'
+      d.innerHTML='<div class="ticon standee">'+icon+'</div><div class="tname" style="margin-top:0">'+tileLabel(t,i)+'</div>'
         +'<div class="tokens"></div>';
     }
     board.appendChild(d); tileEls.push(d);
@@ -1822,12 +2083,14 @@ function updateBoard(hopIdx){
       }
     }
     var nameEl=el.querySelector(".tname");
-    if(nameEl) nameEl.textContent=tileName(t);
+    if(nameEl) nameEl.textContent=tileLabel(t,i);
     if(t.type==="prop"&&t.owner<0){
       var pr=el.querySelector(".tprice"); if(pr) pr.textContent="$"+effPrice(t);
     }
     var tk=el.querySelector(".tokens"); tk.innerHTML="";
-    state.players.filter(function(p){return p.pos===i;}).forEach(function(p){
+    var here=state.players.filter(function(p){return p.pos===i;});
+    tk.dataset.count=here.length;
+    here.forEach(function(p){
       var tok=document.createElement("div");
       tok.className="token"+(hopIdx===p.idx?" hop":"");
       tok.style.setProperty("--tc",p.color); tok.dataset.token=p.idx;
@@ -4471,8 +4734,8 @@ function guestWork(box,data){
 /* ---- 3D board view drag ---- */
 (function(){
   var stage=$("boardStage");
-  var defTilt=(window.innerWidth<700?35:46);
-  var yaw=-8, tilt=defTilt, dragging=false, sx=0, sy=0, syaw=0, stilt=0;
+  var defTilt=(phoneBoard()?29:46), defYaw=(phoneBoard()?0:-8);
+  var yaw=defYaw, tilt=defTilt, dragging=false, sx=0, sy=0, syaw=0, stilt=0;
   function apply(){
     stage.style.setProperty("--yaw",yaw+"deg");
     stage.style.setProperty("--tilt",tilt+"deg");
@@ -4491,8 +4754,20 @@ function guestWork(box,data){
   ["pointerup","pointercancel"].forEach(function(ev){
     stage.addEventListener(ev,function(){ dragging=false; });
   });
+  var wasPhone=phoneBoard(), resizeTimer=null;
+  window.addEventListener("resize",function(){
+    clearTimeout(resizeTimer);
+    resizeTimer=setTimeout(function(){
+      var nowPhone=phoneBoard();
+      if(nowPhone!==wasPhone){
+        wasPhone=nowPhone;
+        defTilt=nowPhone?29:46; defYaw=nowPhone?0:-8; yaw=defYaw; tilt=defTilt; apply();
+        if(state.players.length) refresh();
+      }
+    },180);
+  });
   $("viewResetBtn").onclick=function(){
-    yaw=-8; tilt=defTilt; apply(); sfx("click");
+    yaw=defYaw; tilt=defTilt; apply(); sfx("click");
   };
 })();
 
