@@ -276,6 +276,21 @@ input{font-family:inherit}
 .track .runner.stumble{transform:rotate(38deg) translateY(8px)}
 .race-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
 .aim-stage{touch-action:none;cursor:crosshair}
+/* blow sailboat mini game */
+.sea-lane{position:absolute;left:4%;right:4%;height:96px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(180deg,#aee6ff 0 38%,#3fa7d6 38%,#1d6fb8 100%);border:2.5px solid rgba(255,255,255,.85)}
+.sea-lane .waves{position:absolute;left:0;right:0;bottom:2px;font-size:19px;letter-spacing:5px;opacity:.75;white-space:nowrap;overflow:hidden}
+.sea-lane .finish{position:absolute;right:8px;top:0;bottom:0;width:14px;background:repeating-conic-gradient(#263238 0 25%,#fff 0 50%) 0 0/14px 14px}
+.boat{position:absolute;bottom:16px;width:76px;text-align:center;transition:left .15s linear;z-index:2;filter:drop-shadow(0 5px 4px rgba(0,0,0,.3))}
+.boat .sail{font-size:52px;line-height:1;display:block}
+.boat .crew{width:34px;height:34px;border-radius:50%;overflow:hidden;border:2.5px solid #fff;background:#fff;margin:-16px auto 0;position:relative}
+.boat.bobbing{animation:boatBob .7s ease-in-out infinite}
+@keyframes boatBob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.blow-meter{height:30px;background:rgba(0,0,0,.25);border-radius:999px;overflow:hidden;max-width:520px;margin:10px auto;position:relative}
+.blow-meter .fill{height:100%;width:0%;background:linear-gradient(90deg,#57c8f2,#2e9e5b,#ffc93c,#e8433f);transition:width .07s linear}
+.blow-note{font-size:14.5px;font-weight:800;color:var(--muted);line-height:1.7;max-width:540px;margin:8px auto}
+.blow-hold{touch-action:none;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){.boat.bobbing{animation:none}}
 
 /* work zone */
 .job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
@@ -2308,6 +2323,7 @@ $("rulesBtn").onclick=async function(){
       +"🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北。踩到景點會看到那個地方的風景畫面，買地、付租都在風景裡進行。<br>"
       +"🌲 <b>山林事件</b>：踩到山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊等野生動物，可以逃跑、餵食，或連點對戰，贏了有獎勵，輸了扣錢還要休息一回合。<br>"
       +"🌀 <b>時光機</b>：踩到時光機可以選穿越<b>古代</b>（地名變古地名，買地、租金打六折）或<b>未來</b>（科技城市，買地 1.6 倍、租金 1.8 倍），效果持續 2 輪，畫面上會顯示目前時代和剩餘回合，之後自動回到現在。<br>"
+      +"⛵ 對戰小遊戲有足球、賽跑、剪刀石頭布、射靶，還有<b>吹帆船大賽</b>：拿吸管對著麥克風吹，吹得越用力越持續帆船跑越快（只在本機看音量大小，不錄音、不上傳；沒麥克風可以按住按鈕代替）。吹的時候輕輕吹就好，頭暈就休息一下。<br>"
       +"🎨 選角時按「製造我的人物」，可以自己做專屬 Q 版人物（膚色、髮型帽子、表情、衣服、配件），儲存後出現在角色清單；掃碼加入時也能在自己手機上製造。"
       +"</div>",
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
@@ -2327,7 +2343,8 @@ var MINI_GAMES=[
   {id:"soccer",icon:"⚽",name:"足球射門",desc:"踢球的人自己選 6 區方向＋力量，守門員自己選撲救方向，秘密選好一起揭曉！同區被撲、不同區進球，每人 3 球。",bg:"linear-gradient(160deg,#2e9e5b,#177245)"},
   {id:"race",icon:"🏃",name:"瘋狂賽跑",desc:"5 秒連點衝刺，看到障礙按跳躍閃開，抓準時機按加速衝更遠！",bg:"linear-gradient(160deg,#e67e22,#c0392b)"},
   {id:"rps",icon:"✊",name:"石頭剪刀布",desc:"經典對決，三戰兩勝！猜猜對方出什麼。",bg:"linear-gradient(160deg,#8e44ad,#5b2c83)"},
-  {id:"target",icon:"🎯",name:"神射手射靶",desc:"自己拖曳移動準心，按住穩住呼吸，抓準時機射擊！每人 3 發，總分高的人贏。",bg:"linear-gradient(160deg,#2470c9,#144a86)"}
+  {id:"target",icon:"🎯",name:"神射手射靶",desc:"自己拖曳移動準心，按住穩住呼吸，抓準時機射擊！每人 3 發，總分高的人贏。",bg:"linear-gradient(160deg,#2470c9,#144a86)"},
+  {id:"blow",icon:"⛵",name:"吹帆船大賽",desc:"拿吸管對著麥克風吹！吹得越用力、越持續，帆船跑越快，10 秒比誰吹得遠。沒麥克風也能按住按鈕玩。",bg:"linear-gradient(160deg,#57c8f2,#1d6fb8)"}
 ];
 async function maybeBattle(p,gen){
   if(p.pos===0||p.pos===8) return;
@@ -2521,6 +2538,7 @@ async function playMiniGame(id,a,b,gen){
   if(id==="soccer") return await gameSoccer(a,b,gen);
   if(id==="race") return await gameRace(a,b,gen);
   if(id==="rps") return await gameRPS(a,b,gen);
+  if(id==="blow") return await gameBlow(a,b,gen);
   return await gameTarget(a,b,gen);
 }
 
@@ -3153,6 +3171,288 @@ async function gameTarget(a,b,gen){
   var winner=sa===sb?(Math.random()<.5?a:b):(sa>sb?a:b);
   closePanel();
   return {winner:winner,detail:"射靶 "+a.name+" "+sa+" 分 vs "+b.name+" "+sb+" 分"};
+}
+
+/* ---- blow sailboat：吸管吹氣控制（麥克風只在本機分析音量，不錄音、不上傳） ---- */
+var BLOW_SECONDS=10, BLOW_GOAL=100; /* 10 秒，船跑滿 100 公尺到終點 */
+function blowMicSupported(){
+  return !!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&(window.AudioContext||window.webkitAudioContext));
+}
+async function blowOpenMic(){
+  var stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  var AC=window.AudioContext||window.webkitAudioContext;
+  var ctx=new AC();
+  if(ctx.state==="suspended") await ctx.resume();
+  var src=ctx.createMediaStreamSource(stream);
+  var an=ctx.createAnalyser(); an.fftSize=2048;
+  src.connect(an);
+  var buf=new Uint8Array(an.fftSize);
+  return {
+    level:function(){
+      an.getByteTimeDomainData(buf);
+      var sum=0;
+      for(var i=0;i<buf.length;i++){ var v=(buf[i]-128)/128; sum+=v*v; }
+      return Math.sqrt(sum/buf.length);
+    },
+    stop:function(){
+      try{ stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){}
+      try{ ctx.close(); }catch(e){}
+    }
+  };
+}
+/* 在 el 裡跑完整流程：選方式 →（麥克風：安靜校準→吹一口校準）→ 10 秒吹船。
+   opts.onProgress(dist,power) 即時回報；opts.alive() 回 false 就中止。回傳距離（公尺）或 null。 */
+function blowPlayUI(el,opts){
+  opts=opts||{};
+  var seconds=opts.seconds||BLOW_SECONDS;
+  return makePromise(function(resolve){
+    var done=false, mic=null, raf=0, timer=0;
+    function finish(v){
+      if(done) return; done=true;
+      cancelAnimationFrame(raf); clearInterval(timer);
+      if(mic){ mic.stop(); mic=null; }
+      resolve(v);
+    }
+    if(opts.registerStop) opts.registerStop(function(){ finish(null); });
+    el.innerHTML=
+      '<p class="blow-note">🥤 拿<b>吸管</b>對著麥克風，像上課那樣持續吹出聲音，吹得越用力、越持續，帆船跑越快！<br>'
+      +'🔒 麥克風只在這台裝置上看<b>音量大小</b>，<b>不錄音、不上傳</b>。<br>'
+      +'💨 輕輕吹就好，不要吹到頭暈，不舒服就休息一下喔。</p>'
+      +'<div class="mini-msg" id="blowStatus">準備好了嗎？</div>'
+      +'<div class="blow-meter"><div class="fill" id="blowFill"></div></div>'
+      +'<div class="btn-row" id="blowBtns">'
+      +(blowMicSupported()?'<button type="button" class="btn primary" id="blowMicBtn" style="font-size:21px;padding:16px 34px">🎤 開麥克風，用吸管吹！</button>':"")
+      +'<button type="button" class="btn teal" id="blowPadBtn" style="font-size:19px;padding:16px 30px">👆 沒有麥克風，用按鈕玩</button>'
+      +"</div>";
+    var statusEl=el.querySelector("#blowStatus"), fillEl=el.querySelector("#blowFill"), btnsEl=el.querySelector("#blowBtns");
+    function setStatus(t){ if(statusEl) statusEl.textContent=t; }
+    function setMeter(p){ if(fillEl) fillEl.style.width=Math.round(Math.max(0,Math.min(1,p))*100)+"%"; }
+    function alive(){ return !done&&(!opts.alive||opts.alive()); }
+
+    /* 10 秒航行：powerFn() 回傳 0~1 吹氣力道 */
+    function sail(powerFn,label){
+      btnsEl.innerHTML=label||"";
+      var dist=0, vel=0, last=performance.now(), endAt=Date.now()+seconds*1000, smooth=0;
+      setStatus("⛵ 開始吹！帆船出發！");
+      function frame(now){
+        if(!alive()){ finish(null); return; }
+        var dt=Math.min(.05,(now-last)/1000); last=now;
+        var p=Math.max(0,Math.min(1,powerFn()));
+        smooth+=(p-smooth)*Math.min(1,dt*9);
+        vel+=(smooth*15-vel)*Math.min(1,dt*2.1);
+        dist+=vel*dt;
+        setMeter(smooth);
+        if(opts.onProgress) opts.onProgress(dist,smooth);
+        var left=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+        setStatus("⛵ 已吹 "+Math.round(dist)+" 公尺（剩 "+left+" 秒）"+(smooth>.75?" 💨 好大的風！":smooth>.25?" 🌬️ 風來了，繼續吹！":" …吹用力一點！"));
+        if(Date.now()>=endAt||dist>=BLOW_GOAL+18){ finish(Math.round(dist)); return; }
+        raf=requestAnimationFrame(frame);
+      }
+      raf=requestAnimationFrame(frame);
+    }
+    /* 按鈕備援：按住吹氣，連點加力；按太久會喘，要放開換氣 */
+    function padMode(note){
+      btnsEl.innerHTML='<button type="button" class="btn primary blow-hold" id="blowHold" style="font-size:24px;padding:24px 46px;border-radius:999px">💨 按住吹氣！（連點也可以）</button>';
+      var btn=btnsEl.querySelector("#blowHold");
+      var holding=false, holdSince=0, taps=[];
+      btn.onpointerdown=function(e){
+        e.preventDefault();
+        if(!holding){ holding=true; holdSince=Date.now(); }
+        taps.push(Date.now()); sfx("work");
+      };
+      ["pointerup","pointercancel","pointerleave"].forEach(function(ev){
+        btn.addEventListener(ev,function(){ holding=false; });
+      });
+      if(note) setStatus(note);
+      sail(function(){
+        var now=Date.now();
+        taps=taps.filter(function(t){ return now-t<900; });
+        var p=taps.length*.16;
+        if(holding){
+          var held=(now-holdSince)/1000;
+          p+=held<2.4? .62+Math.sin(now/130)*.1 : Math.max(.12,.62-(held-2.4)*.35); /* 按太久喘不過氣 */
+        }
+        return Math.min(1,p);
+      });
+      btnsEl.appendChild(btn);
+    }
+    async function micMode(){
+      btnsEl.innerHTML="";
+      setStatus("🎤 正在開麥克風，請按「允許」…");
+      try{ mic=await blowOpenMic(); }
+      catch(e){
+        setStatus("🎤 麥克風沒有開啟（可能被拒絕了）。沒關係，改用按鈕玩；想用吹的，可以到瀏覽器設定開啟麥克風權限再來一次。");
+        await sleep(1600); if(!alive()){ finish(null); return; }
+        padMode("👆 按住按鈕吹氣，帆船一樣會跑！");
+        return;
+      }
+      if(!alive()){ finish(null); return; }
+      /* 校準 1：安靜測環境噪音 */
+      setStatus("🤫 校準中：先安靜一下，不要出聲…（測環境聲音）");
+      var quiet=[];
+      var qEnd=Date.now()+1600;
+      while(Date.now()<qEnd){
+        if(!alive()){ finish(null); return; }
+        quiet.push(mic.level()); setMeter(Math.min(1,mic.level()*4));
+        await sleep(50);
+      }
+      quiet.sort(function(x,y){ return x-y; });
+      var ambient=quiet[Math.floor(quiet.length*.7)]||0.005;
+      /* 校準 2：吹一口測力道 */
+      setStatus("🥤 校準中：拿吸管對著麥克風，用力吹一口！");
+      sfx("coin");
+      var peak=ambient, bEnd=Date.now()+2600;
+      while(Date.now()<bEnd){
+        if(!alive()){ finish(null); return; }
+        var lv=mic.level();
+        if(lv>peak) peak=lv;
+        setMeter(Math.min(1,lv*3));
+        await sleep(40);
+      }
+      var threshold=ambient+Math.max(.012,(peak-ambient)*.16);
+      var span=Math.max(.03,peak-threshold);
+      setStatus(peak>ambient+.02
+        ?"✅ 校準完成！你的吹氣力道記住了，準備出發…"
+        :"✅ 校準完成！等一下吹近一點、持續一點喔，準備出發…");
+      sfx("win");
+      await sleep(1100); if(!alive()){ finish(null); return; }
+      sail(function(){
+        return Math.max(0,Math.min(1,(mic.level()-threshold)/span));
+      });
+    }
+    var micBtn=el.querySelector("#blowMicBtn"), padBtn=el.querySelector("#blowPadBtn");
+    if(micBtn) micBtn.onclick=function(){ sfx("click"); micMode(); };
+    if(padBtn) padBtn.onclick=function(){ sfx("click"); padMode("👆 按住按鈕吹氣，帆船出發！"); };
+  });
+}
+/* 電腦對手模擬吹氣：有節奏地吹、會停下來換氣，力道每次不同 */
+function blowAiRun(onProgress,alive,seconds){
+  return makePromise(function(resolve){
+    var base=.42+Math.random()*.34;         /* 這位電腦的肺活量 */
+    var dist=0, vel=0, last=performance.now(), endAt=Date.now()+(seconds||BLOW_SECONDS)*1000, t0=Date.now();
+    function frame(now){
+      if(alive&&!alive()){ resolve(null); return; }
+      var dt=Math.min(.05,(now-last)/1000); last=now;
+      var t=(now-t0)/1000;
+      var breath=(t%3.4)<2.5?1:.12;        /* 吹 2.5 秒、換氣 0.9 秒 */
+      var p=Math.max(0,Math.min(1,(base+Math.sin(t*2.7)*.14+Math.sin(t*7.3)*.05)*breath));
+      vel+=(p*15-vel)*Math.min(1,dt*2.1);
+      dist+=vel*dt;
+      if(onProgress) onProgress(dist,p);
+      if(Date.now()>=endAt||dist>=BLOW_GOAL+18){ resolve(Math.round(dist)); return; }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+function blowStageHtml(a,b){
+  function lane(p,top,id){
+    return '<div class="sea-lane" style="top:'+top+'px"><div class="finish"></div>'
+      +'<div class="waves">〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️〰️</div>'
+      +'<div class="boat" id="'+id+'" style="left:1%"><span class="sail">⛵</span>'
+      +'<div class="crew">'+charSVG(p.char,p.color)+"</div></div></div>";
+  }
+  return lane(a,26,"boatA")+lane(b,148,"boatB");
+}
+function blowPaint(refs,who,dist,power){
+  var boat=refs.stage.querySelector(who===refs.a?"#boatA":"#boatB");
+  if(!boat) return;
+  boat.style.left=(1+Math.min(1,dist/BLOW_GOAL)*82)+"%";
+  boat.classList.toggle("bobbing",power>.18);
+}
+async function gameBlow(a,b,gen){
+  var refs=miniShell("⛵ 吹帆船大賽",a,b,"background:linear-gradient(180deg,#cdefff,#8fd4f5);min-height:290px");
+  refs.stage.innerHTML=blowStageHtml(a,b);
+  refs.setScore("? 公尺","? 公尺",null);
+  var bothLocalHuman=(a.type==="human"&&!a.remoteToken&&b.type==="human"&&!b.remoteToken);
+  refs.setMsg(bothLocalHuman
+    ?"🥤 兩個人輪流拿吸管吹，10 秒看誰的帆船跑得遠！"
+    :"🥤 同時吹！拿吸管對著麥克風，10 秒看誰的帆船跑得遠！");
+  await sleep(900); if(gen!==state.gen) return null;
+  var dists={};
+  function paintScore(){
+    refs.setScore(dists[a.idx]!==undefined?dists[a.idx]+" 公尺":"? 公尺",
+                  dists[b.idx]!==undefined?dists[b.idx]+" 公尺":"? 公尺",null);
+  }
+  function runOne(p,seconds){
+    seconds=seconds||BLOW_SECONDS;
+    if(p.remoteToken){
+      refs.setMsg("📱 "+p.name+" 正在自己手機上吹帆船…");
+      var pr=beginRemotePrompt(p,"blow",{seconds:seconds,oppName:(p===a?b:a).name});
+      net.progressHandler=function(token,data){
+        if(data.kind!=="blow") return;
+        var who=state.players.filter(function(x){ return x.remoteToken===token; })[0];
+        if(who&&(who===a||who===b)){
+          blowPaint(refs,who,Number(data.dist)||0,Number(data.power)||0);
+          dists[who.idx]=Math.round(Number(data.dist)||0); paintScore();
+        }
+      };
+      return pr.promise.then(function(v){
+        return (v===null||v===undefined)?null:Math.max(0,Math.min(160,Math.round(Number(v)||0)));
+      });
+    }
+    if(p.type==="ai"){
+      return blowAiRun(function(d,pw){
+        blowPaint(refs,p,d,pw); dists[p.idx]=Math.round(d); paintScore();
+      },function(){ return gen===state.gen; },seconds);
+    }
+    /* 本機真人：在平板／這台裝置的麥克風吹 */
+    refs.setMsg("🥤 輪到 "+p.name+"！拿吸管對著這台裝置的麥克風吹。");
+    return blowPlayUI(refs.controls,{
+      seconds:seconds,
+      alive:function(){ return gen===state.gen&&document.body.contains(refs.stage); },
+      onProgress:function(d,pw){ blowPaint(refs,p,d,pw); dists[p.idx]=Math.round(d); paintScore(); }
+    });
+  }
+  var da,db;
+  if(bothLocalHuman){
+    /* 同一台裝置、同一支麥克風：輪流吹，先交接 */
+    await miniCover(refs,a,"吹帆船");
+    if(gen!==state.gen) return null;
+    da=await runOne(a); if(gen!==state.gen||da===null) return null;
+    dists[a.idx]=da; paintScore(); refs.controls.innerHTML="";
+    refs.setMsg("⛵ "+a.name+" 吹了 "+da+" 公尺！換 "+b.name+"，休息一下再吹喔。");
+    await sleep(1300); if(gen!==state.gen) return null;
+    await miniCover(refs,b,"吹帆船");
+    if(gen!==state.gen) return null;
+    db=await runOne(b); if(gen!==state.gen||db===null) return null;
+  }else{
+    /* 掃碼各自手機同時吹；本機真人／電腦也同時進行 */
+    var both=await Promise.all([runOne(a),runOne(b)]);
+    net.progressHandler=null;
+    if(gen!==state.gen||both[0]===null||both[1]===null) return null;
+    da=both[0]; db=both[1];
+  }
+  dists[a.idx]=da; dists[b.idx]=db; paintScore();
+  blowPaint(refs,a,da,0); blowPaint(refs,b,db,0);
+  refs.controls.innerHTML="";
+  var guard=0;
+  while(da===db&&guard<1){
+    guard++;
+    refs.setMsg("🤝 一樣遠！再吹 5 秒決勝負，休息一下、喝口水再來！");
+    await sleep(1400); if(gen!==state.gen) return null;
+    var ea,eb;
+    if(bothLocalHuman){
+      ea=await blowPlayUI(refs.controls,{seconds:5,alive:function(){ return gen===state.gen; },
+        onProgress:function(d,pw){ blowPaint(refs,a,da+d,pw); }});
+      if(gen!==state.gen||ea===null) return null;
+      eb=await blowPlayUI(refs.controls,{seconds:5,alive:function(){ return gen===state.gen; },
+        onProgress:function(d,pw){ blowPaint(refs,b,db+d,pw); }});
+      if(gen!==state.gen||eb===null) return null;
+    }else{
+      var extra=await Promise.all([runOne(a,5),runOne(b,5)]);
+      net.progressHandler=null;
+      if(gen!==state.gen||extra[0]===null||extra[1]===null) return null;
+      ea=extra[0]; eb=extra[1];
+    }
+    da+=ea; db+=eb; dists[a.idx]=da; dists[b.idx]=db; paintScore();
+  }
+  var winner=da===db?(Math.random()<.5?a:b):(da>db?a:b);
+  refs.setMsg("🏁 "+a.name+" "+da+" 公尺 vs "+b.name+" "+db+" 公尺，"+winner.name+" 的帆船跑得遠！");
+  sfx("win");
+  await sleep(1400);
+  closePanel();
+  return {winner:winner,detail:"吹帆船大賽 "+a.name+" "+da+" 公尺 vs "+b.name+" "+db+" 公尺"};
 }
 
 /* ================= work zone ================= */
@@ -3935,6 +4235,8 @@ function showGuestPrompt(data){
     guestRace(box,data);
   }else if(kind==="target"){
     guestTarget(box,data);
+  }else if(kind==="blow"){
+    guestBlow(box,data);
   }else if(kind==="wildlife"){
     box.innerHTML="<h2>⚔️ 和"+esc(data.animalName||"野生動物")+"對戰！</h2><p>"+(data.seconds||6)+" 秒內連點 "+(data.need||10)+" 下打退牠！</p>"
       +'<button type="button" class="battle-tap" id="gBattleTap">'+(data.animalIcon||"🐍")+"</button>"
@@ -4097,6 +4399,35 @@ function guestTarget(box,data){
     sfx("shot"); st.alive=false;
     guestRespond({x:st.x,y:st.y});
   };
+}
+function guestBlow(box,data){
+  var seconds=data.seconds||BLOW_SECONDS;
+  box.innerHTML="<h2>⛵ 吹帆船大賽</h2><p>和 <b>"+esc(data.oppName||"對手")+"</b> 同時吹！"+seconds+" 秒看誰的帆船跑得遠，贏家拿走輸家 100 元。</p>"
+    +'<div class="stage" style="background:linear-gradient(180deg,#cdefff,#8fd4f5);min-height:150px">'
+    +'<div class="sea-lane" style="top:22px"><div class="finish"></div><div class="waves">〰️〰️〰️〰️〰️〰️〰️〰️</div>'
+    +'<div class="boat" id="gBoat" style="left:1%"><span class="sail">⛵</span></div></div></div>'
+    +'<div id="gBlowUI"></div>';
+  var boat=$("gBoat"), lastSend=0, stopFn=null, alive=true;
+  guest.cleanup=function(){ alive=false; if(stopFn) stopFn(); };
+  blowPlayUI($("gBlowUI"),{
+    seconds:seconds,
+    alive:function(){ return alive&&document.body.contains(boat); },
+    registerStop:function(fn){ stopFn=fn; },
+    onProgress:function(dist,power){
+      boat.style.left=(1+Math.min(1,dist/BLOW_GOAL)*82)+"%";
+      boat.classList.toggle("bobbing",power>.18);
+      var now=Date.now();
+      if(now-lastSend>120){
+        lastSend=now;
+        guestSend({t:"progress",kind:"blow",dist:Math.round(dist),power:Math.round(power*100)/100});
+      }
+    }
+  }).then(function(dist){
+    if(!alive) return;
+    guestSend({t:"progress",kind:"blow",dist:dist||0,power:0});
+    if(navigator.vibrate) navigator.vibrate(80);
+    guestRespond(dist||0);
+  });
 }
 function guestWork(box,data){
   var job=JOBS.filter(function(j){return j.id===data.jobId;})[0]||JOBS[0];
