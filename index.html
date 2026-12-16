@@ -74,6 +74,38 @@ input{font-family:inherit}
 .char-btn.taken{opacity:.38}
 .char-btn .taken-tag{position:absolute;top:4px;right:4px;background:#555;color:#fff;font-size:11px;
   font-weight:900;padding:2px 7px;border-radius:999px}
+.char-wrap{position:relative;display:flex}
+.char-wrap .char-btn{flex:1;padding-bottom:38px}
+.char-tag{position:absolute;top:4px;left:4px;background:var(--teal);color:#fff;font-size:11px;
+  font-weight:900;padding:2px 7px;border-radius:999px;z-index:2}
+.char-mini{position:absolute;bottom:5px;width:38px;height:30px;min-height:30px;border-radius:9px;font-size:14px;
+  background:var(--panel);border:2px solid var(--line);z-index:2;line-height:1}
+.char-mini.edit{left:5px}.char-mini.del{right:5px}
+.make-btn{display:block;width:100%;margin-top:14px;padding:15px;border-radius:15px;font-size:19px;font-weight:900;
+  color:#fff;background:linear-gradient(180deg,#1aa3ad,var(--teal));box-shadow:0 5px 0 #0b5f67}
+.make-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0b5f67}
+.make-note{color:var(--muted);font-weight:700;font-size:13px;text-align:center;margin-top:8px;line-height:1.6}
+/* custom character creator */
+.creator{display:grid;grid-template-columns:215px minmax(0,1fr);gap:18px;text-align:left;align-items:start}
+.creator-preview{text-align:center;position:sticky;top:0}
+.creator-preview .big-ava{width:195px;height:195px;margin:0 auto}
+.creator-pname{font-weight:900;font-size:21px;margin-top:4px;word-break:break-all}
+.creator-name-input{width:100%;padding:11px 14px;border-radius:12px;border:2.5px solid var(--line);
+  background:var(--panel);color:var(--ink);font-size:17px;font-weight:700;min-height:48px;margin-bottom:14px}
+.opt-group{margin-bottom:13px}
+.opt-label{font-weight:900;margin-bottom:6px;font-size:15px}
+.opt-row{display:flex;flex-wrap:wrap;gap:7px}
+.opt-chip{padding:8px 14px;border-radius:999px;background:var(--panel2);border:2.5px solid var(--line);
+  font-weight:800;color:var(--ink);min-height:42px;font-size:15px}
+.opt-chip.sel{background:var(--accent);color:#fff;border-color:var(--accent)}
+.opt-swatch{width:42px;height:42px;min-height:42px;border-radius:50%;border:3px solid var(--line);padding:0}
+.opt-swatch.sel{border-color:var(--ink);transform:scale(1.15);box-shadow:0 0 0 2px var(--panel),0 0 0 5px var(--accent)}
+.creator-msg{font-weight:900;color:var(--accent);min-height:1.5em;text-align:center}
+@media (max-width:700px){
+  .creator{grid-template-columns:minmax(0,1fr)}
+  .creator-preview{position:static}
+  .creator-preview .big-ava{width:150px;height:150px}
+}
 .swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
 .swatch{width:44px;height:44px;border-radius:50%;border:4px solid transparent;position:relative}
 .swatch.sel{border-color:var(--ink);transform:scale(1.12)}
@@ -169,6 +201,10 @@ input{font-family:inherit}
 .vs-side{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900}
 .vs-side .ava{width:76px;height:76px;border-radius:50%;overflow:hidden;border:4px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25)}
 .vs-mark{font-family:"Baloo 2",sans-serif;font-size:34px;font-weight:800;color:var(--accent)}
+.vs-role{font-size:12.5px;font-weight:900;padding:3px 11px;border-radius:999px;background:var(--panel2);color:var(--muted);border:2px solid var(--line)}
+.vs-role.challenger{background:var(--accent);border-color:var(--accent);color:#fff}
+.lobby-track.locked{pointer-events:none}
+.game-card .play:disabled{opacity:.75;cursor:default}
 
 /* battle lobby carousel */
 .lobby-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 125px);
@@ -216,6 +252,30 @@ input{font-family:inherit}
 .crosshair::before{left:50%;top:0;width:4px;height:100%;margin-left:-2px}
 .crosshair::after{top:50%;left:0;height:4px;width:100%;margin-top:-2px}
 .hit-dot{position:absolute;width:14px;height:14px;border-radius:50%;background:#ffc93c;border:2.5px solid #263238;margin:-7px 0 0 -7px;z-index:3}
+/* soccer 6-zone secret pick */
+.zone-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;max-width:540px;margin:12px auto;width:100%}
+.zone-btn{padding:17px 4px;border-radius:15px;background:rgba(255,255,255,.94);border:3px solid var(--line);
+  font-weight:900;font-size:18px;color:#263238;min-height:62px}
+.zone-btn.sel{background:#ffc93c;border-color:var(--accent);transform:scale(1.05);box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.goal-zones{position:absolute;top:26px;left:19%;width:62%;height:118px;display:grid;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);z-index:1;pointer-events:none}
+.goal-zones i{border:1.5px dashed rgba(255,255,255,.55)}
+.goal-zones i.kick{background:rgba(255,201,60,.55);box-shadow:inset 0 0 0 3px #ffc93c}
+.goal-zones i.keep{background:rgba(36,112,201,.45);box-shadow:inset 0 0 0 3px #2470c9}
+.goal-zones i.both{background:rgba(232,67,63,.55);box-shadow:inset 0 0 0 3px #e8433f}
+.keeper{transition:left .55s cubic-bezier(.3,.7,.4,1),top .55s cubic-bezier(.3,.7,.4,1),transform .55s}
+.shooter-ava{position:absolute;left:14px;bottom:12px;width:66px;height:66px;border-radius:50%;overflow:hidden;
+  border:3px solid #fff;background:#fff;z-index:2}
+.proxy-mini{position:absolute;top:8px;right:8px;z-index:6;background:rgba(8,42,56,.75);color:#fff8ea;
+  border:2px solid rgba(255,248,234,.5);border-radius:999px;padding:6px 12px;font-weight:800;font-size:13px;min-height:36px}
+/* race obstacles / jump / boost */
+.hurdle{position:absolute;top:14px;font-size:32px;transform:translateX(-50%);z-index:1;filter:drop-shadow(0 3px 2px rgba(0,0,0,.3))}
+.hurdle.cleared{opacity:.35;transform:translateX(-50%) rotate(24deg)}
+.track .runner{transition:left .12s,transform .28s ease;z-index:2}
+.track .runner.jump{transform:translateY(-36px) rotate(-9deg)}
+.track .runner.stumble{transform:rotate(38deg) translateY(8px)}
+.race-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;width:100%}
+.aim-stage{touch-action:none;cursor:crosshair}
 
 /* work zone */
 .job-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
@@ -446,11 +506,12 @@ input{font-family:inherit}
     </div>
     <div class="rule-chips">
       <span>🏁 先走滿 5 圈獲勝</span>
-      <span>⚔️ 站同一格就進對戰大廳</span>
+      <span>⚔️ 站同一格就對戰，後到的人選小遊戲</span>
       <span>🏆 對戰贏家拿走 100 元</span>
       <span>🧱 錢變負數要去打工（1 分鐘賺 10 元）</span>
       <span>🏠 買地收租、蓋房子</span>
       <span>📱 掃 QR code 手機加入</span>
+      <span>🎨 可以自己製造人物</span>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -471,7 +532,7 @@ input{font-family:inherit}
         <button type="button" class="btn" id="removeAiBtn">➖ 移除電腦</button>
       </div>
       <button class="start-btn" id="hostStartBtn" type="button" disabled>🎲 人到齊，開始遊戲</button>
-      <p class="setup-note" style="color:var(--muted)">至少 2 位玩家才能開始（手機＋電腦合計最多 6 位）。輪到誰，誰的手機就會跳出擲骰／買地／對戰操作。</p>
+      <p class="setup-note" style="color:var(--muted)">至少 2 位玩家才能開始（手機＋電腦合計最多 6 位）。輪到誰，誰的手機就會跳出擲骰／買地／對戰操作；同格對戰時，選小遊戲的選單只出現在後到挑戰者的手機，先到者手機會顯示等待。</p>
     </div>
 
     <div class="card host-panel hidden" id="joinPanel">
@@ -502,6 +563,8 @@ input{font-family:inherit}
         </div>
         <h2>選角色</h2>
         <div class="char-grid" id="charGrid"></div>
+        <button type="button" class="make-btn" id="makeCharBtn">🎨 製造我的人物</button>
+        <p class="make-note">自己選膚色、髮型帽子、表情、衣服和配件，做一個專屬 Q 版人物；儲存後會出現在上面的角色清單（存在這台裝置的瀏覽器裡）。</p>
         <h2 style="margin-top:18px">選代表色</h2>
         <div class="swatches" id="swatches"></div>
       </div>
@@ -522,6 +585,8 @@ input{font-family:inherit}
           <input type="text" id="guestName" maxlength="8" placeholder="你的名字" aria-label="你的名字">
         </div>
         <div class="char-grid" id="guestCharGrid"></div>
+        <button type="button" class="make-btn" id="guestMakeCharBtn">🎨 製造我的人物</button>
+        <p class="make-note">在自己手機上做專屬 Q 版人物，加入後平板和其他手機都會看到你的造型（存在這支手機的瀏覽器裡）。</p>
         <h2 style="margin-top:16px">選代表色</h2>
         <div class="swatches" id="guestSwatches"></div>
         <button class="start-btn" id="guestJoinBtn" type="button">🙋 加入房間</button>
@@ -595,10 +660,349 @@ var CHARS = [
   {id:"astro", name:"太空人"}, {id:"cat", name:"貓咪"}, {id:"dino", name:"恐龍"},
   {id:"penguin", name:"企鵝"}, {id:"hero", name:"超級英雄"}
 ];
-function charName(id){ for(var i=0;i<CHARS.length;i++) if(CHARS[i].id===id) return CHARS[i].name; return id; }
+function charName(id){
+  var spec=decodeCustom(id);
+  if(spec) return spec.n;
+  for(var i=0;i<CHARS.length;i++) if(CHARS[i].id===id) return CHARS[i].name;
+  return isCustomId(id)?"自訂人物":id;
+}
+
+/* ================= custom characters （自訂人物） =================
+   造型規格編碼進角色 id（custom:<base64url JSON>），所以棋子、玩家卡、對戰、
+   打工與掃碼同步只要傳 char 就帶著造型；每台裝置另外用 localStorage 保存
+   自己製造的人物清單（最多 12 個），下次打開還能選。 */
+var CUSTOM_KEY="superMonopolyCustomCharsV1", CUSTOM_MAX=12;
+var SKIN_COLORS=["#ffe3c2","#ffd7a8","#f2b880","#d18a4e","#9c5a2e","#6f3f1f","#b8e6c9","#c9d8ff"];
+var HAIR_COLORS=["#263238","#5a3a22","#8a5a2b","#d9a441","#e8433f","#e5639c","#8e44ad","#2470c9","#2e9e5b","#f2f2f2"];
+var OUTFIT_COLORS=["#e8433f","#f5a623","#ffc93c","#2e9e5b","#14919b","#2470c9","#8e44ad","#e5639c","#263238","#ffffff"];
+var ACC_COLORS=["#e8433f","#f5a623","#ffc93c","#2e9e5b","#14919b","#2470c9","#8e44ad","#e5639c","#263238","#ffffff"];
+var CUSTOM_GROUPS=[
+  {key:"skin",label:"🧑 膚色",type:"color",options:SKIN_COLORS},
+  {key:"face",label:"🙂 臉型",options:[["round","圓臉"],["square","方臉"],["pointy","瓜子臉"],["chubby","胖胖臉"]]},
+  {key:"hair",label:"💇 髮型／帽子",options:[["none","光頭"],["short","短髮"],["long","長髮"],["spiky","刺蝟頭"],["bun","包包頭"],["cap","棒球帽"],["crown","皇冠"],["ninja","忍者頭巾"],["wizard","魔法帽"],["catears","貓耳"]]},
+  {key:"hairColor",label:"🎨 髮色／帽色",type:"color",options:HAIR_COLORS},
+  {key:"eyes",label:"👀 眼睛",options:[["round","圓眼"],["happy","笑眼"],["star","星星眼"],["heart","愛心眼"],["wink","眨眼"]]},
+  {key:"mouth",label:"😊 表情",options:[["smile","微笑"],["laugh","大笑"],["o","驚訝"],["cat","貓嘴"],["cool","酷酷"]]},
+  {key:"blush",label:"🌸 腮紅",options:[[1,"有腮紅"],[0,"不要"]]},
+  {key:"outfit",label:"👕 衣服款式",options:[["tee","T恤"],["hoodie","連帽衣"],["suit","西裝"],["dress","裙子"],["armor","盔甲"],["robe","長袍"]]},
+  {key:"outfitColor",label:"🎨 衣服顏色",type:"color",options:OUTFIT_COLORS},
+  {key:"acc",label:"🎒 配件",options:[["none","無"],["glasses","眼鏡"],["sunglasses","墨鏡"],["cape","披風"],["backpack","背包"],["sword","寶劍"],["wand","魔法棒"],["bow","蝴蝶結"],["headphones","耳機"]]},
+  {key:"accColor",label:"🎨 配件顏色",type:"color",options:ACC_COLORS}
+];
+var CUSTOM_ENUMS={ face:["round","square","pointy","chubby"],
+  hair:["none","short","long","spiky","bun","cap","crown","ninja","wizard","catears"],
+  eyes:["round","happy","star","heart","wink"], mouth:["smile","laugh","o","cat","cool"],
+  outfit:["tee","hoodie","suit","dress","armor","robe"],
+  acc:["none","glasses","sunglasses","cape","backpack","sword","wand","bow","headphones"] };
+var CUSTOM_DEFAULT={ u:"", n:"我的人物", skin:"#ffe3c2", face:"round", hair:"cap", hairColor:"#e8433f",
+  eyes:"round", mouth:"smile", blush:1, outfit:"tee", outfitColor:"#2470c9", acc:"none", accColor:"#f5a623" };
+var CUSTOM_NAMES=["小星星","阿寶","球球","小勇士","泡泡","阿福","小月亮","跳跳","小太陽","糰子","阿奇","小火箭"];
+function safeColor(c,fallback){ return /^#[0-9a-fA-F]{6}$/.test(String(c||""))?String(c).toLowerCase():(fallback||"#e8433f"); }
+function sanitizeCustom(raw){
+  if(!raw||typeof raw!=="object") return null;
+  var s={}, d=CUSTOM_DEFAULT;
+  s.u=String(raw.u||"").replace(/[^A-Za-z0-9-]/g,"").slice(0,24);
+  s.n=String(raw.n||d.n).replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,8)||d.n;
+  s.skin=safeColor(raw.skin,d.skin);
+  ["face","hair","eyes","mouth","outfit","acc"].forEach(function(k){
+    s[k]=CUSTOM_ENUMS[k].indexOf(raw[k])>=0?raw[k]:d[k];
+  });
+  s.hairColor=safeColor(raw.hairColor,d.hairColor);
+  s.blush=raw.blush?1:0;
+  s.outfitColor=safeColor(raw.outfitColor,d.outfitColor);
+  s.accColor=safeColor(raw.accColor,d.accColor);
+  /* 固定欄位順序，確保同一造型編碼結果一致（選角去重靠它） */
+  return { u:s.u, n:s.n, skin:s.skin, face:s.face, hair:s.hair, hairColor:s.hairColor,
+    eyes:s.eyes, mouth:s.mouth, blush:s.blush, outfit:s.outfit, outfitColor:s.outfitColor,
+    acc:s.acc, accColor:s.accColor };
+}
+function isCustomId(id){ return typeof id==="string" && id.indexOf("custom:")===0; }
+function encodeCustom(spec){
+  var json=JSON.stringify(sanitizeCustom(spec));
+  var b64=btoa(unescape(encodeURIComponent(json)));
+  return "custom:"+b64.replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+var customDecodeCache={};
+function decodeCustom(id){
+  if(!isCustomId(id)) return null;
+  if(Object.prototype.hasOwnProperty.call(customDecodeCache,id)) return customDecodeCache[id];
+  var spec=null;
+  try{
+    var b64=id.slice(7).replace(/-/g,"+").replace(/_/g,"/");
+    while(b64.length%4) b64+="=";
+    spec=sanitizeCustom(JSON.parse(decodeURIComponent(escape(atob(b64)))));
+  }catch(e){ spec=null; }
+  customDecodeCache[id]=spec;
+  return spec;
+}
+function isValidCharId(id){
+  if(decodeCustom(id)) return true;
+  for(var i=0;i<CHARS.length;i++) if(CHARS[i].id===id) return true;
+  return false;
+}
+var customChars=[];
+function loadCustomChars(){
+  customChars=[];
+  try{
+    var raw=localStorage.getItem(CUSTOM_KEY);
+    if(raw){
+      var arr=JSON.parse(raw);
+      if(Array.isArray(arr)) arr.slice(0,CUSTOM_MAX).forEach(function(x){
+        var s=sanitizeCustom(x); if(s&&s.u) customChars.push(s);
+      });
+    }
+  }catch(e){ customChars=[]; }
+}
+function saveCustomChars(){
+  try{ localStorage.setItem(CUSTOM_KEY,JSON.stringify(customChars)); }catch(e){}
+}
+loadCustomChars();
+function allCharEntries(){
+  var list=CHARS.map(function(c){ return {id:c.id,name:c.name,isCustom:false,spec:null}; });
+  customChars.forEach(function(s){
+    list.push({id:encodeCustom(s),name:s.n,isCustom:true,spec:s});
+  });
+  return list;
+}
+function randomCustomSpec(base){
+  var s=sanitizeCustom(base||CUSTOM_DEFAULT);
+  CUSTOM_GROUPS.forEach(function(g){
+    var opts=g.options, pick=opts[rand(opts.length)];
+    s[g.key]=g.type==="color"?pick:pick[0];
+  });
+  return sanitizeCustom(s);
+}
+function starPoints(cx,cy,r){
+  var pts=[];
+  for(var i=0;i<10;i++){
+    var ang=-Math.PI/2+i*Math.PI/5, rad=(i%2===0)?r:r*0.45;
+    pts.push((cx+Math.cos(ang)*rad).toFixed(1)+","+(cy+Math.sin(ang)*rad).toFixed(1));
+  }
+  return pts.join(" ");
+}
+function customSVG(spec,color){
+  var s=sanitizeCustom(spec)||sanitizeCustom(CUSTOM_DEFAULT);
+  var skin=s.skin, hc=s.hairColor, oc=s.outfitColor, ac=s.accColor;
+  var out="";
+  /* 背後配件 */
+  if(s.acc==="cape") out+='<path d="M30 70 Q8 92 14 100 L86 100 Q92 92 70 70 Q50 60 30 70Z" fill="'+ac+'"/>';
+  if(s.acc==="backpack") out+='<rect x="66" y="60" width="24" height="34" rx="9" fill="'+ac+'"/>'
+    +'<path d="M66 72 L90 72 L90 82 Q78 88 66 82Z" fill="rgba(0,0,0,.18)"/>';
+  if(s.hair==="long") out+='<rect x="19" y="34" width="15" height="52" rx="7" fill="'+hc+'"/>'
+    +'<rect x="66" y="34" width="15" height="52" rx="7" fill="'+hc+'"/>';
+  /* 脖子與身體 */
+  out+='<rect x="44" y="64" width="12" height="12" rx="4" fill="'+skin+'"/>';
+  var bodyPath=(s.outfit==="dress")
+    ?"M36 74 Q50 68 64 74 L80 100 L20 100 Z"
+    :"M24 100 Q27 74 50 74 Q73 74 76 100 Z";
+  out+='<ellipse cx="25" cy="86" rx="8" ry="13" fill="'+oc+'" transform="rotate(14 25 86)"/>'
+    +'<ellipse cx="75" cy="86" rx="8" ry="13" fill="'+oc+'" transform="rotate(-14 75 86)"/>'
+    +'<circle cx="21" cy="97" r="5.5" fill="'+skin+'"/><circle cx="79" cy="97" r="5.5" fill="'+skin+'"/>'
+    +'<path d="'+bodyPath+'" fill="'+oc+'"/>';
+  /* 衣服細節 */
+  if(s.outfit==="tee") out+='<path d="M40 74 Q50 82 60 74 L60 79 Q50 87 40 79Z" fill="rgba(255,255,255,.75)"/>'
+    +'<rect x="27" y="90" width="46" height="5" fill="rgba(255,255,255,.55)"/>';
+  else if(s.outfit==="hoodie") out+='<path d="M34 76 Q50 64 66 76 L62 84 Q50 74 38 84Z" fill="rgba(0,0,0,.16)"/>'
+    +'<line x1="45" y1="82" x2="43" y2="90" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+    +'<line x1="55" y1="82" x2="57" y2="90" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'
+    +'<rect x="38" y="91" width="24" height="8" rx="3" fill="rgba(0,0,0,.16)"/>';
+  else if(s.outfit==="suit") out+='<path d="M38 74 L50 92 L62 74 Q50 70 38 74Z" fill="#fff"/>'
+    +'<path d="M50 78 L46 84 L50 96 L54 84Z" fill="'+ac+'"/><circle cx="50" cy="77" r="3" fill="'+ac+'"/>'
+    +'<path d="M38 74 L46 88 L40 100 L28 100 Q30 82 38 74Z" fill="rgba(0,0,0,.18)"/>'
+    +'<path d="M62 74 L54 88 L60 100 L72 100 Q70 82 62 74Z" fill="rgba(0,0,0,.18)"/>';
+  else if(s.outfit==="dress") out+='<rect x="34" y="84" width="32" height="6" rx="3" fill="'+ac+'"/>'
+    +'<circle cx="50" cy="79" r="4" fill="'+ac+'"/>'
+    +'<path d="M24 100 L76 100 L73 94 L27 94Z" fill="rgba(255,255,255,.5)"/>';
+  else if(s.outfit==="armor") out+='<path d="M32 78 Q50 72 68 78 L66 92 Q50 98 34 92Z" fill="rgba(255,255,255,.35)"/>'
+    +'<line x1="50" y1="76" x2="50" y2="95" stroke="rgba(0,0,0,.25)" stroke-width="3"/>'
+    +'<polygon points="'+starPoints(50,86,7)+'" fill="#ffc93c"/>';
+  else if(s.outfit==="robe") out+='<path d="M38 74 L50 90 L62 74" stroke="#ffc93c" stroke-width="4" fill="none"/>'
+    +'<rect x="30" y="92" width="40" height="6" rx="3" fill="#ffc93c"/>';
+  if(s.acc==="backpack") out+='<path d="M34 76 L64 98" stroke="'+ac+'" stroke-width="6" stroke-linecap="round"/>';
+  /* 耳朵與臉 */
+  out+='<circle cx="24" cy="49" r="6" fill="'+skin+'"/><circle cx="76" cy="49" r="6" fill="'+skin+'"/>';
+  if(s.face==="square") out+='<rect x="25" y="21" width="50" height="50" rx="15" fill="'+skin+'"/>';
+  else if(s.face==="pointy") out+='<path d="M27 36 Q27 68 50 76 Q73 68 73 36 Q73 19 50 19 Q27 19 27 36Z" fill="'+skin+'"/>';
+  else if(s.face==="chubby") out+='<ellipse cx="50" cy="48" rx="30" ry="25" fill="'+skin+'"/>'
+    +'<circle cx="28" cy="56" r="8" fill="'+skin+'"/><circle cx="72" cy="56" r="8" fill="'+skin+'"/>';
+  else out+='<circle cx="50" cy="47" r="27" fill="'+skin+'"/>';
+  /* 髮型／帽子 */
+  if(s.hair==="catears") out+='<path d="M29 34 L24 10 L45 22Z" fill="'+hc+'"/><path d="M71 34 L76 10 L55 22Z" fill="'+hc+'"/>'
+    +'<path d="M31 29 L28 17 L40 24Z" fill="#ffb3a0"/><path d="M69 29 L72 17 L60 24Z" fill="#ffb3a0"/>'
+    +'<path d="M26 40 Q32 20 50 20 Q68 20 74 40 Q62 29 50 33 Q38 29 26 40Z" fill="'+hc+'"/>';
+  else if(s.hair==="short"||s.hair==="bun"){
+    if(s.hair==="bun") out+='<circle cx="50" cy="13" r="10" fill="'+hc+'"/>';
+    out+='<path d="M23 43 Q25 17 50 17 Q75 17 77 43 Q65 30 50 31 Q35 30 23 43Z" fill="'+hc+'"/>';
+  }
+  else if(s.hair==="long") out+='<path d="M24 42 Q28 17 50 17 Q72 17 76 42 Q63 28 50 34 Q37 28 24 42Z" fill="'+hc+'"/>';
+  else if(s.hair==="spiky") out+='<polygon points="24,42 28,20 38,32 44,12 52,28 60,10 66,30 74,18 76,42 64,32 50,34 36,32" fill="'+hc+'"/>';
+  else if(s.hair==="cap") out+='<path d="M25 37 Q27 15 50 15 Q73 15 75 37Z" fill="'+hc+'"/>'
+    +'<ellipse cx="68" cy="38" rx="21" ry="5.5" fill="'+ac+'"/><circle cx="50" cy="15" r="4" fill="'+ac+'"/>';
+  else if(s.hair==="crown") out+='<polygon points="29,36 29,15 41,26 50,10 59,26 71,15 71,36" fill="#ffc93c" stroke="#d99a00" stroke-width="2.5" stroke-linejoin="round"/>'
+    +'<rect x="29" y="32" width="42" height="7" rx="3" fill="#f5a623"/>'
+    +'<circle cx="38" cy="27" r="3.4" fill="#e8433f"/><circle cx="50" cy="22" r="3.8" fill="#14919b"/><circle cx="62" cy="27" r="3.4" fill="#8e44ad"/>';
+  else if(s.hair==="ninja") out+='<path d="M23 35 Q50 23 77 35 L77 46 Q50 36 23 46Z" fill="'+hc+'"/>'
+    +'<path d="M74 30 L92 18 L88 38 L76 40Z" fill="'+hc+'"/>'
+    +'<ellipse cx="50" cy="35" rx="10" ry="6" fill="#c0c8ce"/><circle cx="50" cy="35" r="2.6" fill="'+ac+'"/>';
+  else if(s.hair==="wizard") out+='<path d="M50 1 Q59 19 71 37 L29 37 Q41 17 50 1Z" fill="'+hc+'"/>'
+    +'<ellipse cx="50" cy="39" rx="31" ry="6.5" fill="'+hc+'"/>'
+    +'<polygon points="'+starPoints(50,20,7)+'" fill="#ffc93c"/>';
+  else out+='<path d="M50 20 Q56 12 63 16" stroke="'+hc+'" stroke-width="3.5" fill="none" stroke-linecap="round"/>';
+  /* 眼睛 */
+  var eyeY=48;
+  if(s.eyes==="happy") out+='<path d="M35 50 Q41 43 47 50" stroke="#263238" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    +'<path d="M53 50 Q59 43 65 50" stroke="#263238" stroke-width="3.4" fill="none" stroke-linecap="round"/>';
+  else if(s.eyes==="star") out+='<polygon points="'+starPoints(41,eyeY,6.5)+'" fill="#f5a623"/>'
+    +'<polygon points="'+starPoints(59,eyeY,6.5)+'" fill="#f5a623"/>';
+  else if(s.eyes==="heart") out+='<path d="M41 54 C34 47 35 40 41 43 C47 40 48 47 41 54Z" fill="#e8433f"/>'
+    +'<path d="M59 54 C52 47 53 40 59 43 C65 40 66 47 59 54Z" fill="#e8433f"/>';
+  else if(s.eyes==="wink") out+='<path d="M35 48 Q41 52 47 48" stroke="#263238" stroke-width="3.4" fill="none" stroke-linecap="round"/>'
+    +'<circle cx="59" cy="'+eyeY+'" r="3.6" fill="#263238"/><circle cx="60.2" cy="46.6" r="1.2" fill="#fff"/>';
+  else out+='<circle cx="41" cy="'+eyeY+'" r="3.6" fill="#263238"/><circle cx="59" cy="'+eyeY+'" r="3.6" fill="#263238"/>'
+    +'<circle cx="42.2" cy="46.6" r="1.2" fill="#fff"/><circle cx="60.2" cy="46.6" r="1.2" fill="#fff"/>';
+  if(s.blush) out+='<circle cx="33" cy="57" r="5" fill="#ffb3a0" opacity=".85"/><circle cx="67" cy="57" r="5" fill="#ffb3a0" opacity=".85"/>';
+  /* 嘴巴 */
+  if(s.mouth==="laugh") out+='<path d="M41 57 Q50 70 59 57 Q50 62 41 57Z" fill="#8a3b2e"/>'
+    +'<path d="M45 63 Q50 67 55 63 Q50 61 45 63Z" fill="#ff8fa3"/>';
+  else if(s.mouth==="o") out+='<circle cx="50" cy="60" r="4.6" fill="#8a3b2e"/>';
+  else if(s.mouth==="cat") out+='<path d="M41 57 Q45.5 62 50 57 Q54.5 62 59 57" stroke="#b5651d" stroke-width="2.8" fill="none" stroke-linecap="round"/>';
+  else if(s.mouth==="cool") out+='<line x1="43" y1="60" x2="57" y2="60" stroke="#8a5a3b" stroke-width="3.2" stroke-linecap="round"/>';
+  else out+='<path d="M42 57 Q50 65 58 57" stroke="#b5651d" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  /* 前方配件 */
+  if(s.acc==="glasses") out+='<circle cx="41" cy="48" r="9.5" fill="rgba(255,255,255,.18)" stroke="'+ac+'" stroke-width="3.4"/>'
+    +'<circle cx="59" cy="48" r="9.5" fill="rgba(255,255,255,.18)" stroke="'+ac+'" stroke-width="3.4"/>'
+    +'<line x1="50.5" y1="47" x2="49.5" y2="47" stroke="'+ac+'" stroke-width="3.4"/>'
+    +'<line x1="31.5" y1="46" x2="24" y2="43" stroke="'+ac+'" stroke-width="3.4"/><line x1="68.5" y1="46" x2="76" y2="43" stroke="'+ac+'" stroke-width="3.4"/>';
+  else if(s.acc==="sunglasses") out+='<rect x="29" y="41" width="19" height="13" rx="6" fill="#263238"/>'
+    +'<rect x="52" y="41" width="19" height="13" rx="6" fill="#263238"/>'
+    +'<rect x="47" y="45" width="6" height="3.4" fill="#263238"/>'
+    +'<path d="M33 44 L40 44 M56 44 L63 44" stroke="#fff" stroke-width="2.6" stroke-linecap="round" opacity=".7"/>';
+  else if(s.acc==="bow") out+='<path d="M70 24 L56 15 L58 32Z" fill="'+ac+'"/><path d="M70 24 L84 15 L82 32Z" fill="'+ac+'"/>'
+    +'<circle cx="70" cy="24" r="5" fill="'+ac+'" stroke="rgba(0,0,0,.18)" stroke-width="2"/>';
+  else if(s.acc==="headphones") out+='<path d="M23 50 Q23 16 50 16 Q77 16 77 50" stroke="'+ac+'" stroke-width="6.5" fill="none" stroke-linecap="round"/>'
+    +'<rect x="15" y="42" width="12" height="20" rx="6" fill="'+ac+'"/><rect x="73" y="42" width="12" height="20" rx="6" fill="'+ac+'"/>';
+  else if(s.acc==="sword") out+='<polygon points="79,90 93,50 99,46 88,92" fill="#d7e3ea" stroke="#8fa5b3" stroke-width="2"/>'
+    +'<rect x="72" y="86" width="20" height="6" rx="3" fill="#f5a623" transform="rotate(-24 82 89)"/>'
+    +'<line x1="76" y1="92" x2="70" y2="100" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>';
+  else if(s.acc==="wand") out+='<line x1="74" y1="96" x2="89" y2="60" stroke="#7a4a21" stroke-width="5.5" stroke-linecap="round"/>'
+    +'<polygon points="'+starPoints(91,52,10)+'" fill="'+ac+'" stroke="rgba(0,0,0,.15)" stroke-width="1.6"/>';
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="'+safeColor(color)+"2e"+'"/>'+out+'</svg>';
+}
+
+/* 角色清單（含自訂人物與編輯／刪除） */
+function renderCharGrid(el,selectedId,accentColor,isTaken,onSelect,onEdit,onDelete){
+  el.innerHTML="";
+  allCharEntries().forEach(function(entry){
+    var taken=isTaken(entry.id);
+    var b=document.createElement("button"); b.type="button";
+    b.className="char-btn"+(selectedId===entry.id?" sel":"")+(taken?" taken":"");
+    b.disabled=taken;
+    b.innerHTML='<span class="ava">'+charSVG(entry.id,accentColor)+'</span><span class="cn">'+esc(entry.name)+"</span>"
+      +(taken?'<span class="taken-tag">已選</span>':"");
+    b.onclick=function(){ onSelect(entry); };
+    if(!entry.isCustom){ el.appendChild(b); return; }
+    var wrap=document.createElement("div"); wrap.className="char-wrap";
+    var tag=document.createElement("span"); tag.className="char-tag"; tag.textContent="自訂";
+    var eb=document.createElement("button"); eb.type="button"; eb.className="char-mini edit";
+    eb.textContent="✏️"; eb.title="編輯 "+entry.name; eb.setAttribute("aria-label","編輯自訂人物 "+entry.name);
+    eb.onclick=function(ev){ ev.stopPropagation(); onEdit(entry); };
+    var db=document.createElement("button"); db.type="button"; db.className="char-mini del";
+    db.textContent="🗑️"; db.title="刪除 "+entry.name; db.setAttribute("aria-label","刪除自訂人物 "+entry.name);
+    db.onclick=function(ev){ ev.stopPropagation(); onDelete(entry); };
+    wrap.appendChild(b); wrap.appendChild(tag); wrap.appendChild(eb); wrap.appendChild(db);
+    el.appendChild(wrap);
+  });
+}
+function deleteCustomChar(entry,after){
+  showChoice({
+    title:"🗑️ 刪除自訂人物？",
+    body:"<p>確定要刪除「"+esc(entry.name)+"」嗎？刪掉就找不回來了。</p>",
+    buttons:[{label:"確定刪除",value:true,cls:"primary"},{label:"取消",value:false}]
+  }).then(function(yes){
+    if(!yes) return;
+    customChars=customChars.filter(function(s){ return s.u!==entry.spec.u; });
+    saveCustomChars(); sfx("click");
+    if(after) after(entry);
+  });
+}
+/* 製造／編輯自訂人物；onSave(newCharId, spec, oldCharId) */
+function openCustomCreator(accentColor,editingSpec,onSave){
+  var isNew=!editingSpec;
+  var draft=sanitizeCustom(editingSpec||Object.assign({},CUSTOM_DEFAULT,{
+    u:"c"+Math.random().toString(36).slice(2,10)+Date.now().toString(36),
+    n:CUSTOM_NAMES[rand(CUSTOM_NAMES.length)]
+  }));
+  var oldId=editingSpec?encodeCustom(editingSpec):null;
+  var groupsHtml=CUSTOM_GROUPS.map(function(g){
+    var opts=g.options.map(function(o){
+      if(g.type==="color") return '<button type="button" class="opt-swatch" data-key="'+g.key+'" data-val="'+o+'" style="background:'+o+'" aria-label="'+g.label+" "+o+'"></button>';
+      return '<button type="button" class="opt-chip" data-key="'+g.key+'" data-val="'+o[0]+'">'+o[1]+"</button>";
+    }).join("");
+    return '<div class="opt-group"><div class="opt-label">'+g.label+'</div><div class="opt-row">'+opts+"</div></div>";
+  }).join("");
+  var panel=openPanel(
+    "<h2>🎨 "+(isNew?"製造我的人物":"編輯我的人物")+"</h2>"
+    +'<div class="creator"><div class="creator-preview">'
+    +'<div class="big-ava" id="creatorPreview"></div><div class="creator-pname" id="creatorPname"></div>'
+    +'<div class="btn-row"><button type="button" class="btn teal" id="creatorRandom">🎲 隨機造型</button></div>'
+    +"</div><div>"
+    +'<div class="opt-label">✏️ 人物名字</div>'
+    +'<input type="text" class="creator-name-input" id="creatorName" maxlength="8" aria-label="人物名字">'
+    +groupsHtml
+    +"</div></div>"
+    +'<div class="creator-msg" id="creatorMsg"></div>'
+    +'<p style="font-size:13.5px">儲存後人物會出現在角色清單，存在這台裝置的瀏覽器裡，下次打開還在（最多 '+CUSTOM_MAX+" 個）。</p>"
+    +'<div class="btn-row"><button type="button" class="btn primary" id="creatorSave" style="font-size:20px;padding:15px 38px">💾 儲存人物</button>'
+    +'<button type="button" class="btn" id="creatorCancel">取消</button></div>',
+    true);
+  var nameInput=panel.querySelector("#creatorName");
+  nameInput.value=draft.n;
+  function refreshCreator(){
+    panel.querySelector("#creatorPreview").innerHTML=charSVG(encodeCustom(draft),accentColor);
+    panel.querySelector("#creatorPname").textContent=draft.n||"我的人物";
+    Array.from(panel.querySelectorAll("[data-key]")).forEach(function(btn){
+      btn.classList.toggle("sel",String(draft[btn.dataset.key])===btn.dataset.val);
+    });
+  }
+  nameInput.addEventListener("input",function(){
+    draft.n=nameInput.value.trim().slice(0,8);
+    panel.querySelector("#creatorPname").textContent=draft.n||"我的人物";
+  });
+  Array.from(panel.querySelectorAll("[data-key]")).forEach(function(btn){
+    btn.onclick=function(){
+      var key=btn.dataset.key;
+      draft[key]=(key==="blush")?Number(btn.dataset.val):btn.dataset.val;
+      draft=sanitizeCustom(draft);
+      sfx("click"); refreshCreator();
+    };
+  });
+  panel.querySelector("#creatorRandom").onclick=function(){
+    var keepName=draft.n, keepU=draft.u;
+    draft=randomCustomSpec(draft); draft.n=keepName; draft.u=keepU;
+    sfx("dice"); refreshCreator();
+  };
+  panel.querySelector("#creatorCancel").onclick=function(){ sfx("click"); closePanel(); };
+  panel.querySelector("#creatorSave").onclick=function(){
+    draft.n=nameInput.value.trim().slice(0,8)||"我的人物";
+    draft=sanitizeCustom(draft);
+    var idx=-1;
+    customChars.forEach(function(s,i){ if(s.u===draft.u) idx=i; });
+    if(idx<0&&customChars.length>=CUSTOM_MAX){
+      panel.querySelector("#creatorMsg").textContent="自訂人物已經有 "+CUSTOM_MAX+" 個了，先刪掉一個再儲存新的。";
+      return;
+    }
+    if(idx>=0) customChars[idx]=draft; else customChars.push(draft);
+    saveCustomChars(); sfx("win"); closePanel();
+    if(onSave) onSave(encodeCustom(draft),draft,oldId);
+  };
+  refreshCreator();
+}
 
 /* original cute SVG characters */
 function charSVG(id, color){
+  color=safeColor(color);
+  var customSpec=decodeCustom(id);
+  if(customSpec) return customSVG(customSpec,color);
   var face="#ffe3c2", inner="";
   var body='<path d="M22 100 Q25 76 50 76 Q75 76 78 100 Z" fill="'+color+'"/>';
   var head='<circle cx="50" cy="48" r="27" fill="'+face+'"/>';
@@ -790,7 +1194,7 @@ function renderSetup(){
       b.className="slot"+(setup.editing===i?" sel":"");
       b.innerHTML='<span class="ava">'+charSVG(s.char,s.color)+'</span>'
         +'<span><span class="nm" style="color:'+s.color+'">'+esc(s.name)+'</span><br>'
-        +'<span class="sub">'+charName(s.char)+'</span></span>'
+        +'<span class="sub">'+esc(charName(s.char))+'</span></span>'
         +'<span class="badge'+(s.type==="ai"?" ai":"")+'">'+(s.type==="ai"?"🤖 電腦":"🙋 真人")+'</span>';
       b.onclick=function(){ setup.editing=i; sfx("click"); renderSetup(); };
       sl.appendChild(b);
@@ -803,17 +1207,28 @@ function renderSetup(){
     b.className = b.dataset.type===cur.type ? "sel" : "";
     b.onclick=function(){ cur.type=b.dataset.type; sfx("click"); renderSetup(); };
   });
-  var cg=$("charGrid"); cg.innerHTML="";
-  CHARS.forEach(function(c){
-    var taken=slotTakenChar(c.id,setup.editing);
-    var b=document.createElement("button"); b.type="button";
-    b.className="char-btn"+(cur.char===c.id?" sel":"")+(taken?" taken":"");
-    b.disabled=taken;
-    b.innerHTML='<span class="ava">'+charSVG(c.id,cur.color)+'</span><span class="cn">'+c.name+'</span>'
-      +(taken?'<span class="taken-tag">已選</span>':"");
-    b.onclick=function(){ cur.char=c.id; sfx("click"); renderSetup(); };
-    cg.appendChild(b);
-  });
+  renderCharGrid($("charGrid"),cur.char,cur.color,
+    function(id){ return slotTakenChar(id,setup.editing); },
+    function(entry){ cur.char=entry.id; sfx("click"); renderSetup(); },
+    function(entry){
+      openCustomCreator(cur.color,entry.spec,function(newId,spec,oldId){
+        var takenByOther=slotTakenChar(oldId,setup.editing);
+        setup.slots.forEach(function(s){ if(s.char===oldId) s.char=newId; });
+        if(!takenByOther){ cur.char=newId; fillSlotNameFromCustom(cur,spec); }
+        renderSetup();
+      });
+    },
+    function(entry){
+      deleteCustomChar(entry,function(){
+        setup.slots.forEach(function(s,i){
+          if(s.char===entry.id){
+            var free=CHARS.filter(function(c){ return !slotTakenChar(c.id,i); })[0];
+            s.char=free?free.id:CHARS[0].id;
+          }
+        });
+        renderSetup();
+      });
+    });
   var sw=$("swatches"); sw.innerHTML="";
   COLORS.forEach(function(col){
     var taken=slotTakenColor(col,setup.editing);
@@ -835,6 +1250,16 @@ $("nameInput").addEventListener("input",function(e){
     b.querySelector(".nm").textContent=s.name;
   });
 });
+function fillSlotNameFromCustom(slot,spec){
+  if(/^玩家\d+$/.test(slot.name)) slot.name=spec.n;
+}
+$("makeCharBtn").onclick=function(){
+  var cur=setup.slots[setup.editing];
+  sfx("click");
+  openCustomCreator(cur.color,null,function(newId,spec){
+    cur.char=newId; fillSlotNameFromCustom(cur,spec); renderSetup();
+  });
+};
 $("startBtn").onclick=function(){ sfx("win"); startGame(); };
 
 /* ================= board / HUD ================= */
@@ -1368,9 +1793,10 @@ $("rulesBtn").onclick=async function(){
       +"🏁 經過起點領 100 元、記 1 圈，<b>先走滿 5 圈</b>的人獲勝，其餘依圈數與資產排名。<br>"
       +"🏠 踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。<br>"
       +"🎲 擲出雙胞胎可以再擲一次。<br>"
-      +"⚔️ <b>和別人站同一格</b>就進對戰大廳，左右滑選小遊戲，贏家拿走輸家 <b>100 元</b>。<br>"
+      +"⚔️ <b>和別人站同一格</b>就進對戰大廳，由<b>第二個踩到那一格的後到者（挑戰者）</b>左右滑選小遊戲，先到的人等待，贏家拿走輸家 <b>100 元</b>。<br>"
       +"🧱 錢變成負數不會破產，但要去<b>打工區</b>工作：1 分鐘賺 10 元（時鐘快轉），賺回正值才能回棋盤。<br>"
-      +"⛓️ 進監獄可以付 50 元出獄，或休息一回合免費出獄。"
+      +"⛓️ 進監獄可以付 50 元出獄，或休息一回合免費出獄。<br>"
+      +"🎨 選角時按「製造我的人物」，可以自己做專屬 Q 版人物（膚色、髮型帽子、表情、衣服、配件），儲存後出現在角色清單；掃碼加入時也能在自己手機上製造。"
       +"</div>",
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
   });
@@ -1386,10 +1812,10 @@ $("quitBtn").onclick=async function(){
 
 /* ================= battle lobby ================= */
 var MINI_GAMES=[
-  {id:"soccer",icon:"⚽",name:"足球射門",desc:"瞄準方向、控制力量，把球踢進球門！每人 3 球，進球多的人贏。",bg:"linear-gradient(160deg,#2e9e5b,#177245)"},
-  {id:"race",icon:"🏃",name:"瘋狂賽跑",desc:"5 秒內瘋狂連點衝刺按鈕，跑最遠的人贏！",bg:"linear-gradient(160deg,#e67e22,#c0392b)"},
+  {id:"soccer",icon:"⚽",name:"足球射門",desc:"踢球的人自己選 6 區方向＋力量，守門員自己選撲救方向，秘密選好一起揭曉！同區被撲、不同區進球，每人 3 球。",bg:"linear-gradient(160deg,#2e9e5b,#177245)"},
+  {id:"race",icon:"🏃",name:"瘋狂賽跑",desc:"5 秒連點衝刺，看到障礙按跳躍閃開，抓準時機按加速衝更遠！",bg:"linear-gradient(160deg,#e67e22,#c0392b)"},
   {id:"rps",icon:"✊",name:"石頭剪刀布",desc:"經典對決，三戰兩勝！猜猜對方出什麼。",bg:"linear-gradient(160deg,#8e44ad,#5b2c83)"},
-  {id:"target",icon:"🎯",name:"神射手射靶",desc:"準心一直移動，抓準時機射擊！每人 3 發，總分高的人贏。",bg:"linear-gradient(160deg,#2470c9,#144a86)"}
+  {id:"target",icon:"🎯",name:"神射手射靶",desc:"自己拖曳移動準心，按住穩住呼吸，抓準時機射擊！每人 3 發，總分高的人贏。",bg:"linear-gradient(160deg,#2470c9,#144a86)"}
 ];
 async function maybeBattle(p,gen){
   if(p.pos===0||p.pos===8) return;
@@ -1400,17 +1826,17 @@ async function maybeBattle(p,gen){
     if(p.type==="ai"){ opp=opps[rand(opps.length)]; }
     else{
       var idx=await askChoice(p,{
-        title:"⚔️ 好多人站同一格！",
-        bodyText:p.name+" 要挑戰誰？贏家拿走輸家 100 元。",
-        body:playerHead(p,72)+"<p>"+esc(p.name)+" 要挑戰誰？</p>",
+        title:"⚔️ 你是後到的挑戰者！",
+        bodyText:p.name+" 第二個踩到這一格，先選一位先到者當對手，選好後也由你選小遊戲。贏家拿走輸家 100 元。",
+        body:playerHead(p,72)+"<p>好多人站同一格！<b>"+esc(p.name)+"</b> 是後到的挑戰者，先選要挑戰哪位先到者，選好後由你選小遊戲。</p>",
         buttons:opps.map(function(o){ return {label:charName(o.char)+" "+o.name,value:o.idx,cls:"teal"}; })
       });
       if(gen!==state.gen||idx===null) return;
       opp=state.players[idx];
     }
   }
-  setMsg("⚔️ "+p.name+" 和 "+opp.name+" 站在同一格，進入對戰大廳！");
-  logMsg("⚔️ <b>"+esc(p.name)+"</b> 與 <b>"+esc(opp.name)+"</b> 同格對戰！贏家拿走 100 元。");
+  setMsg("⚔️ "+p.name+"（後到挑戰者）踩到 "+opp.name+" 所在格，由 "+p.name+" 選小遊戲對戰！");
+  logMsg("⚔️ <b>"+esc(p.name)+"</b>（後到挑戰者）與 <b>"+esc(opp.name)+"</b>（先到者）同格對戰，由 "+esc(p.name)+" 選小遊戲！贏家拿走 100 元。");
   sfx("win");
   await sleep(900); if(gen!==state.gen) return;
   var gameId=await battleLobby(p,opp,gen);
@@ -1440,29 +1866,50 @@ async function maybeBattle(p,gen){
 }
 function battleLobby(p,opp,gen){
   return makePromise(function(resolve){
+    /* p 是第二個踩到這一格的後到者（挑戰者），選遊戲權一律在 p；
+       opp 是先到者，只能等待。掃碼時選單只送到挑戰者的手機，平板鎖定不能代選。 */
+    var remotePick=!!p.remoteToken;
+    var locked=(p.type==="ai"||remotePick);
+    var playLabel=(p.type==="ai"?"🤖 電腦挑戰者選":remotePick?"📱 等挑戰者選":"▶ 玩這個");
     var cards=MINI_GAMES.map(function(g){
       return '<div class="game-card" data-game="'+g.id+'" style="background:'+g.bg+'">'
         +'<div class="gicon">'+g.icon+'</div><h3>'+g.name+'</h3><p>'+g.desc+'</p>'
-        +'<button type="button" class="play" data-play="'+g.id+'">▶ 玩這個</button></div>';
+        +'<button type="button" class="play" data-play="'+g.id+'"'+(locked?" disabled":"")+">"+playLabel+"</button></div>";
     }).join("");
-    var remotePick=!!p.remoteToken;
+    var statusText=(p.type==="ai"
+        ?"🤖 後到的挑戰者是電腦 <b>"+esc(p.name)+"</b>（"+esc(charName(p.char))+"），由電腦選小遊戲，先到的 <b>"+esc(opp.name)+"</b> 請等待…"
+        :remotePick
+        ?"📱 後到的挑戰者 <b>"+esc(p.name)+"</b>（"+esc(charName(p.char))+"）正在自己手機上左右滑選小遊戲；先到的 <b>"+esc(opp.name)+"</b> 請等待（平板只能看，不能代選）。"
+        :"🙋 後到的挑戰者 <b>"+esc(p.name)+"</b>（"+esc(charName(p.char))+"）選遊戲：請把裝置交給 "+esc(p.name)+"，左右滑挑一個；先到的 <b>"+esc(opp.name)+"</b> 先等待。")
+      +"<br>贏家拿走輸家 <b>100 元</b>！";
     var panel=openPanel(
-      "<h2>⚔️ 對戰大廳</h2>"
-      +'<div class="vs-row"><div class="vs-side"><div class="ava" style="border-color:'+p.color+'">'+charSVG(p.char,p.color)+'</div>'+esc(p.name)+"</div>"
+      "<h2>⚔️ 對戰大廳：後到者選遊戲</h2>"
+      +'<div class="vs-row"><div class="vs-side"><div class="ava" style="border-color:'+p.color+'">'+charSVG(p.char,p.color)+'</div>'+esc(p.name)
+      +'<span class="vs-role challenger">後到挑戰者・選遊戲</span></div>'
       +'<div class="vs-mark">VS</div>'
-      +'<div class="vs-side"><div class="ava" style="border-color:'+opp.color+'">'+charSVG(opp.char,opp.color)+'</div>'+esc(opp.name)+"</div></div>"
-      +"<p>贏家拿走輸家 <b>100 元</b>！"+(p.type==="ai"?"電腦正在挑小遊戲…"
-        :remotePick?"📱 <b>"+esc(p.name)+"</b> 正在手機上左右滑選小遊戲…（平板也可代選）"
-        :"<b>"+esc(p.name)+"</b> 來挑要玩哪一個：")+"</p>"
-      +'<div class="swipe-hint">👈 左右滑一滑，看看想玩哪個 👉</div>'
-      +'<div class="lobby-track" id="lobbyTrack">'+cards+"</div>",
+      +'<div class="vs-side"><div class="ava" style="border-color:'+opp.color+'">'+charSVG(opp.char,opp.color)+'</div>'+esc(opp.name)
+      +'<span class="vs-role">先到者・等待</span></div></div>'
+      +'<p id="lobbyStatus">'+statusText+"</p>"
+      +'<div class="swipe-hint">'+(p.type==="ai"?"🤖 看電腦挑戰者選哪個…"
+        :remotePick?"📱 選單只出現在挑戰者的手機上"
+        :"👈 左右滑一滑，看看想玩哪個 👉")+"</div>"
+      +'<div class="lobby-track'+(locked?" locked":"")+'" id="lobbyTrack">'+cards+"</div>",
       true);
     var track=panel.querySelector("#lobbyTrack");
+    var statusEl=panel.querySelector("#lobbyStatus");
     var finished=false;
     function finish(gameId){
       if(finished) return; finished=true;
+      var g=null;
+      MINI_GAMES.forEach(function(x){ if(x.id===gameId) g=x; });
+      if(g){
+        statusEl.innerHTML="🎮 <b>"+esc(p.name)+"</b>（後到挑戰者）選了《"+g.icon+" "+esc(g.name)+"》！先到的 <b>"+esc(opp.name)+"</b> 準備接招！";
+        logMsg("🎮 <b>"+esc(p.name)+"</b>（後到挑戰者）選了小遊戲《"+g.icon+" "+esc(g.name)+"》。");
+        setMsg("🎮 "+p.name+" 選了《"+g.name+"》，對戰開始！");
+        sendInfoToPlayer(opp,"🎮 挑戰者選好了",p.name+"（後到挑戰者）選了《"+g.icon+" "+g.name+"》，準備對戰！贏家拿走輸家 100 元。");
+      }
       if(remotePick) resolvePrompt(promptId,gameId);
-      closePanel(); resolve(gameId);
+      setTimeout(function(){ closePanel(); resolve(gameId); },750);
     }
     function updateCenter(){
       var mid=track.getBoundingClientRect().left+track.clientWidth/2;
@@ -1488,7 +1935,7 @@ function battleLobby(p,opp,gen){
     });
     Array.from(panel.querySelectorAll("[data-play]")).forEach(function(btn){
       btn.onclick=function(){
-        if(moved>12) return;
+        if(locked||moved>12) return; /* 只有後到挑戰者本人能選 */
         sfx("click"); finish(btn.dataset.play);
       };
     });
@@ -1499,15 +1946,18 @@ function battleLobby(p,opp,gen){
       });
     });
     var promptId=null;
+    /* 先到者若用手機，顯示等待挑戰者選遊戲（選單不會出現在他手機上） */
+    sendInfoToPlayer(opp,"⚔️ 等待挑戰者選遊戲",
+      "你是先到者。後到的挑戰者 "+p.name+"（"+charName(p.char)+"）"+(p.type==="ai"?"是電腦，正在選小遊戲":"正在自己手機上選小遊戲")
+      +"，請等待他選好。贏家拿走輸家 100 元！");
     if(remotePick){
-      sendInfoToPlayer(opp,"⚔️ 對戰大廳",p.name+" 正在選小遊戲，贏家拿走輸家 100 元！");
       var pr=beginRemotePrompt(p,"lobby",{oppName:opp.name,oppChar:opp.char,oppColor:opp.color});
       promptId=pr.id;
       pr.promise.then(function(gameId){
         if(gameId&&MINI_GAMES.some(function(g){return g.id===gameId;})){
           var card=track.querySelector('[data-game="'+gameId+'"]');
           if(card) card.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
-          setTimeout(function(){ finish(gameId); },650);
+          setTimeout(function(){ finish(gameId); },500);
         }
       });
     }
@@ -1517,11 +1967,13 @@ function battleLobby(p,opp,gen){
         if(gen!==state.gen||!document.body.contains(track)) return;
         var card=track.querySelector('[data-game="'+pick.id+'"]');
         if(card) card.scrollIntoView({behavior:"smooth",inline:"center",block:"nearest"});
+        statusEl.innerHTML="🤖 電腦挑戰者 <b>"+esc(p.name)+"</b> 選了《"+pick.icon+" "+esc(pick.name)+"》！先到的 <b>"+esc(opp.name)+"</b> 準備接招！";
+        sfx("click");
         setTimeout(function(){
           if(gen!==state.gen) return;
           finish(pick.id);
-        },1250);
-      },700);
+        },1300);
+      },800);
     }
   });
 }
@@ -1560,96 +2012,217 @@ async function playMiniGame(id,a,b,gen){
   return await gameTarget(a,b,gen);
 }
 
-/* ---- soccer ---- */
-async function soccerShot(refs,shooter,keeper,gen){
-  refs.stage.innerHTML='<div class="goal"></div>'
-    +'<div class="keeper" id="keeper">'+charSVG(keeper.char,keeper.color)+'</div>'
-    +'<div class="aim-arrow" id="aimArrow">⬆️</div>'
-    +'<div class="ball" id="ball">⚽</div>';
-  var keeperEl=refs.stage.querySelector("#keeper"),
-      arrowEl=refs.stage.querySelector("#aimArrow"),
-      ballEl=refs.stage.querySelector("#ball");
-  var st={aim:0,keeperX:0,power:0,phase:"aim",alive:true};
-  var t0=performance.now();
-  function frame(now){
-    if(!st.alive) return;
-    var t=(now-t0)/1000;
-    if(st.phase==="aim"){
-      st.aim=Math.sin(t*2.6)*46;
-      arrowEl.style.left="calc(50% + "+st.aim+"%)";
-      arrowEl.style.transform="translateX(-50%) rotate("+(st.aim*0.7)+"deg)";
-    }else if(st.phase==="power"){
-      st.power=50+50*Math.sin(t*5.2);
-      var fill=refs.controls.querySelector(".fill");
-      if(fill) fill.style.width=st.power+"%";
-    }
-    st.keeperX=Math.sin(t*1.9+1.3)*26;
-    keeperEl.style.left="calc(50% + "+st.keeperX+"%)";
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  var aim,power;
-  if(shooter.remoteToken){
-    refs.setMsg("📱 輪到 "+shooter.name+" 在手機上射門！");
-    var pr=beginRemotePrompt(shooter,"soccer",{keeperChar:keeper.char,keeperColor:keeper.color,keeperName:keeper.name});
-    refs.controls.innerHTML='<button type="button" class="btn" id="proxyBtn">平板代踢</button>';
-    var proxy=refs.controls.querySelector("#proxyBtn");
-    proxy.onclick=function(){ resolvePrompt(pr.id,{aim:(Math.random()+Math.random()-1)*40,power:32+Math.random()*60}); };
-    var ans=await pr.promise;
-    if(gen!==state.gen||!ans){ st.alive=false; return null; }
-    aim=Math.max(-50,Math.min(50,Number(ans.aim)||0));
-    power=Math.max(0,Math.min(100,Number(ans.power)||0));
-    arrowEl.style.left="calc(50% + "+aim+"%)";
-  }else{
-    refs.setMsg("⚽ 輪到 "+shooter.name+" 射門！先鎖定方向");
-    if(shooter.type==="human"){
-      await waitButton(refs,"🎯 鎖定方向");
-    }else{
-      refs.controls.innerHTML=""; await sleep(900+rand(700));
-      st.aim=(Math.random()+Math.random()-1)*40;
-      arrowEl.style.left="calc(50% + "+st.aim+"%)";
-    }
-    if(gen!==state.gen){ st.alive=false; return null; }
-    st.phase="power"; t0=performance.now();
-    refs.setMsg("💪 力量條跑動中，綠色區間最剛好，踢出去！");
-    refs.controls.innerHTML='<div style="width:100%"><div class="meter"><div class="zone" style="left:35%;width:53%"></div><div class="fill"></div></div></div>';
-    if(shooter.type==="human"){
-      var btn=document.createElement("button");
-      btn.type="button"; btn.className="btn primary"; btn.textContent="🦵 踢出去！";
-      btn.style.cssText="font-size:22px;padding:16px 44px";
-      refs.controls.appendChild(btn);
-      await makePromise(function(resolve){ btn.onclick=function(){ resolve(true); }; });
-    }else{
-      await sleep(800+rand(800));
-      st.power=32+Math.random()*60;
-    }
-    if(gen!==state.gen){ st.alive=false; return null; }
-    aim=st.aim; power=st.power;
-  }
-  var keeperX=st.keeperX;
-  st.phase="done"; sfx("kick");
-  refs.controls.innerHTML="";
-  var goal=false, text="";
-  if(Math.abs(aim)>34){ text="😱 射偏了！球飛出球門外！"; }
-  else if(power>90){ text="🚀 力量太大，球飛過橫樑！"; }
-  else if(power<32){ text="🐌 力量太小，球慢慢滾過去…被守門員抱住！"; }
-  else if(Math.abs(aim-keeperX)<11 && power<72){ text="🧤 被 "+keeper.name+" 撲出去了！好守！"; }
-  else{ goal=true; text="⚽🎉 進球啦！"+shooter.name+" 射門成功！"; }
-  ballEl.style.left="calc(50% + "+aim+"%)";
-  ballEl.style.bottom=(power>90?300:(goal||Math.abs(aim)<=34?205:150))+"px";
-  ballEl.style.transform="scale(.62) rotate(240deg)";
-  if(!goal && Math.abs(aim-keeperX)<11 && power>=32 && power<=90){
-    keeperEl.style.left="calc(50% + "+aim+"%)";
-  }
-  refs.setMsg(text);
-  sendInfoToPlayer(shooter,"⚽ 足球射門",text);
-  sendInfoToPlayer(keeper,"⚽ 足球射門",text);
-  if(goal) sfx("win"); else sfx("lose");
-  var points=goal?Math.round(100-Math.abs(aim)):Math.max(0,Math.round(40-Math.abs(aim)));
-  await sleep(1400);
-  st.alive=false;
-  return {goal:goal,points:points};
+/* ---- soccer：踢球與守門雙方自己控制，秘密選 6 區，一起揭曉 ---- */
+var SOCCER_ZONES=[
+{label:"左上",icon:"↖️",x:29.3,y:55},{label:"中上",icon:"⬆️",x:50,y:55},{label:"右上",icon:"↗️",x:70.7,y:55},
+{label:"左下",icon:"↙️",x:29.3,y:114},{label:"中下",icon:"⬇️",x:50,y:114},{label:"右下",icon:"↘️",x:70.7,y:114}
+];
+function soccerZoneButtonsHtml(){
+return '<div class="zone-grid">'+SOCCER_ZONES.map(function(z,i){
+return '<button type="button" class="zone-btn" data-zone="'+i+'">'+z.icon+" "+z.label+"</button>";
+}).join("")+"</div>";
 }
+function validZone(v){ v=Math.round(Number(v)); return (v>=0&&v<=5)?v:rand(6);}
+function aiSoccerKick(){
+var weights=[3,2,3,2,1,2], total=13, r=Math.random()*total, zone=0;
+for(var i=0;i<6;i++){ r-=weights[i]; if(r<=0){ zone=i; break;}}
+var p=Math.random(), power;
+if(p<0.12) power=93+Math.random()*7; /* 太用力，踢飛 */
+else if(p<0.22) power=16+Math.random()*12; /* 太小力 */
+else power=42+Math.random()*46;
+return {zone:zone,power:power};
+}
+function aiSoccerKeep(kickZone){
+/* 電腦守門有反應機率，但不會永遠猜中：30% 讀到方向、35% 撲相鄰區、其餘亂撲 */
+var r=Math.random();
+if(r<0.30) return {zone:kickZone};
+var col=kickZone%3, row=Math.floor(kickZone/3), adj=[];
+if(col>0) adj.push(kickZone-1);
+if(col<2) adj.push(kickZone+1);
+adj.push(row===0?kickZone+3:kickZone-3);
+if(r<0.65) return {zone:adj[rand(adj.length)]};
+var others=[0,1,2,3,4,5].filter(function(z){ return z!==kickZone&&adj.indexOf(z)<0;});
+return {zone:others.length?others[rand(others.length)]:adj[rand(adj.length)]};
+}
+/* 同裝置兩位真人時，選之前先遮住交接，避免偷看對方選擇 */
+async function miniCover(refs,player,roleText){
+refs.controls.innerHTML="";
+refs.setMsg("🙈 請把裝置交給 "+player.name+"（"+roleText+"），對方不要偷看喔！");
+await waitButton(refs,"🙋 我是 "+player.name+"，開始選");
+}
+/* 本機真人選區（踢球還要鎖力量）；回傳 {zone,power?} */
+async function soccerLocalPick(refs,player,role,gen){
+var isKick=(role==="kick");
+refs.setMsg(isKick
+?"⚽ "+player.name+" 踢球：自己選要踢球門哪一區（秘密選擇，守門員看不到）"
+:"🧤 "+player.name+" 守門：自己選要撲向哪一區（秘密選擇，踢球的人看不到）");
+var zone=await makePromise(function(resolve){
+refs.controls.innerHTML='<div style="width:100%">'+soccerZoneButtonsHtml()
++'<button type="button" class="btn primary" id="zoneConfirm" style="font-size:20px;padding:13px 40px" disabled>'
++(isKick?"✅ 確定踢這裡":"✅ 確定守這裡")+"</button></div>";
+var picked=-1;
+Array.from(refs.controls.querySelectorAll("[data-zone]")).forEach(function(btn){
+btn.onclick=function(){
+picked=Number(btn.dataset.zone); sfx("click");
+Array.from(refs.controls.querySelectorAll("[data-zone]")).forEach(function(b){
+b.classList.toggle("sel",Number(b.dataset.zone)===picked);
+});
+refs.controls.querySelector("#zoneConfirm").disabled=false;
+};
+});
+refs.controls.querySelector("#zoneConfirm").onclick=function(){
+if(picked<0) return;
+sfx("click"); resolve(picked);
+};
+});
+if(gen!==state.gen) return null;
+if(!isKick) return {zone:zone};
+/* 力量條：自己抓時機鎖定，太小被抱住、太大踢飛出界 */
+refs.setMsg("💪 "+player.name+" 控制力量：綠色安全區最剛好，太滿會踢飛出界！");
+var power=await makePromise(function(resolve){
+refs.controls.innerHTML='<div style="width:100%"><div class="meter">'
++'<div class="zone" style="left:28%;width:64%"></div><div class="fill"></div></div>'
++'<button type="button" class="btn primary" id="powerBtn" style="font-size:22px;padding:15px 46px">🦵 鎖定力量，踢出去！</button></div>';
+var fill=refs.controls.querySelector(".fill"), t0=performance.now(), alive=true, cur=0;
+function frame(now){
+if(!alive||!document.body.contains(fill)) return;
+cur=50+50*Math.sin((now-t0)/1000*4.6);
+fill.style.width=cur+"%";
+requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+refs.controls.querySelector("#powerBtn").onclick=function(){
+alive=false; sfx("kick"); resolve(cur);
+};
+});
+if(gen!==state.gen) return null;
+return {zone:zone,power:power};
+}
+async function soccerShot(refs,shooter,keeper,gen){
+refs.stage.innerHTML='<div class="goal"></div>'
++'<div class="goal-zones" id="goalZones">'+SOCCER_ZONES.map(function(){return "<i></i>";}).join("")+"</div>"
++'<div class="keeper" id="keeper" style="left:50%;top:62px">'+charSVG(keeper.char,keeper.color)+'</div>'
++'<div class="shooter-ava">'+charSVG(shooter.char,shooter.color)+'</div>'
++'<div class="ball" id="ball">⚽</div>';
+var keeperEl=refs.stage.querySelector("#keeper"),
+ballEl=refs.stage.querySelector("#ball"),
+cells=Array.from(refs.stage.querySelectorAll("#goalZones i"));
+refs.controls.innerHTML="";
+refs.setMsg("⚽ "+shooter.name+" 踢球 vs 🧤 "+keeper.name+" 守門：雙方秘密選方向，一起揭曉！");
+var bothLocalHuman=(shooter.type==="human"&&!shooter.remoteToken&&keeper.type==="human"&&!keeper.remoteToken);
+/* 掃碼玩家先同時收到選單（各自手機秘密選），本機玩家在平板選 */
+var kickRemote=null, keepRemote=null;
+function addProxy(label,onClick){
+var b=document.createElement("button");
+b.type="button"; b.className="proxy-mini"; b.textContent=label;
+b.style.top=(8+refs.stage.querySelectorAll(".proxy-mini").length*44)+"px";
+b.onclick=onClick;
+refs.stage.appendChild(b);
+return b;
+}
+if(shooter.remoteToken){
+var prK=beginRemotePrompt(shooter,"soccerKick",{keeperName:keeper.name,keeperChar:keeper.char,keeperColor:keeper.color});
+kickRemote=prK.promise;
+addProxy("平板代踢",function(){ var c=aiSoccerKick(); resolvePrompt(prK.id,c);});
+}
+if(keeper.remoteToken){
+var prG=beginRemotePrompt(keeper,"soccerKeep",{shooterName:shooter.name,shooterChar:shooter.char,shooterColor:shooter.color});
+keepRemote=prG.promise;
+addProxy("平板代守",function(){ resolvePrompt(prG.id,{zone:rand(6)});});
+}
+/* 踢球方選擇 */
+var kick=null;
+if(shooter.remoteToken){
+if(keeper.type==="human"&&!keeper.remoteToken){
+/* 守門是本機真人：先在平板秘密選守門方向 */
+var keepLocalFirst=await soccerLocalPick(refs,keeper,"keep",gen);
+if(gen!==state.gen||!keepLocalFirst) return null;
+var ansK1=await kickRemote;
+if(gen!==state.gen||!ansK1) return null;
+kick={zone:validZone(ansK1.zone),power:Math.max(0,Math.min(100,Number(ansK1.power)||50))};
+return await soccerReveal(refs,shooter,keeper,kick,keepLocalFirst,keeperEl,ballEl,cells,gen);
+}
+refs.setMsg("📱 "+shooter.name+" 正在手機上秘密選踢球方向和力量…");
+var ansK=await kickRemote;
+if(gen!==state.gen||!ansK) return null;
+kick={zone:validZone(ansK.zone),power:Math.max(0,Math.min(100,Number(ansK.power)||50))};
+}else if(shooter.type==="human"){
+if(bothLocalHuman) await miniCover(refs,shooter,"踢球");
+if(gen!==state.gen) return null;
+kick=await soccerLocalPick(refs,shooter,"kick",gen);
+if(gen!==state.gen||!kick) return null;
+}else{
+refs.setMsg("🤔 "+shooter.name+"（電腦）正在選踢球方向…");
+await sleep(800+rand(600));
+if(gen!==state.gen) return null;
+kick=aiSoccerKick();
+}
+/* 守門方選擇 */
+var keep=null;
+if(keeper.remoteToken){
+refs.setMsg("📱 "+keeper.name+" 正在手機上秘密選撲救方向…");
+var ansG=await keepRemote;
+if(gen!==state.gen||!ansG) return null;
+keep={zone:validZone(ansG.zone)};
+}else if(keeper.type==="human"){
+if(bothLocalHuman) await miniCover(refs,keeper,"守門");
+if(gen!==state.gen) return null;
+keep=await soccerLocalPick(refs,keeper,"keep",gen);
+if(gen!==state.gen||!keep) return null;
+}else{
+refs.setMsg("🤔 "+keeper.name+"（電腦守門）盯著球，準備撲救…");
+await sleep(700+rand(500));
+if(gen!==state.gen) return null;
+keep=aiSoccerKeep(kick.zone);
+}
+return await soccerReveal(refs,shooter,keeper,kick,keep,keeperEl,ballEl,cells,gen);
+}
+async function soccerReveal(refs,shooter,keeper,kick,keep,keeperEl,ballEl,cells,gen){
+refs.controls.innerHTML="";
+Array.from(refs.stage.querySelectorAll(".proxy-mini")).forEach(function(b){ b.remove();});
+var kz=SOCCER_ZONES[kick.zone], gz=SOCCER_ZONES[keep.zone];
+refs.setMsg("🎬 揭曉！"+shooter.name+" 踢向，"+keeper.name+" 撲向！");
+cells[kick.zone].classList.add(kick.zone===keep.zone?"both":"kick");
+if(kick.zone!==keep.zone) cells[keep.zone].classList.add("keep");
+sfx("kick");
+var stageH=refs.stage.clientHeight||320;
+var goal=false, text="";
+if(kick.power>92){
+text="🚀 力量太大（"+Math.round(kick.power)+"）！"+shooter.name+" 把球踢飛出界了！";
+ballEl.style.left=kz.x+"%";
+ballEl.style.bottom=(stageH-6)+"px";
+}else if(kick.power<28){
+text="🐌 力量太小（"+Math.round(kick.power)+"），球慢慢滾過去，被 "+keeper.name+" 輕鬆抱住！";
+ballEl.style.left="50%";
+ballEl.style.bottom=(stageH-150)+"px";
+keeperEl.style.left="50%"; keeperEl.style.top="82px";
+}else if(kick.zone===keep.zone){
+text="🧤 撲到了！"+keeper.name+" 猜中方向，守住！";
+ballEl.style.left=kz.x+"%";
+ballEl.style.bottom=(stageH-kz.y-20)+"px";
+keeperEl.style.left=gz.x+"%"; keeperEl.style.top=(gz.y-32)+"px";
+keeperEl.style.transform="translateX(-50%) rotate("+(gz.x<50?-24:gz.x>50?24:0)+"deg)";
+}else{
+goal=true;
+text="⚽🎉 進球啦！"+shooter.name+" 踢進，"+keeper.name+" 撲錯邊了！";
+ballEl.style.left=kz.x+"%";
+ballEl.style.bottom=(stageH-kz.y-20)+"px";
+keeperEl.style.left=gz.x+"%"; keeperEl.style.top=(gz.y-32)+"px";
+keeperEl.style.transform="translateX(-50%) rotate("+(gz.x<50?-24:gz.x>50?24:0)+"deg)";
+}
+ballEl.style.transform="scale(.62) rotate(240deg)";
+await sleep(650);
+if(gen!==state.gen) return null;
+refs.setMsg(text);
+sendInfoToPlayer(shooter,"⚽ 足球射門",text);
+sendInfoToPlayer(keeper,"⚽ 足球射門",text);
+if(goal) sfx("win"); else sfx("lose");
+var cornerBonus=(kick.zone===0||kick.zone===2)?20:(kick.zone===3||kick.zone===5)?10:0;
+var points=goal?100+cornerBonus:(kick.power>=28&&kick.power<=92?30:0);
+await sleep(1500);
+return {goal:goal,points:points};
+}
+
 async function gameSoccer(a,b,gen){
   var refs=miniShell("⚽ 足球射門",a,b);
   var score={}; score[a.idx]=0; score[b.idx]=0;
@@ -1693,58 +2266,154 @@ async function gameSoccer(a,b,gen){
   return {winner:winner,detail:"足球射門 "+a.name+" "+score[a.idx]+" 球 vs "+b.name+" "+score[b.idx]+" 球"};
 }
 
-/* ---- race ---- */
+/* ---- race：連點衝刺＋跳躍閃障礙＋抓時機加速 ---- */
+function createRaceState(){
+  return { taps:0, obstacles:[10,20,30], cleared:{}, slowUntil:0, boostReadyAt:0,
+    nextObstacle:function(){
+      for(var i=0;i<this.obstacles.length;i++){
+        var o=this.obstacles[i];
+        if(!this.cleared[o]&&this.taps<o) return o;
+      }
+      return null;
+    },
+    tap:function(now){
+      if(now<this.slowUntil) return "slow";
+      this.taps++;
+      for(var i=0;i<this.obstacles.length;i++){
+        var o=this.obstacles[i];
+        if(this.taps===o&&!this.cleared[o]){
+          this.cleared[o]=true; this.taps=Math.max(0,this.taps-4); this.slowUntil=now+650;
+          return "stumble";
+        }
+      }
+      var next=this.nextObstacle();
+      if(next!==null&&next-this.taps<=3) return "warn";
+      return "run";
+    },
+    jump:function(){
+      var o=this.nextObstacle();
+      if(o!==null&&this.taps>=o-3&&this.taps<o){
+        this.cleared[o]=true; this.taps+=2; return "jumped";
+      }
+      return "hop";
+    },
+    boost:function(meter,now){
+      if(now<this.boostReadyAt) return "cool";
+      this.boostReadyAt=now+1600;
+      var gain=(meter>=68&&meter<=92)?6:1;
+      this.taps+=gain;
+      var self=this;
+      this.obstacles.forEach(function(o){ if(self.taps>=o) self.cleared[o]=true; });
+      return gain===6?"boost":"weak";
+    }
+  };
+}
+function raceMeterValue(t0){ return 50+50*Math.sin((Date.now()-t0)/1000*3.4); }
 async function raceRun(refs,runner,other,seconds,gen){
+  var hurdles=[10,20,30].map(function(o){
+    return '<div class="hurdle" data-hurdle="'+o+'" style="left:'+(2+o/42*84)+'%">🚧</div>';
+  }).join("");
   refs.stage.innerHTML=
-    '<div class="track" style="top:56px"><div class="finish"></div><div class="runner" id="runA" style="left:2%">'+charSVG(refs.a.char,refs.a.color)+'</div></div>'
-    +'<div class="track" style="top:156px"><div class="finish"></div><div class="runner" id="runB" style="left:2%">'+charSVG(refs.b.char,refs.b.color)+'</div></div>';
+    '<div class="track" style="top:56px"><div class="finish"></div>'+(runner===refs.a?hurdles:"")+'<div class="runner" id="runA" style="left:2%">'+charSVG(refs.a.char,refs.a.color)+'</div></div>'
+    +'<div class="track" style="top:156px"><div class="finish"></div>'+(runner===refs.b?hurdles:"")+'<div class="runner" id="runB" style="left:2%">'+charSVG(refs.b.char,refs.b.color)+'</div></div>';
   var el=refs.stage.querySelector(runner===refs.a?"#runA":"#runB");
   var taps=0;
-  function paint(){ el.style.left=(2+Math.min(84,taps/42*84))+"%"; }
+  function paint(cleared){
+    el.style.left=(2+Math.min(84,taps/42*84))+"%";
+    Array.from(refs.stage.querySelectorAll("[data-hurdle]")).forEach(function(h){
+      var o=Number(h.dataset.hurdle);
+      h.classList.toggle("cleared",cleared?!!cleared[o]:taps>o);
+    });
+  }
   if(runner.remoteToken){
-    refs.setMsg("📱 輪到 "+runner.name+" 在手機上瘋狂連點衝刺！");
+    refs.setMsg("📱 輪到 "+runner.name+" 在手機上衝刺（連點＋跳障礙＋加速）！");
     var pr=beginRemotePrompt(runner,"race",{seconds:seconds});
     net.progressHandler=function(token,data){
       if(token===runner.remoteToken&&data.kind==="race"){
-        taps=Math.max(0,Math.min(80,Number(data.taps)||0)); paint();
-        refs.setMsg("🏃 "+runner.name+" 已衝 "+taps+" 步！");
+        taps=Math.max(0,Math.min(90,Number(data.taps)||0)); paint();
+        if(data.event==="jumped"){ el.classList.add("jump"); setTimeout(function(){ el.classList.remove("jump"); },300); }
+        if(data.event==="stumble"){ el.classList.add("stumble"); setTimeout(function(){ el.classList.remove("stumble"); },500); }
+        refs.setMsg("🏃 "+runner.name+" 已衝 "+taps+" 步！"+(data.event==="warn"?"🚧 前面有障礙！":""));
       }
     };
     refs.controls.innerHTML='<button type="button" class="btn" id="proxyBtn">平板代跑</button>';
-    refs.controls.querySelector("#proxyBtn").onclick=function(){ resolvePrompt(pr.id,22+rand(17)); };
+    refs.controls.querySelector("#proxyBtn").onclick=function(){ resolvePrompt(pr.id,24+rand(15)); };
     var ans=await pr.promise;
     net.progressHandler=null;
     if(gen!==state.gen||ans===null||ans===undefined) return null;
-    taps=Math.max(0,Math.min(80,Number(ans)||0)); paint();
+    taps=Math.max(0,Math.min(90,Number(ans)||0)); paint();
   }else if(runner.type==="human"){
-    refs.setMsg("🏃 輪到 "+runner.name+"！按開始後 "+seconds+" 秒內瘋狂連點！");
+    refs.setMsg("🏃 輪到 "+runner.name+"！連點衝刺，🚧 障礙前按跳躍，加速條在綠區按加速！");
     await waitButton(refs,"🏁 預備…開始衝刺！");
     if(gen!==state.gen) return null;
-    var endAt=Date.now()+seconds*1000;
-    refs.controls.innerHTML='<button type="button" class="btn primary" id="tapBtn" style="font-size:30px;padding:24px 70px;border-radius:999px">👆 衝！衝！衝！</button>';
-    var tapBtn=refs.controls.querySelector("#tapBtn");
+    var rs=createRaceState();
+    var endAt=Date.now()+seconds*1000, meterT0=Date.now();
+    refs.controls.innerHTML='<div style="width:100%">'
+      +'<div class="meter" style="margin:4px auto 10px"><div class="zone" style="left:68%;width:24%"></div><div class="fill" id="boostFill"></div></div>'
+      +'<div class="race-btns">'
+      +'<button type="button" class="btn teal" id="jumpBtn" style="font-size:21px;padding:20px 26px">🦘 跳！</button>'
+      +'<button type="button" class="btn primary" id="tapBtn" style="font-size:27px;padding:20px 44px;border-radius:999px">👆 衝！衝！衝！</button>'
+      +'<button type="button" class="btn" id="boostBtn" style="font-size:21px;padding:20px 26px">⚡ 加速</button>'
+      +"</div></div>";
+    var tapBtn=refs.controls.querySelector("#tapBtn"),
+        jumpBtn=refs.controls.querySelector("#jumpBtn"),
+        boostBtn=refs.controls.querySelector("#boostBtn"),
+        boostFill=refs.controls.querySelector("#boostFill");
+    function raceMsg(extra){
+      refs.setMsg("🏃 "+runner.name+" 已衝 "+rs.taps+" 步！"+(extra||""));
+    }
     tapBtn.onpointerdown=function(e){
       e.preventDefault();
       if(Date.now()>endAt) return;
-      taps++; paint(); sfx("work");
-      refs.setMsg("🏃 "+runner.name+" 已衝 "+taps+" 步！");
+      var ev=rs.tap(Date.now()); taps=rs.taps; paint(rs.cleared);
+      if(ev==="stumble"){
+        el.classList.add("stumble"); setTimeout(function(){ el.classList.remove("stumble"); },500);
+        sfx("lose"); raceMsg("💥 撞到障礙絆倒了，慢一下！");
+      }else if(ev==="warn"){ sfx("work"); raceMsg("🚧 前面有障礙，快按「跳」！"); }
+      else if(ev!=="slow"){ sfx("work"); raceMsg(""); }
+    };
+    jumpBtn.onpointerdown=function(e){
+      e.preventDefault();
+      if(Date.now()>endAt) return;
+      var ev=rs.jump(); taps=rs.taps; paint(rs.cleared);
+      el.classList.add("jump"); setTimeout(function(){ el.classList.remove("jump"); },300);
+      if(ev==="jumped"){ sfx("coin"); raceMsg("🦘 跳過障礙，+2 步！"); }
+      else sfx("click");
+    };
+    boostBtn.onpointerdown=function(e){
+      e.preventDefault();
+      if(Date.now()>endAt) return;
+      var ev=rs.boost(raceMeterValue(meterT0),Date.now()); taps=rs.taps; paint(rs.cleared);
+      if(ev==="boost"){ sfx("win"); raceMsg("⚡ 加速成功，+6 步！"); }
+      else if(ev==="weak"){ sfx("click"); raceMsg("⚡ 加速時機沒抓準，只 +1 步。"); }
     };
     while(Date.now()<endAt){
       var left=Math.ceil((endAt-Date.now())/1000);
       tapBtn.textContent="👆 衝！衝！衝！（剩 "+left+" 秒）";
-      await sleep(120);
+      boostFill.style.width=raceMeterValue(meterT0)+"%";
+      var next=rs.nextObstacle();
+      jumpBtn.className="btn"+(next!==null&&next-rs.taps<=3?" primary":" teal");
+      boostBtn.disabled=Date.now()<rs.boostReadyAt;
+      await sleep(60);
       if(gen!==state.gen) return null;
     }
+    taps=rs.taps; paint(rs.cleared);
     refs.controls.innerHTML="";
   }else{
     refs.controls.innerHTML="";
-    var target=22+rand(17);
+    var target=24+rand(15);
     refs.setMsg("🏃 輪到 "+runner.name+"（電腦）衝刺…");
-    var totalMs=seconds*1000, start=Date.now();
+    var totalMs=seconds*1000, start=Date.now(), announced={};
     while(Date.now()-start<totalMs){
       var frac=(Date.now()-start)/totalMs;
       taps=Math.floor(target*Math.min(1,frac*1.15));
       paint();
+      [10,20,30].forEach(function(o){
+        if(taps>=o&&!announced[o]){
+          announced[o]=true;
+          el.classList.add("jump"); setTimeout(function(){ el.classList.remove("jump"); },300);
+        }
+      });
       refs.setMsg("🏃 "+runner.name+" 已衝 "+taps+" 步！");
       await sleep(140);
       if(gen!==state.gen) return null;
@@ -1756,6 +2425,7 @@ async function raceRun(refs,runner,other,seconds,gen){
   await sleep(1100);
   return taps;
 }
+
 async function gameRace(a,b,gen){
   var refs=miniShell("🏃 瘋狂賽跑",a,b);
   refs.setScore("? 步","? 步",a);
@@ -1781,19 +2451,27 @@ async function gameRace(a,b,gen){
 /* ---- rock paper scissors ---- */
 var RPS=[{id:"rock",hand:"✊",label:"石頭"},{id:"scissors",hand:"✌️",label:"剪刀"},{id:"paper",hand:"✋",label:"布"}];
 function rpsBeats(x,y){ return (x==="rock"&&y==="scissors")||(x==="scissors"&&y==="paper")||(x==="paper"&&y==="rock"); }
-async function rpsChoose(refs,player,gen){
+function rpsStartRemote(refs,player){
+  if(!player.remoteToken) return null;
+  var pr=beginRemotePrompt(player,"rps",{});
+  var box=document.createElement("div");
+  box.style.cssText="position:absolute;top:8px;right:8px;z-index:6;display:flex;gap:5px";
+  RPS.forEach(function(r){
+    var b=document.createElement("button");
+    b.type="button"; b.className="proxy-mini"; b.style.position="static";
+    b.textContent="代"+player.name.slice(0,2)+r.hand;
+    b.onclick=function(){ resolvePrompt(pr.id,r.id); };
+    box.appendChild(b);
+  });
+  refs.stage.appendChild(box);
+  return pr;
+}
+async function rpsChoose(refs,player,gen,prePrompt){
   if(player.remoteToken){
-    refs.setMsg("📱 輪到 "+player.name+" 在手機上出拳！");
-    var pr=beginRemotePrompt(player,"rps",{});
-    refs.controls.innerHTML='<div class="rps-row">'+RPS.map(function(r){
-      return '<button type="button" class="rps-btn" data-proxy="'+r.id+'"><div class="hand">'+r.hand+'</div><div class="rl">代出'+r.label+"</div></button>";
-    }).join("")+"</div>";
-    Array.from(refs.controls.querySelectorAll("[data-proxy]")).forEach(function(btn){
-      btn.onclick=function(){ resolvePrompt(pr.id,btn.dataset.proxy); };
-    });
+    refs.setMsg("📱 "+player.name+" 正在手機上秘密出拳…");
+    var pr=prePrompt||rpsStartRemote(refs,player);
     var ans=await pr.promise;
-    refs.controls.innerHTML="";
-    return ans;
+    return RPS.some(function(r){return r.id===ans;})?ans:RPS[rand(3)].id;
   }
   if(player.type==="ai"){
     refs.controls.innerHTML="";
@@ -1801,7 +2479,7 @@ async function rpsChoose(refs,player,gen){
     await sleep(900+rand(600));
     return RPS[rand(3)].id;
   }
-  refs.setMsg("✊ 輪到 "+player.name+" 出拳！（對方不要偷看喔）");
+  refs.setMsg("✊ 輪到 "+player.name+" 出拳！（秘密選擇，對方不要偷看喔）");
   var choice=await makePromise(function(resolve){
     refs.controls.innerHTML='<div class="rps-row">'+RPS.map(function(r){
       return '<button type="button" class="rps-btn" data-rps="'+r.id+'"><div class="hand">'+r.hand+'</div><div class="rl">'+r.label+"</div></button>";
@@ -1817,15 +2495,23 @@ async function gameRPS(a,b,gen){
   var refs=miniShell("✊ 石頭剪刀布",a,b,"background:linear-gradient(180deg,#f3e8ff,#e2ccff);min-height:260px");
   var sa=0,sb=0;
   refs.setScore(0,0,null);
-  refs.setMsg("三戰兩勝，先贏 2 局的人獲勝！");
+  refs.setMsg("三戰兩勝，雙方秘密出拳，一起揭曉！");
   await sleep(900);
+  var bothLocalHuman=(a.type==="human"&&!a.remoteToken&&b.type==="human"&&!b.remoteToken);
   while(sa<2&&sb<2){
     refs.stage.innerHTML='<div style="display:flex;justify-content:center;align-items:center;gap:26px;height:260px">'
       +'<div style="text-align:center"><div class="big-ava" style="width:84px;height:84px">'+charSVG(a.char,a.color)+'</div><b>'+esc(a.name)+'</b><div style="font-size:56px" id="handA">❓</div></div>'
       +'<div class="vs-mark">VS</div>'
       +'<div style="text-align:center"><div class="big-ava" style="width:84px;height:84px">'+charSVG(b.char,b.color)+'</div><b>'+esc(b.name)+'</b><div style="font-size:56px" id="handB">❓</div></div></div>';
-    var ca=await rpsChoose(refs,a,gen); if(gen!==state.gen||!ca) return null;
-    var cb=await rpsChoose(refs,b,gen); if(gen!==state.gen||!cb) return null;
+    /* 掃碼玩家同時收到出拳選單，各自手機秘密選 */
+    var prA=rpsStartRemote(refs,a), prB=rpsStartRemote(refs,b);
+    if(bothLocalHuman) await miniCover(refs,a,"出拳");
+    if(gen!==state.gen) return null;
+    var ca=await rpsChoose(refs,a,gen,prA); if(gen!==state.gen||!ca) return null;
+    if(bothLocalHuman) await miniCover(refs,b,"出拳");
+    if(gen!==state.gen) return null;
+    var cb=await rpsChoose(refs,b,gen,prB); if(gen!==state.gen||!cb) return null;
+    refs.controls.innerHTML="";
     var handOf=function(id){ return RPS.filter(function(r){return r.id===id;})[0].hand; };
     refs.stage.querySelector("#handA").textContent=handOf(ca);
     refs.stage.querySelector("#handB").textContent=handOf(cb);
@@ -1847,22 +2533,30 @@ async function targetShot(refs,shooter,dots,gen){
   var dotsHtml=dots.map(function(d){
     return '<div class="hit-dot" style="left:'+d.x+'px;top:'+d.y+'px;background:'+d.color+'"></div>';
   }).join("");
+  refs.stage.classList.add("aim-stage");
   refs.stage.innerHTML='<div class="target-wrap"><div class="target"></div></div>'
     +dotsHtml+'<div class="crosshair" id="cross"></div>';
   var cross=refs.stage.querySelector("#cross");
-  var st={x:w/2,y:h/2,alive:true};
+  /* 玩家自己移動準心：拖曳瞄準、按住穩住（晃動變小），自己決定射擊時機 */
+  var st={aimX:w/2+(Math.random()-0.5)*w*0.5,aimY:h/2+(Math.random()-0.5)*h*0.5,
+    x:w/2,y:h/2,holding:false,alive:true};
   var t0=performance.now();
   function frame(now){
-    if(!st.alive) return;
-    var t=(now-t0)/1000;
-    st.x=w/2+Math.sin(t*1.9)*w*0.34;
-    st.y=h/2+Math.sin(t*2.7+1.2)*h*0.36;
+    if(!st.alive||!document.body.contains(cross)) return;
+    var t=(now-t0)/1000, amp=st.holding?7:24;
+    st.x=st.aimX+Math.sin(t*2.3)*amp;
+    st.y=st.aimY+Math.sin(t*3.1+1.2)*amp*0.8;
     cross.style.left=st.x+"px"; cross.style.top=st.y+"px";
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
+  function aimFromEvent(e){
+    var r=refs.stage.getBoundingClientRect();
+    st.aimX=Math.max(0,Math.min(w,e.clientX-r.left));
+    st.aimY=Math.max(0,Math.min(h,e.clientY-r.top));
+  }
   if(shooter.remoteToken){
-    refs.setMsg("📱 輪到 "+shooter.name+" 在手機上射擊！");
+    refs.setMsg("📱 輪到 "+shooter.name+" 在手機上自己瞄準射擊！");
     var pr=beginRemotePrompt(shooter,"target",{});
     refs.controls.innerHTML='<button type="button" class="btn" id="proxyBtn">平板代射</button>';
     refs.controls.querySelector("#proxyBtn").onclick=function(){
@@ -1870,25 +2564,38 @@ async function targetShot(refs,shooter,dots,gen){
       resolvePrompt(pr.id,{x:0.5+Math.cos(ang)*dist/600,y:0.5+Math.sin(ang)*dist*0.8/320});
     };
     var ans=await pr.promise;
-    if(gen!==state.gen||!ans){ st.alive=false; return null; }
+    if(gen!==state.gen||!ans){ st.alive=false; refs.stage.classList.remove("aim-stage"); return null; }
+    st.alive=false;
     st.x=Math.max(0,Math.min(1,Number(ans.x)||0.5))*w;
     st.y=Math.max(0,Math.min(1,Number(ans.y)||0.5))*h;
     cross.style.left=st.x+"px"; cross.style.top=st.y+"px";
+  }else if(shooter.type==="human"){
+    refs.setMsg("🎯 輪到 "+shooter.name+"：在靶上拖曳移動準心，按住穩住，瞄準靶心再射擊！");
+    await makePromise(function(resolve){
+      refs.controls.innerHTML='<button type="button" class="btn primary" id="shootBtn" style="font-size:22px;padding:16px 44px">🔫 射擊！</button>';
+      refs.stage.onpointerdown=function(e){ st.holding=true; aimFromEvent(e); };
+      refs.stage.onpointermove=function(e){ if(e.buttons||e.pointerType==="mouse") aimFromEvent(e); };
+      refs.stage.onpointerup=function(){ st.holding=false; };
+      refs.stage.onpointerleave=function(){ st.holding=false; };
+      refs.controls.querySelector("#shootBtn").onclick=function(){ resolve(true); };
+    });
+    refs.stage.onpointerdown=refs.stage.onpointermove=refs.stage.onpointerup=refs.stage.onpointerleave=null;
+    if(gen!==state.gen){ st.alive=false; refs.stage.classList.remove("aim-stage"); return null; }
+    st.alive=false;
   }else{
-    refs.setMsg("🎯 輪到 "+shooter.name+" 射擊！準心到靶心時按下射擊！");
-    if(shooter.type==="human"){
-      await waitButton(refs,"🔫 射擊！");
-    }else{
-      refs.controls.innerHTML="";
-      await sleep(1000+rand(900));
-      var ang=Math.random()*Math.PI*2;
-      var dist=18+Math.pow(Math.random(),1.4)*135;
-      st.x=w/2+Math.cos(ang)*dist; st.y=h/2+Math.sin(ang)*dist*0.8;
-      cross.style.left=st.x+"px"; cross.style.top=st.y+"px";
-    }
+    refs.setMsg("🎯 輪到 "+shooter.name+"（電腦）瞄準…");
+    refs.controls.innerHTML="";
+    var ang=Math.random()*Math.PI*2;
+    var dist=18+Math.pow(Math.random(),1.4)*135;
+    st.aimX=w/2+Math.cos(ang)*dist; st.aimY=h/2+Math.sin(ang)*dist*0.8;
+    await sleep(1100+rand(700));
+    if(gen!==state.gen){ st.alive=false; refs.stage.classList.remove("aim-stage"); return null; }
+    st.alive=false;
+    st.x=st.aimX; st.y=st.aimY;
+    cross.style.left=st.x+"px"; cross.style.top=st.y+"px";
   }
-  if(gen!==state.gen){ st.alive=false; return null; }
-  st.alive=false; sfx("shot");
+  refs.stage.classList.remove("aim-stage");
+  sfx("shot");
   refs.controls.innerHTML="";
   var dx=st.x-w/2, dy=st.y-h/2;
   var distPx=Math.sqrt(dx*dx+dy*dy);
@@ -1907,6 +2614,7 @@ async function targetShot(refs,shooter,dots,gen){
   await sleep(1300);
   return score;
 }
+
 async function gameTarget(a,b,gen){
   var refs=miniShell("🎯 神射手射靶",a,b,"background:linear-gradient(180deg,#2c4a6b,#1a3049)");
   var sa=0,sb=0,dots=[];
@@ -2365,8 +3073,9 @@ function hostOnData(conn,data){
     if(net.phase==="game"){ sendConn(conn,{t:"reject",reason:"遊戲已經開始了，請等下一局或請房主回大廳。"}); return; }
     if(net.slots.length>=6){ sendConn(conn,{t:"reject",reason:"房間已滿（最多 6 位）。"}); return; }
     var char=data.char, color=data.color;
-    if(net.slots.some(function(s){return s.char===char;})) char=firstFreeChar();
-    if(net.slots.some(function(s){return s.color===color;})) color=firstFreeColor();
+    /* 自訂人物造型編碼在 char 裡，驗證通過就原樣同步到平板與其他手機 */
+    if(!isValidCharId(char)||net.slots.some(function(s){return s.char===char;})) char=firstFreeChar();
+    if(!/^#[0-9a-fA-F]{6}$/.test(String(color||""))||net.slots.some(function(s){return s.color===color;})) color=firstFreeColor();
     slot={ token:token, name:String(data.name||"玩家").slice(0,8)||"玩家",
       char:char, color:color, type:"remote", conn:conn, connected:true };
     net.slots.push(slot);
@@ -2497,17 +3206,26 @@ function renderGuestPickers(){
   if(guest.lobby) guest.lobby.slots.forEach(function(s){
     if(!s.mine){ takenChars[s.char]=true; takenColors[s.color]=true; }
   });
-  var cg=$("guestCharGrid"); cg.innerHTML="";
-  CHARS.forEach(function(c){
-    var taken=!!takenChars[c.id];
-    var b=document.createElement("button"); b.type="button";
-    b.className="char-btn"+(guest.char===c.id?" sel":"")+(taken?" taken":"");
-    b.disabled=taken;
-    b.innerHTML='<span class="ava">'+charSVG(c.id,guest.color)+'</span><span class="cn">'+c.name+"</span>"
-      +(taken?'<span class="taken-tag">已選</span>':"");
-    b.onclick=function(){ guest.char=c.id; sfx("click"); renderGuestPickers(); };
-    cg.appendChild(b);
-  });
+  renderCharGrid($("guestCharGrid"),guest.char,guest.color,
+    function(id){ return !!takenChars[id]; },
+    function(entry){ guest.char=entry.id; sfx("click"); renderGuestPickers(); },
+    function(entry){
+      openCustomCreator(guest.color,entry.spec,function(newId,spec,oldId){
+        if(guest.char===oldId) guest.char=newId;
+        else if(!takenChars[newId]) guest.char=newId;
+        if(!$("guestName").value.trim()) $("guestName").value=spec.n;
+        renderGuestPickers();
+      });
+    },
+    function(entry){
+      deleteCustomChar(entry,function(){
+        if(guest.char===entry.id){
+          var free=CHARS.filter(function(c){ return !takenChars[c.id]; })[0];
+          guest.char=free?free.id:CHARS[0].id;
+        }
+        renderGuestPickers();
+      });
+    });
   var sw=$("guestSwatches"); sw.innerHTML="";
   COLORS.forEach(function(col){
     var taken=!!takenColors[col];
@@ -2518,6 +3236,14 @@ function renderGuestPickers(){
     sw.appendChild(b);
   });
 }
+$("guestMakeCharBtn").onclick=function(){
+  sfx("click");
+  openCustomCreator(guest.color,null,function(newId,spec){
+    guest.char=newId;
+    if(!$("guestName").value.trim()) $("guestName").value=spec.n;
+    renderGuestPickers();
+  });
+};
 $("guestJoinBtn").onclick=function(){
   var name=$("guestName").value.trim();
   guest.name=name||("玩家"+(1+rand(90)));
@@ -2656,7 +3382,7 @@ function showGuestPrompt(data){
       btn.onclick=function(){ sfx("click"); guestRespond(btn.dataset.job); };
     });
   }else if(kind==="lobby"){
-    box.innerHTML="<h2>⚔️ 對戰大廳</h2><p>你和 <b>"+esc(data.oppName||"對手")+"</b> 站在同一格！贏家拿走輸家 100 元。左右滑選小遊戲：</p>"
+    box.innerHTML="<h2>⚔️ 對戰大廳：換你選遊戲！</h2><p>你是<b>後到的挑戰者</b>，踩到先到的 <b>"+esc(data.oppName||"對手")+"</b> 所在格，所以由你選小遊戲！"+esc(data.oppName||"對手")+" 正在等待。贏家拿走輸家 100 元，左右滑選一個：</p>"
       +'<div class="swipe-hint">👈 左右滑一滑 👉</div>'
       +'<div class="lobby-track" id="gLobbyTrack">'+MINI_GAMES.map(function(g){
           return '<div class="game-card" style="background:'+g.bg+'"><div class="gicon">'+g.icon+"</div><h3>"+g.name+"</h3><p>"+g.desc+"</p>"
@@ -2683,8 +3409,10 @@ function showGuestPrompt(data){
     Array.from(box.querySelectorAll("[data-rps]")).forEach(function(btn){
       btn.onclick=function(){ sfx("click"); guestRespond(btn.dataset.rps); };
     });
-  }else if(kind==="soccer"){
-    guestSoccer(box,data);
+  }else if(kind==="soccerKick"||kind==="soccer"){
+    guestSoccerKick(box,data);
+  }else if(kind==="soccerKeep"){
+    guestSoccerKeep(box,data);
   }else if(kind==="race"){
     guestRace(box,data);
   }else if(kind==="target"){
@@ -2695,92 +3423,147 @@ function showGuestPrompt(data){
     box.innerHTML="<h2>等待中</h2><p>請看平板主畫面。</p>";
   }
 }
-function guestSoccer(box,data){
-  box.innerHTML="<h2>⚽ 足球射門</h2><p id='gSoccerMsg'>守門員是 "+esc(data.keeperName||"對手")+"，先鎖定方向！</p>"
-    +'<div class="stage" style="min-height:300px"><div class="goal"></div>'
-    +'<div class="keeper" id="gKeeper">'+charSVG(data.keeperChar||"cat",data.keeperColor||"#2470c9")+"</div>"
-    +'<div class="aim-arrow" id="gAim">⬆️</div><div class="ball" id="gBall">⚽</div></div>'
-    +'<div id="gSoccerCtl"><button type="button" class="big-action" id="gLock">🎯 鎖定方向</button></div>';
-  var aimEl=$("gAim"), keeperEl=$("gKeeper");
-  var st={aim:0,power:0,phase:"aim",alive:true};
-  var t0=performance.now();
-  function frame(now){
-    if(!st.alive) return;
-    var t=(now-t0)/1000;
-    if(st.phase==="aim"){
-      st.aim=Math.sin(t*2.6)*46;
-      aimEl.style.left="calc(50% + "+st.aim+"%)";
-      aimEl.style.transform="translateX(-50%) rotate("+(st.aim*0.7)+"deg)";
-    }else if(st.phase==="power"){
-      st.power=50+50*Math.sin(t*5.2);
-      var fill=box.querySelector(".fill");
-      if(fill) fill.style.width=st.power+"%";
-    }
-    keeperEl.style.left="calc(50% + "+(Math.sin(t*1.9+1.3)*26)+"%)";
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-  guest.cleanup=function(){ st.alive=false; };
-  $("gLock").onclick=function(){
-    sfx("click");
-    st.phase="power"; t0=performance.now();
-    $("gSoccerMsg").textContent="💪 力量條跑動中，綠色區間最剛好，踢出去！";
-    $("gSoccerCtl").innerHTML='<div class="meter"><div class="zone" style="left:35%;width:53%"></div><div class="fill"></div></div>'
-      +'<button type="button" class="big-action" id="gKick">🦵 踢出去！</button>';
-    $("gKick").onclick=function(){
-      sfx("kick"); st.alive=false;
-      guestRespond({aim:st.aim,power:st.power});
+function guestSoccerZonePick(box,title,msg,confirmLabel,onPick){
+  box.innerHTML="<h2>"+title+"</h2><p>"+msg+"</p>"
+    +soccerZoneButtonsHtml()
+    +'<button type="button" class="big-action" id="gZoneConfirm" disabled>'+confirmLabel+"</button>";
+  var picked=-1;
+  Array.from(box.querySelectorAll("[data-zone]")).forEach(function(btn){
+    btn.onclick=function(){
+      picked=Number(btn.dataset.zone); sfx("click");
+      Array.from(box.querySelectorAll("[data-zone]")).forEach(function(b){
+        b.classList.toggle("sel",Number(b.dataset.zone)===picked);
+      });
+      $("gZoneConfirm").disabled=false;
     };
+  });
+  $("gZoneConfirm").onclick=function(){
+    if(picked<0) return;
+    sfx("click"); onPick(picked);
   };
+}
+function guestSoccerKick(box,data){
+  guestSoccerZonePick(box,"⚽ 換你踢球！",
+    "守門員是 <b>"+esc(data.keeperName||"對手")+"</b>。自己選要踢球門哪一區（秘密選擇，對方看不到）：",
+    "✅ 確定踢這裡",
+    function(zone){
+      box.innerHTML="<h2>💪 控制力量</h2><p>綠色安全區最剛好，太滿會踢飛出界、太小會被抱住！</p>"
+        +'<div class="meter"><div class="zone" style="left:28%;width:64%"></div><div class="fill" id="gPowerFill"></div></div>'
+        +'<button type="button" class="big-action" id="gKick">🦵 鎖定力量，踢出去！</button>';
+      var fill=$("gPowerFill"), t0=performance.now(), alive=true, cur=0;
+      function frame(now){
+        if(!alive||!document.body.contains(fill)) return;
+        cur=50+50*Math.sin((now-t0)/1000*4.6);
+        fill.style.width=cur+"%";
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      guest.cleanup=function(){ alive=false; };
+      $("gKick").onclick=function(){
+        alive=false; sfx("kick");
+        guestRespond({zone:zone,power:cur});
+      };
+    });
+}
+function guestSoccerKeep(box,data){
+  guestSoccerZonePick(box,"🧤 換你守門！",
+    "踢球的是 <b>"+esc(data.shooterName||"對手")+"</b>。自己選要撲向哪一區（秘密選擇，對方看不到）：",
+    "✅ 確定守這裡",
+    function(zone){ guestRespond({zone:zone}); });
 }
 function guestRace(box,data){
   var seconds=data.seconds||5;
-  box.innerHTML="<h2>🏃 瘋狂賽跑</h2><p>按開始後 "+seconds+" 秒內瘋狂連點！</p>"
+  box.innerHTML="<h2>🏃 瘋狂賽跑</h2><p>連點衝刺，🚧 障礙前按「跳」，加速條跑到綠區按「加速」衝更遠！</p>"
     +'<button type="button" class="big-action" id="gRaceStart">🏁 預備…開始衝刺！</button>';
   $("gRaceStart").onclick=function(){
     sfx("click");
-    var taps=0, endAt=Date.now()+seconds*1000, lastSend=0;
+    var rs=createRaceState();
+    var endAt=Date.now()+seconds*1000, meterT0=Date.now(), lastSend=0;
     box.innerHTML="<h2>🏃 衝啊！</h2><p id='gRaceMsg'>已衝 0 步</p>"
-      +'<button type="button" class="big-action" id="gTap" style="font-size:34px;padding:34px 10px">👆 衝！衝！衝！</button>';
-    var btn=$("gTap");
-    btn.onpointerdown=function(e){
+      +'<div class="meter"><div class="zone" style="left:68%;width:24%"></div><div class="fill" id="gBoostFill"></div></div>'
+      +'<div class="race-btns">'
+      +'<button type="button" class="btn teal" id="gJump" style="font-size:22px;padding:22px 28px">🦘 跳！</button>'
+      +'<button type="button" class="btn primary" id="gTap" style="font-size:26px;padding:22px 36px;border-radius:999px">👆 衝！衝！</button>'
+      +'<button type="button" class="btn" id="gBoost" style="font-size:22px;padding:22px 28px">⚡ 加速</button>'
+      +"</div>";
+    var tapBtn=$("gTap"), jumpBtn=$("gJump"), boostBtn=$("gBoost"), fill=$("gBoostFill");
+    function sendProgress(event,force){
+      var now=Date.now();
+      if(force||now-lastSend>120){
+        lastSend=now;
+        guestSend({t:"progress",kind:"race",taps:rs.taps,event:event||""});
+      }
+    }
+    function msg(extra){ $("gRaceMsg").textContent="已衝 "+rs.taps+" 步"+(extra||""); }
+    tapBtn.onpointerdown=function(e){
       e.preventDefault();
       if(Date.now()>endAt) return;
-      taps++; sfx("work");
-      $("gRaceMsg").textContent="已衝 "+taps+" 步";
-      var now=Date.now();
-      if(now-lastSend>120){ lastSend=now; guestSend({t:"progress",kind:"race",taps:taps}); }
+      var ev=rs.tap(Date.now());
+      if(ev==="stumble"){ sfx("lose"); msg("，💥 撞到障礙絆倒了！"); }
+      else if(ev==="warn"){ sfx("work"); msg("，🚧 前面有障礙，快按跳！"); }
+      else if(ev!=="slow"){ sfx("work"); msg(""); }
+      sendProgress(ev);
+    };
+    jumpBtn.onpointerdown=function(e){
+      e.preventDefault();
+      if(Date.now()>endAt) return;
+      var ev=rs.jump();
+      if(ev==="jumped"){ sfx("coin"); msg("，🦘 跳過障礙 +2 步！"); }
+      else sfx("click");
+      sendProgress(ev,true);
+    };
+    boostBtn.onpointerdown=function(e){
+      e.preventDefault();
+      if(Date.now()>endAt) return;
+      var ev=rs.boost(raceMeterValue(meterT0),Date.now());
+      if(ev==="boost"){ sfx("win"); msg("，⚡ 加速成功 +6 步！"); }
+      else if(ev==="weak"){ sfx("click"); msg("，⚡ 時機沒抓準 +1 步"); }
+      sendProgress(ev,true);
     };
     var timer=setInterval(function(){
       var left=Math.ceil((endAt-Date.now())/1000);
+      fill.style.width=raceMeterValue(meterT0)+"%";
+      var next=rs.nextObstacle();
+      jumpBtn.className="btn"+(next!==null&&next-rs.taps<=3?" primary":" teal");
+      boostBtn.disabled=Date.now()<rs.boostReadyAt;
       if(left<=0){
         clearInterval(timer);
-        guestSend({t:"progress",kind:"race",taps:taps});
-        guestRespond(taps);
-      }else btn.textContent="👆 衝！衝！衝！（剩 "+left+" 秒）";
-    },120);
+        sendProgress("",true);
+        guestRespond(rs.taps);
+      }else tapBtn.textContent="👆 衝！衝！（剩 "+left+" 秒）";
+    },60);
     guest.cleanup=function(){ clearInterval(timer); };
   };
 }
 function guestTarget(box,data){
-  box.innerHTML="<h2>🎯 神射手射靶</h2><p>準心到靶心時按下射擊！</p>"
-    +'<div class="stage" id="gTargetStage" style="background:linear-gradient(180deg,#2c4a6b,#1a3049)">'
+  box.innerHTML="<h2>🎯 神射手射靶</h2><p>在靶上拖曳移動準心，按住穩住，瞄準靶心再射擊！</p>"
+    +'<div class="stage aim-stage" id="gTargetStage" style="background:linear-gradient(180deg,#2c4a6b,#1a3049)">'
     +'<div class="target-wrap"><div class="target"></div></div><div class="crosshair" id="gCross"></div></div>'
     +'<button type="button" class="big-action" id="gShoot">🔫 射擊！</button>';
   var stage=$("gTargetStage"), cross=$("gCross");
-  var st={x:.5,y:.5,alive:true};
+  var st={aimX:.5+(Math.random()-0.5)*.5,aimY:.5+(Math.random()-0.5)*.5,
+    x:.5,y:.5,holding:false,alive:true};
   var t0=performance.now();
   function frame(now){
-    if(!st.alive) return;
+    if(!st.alive||!document.body.contains(cross)) return;
     var t=(now-t0)/1000;
-    var w=stage.clientWidth||340, h=320;
-    st.x=.5+Math.sin(t*1.9)*.34;
-    st.y=.5+Math.sin(t*2.7+1.2)*.36;
+    var w=stage.clientWidth||340, h=320, amp=(st.holding?7:24)/w;
+    st.x=st.aimX+Math.sin(t*2.3)*amp;
+    st.y=st.aimY+Math.sin(t*3.1+1.2)*amp*0.8*(w/h);
     cross.style.left=(st.x*w)+"px"; cross.style.top=(st.y*h)+"px";
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
   guest.cleanup=function(){ st.alive=false; };
+  function aimFromEvent(e){
+    var r=stage.getBoundingClientRect();
+    st.aimX=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+    st.aimY=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
+  }
+  stage.onpointerdown=function(e){ st.holding=true; aimFromEvent(e); };
+  stage.onpointermove=function(e){ if(e.buttons||e.pointerType==="mouse") aimFromEvent(e); };
+  stage.onpointerup=function(){ st.holding=false; };
+  stage.onpointerleave=function(){ st.holding=false; };
   $("gShoot").onclick=function(){
     sfx("shot"); st.alive=false;
     guestRespond({x:st.x,y:st.y});
