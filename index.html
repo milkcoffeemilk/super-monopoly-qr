@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <link rel="icon" href="data:," />
-<title>36 超級大富翁</title>
+<title>36 台灣超級大富翁</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -490,6 +490,79 @@ input{font-family:inherit}
   .token{width:40%}
 }
 
+
+/* ================= Taiwan edition ================= */
+.wrap{max-width:1620px}
+.game-grid{grid-template-columns:minmax(0,1fr) 262px;gap:12px}
+.board-stage{aspect-ratio:1/.8}
+.board{width:95%;top:48%}
+.center{padding:6px;gap:4px;background:linear-gradient(180deg,#35b6d9,#11708f 55%,#0b5570)}
+.center .taiwan-map{width:min(88%,430px);flex:1;min-height:0;filter:drop-shadow(0 10px 14px rgba(0,0,0,.35))}
+.center .ctitle{font-size:clamp(18px,3.2vw,32px)}
+.era-badge{font-weight:900;font-size:clamp(12px,1.9vw,17px);background:rgba(0,0,0,.32);
+  border:2px solid rgba(255,248,234,.55);padding:4px 14px;border-radius:999px;color:#fff8ea}
+body.era-past .board-shell{background:radial-gradient(ellipse 72% 46% at 50% 78%,rgba(0,0,0,.4),transparent 70%),linear-gradient(180deg,#a9743a,#6e451d)}
+body.era-past .board{background:linear-gradient(145deg,#e6cf9e,#c8a468)}
+body.era-past .tile{background:linear-gradient(160deg,#fdf3d3,#f3dfae)}
+body.era-past .center{background:linear-gradient(180deg,#d9b878,#9c7434 60%,#77551f)}
+body.era-future .board-shell{background:radial-gradient(ellipse 72% 46% at 50% 78%,rgba(0,0,0,.5),transparent 70%),linear-gradient(180deg,#1c2a6e,#0a1030)}
+body.era-future .board{background:linear-gradient(145deg,#33448f,#1c2860);box-shadow:0 0 0 3px #37e0ff,0 0 34px rgba(55,224,255,.55)}
+body.era-future .tile{background:linear-gradient(160deg,#eaf6ff,#c4dcff)}
+body.era-future .center{background:linear-gradient(180deg,#27357e,#101a4a 60%,#0a1030)}
+body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,.8))}
+.tile .ticon-sm{font-size:clamp(13px,2vw,21px);line-height:1;z-index:1;margin-top:23%}
+.tile .tname{margin-top:1%}
+.tile.corner .tname,.tile.special .tname{margin-top:0}
+.token{width:47%;max-width:52px}
+.token-inner{display:block;position:relative}
+.token-inner .tok-back,.token-inner .tok-front{display:block}
+.token-inner .tok-back{position:absolute;inset:0;transform:translate(4px,4px);filter:brightness(.45) saturate(1.4);opacity:.85}
+.token-inner .tok-front{position:relative;transform:translate(-2px,-3px)}
+.token-inner .tok-front svg{border-radius:50%;border:3px solid var(--tc,#fff);background:#fff;box-shadow:0 4px 8px rgba(0,0,0,.35)}
+.token-inner .tok-back svg{border-radius:50%}
+.token.hop .token-inner{animation:walk3d .3s ease}
+@keyframes walk3d{25%{transform:translateY(-38%) rotate(-7deg) scale(1.13)}55%{transform:translateY(-12%) rotate(6deg) scale(1.06)}80%{transform:translateY(-26%) rotate(-3deg)}}
+.pcard .ava{box-shadow:3px 4px 0 rgba(0,0,0,.28)}
+.scene-box{position:relative;border-radius:18px;overflow:hidden;border:3px solid rgba(0,0,0,.18);
+  box-shadow:0 12px 26px rgba(0,0,0,.28);margin:10px auto;max-width:640px;line-height:0;background:#aee3f5}
+.scene-box svg{width:100%;height:auto;display:block}
+.scene-box .scene-player{position:absolute;left:14px;bottom:10px;width:74px;height:74px;line-height:normal;
+  filter:drop-shadow(4px 6px 3px rgba(0,0,0,.4));animation:sceneBob 1.1s ease-in-out infinite}
+.scene-box .scene-player svg{border-radius:50%;border:3px solid #fff;background:#fff}
+@keyframes sceneBob{50%{transform:translateY(-9px) rotate(-3deg)}}
+.scene-cap{font-weight:800;color:var(--muted);line-height:1.65;margin:4px auto 0;max-width:620px}
+.animal-3d{position:absolute;right:6%;bottom:8%;font-size:clamp(84px,16vw,132px);line-height:1;
+  text-shadow:5px 6px 0 rgba(0,0,0,.28),10px 12px 14px rgba(0,0,0,.35);animation:animalBounce .7s ease-in-out infinite}
+@keyframes animalBounce{50%{transform:translateY(-14px) rotate(-4deg) scale(1.05)}}
+.warp-overlay{position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;color:#fff;text-align:center;padding:20px;overflow:hidden;
+  background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.9) 0 4%,rgba(140,90,255,.75) 22%,rgba(20,10,60,.96) 68%)}
+.warp-overlay::before{content:"";position:absolute;inset:-40%;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.22) 0 6deg,transparent 6deg 14deg);
+  animation:warpSpin 1.1s linear infinite;border-radius:50%}
+.warp-overlay.past{background:radial-gradient(circle at 50% 50%,rgba(255,240,200,.95) 0 4%,rgba(200,140,60,.8) 26%,rgba(70,42,10,.97) 70%)}
+.warp-overlay.future{background:radial-gradient(circle at 50% 50%,rgba(220,255,255,.95) 0 4%,rgba(40,180,255,.8) 26%,rgba(4,10,50,.97) 70%)}
+@keyframes warpSpin{to{transform:rotate(360deg)}}
+.warp-overlay>*{position:relative;z-index:1}
+.warp-icon{font-size:clamp(70px,15vw,120px);animation:warpZoom .8s ease-in-out infinite alternate}
+@keyframes warpZoom{from{transform:scale(.85) rotate(-8deg)}to{transform:scale(1.18) rotate(8deg)}}
+.warp-title{font-size:clamp(30px,6.5vw,52px);font-weight:900;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.warp-sub{font-weight:800;font-size:clamp(15px,3vw,20px)}
+@media (min-width:921px){
+  .board-stage{aspect-ratio:auto;height:calc(100dvh - 178px);min-height:470px}
+  .board{width:min(96%,calc((100dvh - 178px)*1.4))}
+}
+.battle-tap{display:block;margin:12px auto;padding:8px 30px;border-radius:22px;background:var(--panel2);
+  border:4px solid var(--accent);font-size:84px;line-height:1.25;box-shadow:0 8px 0 rgba(0,0,0,.25)}
+.battle-tap:active{transform:scale(.92)}
+@media (max-width:920px){
+  .board{width:96%;left:48%}
+  .board-stage{aspect-ratio:1/1.02}
+  .token{width:50%}
+  .tile .tname{font-size:10.5px}
+  .scene-box .scene-player{width:54px;height:54px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
@@ -501,8 +574,8 @@ input{font-family:inherit}
   <!-- ===== setup screen ===== -->
   <section id="setupScreen">
     <div class="hero">
-      <h1>超級<span class="gold">大富翁</span></h1>
-      <p>2～6 人同裝置輪流玩，也可以加入電腦玩家一起熱鬧！</p>
+      <h1>台灣超級<span class="gold">大富翁</span></h1>
+      <p>環島一圈玩遍台灣！2～6 人同裝置輪流玩，也可以加入電腦玩家一起熱鬧！</p>
     </div>
     <div class="rule-chips">
       <span>🏁 先走滿 5 圈獲勝</span>
@@ -512,6 +585,9 @@ input{font-family:inherit}
       <span>🏠 買地收租、蓋房子</span>
       <span>📱 掃 QR code 手機加入</span>
       <span>🎨 可以自己製造人物</span>
+      <span>🗺️ 環島台灣：踩到景點看風景</span>
+      <span>🐍 山林裡小心蟒蛇和獅子</span>
+      <span>🌀 踩到時光機穿越古代／未來</span>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -577,7 +653,7 @@ input{font-family:inherit}
   <!-- ===== guest (phone controller) screen ===== -->
   <section id="guestScreen" class="hidden">
     <div class="guest-wrap">
-      <div class="hero"><h1>超級<span class="gold">大富翁</span></h1>
+      <div class="hero"><h1>台灣超級<span class="gold">大富翁</span></h1>
       <p id="guestRoomLine">手機控制器</p></div>
       <div class="card" id="guestJoinCard">
         <h2>🎭 選你的角色</h2>
@@ -1082,18 +1158,48 @@ function charSVG(id, color){
   return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="'+color+'2e"/>'+inner+'</svg>';
 }
 
-/* board: 32 tiles around a 9x9 ring */
-function P(name,price,rent,strip){ return {type:"prop",name:name,price:price,rent:rent,strip:strip,owner:-1,houses:0}; }
-function S(type,name,icon){ return {type:type,name:name,icon:icon}; }
+/* board: 32 tiles around Taiwan — clockwise from Taipei, down the east coast, up the west */
+function P(name,price,strip,scene,icon,desc,oldName,futureName,mountain){
+  return {type:"prop",name:name,price:price,rent:Math.round(price*0.3/5)*5,strip:strip,
+    scene:scene,icon:icon,desc:desc,oldName:oldName,futureName:futureName,mountain:!!mountain,owner:-1,houses:0};
+}
+function S(type,name,icon,scene,desc,oldName,futureName,mountain){
+  return {type:type,name:name,icon:icon,scene:scene,desc:desc,
+    oldName:oldName||name,futureName:futureName||name,mountain:!!mountain};
+}
 var TILE_DEFS = [
-  S("start","起點","🏁"), P("小吃街",100,30,"#e5639c"), S("chance","機會","🎴"), P("夜市",120,35,"#e5639c"),
-  S("tax","稅金","💸"), P("書店",140,40,"#8e44ad"), S("fate","命運","🔮"), P("咖啡廳",160,45,"#8e44ad"),
-  S("jail","監獄","⛓️"), P("麵包坊",180,50,"#2470c9"), P("花店",180,50,"#2470c9"), S("chance","機會","🎴"),
-  P("玩具店",200,60,"#14919b"), P("電影院",220,65,"#14919b"), S("fate","命運","🔮"), P("大飯店",240,70,"#2e9e5b"),
-  S("parking","免費停車","🅿️"), P("遊樂園",260,80,"#2e9e5b"), S("chance","機會","🎴"), P("動物園",260,80,"#f5a623"),
-  S("tax","稅金","💸"), P("水族館",280,85,"#f5a623"), S("fate","命運","🔮"), P("百貨公司",300,90,"#e67e22"),
-  S("gotojail","前往監獄","🚓"), P("溫泉旅館",320,100,"#e67e22"), P("滑雪場",340,105,"#5dade2"), S("chance","機會","🎴"),
-  P("古城堡",360,115,"#5dade2"), S("fate","命運","🔮"), P("寶石礦場",380,120,"#c0392b"), P("太空站",400,130,"#c0392b")
+  S("start","台北出發","🏁","taipei101","從台北出發環島一圈！經過這裡領 100 元、記 1 圈，先走滿 5 圈獲勝。","台北城門","台北星際站"),
+  P("淡水老街",120,"#e5639c","danshui","🍦","淡水河邊的老街，夕陽灑在河面上，邊走邊吃阿給和冰淇淋。","滬尾港","淡水未來港"),
+  P("野柳女王頭",150,"#e5639c","yehliu","👑","海邊的女王頭岩石，脖子細細的，是大自然雕刻的藝術品。","野柳岬","野柳地質太空站"),
+  S("chance","機會","🎴","chance","抽一張機會卡，看看今天運氣好不好！"),
+  P("基隆港",170,"#8e44ad","keelung","🚢","大船進港、吊車忙著搬貨櫃，基隆港邊還有好吃的廟口夜市。","雞籠港","基隆智慧港"),
+  P("九份山城",200,"#8e44ad","jiufen","🏮","山坡上的老街掛滿紅燈籠，晚上亮起來像走進故事書裡。","九份金礦山","九份雲端山城",true),
+  P("宜蘭溫泉",210,"#2470c9","yilan","♨️","礁溪的溫泉冒著白白的蒸氣，泡一泡全身暖呼呼。","噶瑪蘭溫泉","宜蘭能量溫泉"),
+  S("timemachine","時光機","🌀","timemachine","踩到時光機！可以選穿越到古代，或是飛到未來，整個台灣都會變樣子喔！"),
+  S("jail","監獄","⛓️","jail","監獄到了。只是路過探望朋友的話沒事，被送進來就要休息一回合。"),
+  P("花蓮太魯閣",300,"#14919b","taroko","🏞️","高高的峽谷夾著藍綠色的溪水，山壁像被巨人切開一樣壯觀。","太魯閣古道","太魯閣天空峽谷",true),
+  P("七星潭",240,"#14919b","qixingtan","🌊","彎彎的海灣鋪滿圓圓的石頭，海浪一波一波打上來。","七星潭漁村","七星潭月光灣"),
+  S("tax","稅金","💸","tax","繳稅金 60 元，建設台灣大家一起來。"),
+  P("台東熱氣球",260,"#2e9e5b","taitung","🎈","鹿野高台上，五顏六色的熱氣球慢慢升上天空。","卑南平原","熱氣球太空站"),
+  P("綠島",280,"#2e9e5b","greenisland","🏝️","太平洋上的小島，燈塔守著海岸，海底還有大香菇珊瑚。","火燒島","綠島海底城"),
+  S("fate","命運","🔮","fate","抽一張命運卡，命運會帶你去哪裡呢？"),
+  P("墾丁海灘",330,"#f5a623","kenting","🏖️","南灣的沙灘軟軟的，椰子樹下喝椰子水，看海浪衝浪。","瑯嶠海灣","墾丁海底度假城"),
+  S("parking","南灣休息","🅿️","parking","免費停車休息一下，還能領 20 元小費。","南灣驛站","南灣充電站"),
+  P("高雄港",340,"#f5a623","kaohsiung","⚓","台灣最大的港口，大船和吊車排排站，旁邊就是駁二藝術特區。","打狗港","高雄智慧港"),
+  P("台南古蹟",300,"#e67e22","tainan","🏯","赤崁樓、安平古堡都是幾百年的老建築，還有超多好吃小吃。","府城","台南全息古城"),
+  P("澎湖",290,"#e67e22","penghu","🐚","玄武岩柱子整齊排在海邊，跨海大橋連接好多小島。","澎湖漁村","澎湖風力島"),
+  P("嘉義文化路",220,"#5dade2","chiayi","🍗","文化路夜市香噴噴，火雞肉飯和珍珠奶茶等你來吃。","諸羅城","嘉義美食城"),
+  P("阿里山",320,"#5dade2","alishan","🚂","紅色小火車穿過高大的檜木森林，雲海在山谷裡翻滾。","阿里山林場","阿里山雲端森林",true),
+  S("mountain","山林探險","🌲","mountain","走進深山森林裡探險，小心！可能遇到蟒蛇、獅子或其他野生動物！","深山古道","森林生態園",true),
+  P("日月潭",310,"#2470c9","sunmoon","⛵","湖面像鏡子一樣，遊船慢慢開，山上的慈恩塔看著整個湖。","水社湖","日月潭浮空湖城",true),
+  S("gotojail","前往監獄","🚓","jail","被警察抓到了，送進監獄休息！"),
+  P("台中歌劇院",320,"#8e44ad","taichung","🎭","像洞穴一樣彎彎的建築，裡面可以看表演、聽音樂。","台中戲台","全息歌劇院"),
+  P("鹿港老街",230,"#8e44ad","lukang","🏮","紅磚老街和天后宮，摸乳巷窄窄的，麵茶香香的。","鹿港商港","鹿港時空老街"),
+  S("chance","機會","🎴","chance","抽一張機會卡，看看今天運氣好不好！"),
+  P("新竹科學園區",300,"#14919b","hsinchu","💻","台灣的科技心臟，好多晶片和電腦都是在這裡做出來的。","竹塹城","新竹AI科學城"),
+  P("桃園機場",330,"#14919b","taoyuan","✈️","飛機一架接一架起飛降落，帶大家飛去世界各地旅行。","桃仔園驛站","桃園太空機場"),
+  S("fate","命運","🔮","fate","抽一張命運卡，命運會帶你去哪裡呢？"),
+  P("台北101",400,"#c0392b","taipei101","🗼","台灣最高的大樓，像一節一節的竹子，電梯快得像火箭。","台北城樓","台北101星際塔")
 ];
 function tilePos(i){
   if(i<9) return {col:i+1,row:1};
@@ -1122,7 +1228,8 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
 function rand(n){ return Math.floor(Math.random()*n); }
 function moneyFmt(n){ return (n<0?"-$":"$")+Math.abs(n); }
 
-var state = { gen:0, players:[], tiles:[], current:0, finished:false, sound:true, winner:null };
+var state = { gen:0, players:[], tiles:[], current:0, finished:false, sound:true, winner:null,
+  era:{ kind:"now", turnsLeft:0 } };
 var setup = { count:4, editing:0, slots:[] };
 var defaultChars = ["wukong","cat","robot","hero","ninja","penguin"];
 for(var si=0; si<6; si++){
@@ -1165,6 +1272,8 @@ function sfx(name){
   else if(name==="kick") tone(140,.14,"sine",.22);
   else if(name==="shot") tone(1200,.08,"square",.08);
   else if(name==="work") tone(440,.05,"triangle",.05);
+  else if(name==="warp"){ [220,330,440,660,880,1320].forEach(function(f,i){ tone(f,.22,"sine",.1,i*.11); }); }
+  else if(name==="animal"){ tone(196,.28,"sawtooth",.09); tone(147,.34,"sawtooth",.09,.16); }
 }
 
 /* ================= setup UI ================= */
@@ -1262,13 +1371,342 @@ $("makeCharBtn").onclick=function(){
 };
 $("startBtn").onclick=function(){ sfx("win"); startGame(); };
 
+
+/* ================= era / Taiwan scenes / wildlife ================= */
+function eraKind(){ return state.era?state.era.kind:"now"; }
+function eraLabel(){
+  var e=state.era;
+  if(!e||e.kind==="now") return "🗺️ 現在的台灣";
+  return (e.kind==="past"?"🏮 古代台灣":"🚀 未來台灣")+"（還剩 "+e.turnsLeft+" 回合）";
+}
+function tileName(t){
+  if(!t) return "";
+  if(eraKind()==="past") return t.oldName||t.name;
+  if(eraKind()==="future") return t.futureName||t.name;
+  return t.name;
+}
+function eraPriceMult(){ return eraKind()==="past"?0.6:(eraKind()==="future"?1.6:1); }
+function eraRentMult(){ return eraKind()==="past"?0.6:(eraKind()==="future"?1.8:1); }
+function effPrice(t){ return Math.round(t.price*eraPriceMult()/10)*10; }
+function applyEraTheme(){
+  document.body.classList.toggle("era-past",eraKind()==="past");
+  document.body.classList.toggle("era-future",eraKind()==="future");
+}
+function taiwanSVG(){
+  return '<svg class="taiwan-map" viewBox="0 0 320 320" aria-label="台灣地圖" role="img">'
+    +'<ellipse cx="160" cy="168" rx="128" ry="142" fill="rgba(255,255,255,.14)"/>'
+    +'<path d="M172 12 C204 18 228 46 234 84 C240 124 232 172 214 218 C200 254 178 292 158 306 C146 296 136 262 130 222 C122 172 120 116 132 70 C142 36 154 8 172 12 Z" fill="#3fae5a" stroke="#f2d38a" stroke-width="7" stroke-linejoin="round"/>'
+    +'<path d="M172 12 C204 18 228 46 234 84 C240 124 232 172 214 218 C200 254 178 292 158 306 C152 300 146 282 140 258 C168 206 182 112 172 12 Z" fill="#2e8f47" opacity=".55"/>'
+    +'<path d="M112 208 C109 158 112 104 128 62 C122 120 120 180 128 240 C121 230 116 220 112 208 Z" fill="#7ed491" opacity=".8"/>'
+    +'<g fill="#1f6e38"><path d="M158 58 L178 96 L140 96 Z"/><path d="M166 96 L190 140 L144 140 Z"/><path d="M164 140 L186 184 L144 184 Z"/><path d="M160 184 L178 224 L144 224 Z"/></g>'
+    +'<g fill="#ffffff"><path d="M158 58 L166 74 L150 74 Z"/><path d="M166 96 L175 113 L157 113 Z"/></g>'
+    +'<g fill="#5b8c5a"><path d="M138 84 L152 108 L126 108 Z"/><path d="M184 128 L198 152 L172 152 Z"/><path d="M140 168 L154 192 L128 192 Z"/></g>'
+    +'<circle cx="88" cy="176" r="9" fill="#3fae5a" stroke="#f2d38a" stroke-width="3"/>'
+    +'<circle cx="72" cy="196" r="6" fill="#3fae5a" stroke="#f2d38a" stroke-width="3"/>'
+    +'<circle cx="256" cy="196" r="7" fill="#3fae5a" stroke="#f2d38a" stroke-width="3"/>'
+    +'<circle cx="244" cy="238" r="5" fill="#3fae5a" stroke="#f2d38a" stroke-width="2.5"/>'
+    +'<g font-size="15" font-weight="900" fill="#fff8ea" stroke="rgba(0,0,0,.35)" stroke-width="3" paint-order="stroke">'
+    +'<text x="146" y="44">台北</text><text x="128" y="152">台中</text><text x="132" y="240">高雄</text>'
+    +'<text x="198" y="142">花蓮</text><text x="172" y="282">墾丁</text><text x="52" y="168">澎湖</text></g>'
+    +'<text x="282" y="42" font-size="22">🧭</text>'
+    +'<g fill="rgba(255,255,255,.75)"><path d="M38 84 q10-8 20 0 q-10 5-20 0"/><path d="M258 96 q10-8 20 0 q-10 5-20 0"/><path d="M44 262 q10-8 20 0 q-10 5-20 0"/></g>'
+    +'</svg>';
+}
+function sceneSVG(kind){
+  var era=eraKind();
+  var sky=era==="past"?"#f6dca8":(era==="future"?"#1b2a6e":"#aee3f5");
+  var sea=era==="past"?"#7fb5a8":(era==="future"?"#123a8f":"#2fa8c9");
+  var gnd=era==="past"?"#c9a86a":(era==="future"?"#2c3e7a":"#69b96a");
+  var out='<rect width="640" height="360" fill="'+sky+'"/>';
+  if(era==="future"){
+    out+='<g fill="#fff"><circle cx="60" cy="40" r="2.5"/><circle cx="150" cy="70" r="2"/><circle cx="520" cy="36" r="2.5"/><circle cx="590" cy="90" r="2"/><circle cx="330" cy="30" r="2"/></g>'
+      +'<circle cx="566" cy="58" r="26" fill="#e8f6ff"/><circle cx="556" cy="50" r="22" fill="'+sky+'"/>';
+  }else{
+    out+='<circle cx="566" cy="58" r="30" fill="#ffd93c"/><circle cx="566" cy="58" r="42" fill="#ffd93c" opacity=".3"/>';
+  }
+  out+='<g fill="rgba(255,255,255,.9)"><ellipse cx="110" cy="58" rx="52" ry="17"/><ellipse cx="142" cy="48" rx="36" ry="14"/><ellipse cx="430" cy="44" rx="44" ry="14"/></g>';
+  function mtn(x,y,w,h,c){ return '<path d="M'+x+' '+y+' L'+(x+w/2)+' '+(y-h)+' L'+(x+w)+' '+y+' Z" fill="'+c+'"/>'; }
+  function tree(x,y,s){ return '<g transform="translate('+x+' '+y+') scale('+s+')"><rect x="-4" y="-26" width="8" height="28" fill="#7a5230"/><path d="M0 -78 L26 -24 L-26 -24 Z" fill="#1f7a3d"/><path d="M0 -96 L20 -48 L-20 -48 Z" fill="#2e9e5b"/></g>'; }
+  function palm(x,y,s){ return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M0 0 Q8 -44 20 -70" stroke="#8a5a2b" stroke-width="9" fill="none"/><g stroke="#1f9e4d" stroke-width="8" fill="none" stroke-linecap="round"><path d="M20 -70 Q-14 -92 -38 -76"/><path d="M20 -70 Q8 -102 -14 -104"/><path d="M20 -70 Q44 -100 66 -92"/><path d="M20 -70 Q54 -82 70 -60"/></g><circle cx="14" cy="-64" r="8" fill="#7a5230"/><circle cx="27" cy="-62" r="7" fill="#7a5230"/></g>'; }
+  function house(x,y,w,h,c,roof){ return '<g><rect x="'+x+'" y="'+(y-h)+'" width="'+w+'" height="'+h+'" fill="'+c+'"/><path d="M'+(x-6)+' '+(y-h)+' L'+(x+w/2)+' '+(y-h-26)+' L'+(x+w+6)+' '+(y-h)+' Z" fill="'+roof+'"/><rect x="'+(x+w/2-9)+'" y="'+(y-30)+'" width="18" height="30" fill="#6e451d"/><rect x="'+(x+10)+'" y="'+(y-h+14)+'" width="16" height="16" fill="#ffe9a8"/></g>'; }
+  function crane(x,y,c){ return '<g stroke="'+c+'" stroke-width="9" fill="none"><path d="M'+x+' '+y+' L'+x+' '+(y-130)+' L'+(x+120)+' '+(y-130)+'"/><path d="M'+x+' '+(y-130)+' L'+(x-40)+' '+y+'"/><path d="M'+(x+96)+' '+(y-130)+' L'+(x+96)+' '+(y-84)+'" stroke-width="5"/></g><rect x="'+(x+72)+'" y="'+(y-84)+'" width="48" height="26" fill="#e8433f"/>'; }
+  function boat(x,y,s,c){ return '<g transform="translate('+x+' '+y+') scale('+s+')"><path d="M-70 0 L70 0 L48 30 L-48 30 Z" fill="'+c+'"/><rect x="-44" y="-34" width="34" height="34" fill="#e67e22"/><rect x="-6" y="-34" width="34" height="34" fill="#2470c9"/><rect x="32" y="-52" width="22" height="52" fill="#fff"/><rect x="36" y="-46" width="14" height="12" fill="#263238"/></g>'; }
+  function lantern(x,y){ return '<g><line x1="'+x+'" y1="'+(y-34)+'" x2="'+x+'" y2="'+y+'" stroke="#6e451d" stroke-width="3"/><ellipse cx="'+x+'" cy="'+(y+16)+'" rx="15" ry="18" fill="#e8433f"/><rect x="'+(x-7)+'" y="'+(y-4)+'" width="14" height="6" fill="#f5a623"/></g>'; }
+  var seaScene='<rect y="238" width="640" height="122" fill="'+sea+'"/><g stroke="rgba(255,255,255,.65)" stroke-width="4" fill="none" stroke-linecap="round"><path d="M30 282 q24-12 48 0 q24 12 48 0"/><path d="M430 312 q24-12 48 0 q24 12 48 0"/><path d="M210 330 q24-12 48 0 q24 12 48 0"/></g>';
+  var landScene='<path d="M0 360 L0 262 Q180 226 340 254 Q520 282 640 250 L640 360 Z" fill="'+gnd+'"/>';
+  switch(kind){
+    case "taipei101":
+      out+=mtn(-40,300,300,150,"#5b9e6e")+mtn(420,300,300,170,"#4c8f60")+landScene
+        +house(60,330,64,54,"#f2c48d","#c0392b")+house(486,332,70,60,"#f7d9a0","#8e44ad")
+        +'<g><path d="M292 330 L300 250 L340 250 L348 330 Z" fill="#3f7f8c"/><path d="M298 252 L304 196 L336 196 L342 252 Z" fill="#4c97a8"/><path d="M302 198 L307 148 L333 148 L338 198 Z" fill="#5dade2"/><path d="M306 150 L310 106 L330 106 L334 150 Z" fill="#7ec8e8"/><rect x="316" y="52" width="8" height="56" fill="#3f7f8c"/><circle cx="320" cy="48" r="8" fill="#e8433f"/>'
+        +'<g fill="#ffe9a8"><rect x="312" y="268" width="16" height="12"/><rect x="312" y="216" width="16" height="12"/><rect x="313" y="166" width="14" height="11"/><rect x="314" y="122" width="12" height="10"/></g></g>'
+        +tree(196,336,1)+tree(438,338,1.1); break;
+    case "danshui":
+      out+=mtn(360,250,340,140,"#6aa873")+seaScene
+        +'<path d="M0 238 L300 238 L250 360 L0 360 Z" fill="#e8cf9a"/>'
+        +house(28,300,58,66,"#e88f6a","#a52a26")+house(96,306,54,54,"#f2c48d","#7a5230")+house(158,298,50,72,"#d97b8f","#8e44ad")
+        +'<path d="M250 252 Q420 196 620 240" stroke="#e8433f" stroke-width="10" fill="none"/><path d="M330 232 L330 282 M470 222 L470 282" stroke="#c0392b" stroke-width="8"/>'
+        +boat(470,300,.8,"#2470c9"); break;
+    case "yehliu":
+      out+=seaScene+'<path d="M0 360 L0 292 Q220 252 420 288 Q560 312 640 296 L640 360 Z" fill="#d9b878"/>'
+        +'<g fill="#c99b55"><path d="M286 300 L302 196 L330 196 L340 300 Z"/><ellipse cx="316" cy="168" rx="42" ry="34"/><path d="M150 312 L162 246 L184 246 L192 312 Z"/><ellipse cx="173" cy="230" rx="26" ry="20"/><path d="M452 314 L462 262 L482 262 L490 314 Z"/><ellipse cx="472" cy="248" rx="24" ry="18"/></g>'
+        +'<circle cx="330" cy="162" r="5" fill="#6e451d"/><path d="M322 182 Q334 190 346 182" stroke="#6e451d" stroke-width="4" fill="none"/>'
+        +'<path d="M286 210 l14 12 M330 236 l-12 14" stroke="#a97e42" stroke-width="5"/>'; break;
+    case "keelung": case "kaohsiung":
+      out+=mtn(-30,250,280,120,"#5b9e6e")+seaScene+crane(70,268,"#e67e22")+crane(400,268,"#2470c9")
+        +boat(320,302,1.15,"#37474f")
+        +'<g><rect x="36" y="300" width="62" height="30" fill="#e8433f"/><rect x="104" y="300" width="62" height="30" fill="#2e9e5b"/><rect x="70" y="268" width="62" height="30" fill="#2470c9"/><rect x="500" y="302" width="62" height="30" fill="#f5a623"/></g>'; break;
+    case "jiufen": case "lukang":
+      out+=mtn(-60,330,420,240,"#3f7f52")+mtn(300,330,420,260,"#356e46")
+        +house(70,318,72,64,"#8a5a2b","#5d3a17")+house(170,282,66,58,"#a06a33","#5d3a17")+house(268,318,76,72,"#8a5a2b","#5d3a17")
+        +house(382,278,64,56,"#a06a33","#5d3a17")+house(478,320,72,66,"#8a5a2b","#5d3a17")
+        +lantern(120,220)+lantern(240,196)+lantern(360,222)+lantern(500,200)+lantern(300,150)
+        +'<path d="M0 352 Q320 318 640 352 L640 360 L0 360 Z" fill="#6e451d"/>'; break;
+    case "yilan":
+      out+=mtn(-40,290,320,160,"#5b9e6e")+mtn(380,290,320,180,"#4c8f60")+landScene
+        +'<ellipse cx="320" cy="308" rx="196" ry="44" fill="#b8b0a0"/><ellipse cx="320" cy="300" rx="178" ry="38" fill="#7fd4e8"/>'
+        +'<g stroke="rgba(255,255,255,.95)" stroke-width="7" fill="none" stroke-linecap="round"><path d="M240 272 q-14-24 0-44 q14-20 2-40"/><path d="M320 266 q-14-24 0-44 q14-20 2-40"/><path d="M400 272 q-14-24 0-44 q14-20 2-40"/></g>'
+        +tree(96,330,1.1)+tree(548,332,1.1)+'<text x="286" y="238" font-size="44">♨️</text>'; break;
+    case "taroko":
+      out+='<path d="M0 360 L0 40 L210 120 L250 360 Z" fill="#7a8a7a"/><path d="M640 360 L640 30 L440 120 L400 360 Z" fill="#67785f"/>'
+        +'<path d="M0 360 L0 150 L150 190 L190 360 Z" fill="#93a58a"/><path d="M640 360 L640 140 L500 190 L462 360 Z" fill="#84987c"/>'
+        +'<path d="M250 360 Q300 280 318 210 Q332 150 326 96 L356 96 Q356 170 368 230 Q386 300 404 360 Z" fill="#37c8d9"/>'
+        +'<g stroke="rgba(255,255,255,.8)" stroke-width="5" fill="none"><path d="M306 320 q22-14 44 0"/><path d="M316 262 q18-12 36 0"/></g>'
+        +tree(120,150,.9)+tree(520,140,.9)+tree(196,240,.8)+tree(452,246,.8)
+        +'<path d="M196 210 Q320 168 452 210" stroke="#c0392b" stroke-width="9" fill="none"/>'; break;
+    case "qixingtan": case "kenting":
+      out+=seaScene+'<path d="M0 360 L0 286 Q320 246 640 292 L640 360 Z" fill="#f7e3ac"/>'
+        +palm(96,340,1.15)+palm(548,344,1.25)
+        +'<g><path d="M320 252 L238 306 L402 306 Z" fill="#e8433f"/><path d="M320 252 L282 306 L358 306 Z" fill="#fff"/><line x1="320" y1="252" x2="320" y2="336" stroke="#7a5230" stroke-width="7"/></g>'
+        +'<circle cx="452" cy="332" r="20" fill="#e8433f"/><path d="M436 318 a20 20 0 0 1 32 0 l-16 14 Z" fill="#fff"/>'
+        +boat(150,272,.55,"#e67e22"); break;
+    case "taitung":
+      out+=mtn(-40,310,340,150,"#5b9e6e")+mtn(360,310,340,170,"#4c8f60")+landScene;
+      [[180,120,"#e8433f"],[330,84,"#f5a623"],[478,128,"#2470c9"],[262,176,"#8e44ad"]].forEach(function(b){
+        out+='<g><ellipse cx="'+b[0]+'" cy="'+b[1]+'" rx="42" ry="50" fill="'+b[2]+'"/><path d="M'+(b[0]-42)+' '+b[1]+' Q'+b[0]+' '+(b[1]+34)+' '+(b[0]+42)+' '+b[1]+'" fill="rgba(255,255,255,.35)"/><line x1="'+(b[0]-18)+'" y1="'+(b[1]+44)+'" x2="'+(b[0]-12)+'" y2="'+(b[1]+66)+'" stroke="#6e451d" stroke-width="3"/><line x1="'+(b[0]+18)+'" y1="'+(b[1]+44)+'" x2="'+(b[0]+12)+'" y2="'+(b[1]+66)+'" stroke="#6e451d" stroke-width="3"/><rect x="'+(b[0]-14)+'" y="'+(b[1]+66)+'" width="28" height="20" fill="#a06a33"/></g>';
+      });
+      break;
+    case "greenisland": case "penghu":
+      out+=seaScene+'<path d="M120 300 Q320 238 530 300 L560 332 L90 332 Z" fill="#69b96a"/>'
+        +'<g><path d="M300 292 L312 176 L340 176 L350 292 Z" fill="#fff"/><path d="M306 238 L346 238 L348 264 L304 264 Z" fill="#e8433f"/><rect x="306" y="150" width="40" height="28" fill="#263238"/><circle cx="326" cy="164" r="9" fill="#ffd93c"/><path d="M300 150 L352 150 L326 124 Z" fill="#e8433f"/></g>'
+        +palm(180,318,.95)+palm(462,320,1)+boat(120,300,.6,"#e8433f"); break;
+    case "tainan":
+      out+=landScene+tree(80,338,1.1)+tree(566,338,1.1)
+        +'<g><rect x="196" y="238" width="248" height="96" fill="#c65a3a"/><rect x="226" y="188" width="188" height="54" fill="#d96f4a"/>'
+        +'<path d="M176 242 Q320 196 464 242 L440 262 Q320 228 200 262 Z" fill="#7a2e1d"/><path d="M206 192 Q320 150 434 192 L412 210 Q320 178 228 210 Z" fill="#8a3a24"/>'
+        +'<rect x="298" y="272" width="44" height="62" fill="#5d2a16"/><g fill="#ffd93c"><circle cx="250" cy="282" r="9"/><circle cx="390" cy="282" r="9"/><circle cx="320" cy="216" r="10"/></g></g>'
+        +lantern(150,240)+lantern(492,240); break;
+    case "chiayi":
+      out+='<rect width="640" height="360" fill="'+(era==="future"?"#1b2a6e":"#2c3e6b")+'"/>'
+        +'<circle cx="90" cy="56" r="24" fill="#fff3c4"/>'+landScene
+        +house(36,330,84,96,"#e88f6a","#a52a26")+house(500,330,88,104,"#f2c48d","#7a5230")
+        +'<g><rect x="196" y="272" width="110" height="62" fill="#fff3d6"/><path d="M186 274 L251 236 L316 274 Z" fill="#e8433f"/><rect x="344" y="272" width="110" height="62" fill="#fff3d6"/><path d="M334 274 L399 236 L464 274 Z" fill="#14919b"/><text x="216" y="312" font-size="34">🍗</text><text x="378" y="312" font-size="34">🧋</text></g>'
+        +lantern(160,170)+lantern(320,150)+lantern(480,170); break;
+    case "alishan": case "mountain":
+      out+=mtn(-60,340,400,250,"#2e7a45")+mtn(280,340,430,280,"#256b3a")
+        +tree(80,344,1.3)+tree(150,330,1)+tree(520,340,1.3)+tree(586,326,1)+tree(452,330,.9)
+        +'<path d="M0 338 Q320 306 640 338" stroke="#6e451d" stroke-width="8" fill="none"/><path d="M0 350 Q320 318 640 350" stroke="#6e451d" stroke-width="6" fill="none"/>'
+        +'<g><rect x="238" y="262" width="150" height="52" rx="10" fill="#c0392b"/><rect x="388" y="278" width="74" height="36" rx="8" fill="#e8433f"/><g fill="#ffe9a8"><rect x="252" y="274" width="24" height="22"/><rect x="286" y="274" width="24" height="22"/><rect x="320" y="274" width="24" height="22"/><rect x="402" y="286" width="20" height="18"/></g><circle cx="272" cy="322" r="13" fill="#263238"/><circle cx="344" cy="322" r="13" fill="#263238"/><circle cx="424" cy="322" r="11" fill="#263238"/><ellipse cx="410" cy="252" rx="20" ry="14" fill="rgba(255,255,255,.9)"/><ellipse cx="442" cy="236" rx="26" ry="17" fill="rgba(255,255,255,.85)"/></g>'; break;
+    case "sunmoon":
+      out+=mtn(-40,270,340,180,"#4c8f60")+mtn(340,270,340,200,"#3f7f52")
+        +'<rect y="252" width="640" height="108" fill="#37b6d9"/><g stroke="rgba(255,255,255,.7)" stroke-width="4" fill="none"><path d="M40 300 q24-12 48 0 q24 12 48 0"/><path d="M440 326 q24-12 48 0 q24 12 48 0"/></g>'
+        +'<g><rect x="452" y="150" width="44" height="104" fill="#c65a3a"/><path d="M438 154 L474 116 L510 154 Z" fill="#7a2e1d"/><path d="M446 196 L502 196 L474 172 Z" fill="#8a3a24"/><rect x="466" y="210" width="16" height="44" fill="#5d2a16"/></g>'
+        +boat(240,306,.95,"#8e44ad")+tree(96,286,1); break;
+    case "taichung":
+      out+=landScene+tree(84,340,1.1)+tree(560,340,1.1)
+        +'<path d="M170 334 L186 196 Q250 140 320 196 Q390 140 454 196 L470 334 Q390 300 320 334 Q250 300 170 334 Z" fill="#e8e2d4" stroke="#b8ab90" stroke-width="5"/>'
+        +'<ellipse cx="258" cy="252" rx="42" ry="56" fill="#9fd4e8"/><ellipse cx="384" cy="252" rx="42" ry="56" fill="#9fd4e8"/>'
+        +'<text x="292" y="176" font-size="42">🎭</text>'; break;
+    case "hsinchu":
+      out+=landScene+house(52,334,76,70,"#c4dcff","#2470c9")+house(508,334,80,80,"#d7ece7","#14919b")
+        +'<g><rect x="238" y="176" width="164" height="150" rx="16" fill="#263238"/><rect x="266" y="204" width="108" height="94" rx="10" fill="#37e0ff"/>'
+        +'<g stroke="#ffd93c" stroke-width="9"><path d="M262 176 L262 140 M320 176 L320 140 M378 176 L378 140 M262 326 L262 352 M320 326 L320 352 M378 326 L378 352 M238 220 L202 220 M238 280 L202 280 M402 220 L438 220 M402 280 L438 280"/></g>'
+        +'<text x="292" y="268" font-size="46" font-weight="900" fill="#0b3b4c">AI</text></g>'; break;
+    case "taoyuan":
+      out+=landScene+'<rect y="306" width="640" height="54" fill="#546e7a"/><g fill="#fff"><rect x="30" y="328" width="54" height="8"/><rect x="150" y="328" width="54" height="8"/><rect x="270" y="328" width="54" height="8"/><rect x="390" y="328" width="54" height="8"/><rect x="510" y="328" width="54" height="8"/></g>'
+        +'<g><rect x="70" y="232" width="240" height="76" fill="#e8f2f8"/><path d="M52 236 Q190 186 328 236 Z" fill="#2470c9"/><g fill="#9fd4e8"><rect x="92" y="256" width="34" height="30"/><rect x="140" y="256" width="34" height="30"/><rect x="188" y="256" width="34" height="30"/><rect x="236" y="256" width="34" height="30"/></g><rect x="392" y="150" width="30" height="158" fill="#cfd8dc"/><rect x="376" y="118" width="62" height="36" rx="8" fill="#37474f"/></g>'
+        +'<g transform="translate(478 108) rotate(-12)"><path d="M-96 0 Q0 -22 104 0 Q0 20 -96 0 Z" fill="#fff"/><path d="M-84 0 L-118 -34 L-92 -36 L-58 -6 Z" fill="#e8433f"/><path d="M-6 4 L-34 44 L-6 46 L30 8 Z" fill="#2470c9"/><g fill="#263238"><circle cx="20" cy="-4" r="5"/><circle cx="42" cy="-4" r="5"/><circle cx="64" cy="-3" r="5"/></g></g>'; break;
+    case "timemachine":
+      out+='<rect width="640" height="360" fill="#241448"/>'
+        +'<g fill="#fff"><circle cx="70" cy="50" r="3"/><circle cx="180" cy="90" r="2.5"/><circle cx="520" cy="44" r="3"/><circle cx="590" cy="120" r="2.5"/><circle cx="420" cy="70" r="2"/></g>'
+        +'<circle cx="320" cy="178" r="118" fill="none" stroke="#37e0ff" stroke-width="14" opacity=".85"/>'
+        +'<circle cx="320" cy="178" r="88" fill="none" stroke="#e5639c" stroke-width="10" opacity=".8"/>'
+        +'<circle cx="320" cy="178" r="58" fill="rgba(140,90,255,.45)"/>'
+        +'<path d="M320 96 a82 82 0 0 1 70 40 M320 260 a82 82 0 0 1-70-40" stroke="#ffd93c" stroke-width="12" fill="none" stroke-linecap="round"/>'
+        +'<text x="282" y="202" font-size="72">🌀</text>'
+        +'<text x="96" y="196" font-size="54">🏮</text><text x="492" y="196" font-size="54">🚀</text>'
+        +'<ellipse cx="320" cy="326" rx="170" ry="20" fill="rgba(55,224,255,.35)"/>'; break;
+    case "jail":
+      out+=landScene+'<rect x="196" y="92" width="248" height="242" fill="#90a4ae"/><path d="M176 96 L320 40 L464 96 Z" fill="#546e7a"/>'
+        +'<rect x="238" y="140" width="164" height="194" fill="#37474f"/><g fill="#cfd8dc"><rect x="256" y="140" width="12" height="194"/><rect x="292" y="140" width="12" height="194"/><rect x="328" y="140" width="12" height="194"/><rect x="364" y="140" width="12" height="194"/></g>'
+        +'<text x="284" y="128" font-size="40">⛓️</text>'; break;
+    case "chance": case "fate":
+      out+=landScene+tree(96,340,1.2)+tree(548,340,1.2)
+        +'<g transform="rotate(-8 320 210)"><rect x="238" y="96" width="164" height="228" rx="18" fill="#fff8ea" stroke="#e8433f" stroke-width="8"/><text x="276" y="238" font-size="104">'+(kind==="chance"?"🎁":"🔮")+'</text></g>'; break;
+    case "tax":
+      out+=landScene+house(70,334,80,84,"#f2c48d","#c0392b")+house(492,334,84,92,"#d7ece7","#14919b")
+        +'<text x="252" y="268" font-size="128">💸</text>'; break;
+    case "parking":
+      out+=seaScene+'<path d="M0 360 L0 300 Q320 272 640 302 L640 360 Z" fill="#546e7a"/>'
+        +'<g><rect x="272" y="128" width="96" height="96" rx="14" fill="#2470c9"/><text x="298" y="202" font-size="72" font-weight="900" fill="#fff">P</text><rect x="314" y="224" width="12" height="92" fill="#37474f"/></g>'
+        +'<text x="420" y="330" font-size="64">🚗</text>'+palm(110,338,1); break;
+    default:
+      out+=mtn(-40,320,340,190,"#4c8f60")+mtn(340,320,340,210,"#3f7f52")+landScene+tree(120,342,1.2)+tree(520,342,1.2);
+  }
+  if(era==="past") out+='<rect width="640" height="360" fill="rgba(190,130,40,.16)"/>'+lantern(52,66)+lantern(588,66);
+  if(era==="future") out+='<g font-size="34"><text x="36" y="120">🛸</text><text x="548" y="150">🚀</text></g><rect width="640" height="360" fill="rgba(40,120,255,.10)"/>';
+  return '<svg viewBox="0 0 640 360" role="img" aria-label="景點風景">'+out+'</svg>';
+}
+function sceneHTML(t,p,animal){
+  return '<div class="scene-box">'+sceneSVG(t?t.scene:"mountain")
+    +(p?'<div class="scene-player">'+charSVG(p.char,p.color)+"</div>":"")
+    +(animal?'<div class="animal-3d">'+animal.icon+"</div>":"")
+    +"</div>"
+    +(t&&t.desc?'<p class="scene-cap">'+esc(t.desc)+"</p>":"");
+}
+async function showSceneInfo(p,t,msg,autoMs){
+  var title=(t.icon?t.icon+" ":"")+tileName(t);
+  var body=sceneHTML(t,p)+"<p style='font-size:18px;color:var(--ink)'>"+msg+"</p>";
+  if(p.type==="ai"){
+    await showChoice({title:title,body:body,wide:true,
+      buttons:[{label:"知道了",value:true,cls:"primary"}],autoMs:autoMs||1600,autoValue:true});
+  }else{
+    await askChoice(p,{title:title,bodyText:(t.desc?t.desc+" ":"")+msg.replace(/<[^>]+>/g,""),
+      body:body,wide:true,scene:t.scene,sceneDesc:t.desc,
+      buttons:[{label:"知道了，繼續！",value:true,cls:"primary"}]});
+  }
+}
+async function showWarp(kind){
+  sfx("warp");
+  var div=document.createElement("div");
+  div.className="warp-overlay "+kind;
+  div.innerHTML='<div class="warp-icon">🌀</div>'
+    +'<div class="warp-title">'+(kind==="past"?"穿越到古代台灣！":kind==="future"?"飛到未來台灣！":"回到現在的台灣！")+"</div>"
+    +'<div class="warp-sub">'+(kind==="past"?"🏮 地名變古地名，買地和租金都變便宜！"
+      :kind==="future"?"🚀 科技城市登場，買地變貴、租金更高！":"🗺️ 一切恢復原來的樣子。")+"</div>";
+  document.body.appendChild(div);
+  await sleep(1900);
+  div.remove();
+}
+async function setEra(kind,p,gen){
+  var turns=kind==="now"?0:state.players.length*2;
+  state.era={kind:kind,turnsLeft:turns};
+  applyEraTheme(); refresh();
+  await showWarp(kind);
+  if(gen!==state.gen) return;
+  logMsg("🌀 <b>"+esc(p.name)+"</b> 啟動時光機，"+(kind==="now"?"回到現在的台灣！"
+    :"穿越到<b>"+(kind==="past"?"古代":"未來")+"台灣</b>！持續 "+turns+" 回合（2 輪），之後自動回到現在。"));
+  setMsg(eraLabel()+"："+(kind==="past"?"買地、租金打六折！":kind==="future"?"買地 1.6 倍、租金 1.8 倍！":"恢復正常價格。"));
+  refresh();
+}
+var ANIMALS=[
+  {name:"大蟒蛇",icon:"🐍",power:12,reward:90,desc:"一條粗粗的大蟒蛇盤在路中間，吐著舌頭看著你！"},
+  {name:"獅子",icon:"🦁",power:14,reward:110,desc:"一頭威風的獅子從樹叢裡走出來，鬃毛蓬蓬的！"},
+  {name:"台灣黑熊",icon:"🐻",power:13,reward:100,desc:"胸前有白色 V 字的台灣黑熊站起來，好高大！"},
+  {name:"山豬",icon:"🐗",power:10,reward:70,desc:"一隻山豬用鼻子拱著土，好像隨時要衝過來！"},
+  {name:"獼猴",icon:"🐒",power:8,reward:60,desc:"一群獼猴在樹上跳來跳去，盯著你的背包看！"},
+  {name:"梅花鹿",icon:"🦌",power:6,reward:50,desc:"一隻漂亮的梅花鹿站在林間，耳朵動呀動的。"}
+];
+async function wildlifeBattle(p,animal,gen){
+  var need=animal.power, taps=0, seconds=6, done=false;
+  var panel=openPanel("<h2>⚔️ 和"+animal.name+"對戰！</h2>"
+    +"<p>"+esc(p.name)+"，"+seconds+" 秒內連點 "+need+" 下打退牠！</p>"
+    +'<button type="button" class="battle-tap" id="battleTap">'+animal.icon+"</button>"
+    +'<div class="progress"><div class="fill" id="battleFill"></div></div>'
+    +'<p class="mini-msg" id="battleMsg">還差 '+need+" 下！</p>",true);
+  var fill=panel.querySelector("#battleFill"), msg=panel.querySelector("#battleMsg");
+  function paint(){
+    fill.style.width=Math.min(100,taps/need*100)+"%";
+    msg.textContent=taps>=need?"打退牠了！":"還差 "+(need-taps)+" 下！";
+  }
+  function hit(){
+    if(done) return;
+    taps++; sfx("kick"); paint();
+  }
+  panel.querySelector("#battleTap").onpointerdown=function(e){ e.preventDefault(); hit(); };
+  var remotePrompt=null;
+  if(p.remoteToken){
+    remotePrompt=beginRemotePrompt(p,"wildlife",{animalName:animal.name,animalIcon:animal.icon,need:need,seconds:seconds});
+    net.workActionHandler=function(token){ if(token===p.remoteToken) hit(); };
+  }
+  var aiTimer=null;
+  if(p.type==="ai"){
+    aiTimer=setInterval(function(){ if(Math.random()<0.72) hit(); },340);
+  }
+  var t0=Date.now();
+  while(!done && Date.now()-t0<seconds*1000 && taps<need && gen===state.gen){
+    await sleep(120);
+  }
+  done=true;
+  if(aiTimer) clearInterval(aiTimer);
+  if(remotePrompt){ net.workActionHandler=null; sendPromptClose(p,remotePrompt.id); }
+  closePanel();
+  return taps>=need;
+}
+async function maybeWildlife(p,gen){
+  var t=state.tiles[p.pos];
+  if(!t||!t.mountain||p.jailed||state.finished) return;
+  if(t.type!=="mountain"&&Math.random()>=0.45) return;
+  var animal=ANIMALS[rand(ANIMALS.length)];
+  sfx("animal");
+  setMsg("🌲 "+p.name+" 在「"+tileName(t)+"」的山林裡遇到"+animal.name+"！");
+  logMsg("🌲 <b>"+esc(p.name)+"</b> 在山林裡遇到 <b>"+animal.icon+" "+animal.name+"</b>！");
+  var action;
+  if(p.type==="ai"){
+    action=["escape","feed","battle"][rand(3)];
+    await showChoice({title:animal.icon+" 山林裡遇到"+animal.name+"！",
+      body:sceneHTML(t,p,animal)+"<p style='font-size:18px;color:var(--ink)'>"+animal.desc+"<br>"+esc(p.name)+"（電腦）決定"
+        +(action==="escape"?"🏃 逃跑！":action==="feed"?"🍌 餵食牠！":"⚔️ 和牠對戰！")+"</p>",
+      wide:true,buttons:[{label:"知道了",value:true,cls:"primary"}],autoMs:1700,autoValue:true});
+  }else{
+    action=await askChoice(p,{
+      title:animal.icon+" 山林裡遇到"+animal.name+"！",
+      bodyText:animal.desc+" 你要怎麼辦？逃跑：七成機會跑掉，失敗扣 40 元。餵食：花 20 元買食物，八成機會牠開心送你 "+animal.reward+" 元寶藏。對戰：6 秒連點 "+animal.power+" 下打退牠，贏得 "+animal.reward+" 元，輸了扣 50 元還可能休息一回合。",
+      body:sceneHTML(t,p,animal)+"<p style='font-size:18px;color:var(--ink)'>"+animal.desc+"</p>"
+        +"<p>🏃 逃跑：七成跑掉，失敗扣 40 元<br>🍌 餵食：花 20 元，八成得到 "+animal.reward+" 元寶藏<br>⚔️ 對戰：6 秒連點 "+animal.power+" 下，贏得 "+animal.reward+" 元</p>",
+      wide:true,scene:t.scene,sceneDesc:t.desc,animalIcon:animal.icon,
+      buttons:[
+        {label:"🏃 逃跑！",value:"escape"},
+        {label:"🍌 餵食（20 元）",value:"feed",cls:"teal"},
+        {label:"⚔️ 對戰連點！",value:"battle",cls:"primary"}
+      ]});
+  }
+  if(gen!==state.gen||action===null) return;
+  var result="";
+  if(action==="escape"){
+    if(Math.random()<0.7){ result="🏃 "+esc(p.name)+" 跑得好快，成功逃離"+animal.name+"！"; sfx("coin"); }
+    else{ result="😵 "+esc(p.name)+" 逃跑時跌了一跤，掉了 40 元！"; changeMoney(p,-40,"逃離"+animal.name+"時跌倒"); sfx("lose"); }
+  }else if(action==="feed"){
+    changeMoney(p,-20,"買食物餵"+animal.name);
+    if(Math.random()<0.8){
+      result="🍌 "+animal.name+" 吃得好開心，把藏起來的寶藏 "+animal.reward+" 元送給 "+esc(p.name)+"！";
+      changeMoney(p,animal.reward,animal.name+"送的寶藏"); sfx("win");
+    }else{
+      result="🍌 "+animal.name+" 吃完食物就跑掉了，什麼也沒留下。"; sfx("pay");
+    }
+  }else{
+    var won=await wildlifeBattle(p,animal,gen);
+    if(gen!==state.gen) return;
+    if(won){
+      result="⚔️ "+esc(p.name)+" 打退了"+animal.name+"，得到獎勵 "+animal.reward+" 元！";
+      changeMoney(p,animal.reward,"打退"+animal.name); sfx("win");
+    }else{
+      p.skipNext=true;
+      result="😵 "+esc(p.name)+" 打不過"+animal.name+"，掉了 50 元，還要休息一回合養傷！";
+      changeMoney(p,-50,"被"+animal.name+"打敗"); sfx("lose");
+    }
+  }
+  setMsg(result); logMsg(result); refresh();
+  await showSceneInfo(p,t,result,1700);
+}
+
 /* ================= board / HUD ================= */
 var tileEls=[], diceEls=[], rollBtn=null, centerMsgEl=null, turnBannerEl=null;
-function rentOf(t){ return Math.round(t.rent*(1+t.houses*0.8)); }
-function upgradeCost(t){ return Math.round(t.price/2); }
+function rentOf(t){ return Math.round(t.rent*(1+t.houses*0.8)*eraRentMult()/5)*5; }
+function upgradeCost(t){ return Math.round(effPrice(t)/2/10)*10; }
 function assetsOf(p){
   var sum=p.money;
-  state.tiles.forEach(function(t){ if(t.type==="prop"&&t.owner===p.idx) sum+=t.price+t.houses*upgradeCost(t); });
+  state.tiles.forEach(function(t){ if(t.type==="prop"&&t.owner===p.idx) sum+=effPrice(t)+t.houses*upgradeCost(t); });
   return sum;
 }
 function propsOf(p){ return state.tiles.filter(function(t){return t.type==="prop"&&t.owner===p.idx;}).length; }
@@ -1281,29 +1719,30 @@ function renderBoard(){
     var corner=(i%8===0);
     d.className="tile"+(corner?" corner":(t.type!=="prop"?" special":""));
     d.style.gridColumn=pos.col; d.style.gridRow=pos.row;
-    d.title=t.name+(t.type==="prop"?"｜售價 $"+t.price+"｜租金 $"+rentOf(t):"");
+    d.title=tileName(t)+(t.type==="prop"?"｜售價 $"+effPrice(t)+"｜租金 $"+rentOf(t):"");
     if(t.type==="prop"){
       d.innerHTML='<div class="strip" style="background:'+t.strip+'"></div>'
         +'<div class="owner-dot"></div><div class="house3d" style="display:none"></div>'
-        +'<div class="tname">'+t.name+'</div><div class="tprice">$'+t.price+'</div>'
+        +'<div class="ticon-sm standee">'+t.icon+'</div>'
+        +'<div class="tname">'+tileName(t)+'</div><div class="tprice">$'+effPrice(t)+'</div>'
         +'<div class="tokens"></div>';
     }else if(t.type==="start"){
-      d.innerHTML='<div class="arch"><span>🏁</span></div><div class="tname" style="margin-top:2%">'+t.name+'</div>'
+      d.innerHTML='<div class="arch"><span>🏁</span></div><div class="tname" style="margin-top:2%">'+tileName(t)+'</div>'
         +'<div class="tokens"></div>';
     }else if(t.type==="jail"){
       d.innerHTML='<div class="jail-bars"></div><div class="ticon standee">⛓️</div>'
-        +'<div class="tname" style="margin-top:0">'+t.name+'</div><div class="tokens"></div>';
+        +'<div class="tname" style="margin-top:0">'+tileName(t)+'</div><div class="tokens"></div>';
     }else{
       var icon=t.type==="chance"?"🎁":t.icon;
-      d.innerHTML='<div class="ticon standee">'+icon+'</div><div class="tname" style="margin-top:0">'+t.name+'</div>'
+      d.innerHTML='<div class="ticon standee">'+icon+'</div><div class="tname" style="margin-top:0">'+tileName(t)+'</div>'
         +'<div class="tokens"></div>';
     }
     board.appendChild(d); tileEls.push(d);
   });
   var c=document.createElement("div"); c.className="center";
-  c.innerHTML='<div class="skyline">🏰🏙️🎡</div><div class="ctitle">超級大富翁</div>'
-    +'<div class="turn-banner" id="turnBanner"></div>'
-    +'<div style="font-weight:900">🏁 先走滿 5 圈獲勝 ⚔️ 同格對戰贏 100 元</div>';
+  c.innerHTML='<div class="ctitle">台灣超級大富翁</div>'+taiwanSVG()
+    +'<div class="era-badge" id="eraBadge">'+eraLabel()+'</div>'
+    +'<div class="turn-banner" id="turnBanner"></div>';
   board.appendChild(c);
   diceEls=[$("die0"),$("die1")]; rollBtn=$("rollBtn");
   centerMsgEl=$("centerMsg"); turnBannerEl=$("turnBanner");
@@ -1367,13 +1806,19 @@ function updateBoard(hopIdx){
         price.textContent="$"+t.price;
       }
     }
+    var nameEl=el.querySelector(".tname");
+    if(nameEl) nameEl.textContent=tileName(t);
+    if(t.type==="prop"&&t.owner<0){
+      var pr=el.querySelector(".tprice"); if(pr) pr.textContent="$"+effPrice(t);
+    }
     var tk=el.querySelector(".tokens"); tk.innerHTML="";
     state.players.filter(function(p){return p.pos===i;}).forEach(function(p){
       var tok=document.createElement("div");
       tok.className="token"+(hopIdx===p.idx?" hop":"");
       tok.style.setProperty("--tc",p.color); tok.dataset.token=p.idx;
       tok.title=p.name;
-      tok.innerHTML='<span class="token-inner">'+charSVG(p.char,p.color)+"</span>";
+      var svg=charSVG(p.char,p.color);
+      tok.innerHTML='<span class="token-inner"><span class="tok-back">'+svg+'</span><span class="tok-front">'+svg+"</span></span>";
       tk.appendChild(tok);
     });
   });
@@ -1385,7 +1830,7 @@ function updatePlayers(){
     d.className="pcard"+(state.current===i&&!state.finished?" current":"");
     var dots="";
     for(var l=0;l<5;l++) dots+='<i class="'+(p.laps>l?"done":"")+'"></i>';
-    var status=p.jailed?"⛓️ 監獄中":(p.money<0?"🧱 打工中":(p.type==="ai"?"🤖 電腦":"🙋 真人"));
+    var status=p.jailed?"⛓️ 監獄中":(p.skipNext?"🩹 休息中":(p.money<0?"🧱 打工中":(p.type==="ai"?"🤖 電腦":"🙋 真人")));
     d.innerHTML='<div class="ava" style="border-color:'+p.color+'">'+charSVG(p.char,p.color)+'</div>'
       +'<div class="pinfo"><div class="pname" style="color:'+p.color+'">'+esc(p.name)+'</div>'
       +'<div class="pmeta">'+status+'｜'+p.laps+'/5 圈｜地 '+propsOf(p)+' 塊</div>'
@@ -1397,6 +1842,8 @@ function updatePlayers(){
   var cur=state.players[state.current];
   var hudTurn=$("hudTurn");
   if(cur&&hudTurn) hudTurn.textContent=state.finished?"🏆 遊戲結束":"👉 "+cur.name+" 的回合（"+cur.laps+"/5 圈）";
+  var eraBadge=$("eraBadge");
+  if(eraBadge) eraBadge.textContent=eraLabel();
   if(cur&&turnBannerEl){
     turnBannerEl.innerHTML='<span class="ava">'+charSVG(cur.char,cur.color)+'</span>'
       +'<span>'+(state.finished?"遊戲結束":esc(cur.name)+" 的回合")+'</span>';
@@ -1460,18 +1907,19 @@ function startGame(roster){
   if(net.mode==="host") net.phase="game";
   state.players=src.map(function(s,i){
     return { idx:i, name:s.name, type:s.type, char:s.char, color:s.color,
-      money:500, pos:0, laps:0, jailed:false, remoteToken:s.remoteToken||null };
+      money:500, pos:0, laps:0, jailed:false, skipNext:false, remoteToken:s.remoteToken||null };
   });
   logLines=[];
   state.tiles=TILE_DEFS.map(function(t){ return Object.assign({},t,{owner:-1,houses:0}); });
   state.current=0; state.finished=false; state.winner=null;
+  state.era={kind:"now",turnsLeft:0}; applyEraTheme();
   $("setupScreen").classList.add("hidden");
   $("guestScreen").classList.add("hidden");
   $("gameScreen").classList.remove("hidden");
   $("log").innerHTML=""; closePanel();
   renderBoard(); refresh();
-  setMsg("先走滿 5 圈的人獲勝，站同一格就來對戰！");
-  logMsg("🎉 遊戲開始！每人起始金 $500，先走滿 <b>5 圈</b>獲勝。");
+  setMsg("環島台灣！先走滿 5 圈的人獲勝，踩到景點看風景，站同一格就來對戰！");
+  logMsg("🎉 台灣大富翁開始！每人起始金 $500，環島先走滿 <b>5 圈</b>獲勝。山林裡小心野生動物，踩到🌀時光機可以穿越古代／未來！");
   if(net.mode==="host") broadcastAll({t:"gameStart"});
   window.scrollTo(0,0);
   gameLoop(gen);
@@ -1494,6 +1942,14 @@ async function gameLoop(gen){
     await sleep(p.type==="ai"?650:250);
     if(gen!==state.gen) return;
 
+    if(p.skipNext){
+      p.skipNext=false;
+      setMsg("🩹 "+p.name+" 受傷休息一回合，下回合再出發。");
+      logMsg("🩹 <b>"+esc(p.name)+"</b> 休息一回合。");
+      refresh(); await sleep(1100);
+      if(gen!==state.gen) return;
+      advance(); continue;
+    }
     if(p.money<0){ /* safety: debt at turn start -> work, no roll this turn */
       await doWork(p,gen); if(gen!==state.gen) return;
       advance(); continue;
@@ -1563,6 +2019,8 @@ async function gameLoop(gen){
       flashTile(p.pos);
       await resolveTile(p,0,gen); if(gen!==state.gen) return;
       if(state.finished) break;
+      if(!p.jailed) await maybeWildlife(p,gen);
+      if(gen!==state.gen||state.finished) break;
       if(!p.jailed) await maybeBattle(p,gen);
       if(gen!==state.gen||state.finished) break;
       if(p.money<0){ await doWork(p,gen); if(gen!==state.gen) return; }
@@ -1577,6 +2035,16 @@ async function gameLoop(gen){
   if(state.finished && gen===state.gen) showResult(gen);
 }
 function advance(){
+  if(state.era&&state.era.kind!=="now"){
+    state.era.turnsLeft--;
+    if(state.era.turnsLeft<=0){
+      state.era={kind:"now",turnsLeft:0};
+      applyEraTheme();
+      logMsg("🌀 時光機效果結束，回到<b>現在的台灣</b>，地名和價格恢復正常。");
+      setMsg("🌀 回到現在的台灣了！");
+      sfx("warp");
+    }
+  }
   state.current=(state.current+1)%state.players.length;
   refresh();
 }
@@ -1613,25 +2081,29 @@ async function moveSteps(p,steps,gen){
 
 async function resolveTile(p,depth,gen){
   var t=state.tiles[p.pos];
+  var name=tileName(t);
   if(t.type==="prop"){
+    var price=effPrice(t);
     if(t.owner===-1){
-      if(p.money<t.price){
-        setMsg(p.name+" 踩到「"+t.name+"」，但錢不夠買（$"+t.price+"）。");
-        await sleep(900); return;
+      if(p.money<price){
+        setMsg(p.name+" 踩到「"+name+"」，但錢不夠買（$"+price+"）。");
+        await showSceneInfo(p,t,esc(p.name)+" 來到「"+name+"」，可惜錢不夠買（售價 $"+price+"，你有 "+moneyFmt(p.money)+"），先欣賞風景吧！");
+        return;
       }
       var buy;
       if(p.type==="ai"){
-        buy=(p.money-t.price>=80)||(Math.random()<0.65);
-        setMsg(p.name+(buy?" 買下「"+t.name+"」！":" 決定不買「"+t.name+"」。"));
-        await sleep(1000);
+        buy=(p.money-price>=80)||(Math.random()<0.65);
+        setMsg(p.name+(buy?" 買下「"+name+"」！":" 決定不買「"+name+"」。"));
+        await showSceneInfo(p,t,esc(p.name)+(buy?" 買下「"+name+"」！花了 $"+price+"。":" 決定不買「"+name+"」（售價 $"+price+"）。"));
       }else{
         buy=await askChoice(p,{
-          title:"🏠 "+t.name,
-          bodyText:p.name+"，這塊地還沒有主人！售價 $"+t.price+"，買下後別人踩到付你租金 $"+t.rent+"。你現在有 "+moneyFmt(p.money),
-          body:playerHead(p,72)
+          title:t.icon+" "+name,
+          bodyText:p.name+"，你來到「"+name+"」！"+(t.desc||"")+" 這塊地還沒有主人，售價 $"+price+"，買下後別人踩到付你租金 $"+rentOf(t)+"。你現在有 "+moneyFmt(p.money),
+          body:sceneHTML(t,p)
             +"<p>"+esc(p.name)+"，這塊地還沒有主人！</p>"
-            +'<p class="money-big">$'+t.price+"</p>"
-            +"<p>買下後別人踩到要付你租金 $"+t.rent+"，還能蓋房子提高租金。<br>你現在有 "+moneyFmt(p.money)+"</p>",
+            +'<p class="money-big">$'+price+"</p>"
+            +"<p>買下後別人踩到要付你租金 $"+rentOf(t)+"，還能蓋房子提高租金。<br>你現在有 "+moneyFmt(p.money)+"</p>",
+          wide:true,scene:t.scene,sceneDesc:t.desc,
           buttons:[
             {label:"💵 買下來！",value:true,cls:"primary"},
             {label:"先不要",value:false}
@@ -1640,26 +2112,28 @@ async function resolveTile(p,depth,gen){
       }
       if(gen!==state.gen||buy===null) return;
       if(buy){
-        t.owner=p.idx; changeMoney(p,-t.price,"買下「"+t.name+"」"); sfx("buy");
-        setMsg("🎉 "+p.name+" 買下「"+t.name+"」！"); refresh();
-        await sleep(700);
+        t.owner=p.idx; changeMoney(p,-price,"買下「"+name+"」"); sfx("buy");
+        setMsg("🎉 "+p.name+" 買下「"+name+"」！"); refresh();
+        await sleep(500);
       }
     }else if(t.owner===p.idx){
       if(t.houses<3 && p.money>=upgradeCost(t)){
         var cost=upgradeCost(t), nowRent=rentOf(t);
-        var nextRent=Math.round(t.rent*(1+(t.houses+1)*0.8));
+        var nextRent=Math.round(t.rent*(1+(t.houses+1)*0.8)*eraRentMult()/5)*5;
         var up;
         if(p.type==="ai"){
           up=(p.money-cost>=150 && Math.random()<0.8);
-          if(up) setMsg(p.name+" 在「"+t.name+"」蓋了房子！");
-          await sleep(up?900:350);
+          if(up) setMsg(p.name+" 在「"+name+"」蓋了房子！");
+          await showSceneInfo(p,t,esc(p.name)+" 回到自己的「"+name+"」"+(up?"，蓋了一棟房子，租金提高到 $"+nextRent+"！":"，安心休息。"));
         }else{
           up=await askChoice(p,{
-            title:"⌂ 蓋房子："+t.name,
-            bodyText:"這是你自己的地（目前 "+t.houses+" 棟）。蓋一棟 $"+cost+"，租金從 $"+nowRent+" 提高到 $"+nextRent+"。你現在有 "+moneyFmt(p.money),
-            body:"<p>這是 "+esc(p.name)+" 自己的地（目前 "+t.houses+" 棟房子）。</p>"
+            title:"⌂ 蓋房子："+name,
+            bodyText:"這是你自己的「"+name+"」（目前 "+t.houses+" 棟）。蓋一棟 $"+cost+"，租金從 $"+nowRent+" 提高到 $"+nextRent+"。你現在有 "+moneyFmt(p.money),
+            body:sceneHTML(t,p)
+              +"<p>這是 "+esc(p.name)+" 自己的地（目前 "+t.houses+" 棟房子）。</p>"
               +'<p class="money-big">$'+cost+"</p>"
               +"<p>蓋一棟房子，租金從 $"+nowRent+" 提高到 $"+nextRent+"！<br>你現在有 "+moneyFmt(p.money)+"</p>",
+            wide:true,scene:t.scene,sceneDesc:t.desc,
             buttons:[
               {label:"🏠 蓋房子！",value:true,cls:"teal"},
               {label:"先不要",value:false}
@@ -1668,31 +2142,63 @@ async function resolveTile(p,depth,gen){
         }
         if(gen!==state.gen||up===null) return;
         if(up){
-          t.houses++; changeMoney(p,-cost,"在「"+t.name+"」蓋房子"); sfx("buy"); refresh();
-          await sleep(600);
+          t.houses++; changeMoney(p,-cost,"在「"+name+"」蓋房子"); sfx("buy"); refresh();
+          await sleep(400);
         }
       }else{
-        setMsg(p.name+" 回到自己的「"+t.name+"」，安心休息。");
-        await sleep(650);
+        setMsg(p.name+" 回到自己的「"+name+"」，安心休息。");
+        await showSceneInfo(p,t,esc(p.name)+" 回到自己的「"+name+"」，看著風景安心休息。");
       }
     }else{
       var owner=state.players[t.owner], rent=rentOf(t);
-      setMsg("💸 "+p.name+" 踩到 "+owner.name+" 的「"+t.name+"」，付租金 $"+rent+"！");
-      logMsg("💸 <b>"+esc(p.name)+"</b> 付租金 $"+rent+" 給 <b>"+esc(owner.name)+"</b>（"+t.name+"）");
+      setMsg("💸 "+p.name+" 踩到 "+owner.name+" 的「"+name+"」，付租金 $"+rent+"！");
+      logMsg("💸 <b>"+esc(p.name)+"</b> 付租金 $"+rent+" 給 <b>"+esc(owner.name)+"</b>（"+name+"）");
       p.money-=rent; owner.money+=rent; sfx("pay"); refresh();
-      await sleep(1150);
+      await showSceneInfo(p,t,"💸 這是 <b>"+esc(owner.name)+"</b> 的「"+name+"」，"+esc(p.name)+" 付租金 $"+rent+"！");
     }
+  }
+  else if(t.type==="timemachine"){
+    var eraNow=eraKind();
+    var choice;
+    var eraNote="古代：地名變古地名，買地和租金打六折。未來：科技城市，買地 1.6 倍、租金 1.8 倍。效果持續 2 輪（"+(state.players.length*2)+" 回合），之後自動回到現在。";
+    if(p.type==="ai"){
+      choice=Math.random()<0.5?"past":"future";
+      await showSceneInfo(p,t,"🌀 "+esc(p.name)+" 踩到時光機，決定穿越到<b>"+(choice==="past"?"古代":"未來")+"台灣</b>！"+eraNote);
+    }else{
+      var btns=[
+        {label:"🏮 穿越古代",value:"past",cls:"teal"},
+        {label:"🚀 飛到未來",value:"future",cls:"primary"}
+      ];
+      if(eraNow!=="now") btns.push({label:"🗺️ 回到現在",value:"now"});
+      choice=await askChoice(p,{
+        title:"🌀 時光機！要穿越到哪個時代？",
+        bodyText:p.name+" 踩到時光機！選古代還是未來？"+eraNote+(eraNow!=="now"?" 現在是"+eraLabel()+"，也可以選回到現在。":""),
+        body:sceneHTML(t,p)
+          +"<p style='font-size:18px;color:var(--ink)'>"+esc(p.name)+"，你要穿越到<b>古代</b>還是<b>未來</b>？</p>"
+          +"<p>🏮 <b>古代台灣</b>：地名變古地名，買地和租金打六折<br>🚀 <b>未來台灣</b>：科技城市，買地 1.6 倍、租金 1.8 倍<br>⏳ 效果持續 2 輪（"+(state.players.length*2)+" 回合），之後自動回到現在</p>",
+        wide:true,scene:t.scene,sceneDesc:t.desc,
+        buttons:btns
+      });
+    }
+    if(gen!==state.gen||choice===null) return;
+    await setEra(choice,p,gen);
+  }
+  else if(t.type==="mountain"){
+    setMsg("🌲 "+p.name+" 走進山林探險…");
+    await sleep(500);
+    /* wildlife encounter is rolled in gameLoop right after resolveTile */
   }
   else if(t.type==="chance"||t.type==="fate"){
     var card=CARDS[rand(CARDS.length)];
     var title=t.type==="chance"?"🎴 機會卡":"🔮 命運卡";
     logMsg(title+" <b>"+esc(p.name)+"</b>："+card.text);
     if(p.type==="ai"){
-      await showChoice({title:title,body:playerHead(p,72)+"<p>"+esc(p.name)+" 抽到：</p><p style='font-size:19px;color:var(--ink)'>"+card.text+"</p>",
-        buttons:[{label:"知道了",value:true,cls:"primary"}],autoMs:1600,autoValue:true});
+      await showChoice({title:title,body:sceneHTML(t,p)+"<p>"+esc(p.name)+" 抽到：</p><p style='font-size:19px;color:var(--ink)'>"+card.text+"</p>",
+        wide:true,buttons:[{label:"知道了",value:true,cls:"primary"}],autoMs:1600,autoValue:true});
     }else{
       await askChoice(p,{title:title,bodyText:card.text,
-        body:playerHead(p,72)+"<p style='font-size:19px;color:var(--ink)'>"+card.text+"</p>",
+        body:sceneHTML(t,p)+"<p style='font-size:19px;color:var(--ink)'>"+card.text+"</p>",
+        wide:true,scene:t.scene,sceneDesc:t.desc,
         buttons:[{label:"知道了",value:true,cls:"primary"}]});
     }
     if(gen!==state.gen) return;
@@ -1700,7 +2206,7 @@ async function resolveTile(p,depth,gen){
     else if(card.jail){
       p.pos=8; p.jailed=true; refresh();
       setMsg("🚓 "+p.name+" 被送進監獄！"); sfx("lose");
-      await sleep(900);
+      await sleep(700);
     }else if(card.move){
       await moveSteps(p,card.move,gen); if(gen!==state.gen||state.finished) return;
       flashTile(p.pos);
@@ -1710,26 +2216,29 @@ async function resolveTile(p,depth,gen){
   else if(t.type==="tax"){
     setMsg("💸 "+p.name+" 繳稅金 60 元。");
     changeMoney(p,-60,"繳稅金"); sfx("pay");
-    await sleep(1000);
+    await showSceneInfo(p,t,"💸 "+esc(p.name)+" 繳稅金 60 元，建設台灣大家一起來。");
   }
   else if(t.type==="parking"){
-    setMsg("🅿️ "+p.name+" 在免費停車場休息，領 20 元小費！");
-    changeMoney(p,20,"免費停車休息獎勵"); sfx("coin");
-    await sleep(1000);
+    setMsg("🅿️ "+p.name+" 在"+name+"休息，領 20 元小費！");
+    changeMoney(p,20,name+"休息獎勵"); sfx("coin");
+    await showSceneInfo(p,t,"🅿️ "+esc(p.name)+" 在「"+name+"」免費停車休息，領 20 元小費！");
   }
   else if(t.type==="gotojail"){
     setMsg("🚓 "+p.name+" 被警察抓到，送進監獄！");
     logMsg("🚓 <b>"+esc(p.name)+"</b> 前往監獄。");
-    p.pos=8; p.jailed=true; sfx("lose"); refresh();
-    await sleep(1150);
+    sfx("lose");
+    await showSceneInfo(p,t,"🚓 "+esc(p.name)+" 被警察抓到了，送進監獄休息！");
+    if(gen!==state.gen) return;
+    p.pos=8; p.jailed=true; refresh();
+    await sleep(600);
   }
   else if(t.type==="jail"){
     setMsg("⛓️ "+p.name+" 來監獄探望朋友，沒事。");
-    await sleep(700);
+    await showSceneInfo(p,t,"⛓️ "+esc(p.name)+" 來監獄探望朋友，沒事，繼續環島！");
   }
   else if(t.type==="start"){
-    setMsg("🏁 "+p.name+" 剛好停在起點！");
-    await sleep(700);
+    setMsg("🏁 "+p.name+" 剛好停在"+name+"！");
+    await showSceneInfo(p,t,"🏁 "+esc(p.name)+" 剛好停在「"+name+"」！");
   }
 }
 
@@ -1796,6 +2305,9 @@ $("rulesBtn").onclick=async function(){
       +"⚔️ <b>和別人站同一格</b>就進對戰大廳，由<b>第二個踩到那一格的後到者（挑戰者）</b>左右滑選小遊戲，先到的人等待，贏家拿走輸家 <b>100 元</b>。<br>"
       +"🧱 錢變成負數不會破產，但要去<b>打工區</b>工作：1 分鐘賺 10 元（時鐘快轉），賺回正值才能回棋盤。<br>"
       +"⛓️ 進監獄可以付 50 元出獄，或休息一回合免費出獄。<br>"
+      +"🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北。踩到景點會看到那個地方的風景畫面，買地、付租都在風景裡進行。<br>"
+      +"🌲 <b>山林事件</b>：踩到山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊等野生動物，可以逃跑、餵食，或連點對戰，贏了有獎勵，輸了扣錢還要休息一回合。<br>"
+      +"🌀 <b>時光機</b>：踩到時光機可以選穿越<b>古代</b>（地名變古地名，買地、租金打六折）或<b>未來</b>（科技城市，買地 1.6 倍、租金 1.8 倍），效果持續 2 輪，畫面上會顯示目前時代和剩餘回合，之後自動回到現在。<br>"
       +"🎨 選角時按「製造我的人物」，可以自己做專屬 Q 版人物（膚色、髮型帽子、表情、衣服、配件），儲存後出現在角色清單；掃碼加入時也能在自己手機上製造。"
       +"</div>",
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
@@ -2876,14 +3388,14 @@ function broadcastLobby(){
   renderLobby();
 }
 function statePayload(){
-  return { t:"state", current:state.current, finished:state.finished,
+  return { t:"state", current:state.current, finished:state.finished, era:state.era, eraLabel:eraLabel(),
     winner:state.winner?state.winner.idx:-1, msg:lastMsg, logs:logLines.slice(0,8),
     players:state.players.map(function(p){
       var slot=p.remoteToken?slotByToken(p.remoteToken):null;
       return { name:p.name, char:p.char, color:p.color, type:p.type,
         money:p.money, pos:p.pos, laps:p.laps, jailed:p.jailed,
         remote:!!p.remoteToken, connected:p.remoteToken?!!(slot&&slot.connected):true,
-        tile:state.tiles[p.pos]?state.tiles[p.pos].name:"" };
+        tile:state.tiles[p.pos]?tileName(state.tiles[p.pos]):"" };
     }),
     tiles:state.tiles.map(function(t){ return { owner:(t.owner===undefined?-1:t.owner), houses:t.houses||0 }; }) };
 }
@@ -2948,6 +3460,8 @@ async function askChoice(p,opts){
   if(!p.remoteToken) return await showChoice(opts);
   var pr=beginRemotePrompt(p,opts.kind||"choice",{
     title:opts.title||"", bodyText:opts.bodyText||"",
+    scene:opts.scene||"", sceneDesc:opts.sceneDesc||"", animalIcon:opts.animalIcon||"",
+    era:eraKind(),
     buttons:opts.buttons.map(function(b){ return {label:b.label,value:b.value}; })
   });
   var btns=opts.buttons.map(function(b,i){
@@ -3322,7 +3836,7 @@ function renderGuestState(){
     var w=st.players[st.winner];
     guestStatus("🏆 遊戲結束！"+(w?w.name+" 獲勝！":""));
   }else if(cur){
-    guestStatus((st.me===st.current?"👉 輪到你了！":"👉 "+cur.name+" 的回合")+(st.msg?"｜"+st.msg:""));
+    guestStatus((st.eraLabel?st.eraLabel+"｜":"")+(st.me===st.current?"👉 輪到你了！":"👉 "+cur.name+" 的回合")+(st.msg?"｜"+st.msg:""));
   }
   $("phonePlayers").innerHTML=st.players.map(function(p,i){
     return '<span class="phone-player'+(i===st.current&&!st.finished?" cur":"")+(i===st.me?" me":"")+'">'
@@ -3365,7 +3879,11 @@ function showGuestPrompt(data){
       +'<button type="button" class="big-action" id="gRoll">🎲 擲骰子！</button>';
     $("gRoll").onclick=function(){ sfx("dice"); guestRespond(true); };
   }else if(kind==="choice"){
-    box.innerHTML="<h2>"+esc(data.title||"請選擇")+"</h2><p>"+esc(data.bodyText||"")+"</p>"
+    if(data.era) state.era={kind:data.era,turnsLeft:0};
+    box.innerHTML="<h2>"+esc(data.title||"請選擇")+"</h2>"
+      +(data.scene?'<div class="scene-box">'+sceneSVG(data.scene)
+        +(data.animalIcon?'<div class="animal-3d">'+data.animalIcon+"</div>":"")+"</div>":"")
+      +"<p>"+esc(data.bodyText||"")+"</p>"
       +'<div class="btn-row">'+data.buttons.map(function(b,i){
           return '<button type="button" class="btn '+(i===0?"primary":"")+'" data-gi="'+i+'" style="font-size:20px;padding:16px 26px">'+esc(b.label)+"</button>";
         }).join("")+"</div>";
@@ -3417,6 +3935,17 @@ function showGuestPrompt(data){
     guestRace(box,data);
   }else if(kind==="target"){
     guestTarget(box,data);
+  }else if(kind==="wildlife"){
+    box.innerHTML="<h2>⚔️ 和"+esc(data.animalName||"野生動物")+"對戰！</h2><p>"+(data.seconds||6)+" 秒內連點 "+(data.need||10)+" 下打退牠！</p>"
+      +'<button type="button" class="battle-tap" id="gBattleTap">'+(data.animalIcon||"🐍")+"</button>"
+      +'<p class="mini-msg" id="gBattleMsg">快連點！</p>';
+    var gtaps=0;
+    $("gBattleTap").onpointerdown=function(e){
+      e.preventDefault(); gtaps++; sfx("kick");
+      if(navigator.vibrate) navigator.vibrate(30);
+      $("gBattleMsg").textContent="已打 "+gtaps+" / "+(data.need||10)+" 下！";
+      guestSend({t:"workAction",amount:1});
+    };
   }else if(kind==="work"){
     guestWork(box,data);
   }else{
@@ -3638,7 +4167,7 @@ function guestWork(box,data){
 
 /* init */
 renderSetup();
-window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame};
+window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra};
 (function(){
   var room=null;
   try{ room=new URLSearchParams(location.search).get("room"); }catch(e){}
