@@ -828,6 +828,93 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .char-grid{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}
 }
 
+
+/* ================= 3D 立體玩偶人物 =================
+   人物本體（厚度/高光/底座/柔影）在 dollSVG() 裡；這裡把所有原本
+   border-radius:50% + overflow:hidden 的圓框頭像容器改成透明不裁切，
+   讓公仔完整站出來，並微調各處尺寸。 */
+.doll-svg{display:block;width:100%;height:100%;overflow:visible}
+.ava,.big-ava,.keeper,.track .runner,.shooter-ava,.boat .crew,
+.scene-box .scene-player,.turn-banner .ava,.pcard .ava,.vs-side .ava,
+.rank-row .ava,.phone-head .ava,.phone-player .ava{
+  border-radius:0 !important;overflow:visible !important;background:transparent !important;
+  border:none !important;box-shadow:none !important}
+.ava svg,.big-ava svg,.keeper svg,.track .runner svg,.shooter-ava svg,
+.boat .crew svg,.scene-box .scene-player svg{width:100%;height:100%;display:block;overflow:visible}
+/* 選角色 / 大廳 / 玩家卡 / 排名 */
+.char-btn .ava{width:64px;height:64px;transition:transform .16s ease}
+.char-btn:hover .ava,.char-btn.sel .ava{transform:translateY(-3px) rotate(-2deg) scale(1.06)}
+.slot .ava{width:58px;height:58px}
+.lobby-slot .ava{width:70px;height:70px}
+.pcard .ava{width:60px;height:60px}
+.rank-row .ava{width:60px;height:60px}
+.phone-head .ava{width:72px;height:72px}
+.phone-player .ava{width:38px;height:38px}
+.turn-banner .ava{width:44px;height:44px;margin:-6px 0 -4px}
+/* 大頭像 / 製造人物預覽：公仔輕輕搖晃，像拿在手上 */
+.big-ava{width:112px;height:112px}
+.creator-preview .big-ava{width:208px;height:208px;animation:dollSway 2.6s ease-in-out infinite;transform-origin:50% 92%}
+@keyframes dollSway{0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-5px)}}
+/* 對戰 VS */
+.vs-side .ava{width:88px;height:88px;animation:dollBob 1.15s ease-in-out infinite;transform-origin:50% 92%}
+.vs-side:last-child .ava{animation-delay:.55s}
+@keyframes dollBob{50%{transform:translateY(-7px) rotate(-2.5deg)}}
+/* 小遊戲：守門員 / 射手 / 賽跑 / 帆船船員 / 場景人物 */
+.keeper{width:76px;height:76px;top:40px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.shooter-ava{width:80px;height:80px;left:10px;bottom:6px;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.track .runner{width:64px;height:64px;top:-4px}
+.boat .crew{width:44px;height:44px;margin:-22px auto 0}
+.scene-box .scene-player{width:88px;height:88px;left:10px;bottom:4px}
+.scene-box .scene-player svg{border:none;background:transparent}
+/* 棋盤棋子：公仔站在底座上，跳著走（搖晃+彈跳+落地壓扁） */
+.tokens{bottom:-5px;align-items:flex-end;z-index:5}
+.token{width:72%;max-width:68px;margin:0 -2px}
+.tokens[data-count="2"] .token{width:58%}
+.tokens[data-count="3"] .token{width:46%}
+.tokens[data-count="4"] .token,.tokens[data-count="5"] .token,.tokens[data-count="6"] .token{width:36%;max-width:44px}
+.token-inner{display:block;position:relative;transform-origin:50% 94%}
+.token-inner svg{border:none;background:transparent;box-shadow:none;border-radius:0}
+.token-inner::before,.token-inner::after{content:none}
+.token.hop .token-inner{animation:dollWalk .34s ease}
+@keyframes dollWalk{
+  0%{transform:translateY(0) rotate(0) scale(1.06,.92)}
+  30%{transform:translateY(-46%) rotate(-8deg) scale(.96,1.07)}
+  55%{transform:translateY(-14%) rotate(7deg) scale(1.02,.98)}
+  78%{transform:translateY(-30%) rotate(-4deg) scale(.98,1.04)}
+  100%{transform:translateY(0) rotate(0) scale(1)}}
+@media (max-width:920px){
+  .pcard .ava{width:46px;height:46px}
+  .token{width:54%}
+}
+@media (max-width:640px){
+  .char-btn .ava{width:54px;height:54px}
+  .slot .ava{width:50px;height:50px}
+  .lobby-slot .ava{width:60px;height:60px}
+  .creator-preview .big-ava{width:142px;height:142px}
+  .big-ava{width:92px;height:92px}
+  .vs-side .ava{width:68px;height:68px}
+  .keeper{width:60px;height:60px;top:30px}
+  .shooter-ava{width:64px;height:64px;left:4px;bottom:2px}
+  .track .runner{width:54px;height:54px;top:-2px}
+  .boat .crew{width:38px;height:38px;margin-top:-19px}
+  .scene-box .scene-player{width:58px;height:58px;left:4px;bottom:0}
+  .turn-banner .ava{width:30px;height:30px}
+  .phone-head .ava{width:60px;height:60px}
+  .pcard .ava{width:44px;height:44px}
+  .rank-row .ava{width:50px;height:50px}
+  .tokens{bottom:-4px}
+  .token{width:60%;max-width:34px}
+  .tokens[data-count="2"] .token{width:50%}
+  .tokens[data-count="3"] .token{width:42%}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,.tokens[data-count="6"] .token{width:34%;max-width:27px}
+}
+@media (max-width:920px) and (max-height:500px){
+  .token{width:44%;max-width:24px}
+  .tokens[data-count="3"] .token{width:34%}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,.tokens[data-count="6"] .token{width:27%}
+  .pcard .ava{width:44px;height:44px}
+}
+
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
@@ -1121,6 +1208,76 @@ function starPoints(cx,cy,r){
   }
   return pts.join(" ");
 }
+
+/* ===== 3D 立體玩偶包裝：所有人物共用 =====
+   把平面人物 SVG 包成搪膠公仔：深色厚度擠出層、明暗漸層與塑膠高光
+   （用人物剪影當遮罩）、玩家顏色的圓形底座（帶厚度與高光）、地面柔影。
+   角色辨識特徵與自訂造型原樣保留，只換呈現方式。 */
+var dollUid=0;
+function shadeColor(hex,amt){
+  hex=safeColor(hex);
+  var n=parseInt(hex.slice(1),16), r=(n>>16)&255, g=(n>>8)&255, b=n&255;
+  function adj(v){ return Math.max(0,Math.min(255,Math.round(amt>0 ? v+(255-v)*amt : v*(1+amt)))); }
+  function hx(v){ return ("0"+adj(v).toString(16)).slice(-2); }
+  return "#"+hx(r)+hx(g)+hx(b);
+}
+function dollSVG(inner,color){
+  color=safeColor(color);
+  var u="doll"+(++dollUid);
+  var light=shadeColor(color,.45), dark=shadeColor(color,-.38), darker=shadeColor(color,-.55);
+  /* 公仔軀幹與手臂墊在人物後面：只有頭部的角色也變完整小公仔，
+     已有身體/衣服的角色則露出袖子與手，厚度層與遮罩一起包含它 */
+  inner='<ellipse cx="24" cy="83" rx="8" ry="15" fill="'+dark+'" transform="rotate(16 24 83)"/>'
+    +'<ellipse cx="76" cy="83" rx="8" ry="15" fill="'+dark+'" transform="rotate(-16 76 83)"/>'
+    +'<circle cx="20" cy="96" r="5.5" fill="#ffe3c2"/><circle cx="80" cy="96" r="5.5" fill="#ffe3c2"/>'
+    +'<path d="M27 100 Q29 67 50 65 Q71 67 73 100 Z" fill="'+color+'"/>'
+    +'<path d="M38 67 Q50 74 62 67 L62 72 Q50 79 38 72Z" fill="rgba(255,255,255,.55)"/>'
+    +inner;
+  var place='transform="translate(8,1) scale(.84)"';
+  return '<svg class="doll-svg" viewBox="0 0 100 100" aria-hidden="true">'
+    +'<defs>'
+    +'<linearGradient id="'+u+'base" x1="0" y1="0" x2="0" y2="1">'
+    +'<stop offset="0" stop-color="'+light+'"/><stop offset=".45" stop-color="'+color+'"/>'
+    +'<stop offset="1" stop-color="'+dark+'"/></linearGradient>'
+    +'<linearGradient id="'+u+'shade" x1="0" y1="0" x2="1" y2="1">'
+    +'<stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>'
+    +'<stop offset=".38" stop-color="#ffffff" stop-opacity="0"/>'
+    +'<stop offset=".72" stop-color="#000000" stop-opacity=".06"/>'
+    +'<stop offset="1" stop-color="#000000" stop-opacity=".34"/></linearGradient>'
+    +'<filter id="'+u+'blur" x="-40%" y="-40%" width="180%" height="180%">'
+    +'<feGaussianBlur stdDeviation="2.2"/></filter>'
+    +'<mask id="'+u+'mask" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">'
+    +'<g '+place+' style="filter:brightness(0) invert(1)">'+inner+'</g></mask>'
+    +'</defs>'
+    /* 地面柔影 */
+    +'<ellipse cx="51" cy="94" rx="32" ry="5.6" fill="rgba(20,16,8,.42)" filter="url(#'+u+'blur)"/>'
+    /* 底座：側面厚度 + 頂面漸層 + 內圈高光 */
+    +'<ellipse cx="50" cy="90.5" rx="32" ry="8" fill="'+darker+'"/>'
+    +'<ellipse cx="50" cy="87" rx="32" ry="8" fill="url(#'+u+'base)"/>'
+    +'<ellipse cx="50" cy="86.4" rx="24.5" ry="5.6" fill="rgba(255,255,255,.20)"/>'
+    +'<ellipse cx="50" cy="87" rx="32" ry="8" fill="none" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>'
+    /* 厚度擠出層（深色偏移剪影） */
+    +'<g transform="translate(11.2,4.6) scale(.84)" style="filter:brightness(.30) saturate(1.35)" opacity=".50">'+inner+'</g>'
+    +'<g transform="translate(9.8,3) scale(.84)" style="filter:brightness(.48) saturate(1.25)" opacity=".55">'+inner+'</g>'
+    /* 公仔本體 */
+    +'<g '+place+'>'+inner+'</g>'
+    /* 小鞋子，站在底座上 */
+    +'<ellipse cx="39" cy="87" rx="6.2" ry="2.9" fill="#263238"/>'
+    +'<ellipse cx="61" cy="87" rx="6.2" ry="2.9" fill="#263238"/>'
+    +'<ellipse cx="37" cy="86.1" rx="2.4" ry="1" fill="rgba(255,255,255,.55)"/>'
+    +'<ellipse cx="59" cy="86.1" rx="2.4" ry="1" fill="rgba(255,255,255,.55)"/>'
+    /* 明暗與塑膠高光（剪影遮罩，只落在公仔身上） */
+    +'<rect x="0" y="0" width="100" height="100" fill="url(#'+u+'shade)" mask="url(#'+u+'mask)"/>'
+    +'<ellipse cx="35" cy="30" rx="17" ry="27" fill="rgba(255,255,255,.40)" '
+    +'transform="rotate(-18 35 30)" filter="url(#'+u+'blur)" mask="url(#'+u+'mask)"/>'
+    +'<ellipse cx="33" cy="21" rx="7" ry="11" fill="rgba(255,255,255,.55)" '
+    +'transform="rotate(-18 33 21)" filter="url(#'+u+'blur)" mask="url(#'+u+'mask)"/>'
+    /* 底座前緣亮邊，強調厚度 */
+    +'<path d="M18.5 88.5 A32 8 0 0 0 81.5 88.5" fill="none" stroke="rgba(255,255,255,.75)" '
+    +'stroke-width="1.8" stroke-linecap="round"/>'
+    +'</svg>';
+}
+
 function customSVG(spec,color){
   var s=sanitizeCustom(spec)||sanitizeCustom(CUSTOM_DEFAULT);
   var skin=s.skin, hc=s.hairColor, oc=s.outfitColor, ac=s.accColor;
@@ -1227,7 +1384,7 @@ function customSVG(spec,color){
     +'<line x1="76" y1="92" x2="70" y2="100" stroke="#7a4a21" stroke-width="6" stroke-linecap="round"/>';
   else if(s.acc==="wand") out+='<line x1="74" y1="96" x2="89" y2="60" stroke="#7a4a21" stroke-width="5.5" stroke-linecap="round"/>'
     +'<polygon points="'+starPoints(91,52,10)+'" fill="'+ac+'" stroke="rgba(0,0,0,.15)" stroke-width="1.6"/>';
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="'+safeColor(color)+"2e"+'"/>'+out+'</svg>';
+  return dollSVG(out,color);
 }
 
 /* 角色清單（含自訂人物與編輯／刪除） */
@@ -1420,7 +1577,7 @@ function charSVG(id, color){
     default:
       inner=body+head+eyes+smile+blush;
   }
-  return '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="'+color+'2e"/>'+inner+'</svg>';
+  return dollSVG(inner,color);
 }
 
 /* board: 32 tiles around Taiwan — clockwise from Taipei, down the east coast, up the west */
@@ -2096,7 +2253,7 @@ function updateBoard(hopIdx){
       tok.style.setProperty("--tc",p.color); tok.dataset.token=p.idx;
       tok.title=p.name;
       var svg=charSVG(p.char,p.color);
-      tok.innerHTML='<span class="token-inner"><span class="tok-back">'+svg+'</span><span class="tok-front">'+svg+"</span></span>";
+      tok.innerHTML='<span class="token-inner">'+svg+"</span>";
       tk.appendChild(tok);
     });
   });
