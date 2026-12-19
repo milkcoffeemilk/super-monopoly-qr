@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、戰鬥陀螺、放置戰鬥，不用等大富翁觸發。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、戰鬥陀螺、放置戰鬥。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -21,7 +21,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
   color:#cfc6ff;font-size:13.5px;font-weight:700}
 .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf3f,#ff8a3d);border-radius:999px;transition:width .4s}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
 @media (max-width:720px){.cards{grid-template-columns:1fr}}
 .card{border:none;cursor:pointer;text-align:left;color:#fff;font-family:inherit;
   border-radius:22px;padding:22px 20px 18px;min-height:190px;
@@ -36,6 +36,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.magic{background:linear-gradient(150deg,#7c3aed,#e8433f 65%,#f59e0b)}
 .card.football{background:linear-gradient(150deg,#16a34a,#177245 65%,#f59e0b)}
 .card.hockey{background:linear-gradient(150deg,#0284c7,#1d6fb8 65%,#57c8f2)}
+.card.pinball{background:linear-gradient(150deg,#db2777,#7c3aed 65%,#f59e0b)}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.cards.more{grid-template-columns:1fr}}
@@ -92,6 +93,12 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
       <span class="desc">拖曳球拍守門進球，可以打電腦、兩人同裝置，或掃碼雙手機對戰。</span>
       <span class="coins">🪙 贏 +30・平手 +15・輸 +10</span>
     </button>
+    <button type="button" class="card pinball" data-game="pinball">
+      <span class="icon">🕹️</span>
+      <span class="name">彈珠台</span>
+      <span class="desc">台灣夜市風彈珠台：蓄力發射、左右擋板、彈跳器與目標靶連擊，3 顆球拚高分。</span>
+      <span class="coins">🪙 1 萬分 +10・3 萬 +20・6 萬 +30</span>
+    </button>
   </div>
 
   <h2 class="more-title">其他掃碼遊戲</h2>
@@ -134,6 +141,7 @@ var GAMES={
   magic:{name:"文字魔法對戰",icon:"🎤",file:"magic.html",allow:"microphone; autoplay; fullscreen"},
   football:{name:"足球大賽",icon:"⚽",file:"football.html",allow:"autoplay; fullscreen"},
   hockey:{name:"空氣曲棍球",icon:"🏒",file:"hockey.html",allow:"autoplay; fullscreen"},
+  pinball:{name:"彈珠台",icon:"🕹️",file:"pinball.html",allow:"autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -242,7 +250,8 @@ window.addEventListener("message",function(e){
     return;
   }
   var gameId=d.source==="monopoly-football"?"football":
-             d.source==="monopoly-hockey"?"hockey":null;
+             d.source==="monopoly-hockey"?"hockey":
+             d.source==="monopoly-pinball"?"pinball":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
@@ -251,9 +260,16 @@ window.addEventListener("message",function(e){
       toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
     }
   }else if(d.type===gameId+"-result"&&current===gameId){
-    if(d.humanWon!==true&&d.humanWon!==false&&d.humanWon!==null)return;
-    var amount=d.humanWon===true?30:(d.humanWon===false?10:15);
-    var reason=g.name+(d.humanWon===true?"獲勝":d.humanWon===false?"落敗參加獎":"平手參加獎");
+    var amount,reason;
+    if(gameId==="pinball"){
+      /* 彈珠台依分數門檻由子頁回報 coins（上限 30），大廳發放 */
+      amount=Math.max(0,Math.min(30,coinNum(d.coins)));
+      reason="彈珠台 "+(Array.isArray(d.score)?d.score[0]:0)+" 分";
+    }else{
+      if(d.humanWon!==true&&d.humanWon!==false&&d.humanWon!==null)return;
+      amount=d.humanWon===true?30:(d.humanWon===false?10:15);
+      reason=g.name+(d.humanWon===true?"獲勝":d.humanWon===false?"落敗參加獎":"平手參加獎");
+    }
     var beforeLv=levelInfo(walletLoad().lifetimeEarned).level;
     var got=earnDailyCoins(amount,reason);
     refreshWallet();
