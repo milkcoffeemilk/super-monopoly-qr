@@ -40,9 +40,6 @@ input{font-family:inherit}
   text-shadow:0 3px 0 #b32b27,0 6px 0 rgba(0,0,0,.25)}
 .hero h1 .gold{color:#ffc93c}
 .hero p{margin:6px 0 0;color:#cfe6ea;font-weight:700;font-size:clamp(14px,2.4vw,18px)}
-.rule-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0 18px}
-.rule-chips span{background:rgba(255,248,234,.14);border:1.5px solid rgba(255,248,234,.35);color:#fff8ea;
-  padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px}
 .setup-grid{display:grid;grid-template-columns:1fr 1.15fr;gap:18px;align-items:start}
 .card{background:var(--panel);border-radius:22px;box-shadow:var(--shadow);padding:18px;border:3px solid var(--line)}
 .card h2{margin:0 0 12px;font-size:20px;font-weight:900}
@@ -585,8 +582,6 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .hero{padding:4px 0 2px}
   .hero h1{font-size:36px}
   .hero p{font-size:14px;line-height:1.55}
-  .rule-chips{gap:6px;margin:10px 0 12px}
-  .rule-chips span{font-size:12px;padding:5px 10px}
   .mode-row{gap:7px;margin-bottom:12px}
   .mode-btn{padding:10px 13px;font-size:14.5px}
   .card{padding:14px;border-radius:18px}
@@ -770,7 +765,6 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .wrap{padding:8px}
   .hero h1{font-size:30px}
   .hero p{font-size:13px}
-  .rule-chips{display:none}
   .mode-row{margin-bottom:10px}
   .game-grid{grid-template-columns:minmax(0,1fr) 248px;gap:10px}
   .board-shell{padding:2px;border-radius:14px}
@@ -918,28 +912,52 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.01ms !important;transition-duration:.01ms !important}
 }
+
+/* ================= 玩法說明：黃色小問號 =================
+   首頁不再鋪整排 rule-chips；所有玩法說明濃縮到右上角一顆黃色「?」，
+   setup／guest／遊戲中共用同一個入口。z-index 低於 overlay(50)，
+   彈窗開著時按不到，避免蓋掉進行中的遊戲提示。 */
+.wrap{padding-top:60px}
+.help-fab{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
+  z-index:40;width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;
+  background:radial-gradient(circle at 32% 28%,#ffe98a,#ffc93c 55%,#f5a623);
+  color:#7a4a00;font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:27px;font-weight:800;line-height:1;
+  border:3px solid #fff3c4;box-shadow:0 4px 0 #b87700,0 8px 18px rgba(0,0,0,.35)}
+.help-fab:active{transform:translateY(3px);box-shadow:0 1px 0 #b87700,0 5px 12px rgba(0,0,0,.35)}
+.help-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hero{padding-top:2px}
+.mode-row{margin-top:14px}
+.rules-list{margin:4px 0 0;padding:0;list-style:none;text-align:left;
+  font-weight:700;line-height:1.65;color:var(--ink);font-size:15.5px}
+.rules-list li{margin:0 0 10px;padding-left:4px}
+.rules-list li:last-child{margin-bottom:0}
+@media (min-width:921px){
+  .board-stage{height:calc(100dvh - 224px)}
+  .board{width:min(96%,calc((100dvh - 224px)*1.4))}
+}
+@media (max-width:640px){
+  .wrap{padding-top:56px}
+  .help-fab{width:46px;height:46px;min-height:46px;font-size:25px;top:max(8px,env(safe-area-inset-top,0px));right:10px}
+  .rules-list{font-size:14.5px;line-height:1.6}
+}
+@media (max-width:920px) and (max-height:500px){
+  .wrap{padding-top:8px}
+  .help-fab{width:40px;height:40px;min-height:40px;font-size:22px;top:6px;right:6px}
+  .hero{padding-left:48px;padding-right:48px}
+  .side-tools{padding-right:46px}
+  .view-tools{right:52px}
+}
 </style>
 </head>
 <body>
+<button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明" title="玩法說明">?</button>
 <div class="wrap">
 
   <!-- ===== setup screen ===== -->
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島一圈玩遍台灣！2～6 人同裝置輪流玩，也可以加入電腦玩家一起熱鬧！</p>
-    </div>
-    <div class="rule-chips">
-      <span>🏁 先走滿 5 圈獲勝</span>
-      <span>⚔️ 站同一格就對戰，後到的人選小遊戲</span>
-      <span>🏆 對戰贏家拿走 100 元</span>
-      <span>🧱 錢變負數要去打工（1 分鐘賺 10 元）</span>
-      <span>🏠 買地收租、蓋房子</span>
-      <span>📱 掃 QR code 手機加入</span>
-      <span>🎨 可以自己製造人物</span>
-      <span>🗺️ 環島台灣：踩到景點看風景</span>
-      <span>🐍 山林裡小心蟒蛇和獅子</span>
-      <span>🌀 踩到時光機穿越古代／未來</span>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」</p>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -1051,7 +1069,6 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
       <aside class="side">
         <div class="side-tools">
           <button class="tool-btn" id="soundBtn" type="button">🔊 音效開</button>
-          <button class="tool-btn" id="rulesBtn" type="button">📖 規則</button>
           <button class="tool-btn" id="quitBtn" type="button">↩️ 回設定</button>
         </div>
         <div id="playerCards" style="display:contents"></div>
@@ -2730,25 +2747,28 @@ $("soundBtn").onclick=function(){
   this.textContent=state.sound?"🔊 音效開":"🔇 音效關";
   if(state.sound) sfx("click");
 };
-$("rulesBtn").onclick=async function(){
+/* 玩法說明：首頁標籤重點 + 完整規則，統一收在黃色「?」彈窗 */
+async function showRules(){
   await showChoice({
-    title:"📖 遊戲規則",
-    body:'<div style="text-align:left;font-weight:700;line-height:1.9;color:var(--ink)">'
-      +"🏁 經過起點領 100 元、記 1 圈，<b>先走滿 5 圈</b>的人獲勝，其餘依圈數與資產排名。<br>"
-      +"🏠 踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。<br>"
-      +"🎲 擲出雙胞胎可以再擲一次。<br>"
-      +"⚔️ <b>和別人站同一格</b>就進對戰大廳，由<b>第二個踩到那一格的後到者（挑戰者）</b>左右滑選小遊戲，先到的人等待，贏家拿走輸家 <b>100 元</b>。<br>"
-      +"🧱 錢變成負數不會破產，但要去<b>打工區</b>工作：1 分鐘賺 10 元（時鐘快轉），賺回正值才能回棋盤。<br>"
-      +"⛓️ 進監獄可以付 50 元出獄，或休息一回合免費出獄。<br>"
-      +"🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北。踩到景點會看到那個地方的風景畫面，買地、付租都在風景裡進行。<br>"
-      +"🌲 <b>山林事件</b>：踩到山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊等野生動物，可以逃跑、餵食，或連點對戰，贏了有獎勵，輸了扣錢還要休息一回合。<br>"
-      +"🌀 <b>時光機</b>：踩到時光機可以選穿越<b>古代</b>（地名變古地名，買地、租金打六折）或<b>未來</b>（科技城市，買地 1.6 倍、租金 1.8 倍），效果持續 2 輪，畫面上會顯示目前時代和剩餘回合，之後自動回到現在。<br>"
-      +"⛵ 對戰小遊戲有足球、賽跑、剪刀石頭布、射靶，還有<b>吹帆船大賽</b>：拿吸管對著麥克風吹，吹得越用力越持續帆船跑越快（只在本機看音量大小，不錄音、不上傳；沒麥克風可以按住按鈕代替）。吹的時候輕輕吹就好，頭暈就休息一下。<br>"
-      +"🎨 選角時按「製造我的人物」，可以自己做專屬 Q 版人物（膚色、髮型帽子、表情、衣服、配件），儲存後出現在角色清單；掃碼加入時也能在自己手機上製造。"
-      +"</div>",
+    title:"❓ 玩法說明",
+    body:'<ul class="rules-list">'
+      +"<li>🏁 <b>目標</b>：經過起點領 100 元、記 1 圈，<b>先走滿 5 圈</b>的人獲勝，其餘依圈數與資產排名。</li>"
+      +"<li>🎲 <b>擲骰</b>：輪流擲骰前進，擲出<b>雙胞胎</b>可以再擲一次。</li>"
+      +"<li>🏠 <b>買地收租</b>：踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。</li>"
+      +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
+      +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
+      +"<li>⛵ <b>對戰小遊戲</b>：足球射門、瘋狂賽跑、剪刀石頭布、神射手射靶、吹帆船大賽（對麥克風輕吹，越用力越持續船越快；只在本機看音量，不錄音、不上傳，沒麥克風可按住按鈕代替；頭暈就休息）。</li>"
+      +"<li>🧱 <b>負數打工</b>：錢變負數不會破產，但要去打工區工作（<b>1 分鐘賺 10 元</b>，時鐘快轉），賺回正值才能回棋盤。</li>"
+      +"<li>⛓️ <b>監獄</b>：付 50 元出獄，或休息一回合免費出獄。</li>"
+      +"<li>🌲 <b>山林事件</b>：山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊，可以逃跑、餵食或連點對戰；贏有獎勵，輸扣錢還要休息一回合。</li>"
+      +"<li>🌀 <b>時光機</b>：選穿越<b>古代</b>（古地名，買地、租金六折）或<b>未來</b>（科技城市，買地 1.6 倍、租金 1.8 倍），效果持續 2 輪，之後自動回到現在。</li>"
+      +"<li>📱 <b>掃碼加入</b>：平板開房間，手機掃 QR code 就能加入當控制器（最多 6 支），不用 App、不用帳號；也能同裝置輪流玩、加電腦玩家。</li>"
+      +"<li>🎨 <b>製造人物</b>：選角時按「製造我的人物」自訂膚色、髮型帽子、表情、衣服、配件，儲存後出現在角色清單；掃碼加入時也能在自己手機上製造，造型會同步給大家看。</li>"
+      +"</ul>",
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
   });
-};
+}
+$("helpBtn").onclick=function(){ sfx("click"); showRules(); };
 $("quitBtn").onclick=async function(){
   var yes=await showChoice({
     title:"回到設定？",
