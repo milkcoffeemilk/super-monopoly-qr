@@ -323,6 +323,8 @@ var EMBED={on:false,battle:false,mode:"",names:["紅方","藍方"],hasNames:fals
 try{
   var _q=new URLSearchParams(location.search);
   EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.backLabel=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
   EMBED.battle=EMBED.on&&_q.get("battle")==="1";
   EMBED.mode=_q.get("mode")==="local"?"local":"ai";
   EMBED.seconds=Math.max(5,Math.min(600,parseInt(_q.get("seconds"),10)||120));
@@ -436,7 +438,7 @@ function footballSettle(){
 if(EMBED.on){
   document.body.classList.add("embedded");
   var _back=document.createElement("button");
-  _back.id="embedBackBtn";_back.type="button";_back.textContent="← 回大富翁";
+  _back.id="embedBackBtn";_back.type="button";_back.textContent=EMBED.backLabel;
   _back.onclick=embedClose;document.body.appendChild(_back);
 }
 
@@ -974,7 +976,7 @@ function showOverlay(kind){
     $("ovText").innerHTML=escHtml(r)+" 謝謝大家一起踢球！"+
       (st.coinText?'<br><span class="ovcoin">'+escHtml(st.coinText)+"</span>":"");
     if(typeof EMBED!=="undefined"&&EMBED.battle){
-      $("btnOvMain").textContent="← 回大富翁";
+      $("btnOvMain").textContent=EMBED.backLabel;
       $("btnOvHome").style.display="none";
     }else{
       $("btnOvMain").textContent="🔄 再來一場";

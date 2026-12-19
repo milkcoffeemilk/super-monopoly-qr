@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🎮 小遊戲大廳｜台灣超級大富翁</title>
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法對戰、足球大賽、空氣曲棍球，賺金幣升魔力等級。">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;
+  background:linear-gradient(180deg,#1b1035 0%,#2b1a5e 55%,#0d3b4c 100%);
+  color:#fff;min-height:100vh;-webkit-tap-highlight-color:transparent}
+main{max-width:860px;margin:0 auto;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:center;letter-spacing:.02em}
+.sub{margin:0 auto 16px;text-align:center;color:#d9d2ff;font-weight:700;line-height:1.6;max-width:560px}
+.wallet{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center;margin:0 auto 18px}
+.wallet .chip{background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:9px 18px;font-weight:900;font-size:17px}
+.wallet .prog{flex-basis:100%;max-width:420px;margin:2px auto 0;text-align:center;
+  color:#cfc6ff;font-size:13.5px;font-weight:700}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffcf3f,#ff8a3d);border-radius:999px;transition:width .4s}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:720px){.cards{grid-template-columns:1fr}}
+.card{border:none;cursor:pointer;text-align:left;color:#fff;font-family:inherit;
+  border-radius:22px;padding:22px 20px 18px;min-height:190px;
+  display:flex;flex-direction:column;gap:6px;
+  box-shadow:0 8px 0 rgba(0,0,0,.35),0 18px 34px rgba(0,0,0,.35)}
+.card:active{transform:translateY(3px)}
+.card .icon{font-size:52px;line-height:1.1}
+.card .name{font-size:26px;font-weight:900}
+.card .desc{font-size:15px;font-weight:700;line-height:1.55;color:rgba(255,255,255,.94)}
+.card .coins{margin-top:auto;font-size:14px;font-weight:900;
+  background:rgba(0,0,0,.25);border-radius:999px;padding:7px 13px;align-self:flex-start}
+.card.magic{background:linear-gradient(150deg,#7c3aed,#e8433f 65%,#f59e0b)}
+.card.football{background:linear-gradient(150deg,#16a34a,#177245 65%,#f59e0b)}
+.card.hockey{background:linear-gradient(150deg,#0284c7,#1d6fb8 65%,#57c8f2)}
+.back{display:block;margin:22px auto 0;max-width:420px;text-align:center;text-decoration:none;
+  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);color:#3a2200;font-weight:900;font-size:19px;
+  padding:15px 24px;border-radius:999px;box-shadow:0 6px 0 #9a5a00,0 14px 28px rgba(0,0,0,.3)}
+.back:active{transform:translateY(3px)}
+.note{margin:16px auto 0;text-align:center;color:#b9aef0;font-size:13.5px;font-weight:700;line-height:1.7;max-width:560px}
+#overlay{position:fixed;inset:0;z-index:50;background:#0d3b4c;display:none}
+#overlay.on{display:block}
+#overlay iframe{width:100%;height:100%;border:0;display:block}
+#closeBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));
+  z-index:2;cursor:pointer;border-radius:999px;padding:10px 16px;font-family:inherit;
+  font-weight:900;font-size:15px;color:#fff;background:rgba(8,42,56,.85);
+  border:2px solid rgba(255,248,234,.55);box-shadow:0 6px 16px rgba(0,0,0,.35)}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);
+  z-index:60;background:rgba(20,12,45,.94);color:#ffe9a8;font-weight:900;font-size:15.5px;
+  padding:12px 20px;border-radius:999px;border:2px solid rgba(255,207,63,.6);
+  box-shadow:0 10px 26px rgba(0,0,0,.45);display:none;max-width:92vw;text-align:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>🎮 小遊戲大廳</h1>
+  <p class="sub">想玩哪個就直接玩，不用等大富翁觸發！<br>打小遊戲賺金幣、升魔力等級，再回大富翁花用變強。</p>
+
+  <div class="wallet" aria-label="共用金幣錢包">
+    <span class="chip" id="coinChip">🪙 0</span>
+    <span class="chip" id="levelChip">🔮 魔力等級 Lv1</span>
+    <div class="prog"><span id="progText"></span><div class="bar"><i id="progBar" style="width:0%"></i></div></div>
+  </div>
+
+  <div class="cards">
+    <button type="button" class="card magic" data-game="magic">
+      <span class="icon">🎤</span>
+      <span class="name">文字魔法對戰</span>
+      <span class="desc">按麥克風說出想召喚的東西，兩個詞組合成新創造物，陸海空三路進攻對方基地。</span>
+      <span class="coins">🪙 贏 +50・輸 +15・新組合有獎勵</span>
+    </button>
+    <button type="button" class="card football" data-game="football">
+      <span class="icon">⚽</span>
+      <span class="name">足球大賽</span>
+      <span class="desc">選國家組隊完整踢球，帶球、傳球、蓄力射門，還有火焰射門絕招。</span>
+      <span class="coins">🪙 贏 +30・平手 +15・輸 +10</span>
+    </button>
+    <button type="button" class="card hockey" data-game="hockey">
+      <span class="icon">🏒</span>
+      <span class="name">空氣曲棍球</span>
+      <span class="desc">拖曳球拍守門進球，可以打電腦、兩人同裝置，或掃碼雙手機對戰。</span>
+      <span class="coins">🪙 贏 +30・平手 +15・輸 +10</span>
+    </button>
+  </div>
+
+  <a class="back" href="./">🎲 回超級大富翁</a>
+  <p class="note">金幣與魔力等級存在這台裝置的瀏覽器，跟大富翁共用同一個錢包；小遊戲每日賺幣上限共用 500 🪙。<br>把這一頁加入書籤或分享給朋友，隨時打開就能單獨玩。</p>
+</main>
+
+<div id="overlay" role="dialog" aria-label="小遊戲">
+  <button type="button" id="closeBtn">← 回小遊戲大廳</button>
+  <iframe id="frame" title="小遊戲" allow="microphone; autoplay; fullscreen"></iframe>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
+   子頁以 ?embedded=monopoly&from=hall 嵌入本頁 overlay，
+   回程按鈕顯示「← 回小遊戲大廳」並 postMessage 通知本頁關閉。
+   發幣比照大富翁母頁：文字魔法自己發；足球/曲棍球由母頁（本頁）發，
+   每日上限與文字魔法共用 textMagicCoinDailyV1（500）。 */
+var COIN_WALLET_KEY="milkGamesCoinWalletV1";
+var DAILY_KEY="textMagicCoinDailyV1", DAILY_CAP=500;
+var MAGIC_LEVELS=[0,100,250,500,900,1500,2400,3600,5200,7500];
+var GAMES={
+  magic:{name:"文字魔法對戰",icon:"🎤",file:"magic.html",allow:"microphone; autoplay; fullscreen"},
+  football:{name:"足球大賽",icon:"⚽",file:"football.html",allow:"autoplay; fullscreen"},
+  hockey:{name:"空氣曲棍球",icon:"🏒",file:"hockey.html",allow:"autoplay; fullscreen"}
+};
+var current=null;
+function $(id){return document.getElementById(id);}
+function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+function walletLoad(){
+  var w=null;
+  try{w=JSON.parse(localStorage.getItem(COIN_WALLET_KEY)||"null");}catch(e){}
+  if(!w||typeof w!=="object")w={};
+  var ledger=Array.isArray(w.ledger)?w.ledger.filter(function(e){
+    return e&&isFinite(Number(e.t))&&isFinite(Number(e.delta));
+  }).map(function(e){
+    return {t:Number(e.t),delta:Math.floor(Number(e.delta)),
+      game:(e.game==="text-magic"?"text-magic":"monopoly"),
+      reason:String(e.reason||"")};
+  }).slice(-50):[];
+  return {balance:coinNum(w.balance),lifetimeEarned:coinNum(w.lifetimeEarned),
+    lifetimeSpent:coinNum(w.lifetimeSpent),ledger:ledger};
+}
+function walletSave(w){
+  try{localStorage.setItem(COIN_WALLET_KEY,JSON.stringify(w));}catch(e){}
+  refreshWallet();
+}
+function levelInfo(earned){
+  var lv=1;
+  for(var i=0;i<MAGIC_LEVELS.length;i++)if(earned>=MAGIC_LEVELS[i])lv=i+1;
+  var cur=MAGIC_LEVELS[lv-1],next=lv<MAGIC_LEVELS.length?MAGIC_LEVELS[lv]:null;
+  return {level:lv,next:next,toNext:next==null?0:next-earned,
+    progress:next==null?1:Math.max(0,Math.min(1,(earned-cur)/(next-cur)))};
+}
+function refreshWallet(){
+  var w=walletLoad(),info=levelInfo(w.lifetimeEarned);
+  $("coinChip").textContent="🪙 "+w.balance;
+  $("levelChip").textContent="🔮 魔力等級 Lv"+info.level;
+  $("progText").textContent=info.next==null
+    ?"已達最高等級 Lv"+info.level+"（累積賺得 🪙 "+w.lifetimeEarned+"，花掉金幣不掉級）"
+    :"累積賺得 🪙 "+w.lifetimeEarned+"，距 Lv"+(info.level+1)+" 還差 🪙 "+info.toNext+"（花掉金幣不掉級）";
+  $("progBar").style.width=Math.round(info.progress*100)+"%";
+}
+var toastTimer=null;
+function toast(text){
+  var t=$("toast");t.textContent=text;t.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.style.display="none";},3200);
+}
+function todayStr(){
+  var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+}
+function earnDailyCoins(amount,reason){
+  amount=coinNum(amount);if(!amount)return 0;
+  var today=todayStr(),daily=null;
+  try{daily=JSON.parse(localStorage.getItem(DAILY_KEY)||"null");}catch(e){}
+  if(!daily||daily.date!==today)daily={date:today,earned:0};
+  daily.earned=Math.min(DAILY_CAP,coinNum(daily.earned));
+  var actual=Math.min(amount,Math.max(0,DAILY_CAP-daily.earned));
+  if(!actual)return 0;
+  daily.earned+=actual;
+  try{localStorage.setItem(DAILY_KEY,JSON.stringify(daily));}catch(e){}
+  var before=levelInfo(walletLoad().lifetimeEarned).level;
+  var w=walletLoad();
+  w.balance+=actual;w.lifetimeEarned+=actual;
+  w.ledger.push({t:Date.now(),delta:actual,game:"monopoly",reason:String(reason||"小遊戲獎勵")});
+  w.ledger=w.ledger.slice(-50);
+  walletSave(w);
+  var after=levelInfo(w.lifetimeEarned).level;
+  if(after>before)toast("🔮 魔力等級提升到 Lv"+after+"！魔法威力與每圈獎金都變強了");
+  return actual;
+}
+function openGame(id){
+  var g=GAMES[id];if(!g)return false;
+  var frame=$("frame");
+  frame.title=g.name;
+  frame.setAttribute("allow",g.allow);
+  $("overlay").setAttribute("aria-label",g.name);
+  frame.src=g.file+"?embedded=monopoly&from=hall";
+  $("overlay").classList.add("on");
+  document.body.style.overflow="hidden";
+  current=id;
+  return true;
+}
+function closeGame(){
+  $("overlay").classList.remove("on");
+  $("frame").src="about:blank";
+  document.body.style.overflow="";
+  current=null;
+  refreshWallet();
+}
+document.querySelectorAll(".card[data-game]").forEach(function(btn){
+  btn.addEventListener("click",function(){openGame(btn.getAttribute("data-game"));});
+});
+$("closeBtn").addEventListener("click",function(){
+  closeGame();
+  toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
+});
+window.addEventListener("message",function(e){
+  var d=e.data;if(!d)return;
+  if(d.source==="monopoly-magic"){
+    if(d.type==="magic-close"&&current==="magic"){
+      closeGame();
+      toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
+    }else if(d.type==="magic-result"){
+      refreshWallet(); /* 魔法自己發幣，只更新顯示 */
+    }
+    return;
+  }
+  var gameId=d.source==="monopoly-football"?"football":
+             d.source==="monopoly-hockey"?"hockey":null;
+  if(!gameId)return;
+  var g=GAMES[gameId];
+  if(d.type===gameId+"-close"){
+    if(current===gameId){
+      closeGame();
+      toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
+    }
+  }else if(d.type===gameId+"-result"&&current===gameId){
+    if(d.humanWon!==true&&d.humanWon!==false&&d.humanWon!==null)return;
+    var amount=d.humanWon===true?30:(d.humanWon===false?10:15);
+    var reason=g.name+(d.humanWon===true?"獲勝":d.humanWon===false?"落敗參加獎":"平手參加獎");
+    var beforeLv=levelInfo(walletLoad().lifetimeEarned).level;
+    var got=earnDailyCoins(amount,reason);
+    refreshWallet();
+    if(levelInfo(walletLoad().lifetimeEarned).level===beforeLv){
+      toast(got>0
+        ?g.icon+" "+g.name+" +"+got+" 🪙（餘額 "+walletLoad().balance+"，每日上限 500 與小遊戲共用）"
+        :"🪙 今日小遊戲金幣已達每日上限 500，餘額 "+walletLoad().balance);
+    }
+  }
+});
+window.addEventListener("storage",function(e){
+  if(e.key===COIN_WALLET_KEY)refreshWallet();
+});
+refreshWallet();
+/* 供本地測試 */
+window.openGame=openGame;window.closeGame=closeGame;window.refreshWallet=refreshWallet;
+</script>
+</body>
+</html>

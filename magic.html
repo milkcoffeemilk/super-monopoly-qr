@@ -3444,6 +3444,8 @@ var EMBED={on:false,battle:false,trial:false,mode:"",names:null,seconds:120,hp:1
 try{
   var _q=new URLSearchParams(location.search);
   EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.backLabel=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
   EMBED.battle=_q.get("battle")==="1";
   EMBED.trial=_q.get("trial")==="1"; /* 魔法試煉：45 秒打守護者，獎勵由大富翁發放 */
   EMBED.mode=_q.get("mode")||"";
@@ -4288,8 +4290,8 @@ function vsInit(){
     else vsToLobby();
   };
   if(EMBED.on){
-    var bb=$("backMonopolyBtn"); bb.style.display="";
-    if(EMBED.battle)$("backLobbyBtn").textContent="← 回大富翁";
+    var bb=$("backMonopolyBtn"); bb.style.display=""; bb.textContent=EMBED.backLabel;
+    if(EMBED.battle)$("backLobbyBtn").textContent=EMBED.backLabel;
     bb.onclick=function(){
       if(EMBED.battle&&VS.phase==="playing"){
         if(!confirm("文字魔法對戰還沒打完，現在離開算挑戰者（紅隊 "+VS.names[0]+"）放棄、由 "+VS.names[1]+" 獲勝，確定嗎？"))return;

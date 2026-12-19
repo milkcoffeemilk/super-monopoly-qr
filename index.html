@@ -216,6 +216,11 @@ input{font-family:inherit}
 .magic-entry.football-entry{background:linear-gradient(135deg,#16a34a,#177245 60%,#f59e0b);box-shadow:0 6px 0 #14532d,0 14px 28px rgba(0,0,0,.3)}
 .magic-entry.hockey-entry{background:linear-gradient(135deg,#0284c7,#1d6fb8 60%,#57c8f2);box-shadow:0 6px 0 #0c4a6e,0 14px 28px rgba(0,0,0,.3)}
 .magic-entry:active{transform:translateY(3px)}
+.hall-entry{display:block;width:100%;margin:14px 0 0;padding:17px 16px;border:none;cursor:pointer;
+  border-radius:18px;color:#3a2200;font-family:inherit;font-weight:900;font-size:23px;text-align:center;
+  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);box-shadow:0 6px 0 #9a5a00,0 14px 28px rgba(0,0,0,.3)}
+.hall-entry:active{transform:translateY(3px)}
+.hall-entry small{display:block;font-size:13.5px;font-weight:800;opacity:.85;margin-top:4px;line-height:1.45}
 .magic-entry small{display:block;font-size:13.5px;font-weight:800;opacity:.94;margin-top:4px;line-height:1.45}
 @media (max-width:720px){.subgame-entries{grid-template-columns:1fr;gap:10px}
   .magic-entry{font-size:20px;padding:14px 16px}}
@@ -1075,6 +1080,8 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
       <button type="button" class="mode-btn" data-mode="join">🔑 輸入房間碼加入</button>
     </div>
 
+    <button type="button" class="hall-entry" id="hallEntryBtn" onclick="location.href='games.html'">🎮 小遊戲大廳
+      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球單獨開打</small></button>
     <div class="subgame-entries">
       <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
         <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
@@ -3697,6 +3704,7 @@ async function showRules(){
       +"<li>🏠 <b>買地收租</b>：踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。</li>"
       +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
       +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
+      +"<li>🎮 <b>小遊戲大廳</b>：首頁「🎮 小遊戲大廳」可以單獨直接玩文字魔法／足球大賽／空氣曲棍球，不用等大富翁觸發、也不用先開大富翁局；大廳網址 games.html 可以收藏或分享，打完回大廳，金幣一樣入共用錢包。</li>"
       +"<li>🎮 <b>三個小遊戲入口</b>：首頁有 <b>🎤 文字魔法對戰、⚽ 足球大賽、🏒 空氣曲棍球</b> 三個入口，隨時進去打完整版賺金幣升魔力等級；大富翁每完成一圈魔力充能 +10 🪙，同格對戰也能選這三個小遊戲速戰，全部同時變強。</li>"
       +"<li>🎤 <b>文字魔法對戰</b>：同格對戰可以選它（60 秒語音召喚決勝負），也可以從首頁入口隨時進去打對戰賺金幣。說兩個詞會組合成新創造物（水＋樹＝開花巨樹），名單外的東西也能想像召喚（例如「召喚棒子」），陸海空三路都要守。</li>"
       +"<li>⚽ <b>足球大賽</b>：選國家組隊完整踢球（跟「足球射門」選區射門不一樣）。同格速戰 2 分鐘、進球多者贏；首頁完整版贏 +30 🪙、平手 +15、輸 +10。</li>"

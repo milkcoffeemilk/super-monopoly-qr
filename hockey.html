@@ -504,6 +504,8 @@ var EMBED={on:false,battle:false,mode:"",names:["紅方","藍方"],hasNames:fals
 try{
   var _q=new URLSearchParams(location.search);
   EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.backLabel=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
   EMBED.battle=EMBED.on&&_q.get("battle")==="1";
   EMBED.mode=_q.get("mode")==="local"?"local":"ai";
   EMBED.seconds=Math.max(5,Math.min(600,parseInt(_q.get("seconds"),10)||120));
@@ -631,7 +633,7 @@ function hockeySideName(side){ /* 顯示名：battle 用 red/blue 參數名標�
 if(EMBED.on){
   document.body.classList.add("embedded");
   var _back=document.createElement("button");
-  _back.id="embedBackBtn";_back.type="button";_back.textContent="← 回大富翁";
+  _back.id="embedBackBtn";_back.type="button";_back.textContent=EMBED.backLabel;
   _back.onclick=embedClose;document.body.appendChild(_back);
 }
 
@@ -1060,7 +1062,7 @@ function onGoal(scorer){
       scoreText + (st.coinText?"\n"+st.coinText:""),
       "gold",
       (typeof EMBED!=="undefined"&&EMBED.battle)
-        ? [ {label:"← 回大富翁", cls:"primary big", fn:embedClose} ]
+        ? [ {label:EMBED.backLabel, cls:"primary big", fn:embedClose} ]
         : [ {label:"再戰一場", cls:"primary big", fn:rematch},
             {label:"回首頁", cls:"", fn:leaveGame} ]);
   } else {
