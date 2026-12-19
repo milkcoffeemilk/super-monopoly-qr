@@ -2587,7 +2587,10 @@ function coinSettleMatch(winner){
   if(st.settled)return st.settlement;
   st.settled=true;
   var lines=[], settleRequested=0;
+  var isTrial=(typeof EMBED!=="undefined"&&EMBED.trial);
+  if(isTrial)lines.push({label:"✨ 魔法試煉獎勵由大富翁發放（贏 +25 🪙＋$80／輸 +8 🪙）",coins:0});
   for(var team=0;team<2;team++){
+    if(isTrial)break; /* 試煉不重複發勝負/傷害金幣，避免雙重獎勵 */
     if(VS.ai[team])continue; /* 電腦不賺進玩家錢包 */
     var resultCoins=winner<0?25:(winner===team?50:15);
     var resultLabel=winner<0?"平手":(winner===team?"勝利":"落敗");
@@ -3437,11 +3440,12 @@ if(!VS.guestToken){
    ?embedded=monopoly（首頁賺金幣入口）或
    ?embedded=monopoly&battle=1&mode=local|ai&red=名字&blue=名字&seconds=60&hp=60&battleId=xxx
    （同格對戰小遊戲）。結算/放棄以 postMessage 通知母頁。 */
-var EMBED={on:false,battle:false,mode:"",names:null,seconds:120,hp:100,battleId:"",reported:false};
+var EMBED={on:false,battle:false,trial:false,mode:"",names:null,seconds:120,hp:100,battleId:"",reported:false};
 try{
   var _q=new URLSearchParams(location.search);
   EMBED.on=_q.get("embedded")==="monopoly";
   EMBED.battle=_q.get("battle")==="1";
+  EMBED.trial=_q.get("trial")==="1"; /* 魔法試煉：45 秒打守護者，獎勵由大富翁發放 */
   EMBED.mode=_q.get("mode")||"";
   EMBED.seconds=Math.max(20,Math.min(180,parseInt(_q.get("seconds"),10)||120));
   EMBED.hp=Math.max(20,Math.min(100,parseInt(_q.get("hp"),10)||100));
@@ -3549,7 +3553,9 @@ function vsResetMatch(){
   VS.aiLaneCount=[{air:0,sea:0,land:0},{air:0,sea:0,land:0}];
   VS.log=[];
   $("vsBanner").classList.remove("on");
-  vsLog("⚔️ 對戰開始！按麥克風說出想召喚的東西，說兩個詞可以組合！");
+  vsLog((typeof EMBED!=="undefined"&&EMBED.trial)
+    ?"✨ 魔法試煉開始！45 秒打敗魔法守護者，贏 +25 🪙＋$80，輸也有 +8 🪙！"
+    :"⚔️ 對戰開始！按麥克風說出想召喚的東西，說兩個詞可以組合！");
   vsUpdateHud(); vsBroadcast();
 }
 function vsStart(mode){
@@ -3888,7 +3894,7 @@ function vsTick(dt){
   }
   VS.aiT-=dt;
   if(VS.aiT<=0){
-    VS.aiT=2.8+Math.random()*1.6;
+    VS.aiT=(typeof EMBED!=="undefined"&&EMBED.trial)?3.4+Math.random()*1.8:2.8+Math.random()*1.6;
     for(var t=0;t<2;t++)if(VS.ai[t])vsAiAct(t);
   }
   var s=sceneSize();

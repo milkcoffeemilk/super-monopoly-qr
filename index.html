@@ -128,6 +128,11 @@ input{font-family:inherit}
 .tile .houses{position:absolute;top:23%;right:2px;font-size:clamp(8px,1.2vw,12px);color:#c0392b;letter-spacing:-2px;z-index:2}
 .tile .owner-dot{position:absolute;top:23%;left:3px;width:9px;height:9px;border-radius:50%;border:1.5px solid #fff;z-index:2;display:none}
 .tile.land-flash{animation:flash .7s ease}
+.tile.magic-tile{background:linear-gradient(180deg,#f3e8ff,#fff8ea);box-shadow:inset 0 0 0 2.5px #8b5cf6}
+.tile .magic-badge{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:5;
+  background:linear-gradient(90deg,#7c3aed,#c026d3);color:#fff;font-weight:900;white-space:nowrap;
+  font-size:clamp(8px,1.15vw,11px);line-height:1.55;padding:0 6px;border-radius:0 0 7px 7px;
+  box-shadow:0 2px 5px rgba(124,58,237,.45)}
 @keyframes flash{0%,100%{box-shadow:none}40%{box-shadow:inset 0 0 0 4px var(--accent2)}}
 .tokens{position:absolute;left:0;right:0;bottom:1px;display:flex;flex-wrap:wrap;justify-content:center;z-index:3;pointer-events:none}
 .token{width:30%;max-width:34px;aspect-ratio:1;border-radius:50%;border:2.5px solid #fff;overflow:hidden;
@@ -951,8 +956,8 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 .coin-confirm{background:#fff3c4;border:3px solid #f5a623;border-radius:16px;padding:12px;font-weight:900}
 .coin-ledger{text-align:left;font-weight:700;line-height:1.7}
 .coin-ledger .plus{color:var(--green)} .coin-ledger .minus{color:var(--accent)}
-.coin-level{background:linear-gradient(135deg,#ede9fe,#fef3c7);border:3px solid #c4b5fd;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left;font-weight:800;line-height:1.65;color:var(--ink)}
-.coin-level .lv{font-size:22px;font-weight:900;color:#6d28d9}
+.coin-level{background:linear-gradient(135deg,#ede9fe,#fef3c7);border:3px solid #c4b5fd;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left;font-weight:800;line-height:1.65;color:#263238}
+.coin-level .lv{font-size:22px;font-weight:900;color:#5b21b6}
 .coin-level-bar{height:12px;border-radius:999px;background:#fff;border:2px solid #c4b5fd;overflow:hidden;margin:6px 0}
 .coin-level-bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#f59e0b)}
 .coin-sec{font-size:20px;font-weight:900;text-align:left;margin:18px 0 4px;color:var(--ink)}
@@ -1066,7 +1071,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
     </div>
 
     <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
-      <small>打魔法賺金幣升等級、買永久升級；大富翁每圈魔力充能 +10 🪙，再回來強化魔法</small></button>
+      <small>打魔法賺金幣升等級、買永久升級；大富翁踩到 ✨魔法格、每圈都能打魔法試煉，兩邊同時變強</small></button>
 
     <div class="card host-panel hidden" id="hostPanel">
       <h2>📱 開房間：手機掃 QR code 加入</h2>
@@ -1757,6 +1762,11 @@ function tilePos(i){
   if(i<25) return {col:25-i,row:9};
   return {col:1,row:33-i};
 }
+/* ✨ 魔法格：6 格均勻分布（野柳女王頭、宜蘭溫泉、台東熱氣球、高雄港、阿里山、鹿港老街），
+   避開起點/監獄/打工等功能格；踩到除了原本買地/租金，還可挑戰 45 秒魔法試煉，
+   讓文字魔法在主流程經常出現，不用等同格對戰或回首頁。 */
+var MAGIC_TILES=[2,6,12,17,21,26];
+function isMagicTile(i){ return MAGIC_TILES.indexOf(i)>=0; }
 var CARDS = [
   {text:"撿到錢包送去警察局，得到獎金 80 元！", money:80},
   {text:"參加抽獎中了小獎，得到 60 元！", money:60},
@@ -1903,6 +1913,7 @@ function onLapComplete(p){
   changeMoney(p,total,"經過起點，領 "+total+" 元（第 "+p.laps+" 圈"
     +(bonus?"，含魔力等級獎金 $"+bonus:"")+(interest?"，含金庫利息 $"+interest:"")+"）");
   if(human)coinEarnMonopoly(10,"大富翁完成一圈魔力充能（"+p.name+"）");
+  if(human&&p.laps<5)p.lapTrialPending=true; /* 落地結算後可選打一場魔法試煉 */
   sfx("coin");
   setMsg("🏁 "+p.name+" 走滿第 "+p.laps+" 圈，領 $"+total+"！"
     +(human?"（含等級獎金 $"+bonus+(interest?"＋利息 $"+interest:"")+"，魔力充能 +10 🪙）":"")
@@ -2602,11 +2613,13 @@ function renderBoard(){
     var pos=tilePos(i);
     var d=document.createElement("div");
     var corner=(i%8===0);
-    d.className="tile"+(corner?" corner":(t.type!=="prop"?" special":""));
+    d.className="tile"+(corner?" corner":(t.type!=="prop"?" special":""))+(isMagicTile(i)?" magic-tile":"");
     d.style.gridColumn=pos.col; d.style.gridRow=pos.row;
-    d.title=tileName(t)+(t.type==="prop"?"｜售價 $"+effPrice(t)+"｜租金 $"+rentOf(t):"");
+    d.title=tileName(t)+(t.type==="prop"?"｜售價 $"+effPrice(t)+"｜租金 $"+rentOf(t):"")
+      +(isMagicTile(i)?"｜✨魔法格：踩到可挑戰魔法試煉（45 秒打守護者，贏 +25 🪙 +$80）":"");
     if(t.type==="prop"){
       d.innerHTML='<div class="strip" style="background:'+t.strip+'"></div>'
+        +(isMagicTile(i)?'<div class="magic-badge">✨魔法格</div>':"")
         +'<div class="owner-dot"></div><div class="house3d" style="display:none"></div>'
         +'<div class="ticon-sm standee">'+t.icon+'</div>'
         +'<div class="tname">'+tileLabel(t,i)+'</div><div class="tprice">$'+effPrice(t)+'</div>'
@@ -2675,7 +2688,8 @@ function updateBoard(hopIdx){
       if(t.owner>=0){
         var owner=state.players[t.owner];
         dot.style.display="block"; dot.style.background=owner.color;
-        el.style.boxShadow="inset 0 0 0 3px "+owner.color+", inset 0 -6px 8px rgba(160,120,40,.18)";
+        el.style.boxShadow="inset 0 0 0 3px "+owner.color+", inset 0 -6px 8px rgba(160,120,40,.18)"
+          +(isMagicTile(i)?", inset 0 0 0 5.5px #8b5cf6":"");
         var lv=t.houses+1, sig=owner.color+"-"+lv;
         if(house.dataset.sig!==sig){
           house.dataset.sig=sig;
@@ -2686,7 +2700,7 @@ function updateBoard(hopIdx){
         }
         price.textContent="租$"+rentOf(t);
       }else{
-        dot.style.display="none"; el.style.boxShadow="";
+        dot.style.display="none"; el.style.boxShadow=isMagicTile(i)?"inset 0 0 0 2.5px #8b5cf6":"";
         if(house.dataset.sig){ house.dataset.sig=""; house.style.display="none"; house.innerHTML=""; }
         price.textContent="$"+t.price;
       }
@@ -3181,7 +3195,8 @@ function startGame(roster){
       remoteToken:s.remoteToken||null, coinCashUsed:cashPending,
       rentShield:(s.type==="human"&&!!s.coinShieldPending),
       doubleCharm:(s.type==="human"&&!!s.coinCharmPending),
-      barrierUsed:false, fateUsed:false };
+      barrierUsed:false, fateUsed:false,
+      trialLap:-1, trialCount:0, lapTrialPending:false };
   });
   src.forEach(function(s){ s.coinCashPending=0; s.coinShieldPending=false; s.coinCharmPending=false; });
   logLines=[];
@@ -3314,6 +3329,13 @@ async function gameLoop(gen){
       if(!p.jailed) await maybeWildlife(p,gen);
       if(gen!==state.gen||state.finished) break;
       if(!p.jailed) await maybeBattle(p,gen);
+      if(gen!==state.gen||state.finished) break;
+      /* ✨ 魔法格試煉 / 每圈可選試煉：魔法玩法進主流程，不用等同格對戰 */
+      var magicOffered=false;
+      if(!p.jailed) magicOffered=await maybeMagicTile(p,gen);
+      if(gen!==state.gen||state.finished) break;
+      if(!magicOffered&&!p.jailed) await maybeLapTrial(p,gen);
+      else p.lapTrialPending=false;
       if(gen!==state.gen||state.finished) break;
       if(p.money<0){ await doWork(p,gen); if(gen!==state.gen) return; }
       else if(doubles && !p.jailed){
@@ -3665,6 +3687,7 @@ async function showRules(){
       +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
       +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
       +"<li>🎤 <b>文字魔法對戰</b>：同格對戰可以選它（60 秒語音召喚決勝負），也可以從首頁入口隨時進去打對戰賺金幣。說兩個詞會組合成新創造物（水＋樹＝開花巨樹），名單外的東西也能想像召喚（例如「召喚棒子」），陸海空三路都要守。</li>"
+      +"<li>✨ <b>魔法格與魔法試煉</b>：棋盤上有 <b>6 格紫色「✨魔法格」</b>（野柳女王頭、宜蘭溫泉、台東熱氣球、高雄港、阿里山、鹿港老街），踩到可挑戰 <b>45 秒文字魔法試煉</b>打守護者：贏 <b>+25 🪙＋$80 現金</b>、輸或放棄 +8 🪙、跳過不懲罰。每完成一圈也會跳出可選試煉。同一玩家每圈最多 2 次完整獎勵，超過只給參加金幣；電腦踩到魔法格自動領現金獎勵。</li>"
       +"<li>⛵ <b>其他對戰小遊戲</b>：足球射門、瘋狂賽跑、剪刀石頭布、神射手射靶、吹帆船大賽（對麥克風輕吹，越用力越持續船越快；只在本機看音量，不錄音、不上傳，沒麥克風可按住按鈕代替；頭暈就休息）。</li>"
       +"<li>🧱 <b>負數打工</b>：錢變負數不會破產，但要去打工區工作（<b>1 分鐘賺 10 元</b>，時鐘快轉），賺回正值才能回棋盤。</li>"
       +"<li>⛓️ <b>監獄</b>：付 50 元出獄，或休息一回合免費出獄。</li>"
@@ -3720,7 +3743,7 @@ window.addEventListener("message",function(e){
   if(d.type==="magic-close"){
     if(magicSession&&magicSession.battleId){
       /* 同格對戰中途關閉 = 挑戰者放棄 */
-      magicFinish({winner:magicSession.opp,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
+      magicFinish({winner:magicSession.opp,forfeit:true,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
         magicSession.challenger.name+" 放棄，由 "+magicSession.opp.name+" 獲勝"});
     }else{
       magicClose();
@@ -3735,7 +3758,7 @@ window.addEventListener("message",function(e){
         var hp=Array.isArray(d.hp)?d.hp:[0,0];
         winner=hp[1]>hp[0]?sess.blue:sess.red;
       }
-      magicFinish({winner:winner,
+      magicFinish({winner:winner,forfeit:!!d.forfeit,
         detail:"🎤 文字魔法對戰 "+sess.red.name+" ❤️"+Math.max(0,Math.ceil((d.hp||[])[0]||0))+
           " vs "+sess.blue.name+" ❤️"+Math.max(0,Math.ceil((d.hp||[])[1]||0))+
           (d.forfeit?"（挑戰者放棄）":"")+
@@ -3754,7 +3777,7 @@ $("magicCloseBtn").onclick=function(){
   if(magicSession&&magicSession.battleId){
     if(!confirm("文字魔法對戰還沒打完，現在回大富翁算挑戰者（"+
       magicSession.challenger.name+"）放棄、由 "+magicSession.opp.name+" 獲勝，確定嗎？"))return;
-    magicFinish({winner:magicSession.opp,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
+    magicFinish({winner:magicSession.opp,forfeit:true,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
       magicSession.challenger.name+" 放棄，由 "+magicSession.opp.name+" 獲勝"});
   }else{
     magicClose();
@@ -3784,6 +3807,99 @@ async function gameMagic(a,b,gen){
   });
   if(gen!==state.gen)return null;
 return result;
+}
+
+/* ================= ✨ 魔法格 / 魔法試煉 =================
+   踩到魔法格或完成一圈（真人）可選挑戰：45 秒文字魔法打守護者 AI。
+   贏 +25 🪙 +$80 現金；輸/放棄 +8 🪙 參加獎；跳過不懲罰。
+   防刷：同一玩家每圈最多 2 次完整獎勵，超過只給參加金幣。
+   AI 踩到魔法格自動模擬現金結果，不入玩家金幣錢包。 */
+function trialCountFor(p){
+  if(p.trialLap!==p.laps){ p.trialLap=p.laps; p.trialCount=0; }
+  return p.trialCount||0;
+}
+async function maybeMagicTrial(p,gen,source){
+  if(state.finished||p.jailed||p.type!=="human") return false;
+  var eligible=trialCountFor(p)<2;
+  var tile=state.tiles[p.pos], tname=tileName(tile);
+  var title=source==="lap"?"🏁 完成一圈！來一場魔法試煉？":"✨ 魔法格！"+tname;
+  var rewardText=eligible
+    ?"贏了 <b>+25 🪙 金幣＋$80 現金</b>；輸了也有 <b>+8 🪙</b> 參加獎。"
+    :"你這一圈的試煉完整獎勵已領滿 2 次，這場只給 <b>+8 🪙</b> 參加獎（下一圈恢復完整獎勵）。";
+  setMsg("✨ "+p.name+(source==="lap"?" 完成一圈":" 踩到魔法格「"+tname+"」")+"，可以挑戰魔法試煉！");
+  sfx("win");
+  var choice=await askChoice(p,{
+    title:title,
+    bodyText:p.name+"，45 秒文字魔法對守護者！"+(eligible?"贏 +25 金幣 +$80 現金，輸 +8 金幣。":"本圈完整獎勵已領滿，這場只給 +8 金幣參加獎。")+"跳過不懲罰。",
+    body:playerHead(p,80)
+      +"<p>🎤 <b>魔法試煉</b>：45 秒語音召喚打<b>魔法守護者</b>（血量 50），說兩個詞組合成創造物，陸海空三路進攻！</p>"
+      +"<p>"+rewardText+"<br>跳過完全不懲罰，下一格再來。</p>"
+      +(p.remoteToken?"<p>📱 試煉在主畫面進行，請看平板用語音召喚。</p>":""),
+    buttons:[
+      {label:"🎤 挑戰守護者！",value:"challenge",cls:"primary"},
+      {label:"先跳過",value:"skip"}
+    ]
+  });
+  if(gen!==state.gen||choice===null) return true;
+  if(choice!=="challenge"){
+    logMsg("✨ <b>"+esc(p.name)+"</b> 跳過魔法試煉（不懲罰）。");
+    setMsg(p.name+" 跳過魔法試煉，繼續環島！");
+    return true;
+  }
+  p.trialCount=(p.trialCount||0)+1;
+  var guardian={name:"魔法守護者"};
+  var battleId="mt"+Date.now().toString(36)+rand(9999);
+  setMsg("🎤 魔法試煉："+p.name+" vs 魔法守護者，45 秒語音召喚！");
+  sendInfoToPlayer(p,"🎤 魔法試煉開始","請看主畫面，45 秒語音召喚打守護者，贏 +25 金幣 +$80！");
+  var result=await makePromise(function(resolve){
+    magicSession={battleId:battleId,resolve:resolve,challenger:p,opp:guardian,
+      red:p,blue:guardian,gen:gen,kind:"trial"};
+    magicOpen({battle:"1",trial:"1",mode:"ai",red:p.name,blue:guardian.name,
+      seconds:"45",hp:"50",battleId:battleId});
+  });
+  if(gen!==state.gen||!result) return true;
+  var won=result.winner===p&&!result.forfeit;
+  var coins=won&&eligible?25:8;
+  var cash=won&&eligible?80:0;
+  coinEarnMonopoly(coins,"魔法試煉"+(won?(eligible?"獲勝":"獲勝（本圈獎勵已領滿，參加獎）")
+    :(result.forfeit?"放棄參加獎":"落敗參加獎"))+"（"+p.name+"）");
+  if(cash)changeMoney(p,cash,"✨ 魔法試煉獲勝獎金");
+  var headline=won?"🏆 試煉成功！":(result.forfeit?"🏳️ 試煉放棄":"💪 試煉惜敗");
+  var detail=(won?"打敗魔法守護者！":(result.forfeit?"中途離開，視為放棄。":"守護者守住了這一格。"))
+    +" 獎勵：<b>+"+coins+" 🪙 金幣</b>"+(cash?"＋<b>$"+cash+" 現金</b>":"")
+    +(won&&!eligible?"（本圈完整獎勵已領滿）":"")+"。金幣餘額 🪙 "+coinBalance()+"。";
+  logMsg("✨ <b>"+esc(p.name)+"</b> 魔法試煉"+(won?"獲勝":"未獲勝")+"，+"+coins+" 🪙"
+    +(cash?"＋$"+cash:"")+"。");
+  setMsg(headline+" "+p.name+" +"+coins+" 🪙"+(cash?" +$"+cash:""));
+  sfx(won?"win":"coin");
+  if(won)confetti();
+  refresh();
+  sendInfoToPlayer(p,headline,detail.replace(/<[^>]+>/g,""));
+  await showChoice({
+    title:headline,
+    body:playerHead(p,90)+"<p>"+detail+"</p><p>"+esc(p.name)+" 現在 "+moneyFmt(p.money)+"</p>",
+    buttons:[{label:"回到棋盤",value:true,cls:"primary"}]
+  });
+  return true;
+}
+async function maybeMagicTile(p,gen){
+  if(!isMagicTile(p.pos)||state.finished||p.jailed) return false;
+  if(p.type==="ai"){
+    var win=Math.random()<0.55, cash=win?80:20;
+    changeMoney(p,cash,"✨ 魔法格試煉"+(win?"成功":"參加獎"));
+    setMsg("✨ "+p.name+" 踩到魔法格，試煉"+(win?"成功":"惜敗")+"，領 $"+cash+"！");
+    logMsg("✨ <b>"+esc(p.name)+"</b> 踩到魔法格，自動試煉"+(win?"成功":"惜敗")+"，領 $"+cash+"（電腦不入玩家金幣錢包）。");
+    sfx("coin"); refresh();
+    await sleep(900);
+    return true;
+  }
+  return await maybeMagicTrial(p,gen,"tile");
+}
+async function maybeLapTrial(p,gen){
+  if(!p.lapTrialPending) return false;
+  p.lapTrialPending=false;
+  if(state.finished||p.jailed||p.type!=="human") return false;
+  return await maybeMagicTrial(p,gen,"lap");
 }
 
 /* ================= battle lobby ================= */
@@ -5995,7 +6111,9 @@ function guestWork(box,data){
 /* init */
 updateCoinUI();
 renderSetup();
-window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork,magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,buyUpgrade:buyUpgrade,coinEarnMonopoly:coinEarnMonopoly,onLapComplete:onLapComplete,vaultInterest:vaultInterest,maybeFateReroll:maybeFateReroll,renderCoinShop:renderCoinShop,maybeBattle:maybeBattle};
+window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork,magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,buyUpgrade:buyUpgrade,coinEarnMonopoly:coinEarnMonopoly,onLapComplete:onLapComplete,vaultInterest:vaultInterest,maybeFateReroll:maybeFateReroll,renderCoinShop:renderCoinShop,maybeBattle:maybeBattle,
+  MAGIC_TILES:MAGIC_TILES,isMagicTile:isMagicTile,maybeMagicTile:maybeMagicTile,
+  maybeLapTrial:maybeLapTrial,maybeMagicTrial:maybeMagicTrial,trialCountFor:trialCountFor};
 (function(){
   var room=null;
   try{ room=new URLSearchParams(location.search).get("room"); }catch(e){}
