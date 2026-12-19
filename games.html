@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法對戰、足球大賽、空氣曲棍球，賺金幣升魔力等級。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、戰鬥陀螺、放置戰鬥，不用等大富翁觸發。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -36,6 +36,14 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.magic{background:linear-gradient(150deg,#7c3aed,#e8433f 65%,#f59e0b)}
 .card.football{background:linear-gradient(150deg,#16a34a,#177245 65%,#f59e0b)}
 .card.hockey{background:linear-gradient(150deg,#0284c7,#1d6fb8 65%,#57c8f2)}
+.more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
+.cards.more{grid-template-columns:repeat(2,1fr)}
+@media (max-width:720px){.cards.more{grid-template-columns:1fr}}
+.card.compact{min-height:0;padding:16px 18px 14px}
+.card.compact .icon{font-size:36px}
+.card.compact .name{font-size:22px}
+.card.battletop{background:linear-gradient(150deg,#b45309,#dc2626 65%,#7c3aed)}
+.card.idle{background:linear-gradient(150deg,#065f46,#0f766e 65%,#84cc16)}
 .back{display:block;margin:22px auto 0;max-width:420px;text-align:center;text-decoration:none;
   background:linear-gradient(135deg,#ffcf3f,#ff8a3d);color:#3a2200;font-weight:900;font-size:19px;
   padding:15px 24px;border-radius:999px;box-shadow:0 6px 0 #9a5a00,0 14px 28px rgba(0,0,0,.3)}
@@ -86,6 +94,22 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
     </button>
   </div>
 
+  <h2 class="more-title">其他掃碼遊戲</h2>
+  <div class="cards more">
+    <button type="button" class="card compact battletop" data-game="battletop">
+      <span class="icon">🌀</span>
+      <span class="name">戰鬥陀螺掃碼對戰</span>
+      <span class="desc">選三顆陀螺畫圖案發射，元素剋制、符文絕招，掃碼雙手機對戰或單人打電腦。</span>
+      <span class="coins">📱 掃碼加入・目前不賺金幣</span>
+    </button>
+    <button type="button" class="card compact idle" data-game="idle">
+      <span class="icon">🏕️</span>
+      <span class="name">放置戰鬥</span>
+      <span class="desc">營地產金幣、升級兵種自動推關，打王卡關就回來農資源再挑戰。</span>
+      <span class="coins">🧪 試作版・雙人掃碼與存檔未完成</span>
+    </button>
+  </div>
+
   <a class="back" href="./">🎲 回超級大富翁</a>
   <p class="note">金幣與魔力等級存在這台裝置的瀏覽器，跟大富翁共用同一個錢包；小遊戲每日賺幣上限共用 500 🪙。<br>把這一頁加入書籤或分享給朋友，隨時打開就能單獨玩。</p>
 </main>
@@ -109,7 +133,9 @@ var MAGIC_LEVELS=[0,100,250,500,900,1500,2400,3600,5200,7500];
 var GAMES={
   magic:{name:"文字魔法對戰",icon:"🎤",file:"magic.html",allow:"microphone; autoplay; fullscreen"},
   football:{name:"足球大賽",icon:"⚽",file:"football.html",allow:"autoplay; fullscreen"},
-  hockey:{name:"空氣曲棍球",icon:"🏒",file:"hockey.html",allow:"autoplay; fullscreen"}
+  hockey:{name:"空氣曲棍球",icon:"🏒",file:"hockey.html",allow:"autoplay; fullscreen"},
+  battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
+  idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
 var current=null;
 function $(id){return document.getElementById(id);}
@@ -184,7 +210,7 @@ function openGame(id){
   frame.title=g.name;
   frame.setAttribute("allow",g.allow);
   $("overlay").setAttribute("aria-label",g.name);
-  frame.src=g.file+"?embedded=monopoly&from=hall";
+  frame.src=g.url||(g.file+"?embedded=monopoly&from=hall");
   $("overlay").classList.add("on");
   document.body.style.overflow="hidden";
   current=id;
