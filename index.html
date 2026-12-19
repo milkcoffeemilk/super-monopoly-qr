@@ -948,24 +948,56 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .view-tools{right:52px}
 }
 
-/* ================= 走路跟隨鏡頭 =================
-   全景時棋子太小：擲骰走路期間把棋盤放大並平移，
-   讓目前走路的玩家/格子保持在畫面中央附近；走完再拉回全景。
-   --cam-* 由 JS 依落點格位置計算，yaw/tilt 仍是使用者拖好的角度。 */
-.board-stage{--cam-scale:1;--cam-x:0px;--cam-y:0px;--cam-dur:450ms}
-.board{transform:translate(-50%,-50%) translate(var(--cam-x),var(--cam-y))
-  scale(var(--cam-scale)) rotateX(var(--tilt)) rotateZ(var(--yaw));
+/* ================= 走路跟隨鏡頭（滑動式） =================
+   全景時棋子太小：擲骰走路期間鏡頭慢慢 zoom in、平滑滑動跟隨
+   目前走路的玩家，走完再慢慢 zoom out 回全景。
+   鏡頭 transform 由 JS 用 requestAnimationFrame 連續更新（不用 CSS
+   transition 每步重啟，避免一跳一跳）；yaw/tilt 仍是使用者拖好的角度。
+   --cam-u 是 zoom 進度 0..1，棋子大小跟著它連續縮放，不瞬間跳變。 */
+.token{--cam-u:0}
+.board{transform:translate(-50%,-50%) rotateX(var(--tilt)) rotateZ(var(--yaw));
   will-change:transform}
-.board-stage.cam-anim .board{transition:transform var(--cam-dur) cubic-bezier(.3,.7,.3,1)}
 .tile.cam-focus{outline:4px solid #ffc93c;outline-offset:-4px;z-index:6}
 .view-btn[aria-pressed="false"]{opacity:.55}
-/* 放大時棋子略縮，避免整隻蓋住格子名稱；仍比全景大很多 */
-.board-stage.cam-on .token{width:54%;transition:width .3s ease}
-.board-stage.cam-on .tokens[data-count="2"] .token{width:46%}
-.board-stage.cam-on .tokens[data-count="3"] .token{width:38%}
-.board-stage.cam-on .tokens[data-count="4"] .token,
-.board-stage.cam-on .tokens[data-count="5"] .token,
-.board-stage.cam-on .tokens[data-count="6"] .token{width:30%}
+/* 放大時棋子隨 zoom 進度連續略縮，避免整隻蓋住格子名稱 */
+.token{width:calc(72%*(1 - .25*var(--cam-u)));max-width:calc(68px*(1 - .25*var(--cam-u)))}
+.tokens[data-count="2"] .token{width:calc(58%*(1 - .25*var(--cam-u)))}
+.tokens[data-count="3"] .token{width:calc(46%*(1 - .25*var(--cam-u)))}
+.tokens[data-count="4"] .token,.tokens[data-count="5"] .token,
+.tokens[data-count="6"] .token{width:calc(36%*(1 - .25*var(--cam-u)));
+  max-width:calc(44px*(1 - .25*var(--cam-u)))}
+@media (max-width:920px){
+  .token{width:calc(54%*(1 - .25*var(--cam-u)))}
+}
+@media (max-width:640px){
+  .token{width:calc(60%*(1 - .25*var(--cam-u)));max-width:calc(34px*(1 - .25*var(--cam-u)))}
+  .tokens[data-count="2"] .token{width:calc(50%*(1 - .25*var(--cam-u)))}
+  .tokens[data-count="3"] .token{width:calc(42%*(1 - .25*var(--cam-u)))}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,
+  .tokens[data-count="6"] .token{width:calc(34%*(1 - .25*var(--cam-u)));
+    max-width:calc(27px*(1 - .25*var(--cam-u)))}
+}
+@media (max-width:920px) and (max-height:500px){
+  .token{width:calc(44%*(1 - .25*var(--cam-u)));max-width:calc(24px*(1 - .25*var(--cam-u)))}
+  .tokens[data-count="3"] .token{width:calc(34%*(1 - .25*var(--cam-u)))}
+  .tokens[data-count="4"] .token,.tokens[data-count="5"] .token,
+  .tokens[data-count="6"] .token{width:calc(27%*(1 - .25*var(--cam-u)))}
+}
+/* 走路中的棋子：獨立圖層沿路徑連續滑動（位置由 JS 每幀插值），
+   輕微搖晃保留玩偶感，但不再瞬移一格。 */
+.walker{position:absolute;left:0;top:0;z-index:8;pointer-events:none;
+  transform-origin:0 0;transform-style:preserve-3d;aspect-ratio:1}
+.walker-inner{display:block;position:relative;transform-origin:50% 94%}
+.walker-inner svg{width:100%;height:100%;display:block}
+.walker.gliding .walker-inner{animation:dollGlide .52s ease-in-out infinite alternate}
+@keyframes dollGlide{
+  from{transform:translateY(0) rotate(-4deg) scale(1.03,.97)}
+  to{transform:translateY(-13%) rotate(4deg) scale(.98,1.03)}}
+/* 跟隨焦點框：跟著棋子一起滑的黃框，取代每格跳動的 outline */
+.cam-highlight{position:absolute;left:0;top:0;z-index:3;pointer-events:none;
+  border:4px solid #ffc93c;border-radius:9px;box-sizing:border-box;
+  box-shadow:0 0 0 2px rgba(120,70,0,.35),inset 0 0 18px rgba(255,201,60,.35);
+  transform-origin:0 0}
 </style>
 </head>
 <body>
@@ -1533,10 +1565,13 @@ function openCustomCreator(accentColor,editingSpec,onSave){
 }
 
 /* original cute SVG characters */
+var _charSVGCache={};
 function charSVG(id, color){
   color=safeColor(color);
+  var cacheKey=id+"|"+color;
+  if(_charSVGCache[cacheKey]) return _charSVGCache[cacheKey];
   var customSpec=decodeCustom(id);
-  if(customSpec) return customSVG(customSpec,color);
+  if(customSpec) return _charSVGCache[cacheKey]=customSVG(customSpec,color);
   var face="#ffe3c2", inner="";
   var body='<path d="M22 100 Q25 76 50 76 Q75 76 78 100 Z" fill="'+color+'"/>';
   var head='<circle cx="50" cy="48" r="27" fill="'+face+'"/>';
@@ -1613,7 +1648,7 @@ function charSVG(id, color){
     default:
       inner=body+head+eyes+smile+blush;
   }
-  return dollSVG(inner,color);
+  return _charSVGCache[cacheKey]=dollSVG(inner,color);
 }
 
 /* board: 32 tiles around Taiwan — clockwise from Taipei, down the east coast, up the west */
@@ -2171,6 +2206,7 @@ async function maybeWildlife(p,gen){
 
 /* ================= board / HUD ================= */
 var tileEls=[], diceEls=[], rollBtn=null, centerMsgEl=null, turnBannerEl=null;
+var walkHideIdx=-1; /* 滑動中的玩家：原棋子隱藏，改由滑動圖層顯示 */
 function rentOf(t){ return Math.round(t.rent*(1+t.houses*0.8)*eraRentMult()/5)*5; }
 function upgradeCost(t){ return Math.round(effPrice(t)/2/10)*10; }
 function assetsOf(p){
@@ -2286,6 +2322,8 @@ function updateBoard(hopIdx){
     here.forEach(function(p){
       var tok=document.createElement("div");
       tok.className="token"+(hopIdx===p.idx?" hop":"");
+      if(p.idx===walkHideIdx) tok.style.visibility="hidden";
+      tok.style.setProperty("--cam-u",(cam?cam.u:0).toFixed(4));
       tok.style.setProperty("--tc",p.color); tok.dataset.token=p.idx;
       tok.title=p.name;
       var svg=charSVG(p.char,p.color);
@@ -2368,93 +2406,352 @@ function playerHead(p,size){
   return '<div class="big-ava" style="width:'+(size||96)+'px;height:'+(size||96)+'px">'+charSVG(p.char,p.color)+"</div>";
 }
 
-/* ================= 走路跟隨鏡頭 =================
-   走路期間放大棋盤並平移，讓目前玩家/格子留在畫面中央附近；
+/* ================= 走路跟隨鏡頭（滑動式） =================
+   走路期間鏡頭慢慢 zoom in、平滑滑動跟隨目前玩家，走完慢慢 zoom out。
+   作法（避免一跳一跳）：
+   - 鏡頭位置/倍率用 requestAnimationFrame + critically-damped smoothing
+     連續趨近目標，不再每步重啟 CSS transition；
+   - zoom 進度 u 用 ease-in-out 時間軸（zoom in 約 550–850ms、
+     zoom out 約 900ms），鏡頭 transform 在全景與對焦之間連續插值；
+   - 棋子用獨立圖層沿圓角路徑連續滑動（加速→等速→減速），
+     不再瞬移一格；鏡頭焦點加 look-ahead 預判行進方向，轉彎切角平滑。
    只影響本機主畫面顯示，不同步到手機控制器，也不改 yaw/tilt 角度。 */
-var cam={active:false,enabled:true,scale:1,x:0,y:0,tile:-1,ownerGen:-1,dragging:false,animUntil:0};
+var cam={active:false,enabled:true,scale:1,x:0,y:0,vx:0,vy:0,vs:0,
+  u:0,uFrom:0,uTo:0,uStart:0,uDur:1,tile:-1,ownerGen:-1,dragging:false,
+  focusX:0,focusY:0,raf:0,lastT:0,geom:null,yaw:null,tilt:null,hl:null,_uApplied:0};
 try{ cam.enabled=localStorage.getItem("superMonopolyCamFollow")!=="0"; }catch(e){}
+var camReduced=false;
+try{ camReduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){}
 function camBoardVisible(){
   var s=$("boardStage"), g=$("gameScreen");
   if(!s||!g||g.classList.contains("hidden")) return false;
   var r=s.getBoundingClientRect();
   return r.width>80&&r.height>80;
 }
-function camScaleFor(idx){
+function camGeom(){
+  if(cam.geom) return cam.geom;
+  var stage=$("boardStage"), board=$("board");
+  if(!stage||!board||!tileEls[0]) return null;
+  var sr=stage.getBoundingClientRect(), t0=tileEls[0];
+  cam.geom={stageW:sr.width,stageH:sr.height,
+    boardLeft:board.offsetLeft,boardTop:board.offsetTop,
+    boardW:board.offsetWidth,boardH:board.offsetHeight,
+    tileW:t0.offsetWidth,tileH:t0.offsetHeight};
+  return cam.geom;
+}
+function tilePoint(i){ /* 棋子腳底位置（棋盤座標） */
+  var el=tileEls[i]; if(!el) return {x:0,y:0};
+  return {x:el.offsetLeft+el.offsetWidth/2, y:el.offsetTop+el.offsetHeight-2};
+}
+function camSetAngles(yaw,tilt){ cam.yaw=yaw; cam.tilt=tilt; }
+function camScaleTarget(focusY){
   var w=window.innerWidth;
-  var base=w<=640?2.65:(w<=1100?2.05:1.8); /* 手機全景棋子最小，放大更多 */
-  var row=tilePos(idx).row;
-  var far=1+(5-row)*0.045; /* 遠側格被透視縮小，再多放大一點 */
-  return Math.max(1.6,Math.min(2.95,base*far));
+  var base=w<=640?2.3:(w<=1100?1.9:1.65); /* 比舊版略降，換取舒適 */
+  var g=camGeom(), rowFloat=4;
+  if(g&&g.boardH>0) rowFloat=Math.max(0,Math.min(8,focusY/(g.boardH/9)-0.5));
+  var far=1+(4.5-rowFloat)*0.03; /* 遠側格被透視縮小，再多放大一點（連續值） */
+  return Math.max(1.45,Math.min(2.55,base*far));
 }
-function camApply(dur){
-  var s=$("boardStage"); if(!s) return;
-  s.classList.toggle("cam-on",cam.active);
-  s.style.setProperty("--cam-scale",cam.scale);
-  s.style.setProperty("--cam-x",cam.x+"px");
-  s.style.setProperty("--cam-y",cam.y+"px");
-  if(dur){
-    s.style.setProperty("--cam-dur",dur+"ms");
-    s.classList.add("cam-anim");
-    cam.animUntil=Date.now()+dur;
-    setTimeout(function(){
-      if(!cam.active&&Date.now()>=cam.animUntil) s.classList.remove("cam-anim");
-    },dur+60);
-  }else{
-    s.classList.remove("cam-anim");
+function camDesired(){
+  var g=camGeom(); if(!g||cam.u<=0.0001) return {x:0,y:0,scale:1};
+  var sT=camScaleTarget(cam.focusY);
+  var yawDeg=cam.yaw, tiltDeg=cam.tilt;
+  if(yawDeg===null||tiltDeg===null){
+    var cs=getComputedStyle($("boardStage"));
+    yawDeg=parseFloat(cs.getPropertyValue("--yaw"))||0;
+    tiltDeg=parseFloat(cs.getPropertyValue("--tilt"))||0;
   }
-}
-function camMark(idx){
-  cam.tile=idx;
-  tileEls.forEach(function(el,i){ if(el) el.classList.toggle("cam-focus",i===idx); });
-}
-function camFocus(idx,dur){
-  if(!camBoardVisible()||!tileEls[idx]) return false;
-  var stage=$("boardStage"), board=$("board"), tile=tileEls[idx];
-  var sr=stage.getBoundingClientRect();
-  var s2=camScaleFor(idx);
-  var tx=sr.width*0.5, ty=sr.height*(window.innerWidth<=640?0.52:0.47); /* 焦點放中央附近，避開下方 HUD */
-  /* 用透視投影公式反推平移量，讓落點格中心精確落在焦點：
-     棋盤 transform = translate(-50%,-50%) translate(cam) scale(s) rotateX(tilt) rotateZ(yaw)，
-     父層 perspective:1250px、perspective-origin:50% 42%。 */
-  var cs=getComputedStyle(stage);
-  var yaw=(parseFloat(cs.getPropertyValue("--yaw"))||0)*Math.PI/180;
-  var tilt=(parseFloat(cs.getPropertyValue("--tilt"))||0)*Math.PI/180;
-  var W=board.offsetWidth, H=board.offsetHeight;
-  var qx=(tile.offsetLeft+tile.offsetWidth/2)-W/2;
-  var qy=(tile.offsetTop+tile.offsetHeight/2)-H/2;
+  var yaw=yawDeg*Math.PI/180, tilt=tiltDeg*Math.PI/180;
+  /* 用透視投影公式反推全放大時的平移量，讓焦點精確落在畫面中央附近：
+     棋盤 transform = translate(-50%,-50%) translate(cam) scale(s)
+     rotateX(tilt) rotateZ(yaw)，父層 perspective:1250px、origin 50% 42%。 */
+  var qx=cam.focusX-g.boardW/2, qy=cam.focusY-g.boardH/2;
   var x1=qx*Math.cos(yaw)-qy*Math.sin(yaw);
   var y1=qx*Math.sin(yaw)+qy*Math.cos(yaw);
   var y2=y1*Math.cos(tilt), z2=y1*Math.sin(tilt);
-  var d=1250, f=d/(d-s2*z2);
-  var pox=sr.width*0.5, poy=sr.height*0.42;
-  cam.scale=s2;
-  cam.x=(pox+(tx-pox)/f)-board.offsetLeft-s2*x1;
-  cam.y=(poy+(ty-poy)/f)-board.offsetTop-s2*y2;
-  camMark(idx);
-  camApply(dur||420);
-  return true;
+  var d=1250, f=d/(d-sT*z2);
+  var tx=g.stageW*0.5, ty=g.stageH*(window.innerWidth<=640?0.52:0.47);
+  var pox=g.stageW*0.5, poy=g.stageH*0.42;
+  var fullX=(pox+(tx-pox)/f)-g.boardLeft-sT*x1;
+  var fullY=(poy+(ty-poy)/f)-g.boardTop-sT*y2;
+  /* u 在全景(0,0,1)與對焦(fullX,fullY,sT)之間插值：慢慢推近/拉遠 */
+  return {x:fullX*cam.u, y:fullY*cam.u, scale:1+(sT-1)*cam.u};
 }
-function camBegin(p,gen){
-  if(!cam.enabled||!camBoardVisible()) return false;
-  cam.active=true; cam.ownerGen=gen;
-  if(!camFocus(p.pos,460)){ cam.active=false; return false; }
-  return true;
+function camApplyTransform(){
+  var board=$("board"); if(!board) return;
+  board.style.transform="translate(-50%,-50%) translate("+cam.x.toFixed(2)+"px,"
+    +cam.y.toFixed(2)+"px) scale("+cam.scale.toFixed(4)
+    +") rotateX(var(--tilt)) rotateZ(var(--yaw))";
+  if(Math.abs(cam._uApplied-cam.u)>0.0005){
+    cam._uApplied=cam.u;
+    /* 只更新棋子元素上的變數，避免整棵棋盤子樹每幀重算樣式 */
+    var toks=document.querySelectorAll(".board .token");
+    for(var i=0;i<toks.length;i++)
+      toks[i].style.setProperty("--cam-u",cam.u.toFixed(4));
+  }
 }
-function camUpdate(idx){
-  if(cam.active&&!cam.dragging) camFocus(idx,300);
+function smoothDamp(cur,target,vel,smoothTime,dt){
+  var omega=2/Math.max(0.0001,smoothTime), x=omega*dt;
+  var exp=1/(1+x+0.48*x*x+0.235*x*x*x);
+  var change=cur-target, temp=(vel+omega*change)*dt;
+  var newVel=(vel-omega*temp)*exp;
+  var out=target+(change+temp)*exp;
+  if((target-cur>0)===(out>target)){ out=target; newVel=0; }
+  return [out,newVel];
+}
+function easeInOut(t){ return t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2; }
+function camSetU(to,dur,delayMs){
+  cam.uFrom=cam.u; cam.uTo=to;
+  cam.uStart=performance.now()+(delayMs||0); cam.uDur=Math.max(1,dur);
+  camKick();
+}
+function camKick(){
+  if(!cam.raf){ cam.lastT=performance.now(); cam.raf=requestAnimationFrame(camTick); }
+}
+function camTick(now){
+  cam.raf=0;
+  var dt=Math.min(0.05,Math.max(0.001,(now-cam.lastT)/1000)); cam.lastT=now;
+  walkStep(now); /* 先更新棋子位置與鏡頭焦點 */
+  if(cam.u!==cam.uTo){
+    var t=(now-cam.uStart)/cam.uDur;
+    cam.u=(t>=1)?cam.uTo:cam.uFrom+(cam.uTo-cam.uFrom)*easeInOut(Math.max(0,t));
+  }
+  var des=camDesired(), r;
+  if(cam.dragging){
+    /* 使用者拖曳優先：焦點黏住畫面中央，跟著使用者轉動（使用者驅動） */
+    cam.x=des.x; cam.y=des.y; cam.scale=des.scale; cam.vx=cam.vy=cam.vs=0;
+  }else{
+    var px=cam.x, py=cam.y, ps=cam.scale;
+    r=smoothDamp(cam.x,des.x,cam.vx,0.07,dt); cam.x=r[0]; cam.vx=r[1];
+    r=smoothDamp(cam.y,des.y,cam.vy,0.07,dt); cam.y=r[0]; cam.vy=r[1];
+    r=smoothDamp(cam.scale,des.scale,cam.vs,0.08,dt); cam.scale=r[0]; cam.vs=r[1];
+    /* 每幀位移上限：就算掉幀，鏡頭也滑動追上，永不單幀大跳 */
+    var dx=cam.x-px, dy=cam.y-py, dd=Math.hypot(dx,dy);
+    var maxD=20*Math.max(1,dt/0.0167); /* 速度上限約 1200px/s */
+    if(dd>maxD){ cam.x=px+dx/dd*maxD; cam.y=py+dy/dd*maxD; cam.vx*=maxD/dd; cam.vy*=maxD/dd; }
+    var ds=cam.scale-ps, maxS=0.06*Math.max(1,dt/0.0167);
+    if(Math.abs(ds)>maxS){ cam.scale=ps+(ds>0?maxS:-maxS); cam.vs*=maxS/Math.abs(ds); }
+  }
+  camApplyTransform();
+  if(cam.hl){
+    cam.hl.style.opacity=cam.u.toFixed(3);
+    if(cam.u<=0.01&&!cam.active){
+      if(cam.hl.parentNode) cam.hl.parentNode.removeChild(cam.hl);
+      cam.hl=null;
+    }
+  }
+  var settled=cam.u===cam.uTo&&Math.abs(cam.x-des.x)<0.15
+    &&Math.abs(cam.y-des.y)<0.15&&Math.abs(cam.scale-des.scale)<0.0015;
+  if(!settled||walk.active){
+    cam.raf=requestAnimationFrame(camTick);
+  }else if(cam.u===0){
+    cam.x=0; cam.y=0; cam.scale=1; cam.vx=cam.vy=cam.vs=0;
+    camApplyTransform();
+  }
+}
+function camBegin(p,gen,stepCount){
+  if(!cam.enabled||camReduced||!camBoardVisible()) return false;
+  cam.geom=null; if(!camGeom()) return false;
+  cam.active=true; cam.ownerGen=gen; cam.tile=p.pos;
+  var pt=tilePoint(p.pos), g=camGeom();
+  cam.focusX=pt.x; cam.focusY=pt.y-g.tileH*0.55;
+  /* 慢慢 zoom in：步數越多推近時間越長，約 550–850ms ease-in-out */
+  camSetU(1,Math.max(600,Math.min(900,460+90*(stepCount||6))),70);
+  return true;
 }
 async function camEnd(){
-  if(!cam.active) return;
-  cam.active=false; camMark(-1);
-  cam.scale=1; cam.x=0; cam.y=0;
-  camApply(620); /* 平滑拉回全景，yaw/tilt 保留使用者角度 */
-  await sleep(500);
+  if(!cam.active&&cam.u===0) return;
+  cam.active=false; cam.tile=-1;
+  camSetU(0,1000); /* 慢慢 zoom out 回全景，之後才出彈窗 */
+  await sleep(1030);
 }
 function camCancel(animate){
-  var was=cam.active;
-  cam.active=false; camMark(-1);
-  cam.scale=1; cam.x=0; cam.y=0;
-  camApply(animate&&was?620:0);
+  var was=cam.active||cam.u>0;
+  cam.active=false; cam.tile=-1;
+  if(animate&&was&&!camReduced){ camSetU(0,650); }
+  else{
+    cam.u=0; cam.uTo=0; cam.x=0; cam.y=0; cam.scale=1;
+    cam.vx=cam.vy=cam.vs=0; camApplyTransform();
+    if(cam.hl){ if(cam.hl.parentNode) cam.hl.parentNode.removeChild(cam.hl); cam.hl=null; }
+  }
+}
+
+/* ================= 棋子滑動（連續插值） =================
+   走路中的玩家改用獨立圖層沿圓角路徑滑過去：加速→等速→減速，
+   轉彎切角；到達每一格時才更新 p.pos/圈數並 refresh（同步邏輯不變），
+   原棋子在滑動期間隱藏，落點後換回原棋子（大小位置一致，不跳）。 */
+var walk={active:false,player:null,gen:-1,dir:1,path:[],samples:[],cum:[],
+  stepDists:[],D:0,dist:0,frac:0,dur:0,ta:0,td:0,vmax:0,nextStep:1,
+  motionStart:0,resolve:null,el:null,hl:null,startW:40,endW:40};
+function walkBuildPath(p,dir,n){
+  var path=[p.pos], pos=p.pos, laps=p.laps;
+  for(var i=0;i<n;i++){
+    pos=(pos+dir+32)%32; path.push(pos);
+    if(dir>0&&pos===0){ laps++; if(laps>=5) break; } /* 走滿 5 圈停在起點 */
+  }
+  return path;
+}
+function walkBuildSamples(path){
+  var pts=path.map(tilePoint), g=camGeom();
+  var pitch=g?Math.max(g.tileW,g.tileH):60, r=pitch*0.42;
+  var raw=[pts[0]];
+  for(var i=1;i<pts.length-1;i++){
+    var a=pts[i-1], b=pts[i], c=pts[i+1];
+    var d1=Math.hypot(b.x-a.x,b.y-a.y), d2=Math.hypot(c.x-b.x,c.y-b.y);
+    var rr=Math.min(r,d1/2,d2/2);
+    if(rr<2||d1===0||d2===0){ raw.push(b); continue; }
+    var p1={x:b.x-(b.x-a.x)/d1*rr, y:b.y-(b.y-a.y)/d1*rr};
+    var p2={x:b.x+(c.x-b.x)/d2*rr, y:b.y+(c.y-b.y)/d2*rr};
+    raw.push(p1);
+    for(var k=1;k<8;k++){
+      var t=k/8, mt=1-t;
+      raw.push({x:mt*mt*p1.x+2*mt*t*b.x+t*t*p2.x,
+                y:mt*mt*p1.y+2*mt*t*b.y+t*t*p2.y});
+    }
+    raw.push(p2);
+  }
+  raw.push(pts[pts.length-1]);
+  var dense=[raw[0]];
+  for(var j=1;j<raw.length;j++){
+    var A=raw[j-1], B=raw[j], dd=Math.hypot(B.x-A.x,B.y-A.y);
+    var seg=Math.max(1,Math.ceil(dd/4));
+    for(var s=1;s<=seg;s++)
+      dense.push({x:A.x+(B.x-A.x)*s/seg, y:A.y+(B.y-A.y)*s/seg});
+  }
+  var cum=[0];
+  for(var m=1;m<dense.length;m++)
+    cum.push(cum[m-1]+Math.hypot(dense[m].x-dense[m-1].x,dense[m].y-dense[m-1].y));
+  var D=cum[cum.length-1];
+  var stepDists=pts.map(function(pt){
+    var best=0, bd=1e18;
+    for(var q=0;q<dense.length;q++){
+      var dd2=(dense[q].x-pt.x)*(dense[q].x-pt.x)+(dense[q].y-pt.y)*(dense[q].y-pt.y);
+      if(dd2<bd){ bd=dd2; best=cum[q]; }
+    }
+    return best;
+  });
+  for(var n2=1;n2<stepDists.length;n2++)
+    stepDists[n2]=Math.max(stepDists[n2],stepDists[n2-1]);
+  stepDists[stepDists.length-1]=D;
+  return {samples:dense,cum:cum,D:D,stepDists:stepDists};
+}
+function walkPointAt(dist){
+  var s=walk.samples, c=walk.cum;
+  if(!s.length) return {x:0,y:0};
+  if(dist<=0) return s[0];
+  if(dist>=walk.D) return s[s.length-1];
+  var lo=0, hi=c.length-1;
+  while(lo<hi){ var mid=(lo+hi)>>1; if(c[mid]<dist) lo=mid+1; else hi=mid; }
+  var i=Math.max(1,lo), seg=(c[i]-c[i-1])||1, t=(dist-c[i-1])/seg;
+  return {x:s[i-1].x+(s[i].x-s[i-1].x)*t, y:s[i-1].y+(s[i].y-s[i-1].y)*t};
+}
+function walkProfile(t){ /* 加速→等速→減速，速度連續 */
+  var T=walk.dur/1000, ta=walk.ta, td=walk.td, v=walk.vmax, D=walk.D;
+  if(t<=0) return {dist:0,speed:0};
+  if(t>=T) return {dist:D,speed:0};
+  if(t<ta) return {dist:0.5*v*t*t/ta, speed:v*t/ta};
+  if(t>T-td){ var rem=T-t; return {dist:D-0.5*v*rem*rem/td, speed:v*rem/td}; }
+  return {dist:0.5*v*ta+v*(t-ta), speed:v};
+}
+function tokenWidthFor(tileIdx,g,isEnd){
+  var count=state.players.filter(function(q){return q.pos===tileIdx;}).length;
+  if(isEnd&&walk.player&&walk.player.pos!==tileIdx) count+=1;
+  var w=window.innerWidth, h=window.innerHeight, pct, maxw=68;
+  var land=(w<=920&&h<=500);
+  if(w<=640&&!land){ pct=[0,60,50,42,34,34,34][Math.min(6,count)]||60; maxw=count>=4?27:34; }
+  else if(land){ pct=[0,44,58,34,27,27,27][Math.min(6,count)]||44; maxw=count===1?24:68; }
+  else if(w<=920){ pct=[0,54,58,46,36,36,36][Math.min(6,count)]||54; maxw=count>=4?44:68; }
+  else{ pct=[0,72,58,46,36,36,36][Math.min(6,count)]||72; maxw=count>=4?44:68; }
+  return Math.min(g.tileW*pct/100,maxw);
+}
+function walkRender(dist,speed){
+  var pt=walkPointAt(dist), g=camGeom(); if(!g) return;
+  var w=(walk.startW+(walk.endW-walk.startW)*easeInOut(Math.min(1,walk.frac)))
+    *(1-0.25*cam.u);
+  if(walk.el){
+    if(Math.abs((walk._wApplied||0)-w)>0.4){ walk._wApplied=w; walk.el.style.width=w.toFixed(1)+"px"; }
+    walk.el.style.transform="translate("+pt.x.toFixed(1)+"px,"+pt.y.toFixed(1)
+      +"px) translateZ(10px) rotateZ(calc(var(--yaw) * -1))"
+      +" rotateX(calc(var(--tilt) * -1)) translate(-50%,-100%)";
+  }
+  if(walk.hl){
+    if(walk._hlW!==g.tileW){ walk._hlW=g.tileW; walk.hl.style.width=g.tileW+"px"; walk.hl.style.height=g.tileH+"px"; }
+    walk.hl.style.transform="translate("+(pt.x-g.tileW/2).toFixed(1)+"px,"
+      +(pt.y-g.tileH+2).toFixed(1)+"px)";
+    walk.hl.style.opacity=cam.u.toFixed(3);
+  }
+  if(cam.active){
+    /* look-ahead：焦點預判行進方向，抵銷平滑跟隨的延遲，轉彎提前切角 */
+    var look=Math.min(0.8*Math.max(g.tileW,g.tileH),speed*0.06)*cam.u;
+    var fp=walkPointAt(Math.min(walk.D,dist+look));
+    cam.focusX=fp.x; cam.focusY=fp.y-g.tileH*0.55;
+  }
+}
+function walkStep(now){
+  if(!walk.active) return;
+  if(walk.gen!==state.gen){ walkFinish(true); return; }
+  if(now<walk.motionStart){ walkRender(0,0); return; }
+  var p=walk.player, t=(now-walk.motionStart)/1000;
+  var prof=walkProfile(t);
+  walk.dist=prof.dist; walk.frac=walk.D?prof.dist/walk.D:1;
+  while(walk.nextStep<walk.path.length&&prof.dist>=walk.stepDists[walk.nextStep]){
+    var idx=walk.path[walk.nextStep];
+    p.pos=idx; sfx("step"); cam.tile=idx;
+    refresh();
+    if(walk.dir>0&&idx===0){
+      p.laps++; changeMoney(p,100,"經過起點，領 100 元（第 "+p.laps+" 圈）");
+      sfx("coin");
+      setMsg("🏁 "+p.name+" 走滿第 "+p.laps+" 圈，領 100 元！（"+p.laps+"/5）");
+      refresh();
+      if(p.laps>=5){ state.finished=true; state.winner=p; }
+    }
+    walk.nextStep++;
+  }
+  walkRender(prof.dist,prof.speed);
+  if(t>=walk.dur/1000) walkFinish(false);
+}
+function walkFinish(cancelled){
+  if(!walk.active) return;
+  walk.active=false;
+  if(walk.el&&walk.el.parentNode) walk.el.parentNode.removeChild(walk.el);
+  walk.el=null;
+  if(walk.hl){
+    if(!cancelled&&cam.active){ cam.hl=walk.hl; } /* 黃框留到 zoom out 淡出 */
+    else if(walk.hl.parentNode) walk.hl.parentNode.removeChild(walk.hl);
+    walk.hl=null;
+  }
+  walkHideIdx=-1;
+  refresh();
+  if(walk.resolve){ var r=walk.resolve; walk.resolve=null; r(cancelled); }
+}
+function walkCancel(){ if(walk.active) walkFinish(true); }
+function startWalk(p,path,dir,gen,following,delayMs){
+  var board=$("board"), g=camGeom();
+  walk.active=true; walk.player=p; walk.gen=gen; walk.dir=dir; walk.path=path;
+  var built=walkBuildSamples(path);
+  walk.samples=built.samples; walk.cum=built.cum;
+  walk.D=built.D; walk.stepDists=built.stepDists;
+  var n=path.length-1, T=n*0.35;
+  walk.dur=n*350;
+  walk.ta=Math.min(0.28,T*0.4); walk.td=Math.min(0.32,T*0.45);
+  walk.vmax=walk.D/Math.max(0.1,T-(walk.ta+walk.td)/2);
+  walk.nextStep=1; walk.dist=0; walk.frac=0;
+  walk.motionStart=performance.now()+delayMs;
+  var tokEl=board.querySelector('[data-token="'+p.idx+'"]');
+  walk.startW=(tokEl&&tokEl.offsetWidth>0)?tokEl.offsetWidth:tokenWidthFor(p.pos,g,false);
+  walk.endW=tokenWidthFor(path[path.length-1],g,true);
+  var el=document.createElement("div");
+  el.className="walker"+(camReduced?"":" gliding");
+  el.innerHTML='<span class="walker-inner">'+charSVG(p.char,p.color)+"</span>";
+  board.appendChild(el); walk.el=el;
+  if(following){
+    var hl=document.createElement("div");
+    hl.className="cam-highlight"; board.appendChild(hl); walk.hl=hl;
+  }
+  walkHideIdx=p.idx; refresh(); /* 隱藏原棋子，改由滑動圖層顯示 */
+  walkRender(0,0);
+  camKick();
+  return makePromise(function(resolve){ walk.resolve=resolve; });
 }
 (function(){
   var btn=$("camFollowBtn");
@@ -2468,18 +2765,31 @@ function camCancel(animate){
     cam.enabled=!cam.enabled;
     try{ localStorage.setItem("superMonopolyCamFollow",cam.enabled?"1":"0"); }catch(e){}
     if(!cam.enabled) camCancel(true);
+    else if(walk.active&&!cam.active&&!camReduced&&camBoardVisible()){
+      cam.active=true; cam.ownerGen=walk.gen; camSetU(1,700);
+    }
     paint(); sfx("click");
   };
   var rt=null;
   window.addEventListener("resize",function(){
     clearTimeout(rt);
-    rt=setTimeout(function(){ if(cam.active&&cam.tile>=0) camFocus(cam.tile,380); },200);
+    rt=setTimeout(function(){
+      cam.geom=null;
+      if(walk.active){ /* 依新尺寸重建路徑，保持行進比例 */
+        var frac=walk.frac, built=walkBuildSamples(walk.path);
+        walk.samples=built.samples; walk.cum=built.cum;
+        walk.D=built.D; walk.stepDists=built.stepDists;
+        walk.vmax=walk.D/Math.max(0.1,walk.dur/1000-(walk.ta+walk.td)/2);
+        walk.dist=frac*walk.D;
+      }
+      if(cam.active||walk.active) camKick();
+    },150);
   });
 })();
 
 /* ================= game flow ================= */
 function startGame(roster){
-  camCancel(false);
+  walkCancel(); camCancel(false);
   state.gen++; var gen=state.gen;
   var src=roster||((net.mode==="host"&&net.slots.length>=2)
     ? net.slots.map(function(sl){ return { name:sl.name, type:sl.type==="ai"?"ai":"human",
@@ -2506,7 +2816,7 @@ function startGame(roster){
   gameLoop(gen);
 }
 function quitToSetup(){
-  camCancel(false);
+  walkCancel(); camCancel(false);
   state.gen++; cancelAllPending(null); closePanel(); clearRemotePrompts();
   if(net.mode==="host"){ net.phase="lobby"; broadcastAll({t:"backToLobby"}); }
   $("gameScreen").classList.add("hidden");
@@ -2645,32 +2955,40 @@ async function rollDiceAnim(gen){
 async function moveSteps(p,steps,gen){
   var dir=steps>=0?1:-1, n=Math.abs(steps);
   if(!n) return;
-  /* 走路前先把鏡頭拉近對焦目前玩家，逐步跟隨，落點停留後拉回全景；
-     之後的買地/事件/對戰彈窗出現時已是全景，不會被放大棋盤擋住。 */
-  var following=camBegin(p,gen);
-  if(following){
-    await sleep(400);
-    if(gen!==state.gen){ if(cam.ownerGen===gen) camCancel(true); return; }
-  }
-  for(var s=0;s<n;s++){
-    p.pos=(p.pos+dir+32)%32;
-    sfx("step"); refresh(p.idx);
-    camUpdate(p.pos);
-    if(dir>0 && p.pos===0){
-      p.laps++; changeMoney(p,100,"經過起點，領 100 元（第 "+p.laps+" 圈）");
-      sfx("coin");
-      setMsg("🏁 "+p.name+" 走滿第 "+p.laps+" 圈，領 100 元！（"+p.laps+"/5）");
-      refresh(p.idx); camUpdate(p.pos);
-      if(p.laps>=5){ state.finished=true; state.winner=p; }
+  if(!camBoardVisible()){
+    /* 棋盤沒顯示時維持原本逐步更新 */
+    for(var s=0;s<n;s++){
+      p.pos=(p.pos+dir+32)%32; refresh(p.idx);
+      if(dir>0&&p.pos===0){
+        p.laps++; changeMoney(p,100,"經過起點，領 100 元（第 "+p.laps+" 圈）");
+        if(p.laps>=5){ state.finished=true; state.winner=p; break; }
+      }
+      await sleep(300);
+      if(gen!==state.gen) return;
     }
-    await sleep(360);
-    if(gen!==state.gen){ if(cam.ownerGen===gen) camCancel(true); return; }
-    if(state.finished){ await camEnd(); return; }
+    return;
+  }
+  /* 滑動式跟隨：鏡頭慢慢 zoom in，棋子沿路徑連續滑過去，
+     落點停留後慢慢 zoom out；彈窗出現時已是全景，不會被擋住。 */
+  cam.geom=null; camGeom();
+  var path=walkBuildPath(p,dir,n);
+  var following=camBegin(p,gen,path.length-1);
+  var zoomInMs=Math.max(600,Math.min(900,460+90*(path.length-1)));
+  var delay=following?Math.round(zoomInMs*0.38):0; /* 推近到一半左右開始滑 */
+  var cancelled=await startWalk(p,path,dir,gen,following,delay);
+  if(cancelled||gen!==state.gen){
+    if(cam.ownerGen===gen) camCancel(true);
+    return;
+  }
+  if(state.finished){
+    await sleep(350); await camEnd(); refresh(); return;
   }
   if(following){
-    await sleep(480); /* 落點停留一下，看清停在哪一格 */
+    await sleep(420); /* 落點停留一下，看清停在哪一格 */
     if(gen!==state.gen){ if(cam.ownerGen===gen) camCancel(true); return; }
     await camEnd();
+  }else{
+    await sleep(120);
   }
   refresh();
 }
@@ -5060,12 +5378,14 @@ function guestWork(box,data){
   function apply(){
     stage.style.setProperty("--yaw",yaw+"deg");
     stage.style.setProperty("--tilt",tilt+"deg");
+    camSetAngles(yaw,tilt);
+    if(cam.active||walk.active) camKick();
   }
   apply();
   stage.addEventListener("pointerdown",function(e){
     dragging=true; sx=e.clientX; sy=e.clientY; syaw=yaw; stilt=tilt;
-    cam.dragging=true; /* 走路跟隨期間使用者拖曳優先，暫停鏡頭更新 */
-    stage.classList.remove("cam-anim");
+    cam.dragging=true; /* 走路跟隨期間使用者拖曳優先，焦點黏住中央跟著轉 */
+    camKick();
     try{ stage.setPointerCapture(e.pointerId); }catch(err){}
   });
   stage.addEventListener("pointermove",function(e){
@@ -5077,7 +5397,7 @@ function guestWork(box,data){
   ["pointerup","pointercancel"].forEach(function(ev){
     stage.addEventListener(ev,function(){
       dragging=false; cam.dragging=false;
-      if(cam.active&&cam.tile>=0) camFocus(cam.tile,380); /* 放開後重新對焦走路玩家 */
+      camKick(); /* 放開後平滑跟隨接手，不跳 */
     });
   });
   var wasPhone=phoneBoard(), resizeTimer=null;
@@ -5100,7 +5420,7 @@ function guestWork(box,data){
 
 /* init */
 renderSetup();
-window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,moveSteps:moveSteps,refresh:refresh};
+window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh};
 (function(){
   var room=null;
   try{ room=new URLSearchParams(location.search).get("room"); }catch(e){}
