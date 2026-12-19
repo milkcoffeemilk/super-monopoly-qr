@@ -599,7 +599,7 @@ body.vs-local #scene{height:calc(100dvh - 508px);min-height:300px}
       <li><b>說兩個詞＝組合召喚</b>成新創造物，屬性反應變強（風＋火＝火焰龍捲、雷＋水＝感電），組合結果自己想像，發現的組合會記進<b>圖鑑</b>。</li>
       <li>屬性相剋：<b>火剋風、風剋雷、雷剋土、土剋水、水剋火</b>，冰剋風與水、怕火，光與闇互相相剋——用對屬性打得更痛。</li>
       <li>戰場分<b>陸海空三條跑道</b>：鳥和飛機在空中飛、魚和船在海上游、狗和樹在陸地跑，不同跑道互不干擾；青蛙、烏龜等兩棲可以攔截兩路，三路都要守！</li>
-      <li>對戰可以賺<b>🪙共用金幣</b>：勝利 +50、落敗 +15、平手 +25，發現新組合與第一次想像召喚新詞也有獎勵。金幣存在這台裝置的瀏覽器，可以回<b>超級大富翁</b>商店花用（每日賺幣上限 300）。</li>
+      <li>對戰可以賺<b>🪙共用金幣</b>：勝利 +50、落敗 +15、平手 +25，發現新組合與第一次想像召喚新詞也有獎勵（每日賺幣上限 500）。累積賺得金幣升<b>🔮魔力等級</b>（花掉不掉級）：召喚威力與魔力回復永久變強；金幣回<b>超級大富翁</b>買永久升級，大富翁每圈也會魔力充能賺金幣回來，兩邊持續同時運作。</li>
     </ul>
   </div>
 </section>
@@ -646,7 +646,7 @@ body.vs-local #scene{height:calc(100dvh - 508px);min-height:300px}
       <li><b>單人練習</b>：魔力無限，自由用語音試各種想像組合，圖鑑照樣記錄。</li>
       <li><b>召喚紀錄＋長按調整</b>：召喚過的東西會即時出現在「召喚紀錄」，點一下定位場上物件；<b>長按</b>場上物件或紀錄，會跳出環狀選單看詳細、暫停/繼續、標記追蹤或刪除（對戰中只能刪自己隊伍的物件，不退魔力）。</li>
       <li><b>⚡快速召喚</b>：召喚過的東西會出現在麥克風下方的「快速召喚」列，突然想不起來要召喚什麼時，點一下就立刻再召喚同一個（含組合與想像召喚），不用說話。長按可以釘選最愛、看詳細或移除；費用不夠或冷卻中會變灰。</li>
-      <li><b>🪙共用金幣</b>：對戰勝利 +50、落敗 +15、平手 +25；造成基地傷害每 10 點 +1（每局上限 +20）；發現新組合 +10、第一次想像召喚新詞 +5。每日賺幣上限 300，單人練習只給新組合／新詞獎勵。金幣存在同一台裝置的瀏覽器裡，文字魔法與超級大富翁共用同一個錢包，可以到大富翁花用；手機對戰時入帳以主畫面裝置為準。</li>
+      <li><b>🪙共用金幣</b>：對戰勝利 +50、落敗 +15、平手 +25；造成基地傷害每 10 點 +1（每局上限 +20）；發現新組合 +10、第一次想像召喚新詞 +5。每日賺幣上限 500，單人練習只給新組合／新詞獎勵。累積賺得金幣升<b>🔮魔力等級</b>（Lv2=100、Lv3=250、Lv4=500…，花掉不掉級）：召喚威力 +(等級-1)×3%、魔力回復加快，大富翁每圈獎金 +$20×等級。金幣到大富翁商店買<b>永久升級</b>（魔力水晶開局魔力+1、圖鑑大師組合威力+15%、金庫利息、守護結界、命運骰）；大富翁真人每圈魔力充能 +10 🪙、同格魔法對戰贏家 +20／輸家 +5 🪙，不用切換刷幣。金幣存在同一台裝置的瀏覽器裡共用同一個錢包；手機對戰時入帳以主畫面裝置為準。</li>
       <li><b>隱私</b>：遊戲本身不錄音、不上傳；語音辨識由你的瀏覽器服務處理。</li>
     </ul>
     <div style="text-align:center;margin-top:14px">
@@ -671,9 +671,9 @@ body.vs-local #scene{height:calc(100dvh - 508px);min-height:300px}
     <h2>🪙 共用金幣錢包</h2>
     <div class="coin-balance-big">🪙 <span id="coinWalletBalance">0</span></div>
     <p class="vs-sub" id="coinWalletMeta"></p>
-    <p class="vs-sub">文字魔法賺到的金幣存在這台裝置的瀏覽器裡，
-      與超級大富翁共用同一個錢包，可以到大富翁花用。
-      請用同一台裝置、同一個瀏覽器開啟兩個遊戲。</p>
+    <p class="vs-sub">持續循環：打魔法賺金幣升魔力等級、買永久升級 →
+      大富翁每圈魔力充能賺金幣與等級獎金 → 再回魔法變強。
+      金幣與等級存在這台裝置的瀏覽器裡，與超級大富翁共用。</p>
     <div class="coin-ledger" id="coinLedger"></div>
     <div style="text-align:center;margin-top:16px">
       <button class="vs-btn" id="coinClose" type="button">關閉</button>
@@ -2379,7 +2379,7 @@ renderTasks();
    ledger 保留最近 50 筆；每日賺幣上限另存，避免改動共用 schema。 */
 var COIN_KEY="milkGamesCoinWalletV1";
 var COIN_DAILY_KEY="textMagicCoinDailyV1";
-var COIN_DAILY_CAP=300;
+var COIN_DAILY_CAP=500;
 function coinNum(v){
   v=Math.floor(Number(v));
   return isFinite(v)&&v>0?v:0;
@@ -2420,6 +2420,42 @@ function coinSave(w){
   return w;
 }
 function coinBalance(){ return coinLoad().balance; }
+/* 魔力等級（與大富翁共用規則）：依累積賺得升級，花掉金幣不掉級。
+   召喚威力 +(等級-1)*3%、魔力回復加快；大富翁每圈獎金 +$20*等級。 */
+var MAGIC_LEVELS=[0,100,250,500,900,1500,2400,3600,5200,7500];
+function magicLevelInfo(lifetime){
+  var earned=(lifetime==null)?coinLoad().lifetimeEarned:coinNum(lifetime);
+  var lv=1;
+  for(var i=0;i<MAGIC_LEVELS.length;i++) if(earned>=MAGIC_LEVELS[i]) lv=i+1;
+  var cur=MAGIC_LEVELS[lv-1], next=(lv<MAGIC_LEVELS.length)?MAGIC_LEVELS[lv]:null;
+  return {level:lv,earned:earned,cur:cur,next:next,
+    toNext:next==null?0:next-earned,
+    progress:next==null?1:Math.max(0,Math.min(1,(earned-cur)/(next-cur))),
+    powerPct:(lv-1)*3, lapBonus:20*lv};
+}
+var UPGRADES_KEY="milkGamesUpgradesV1";
+var UPGRADE_NAMES={crystal:"🔮 魔力水晶",dexMaster:"📖 圖鑑大師",vault:"🏦 金庫利息",
+  barrier:"🛡️ 守護結界",fateDice:"🎲 命運骰"};
+function upgradesOwned(){
+  var raw=null;
+  try{ raw=JSON.parse(localStorage.getItem(UPGRADES_KEY)||"null"); }catch(e){}
+  var out={};
+  if(Array.isArray(raw)) raw.forEach(function(id){ out[id]=true; });
+  else if(raw&&typeof raw==="object") Object.keys(raw).forEach(function(k){ if(raw[k])out[k]=true; });
+  return out;
+}
+function hasUpgrade(id){ return !!upgradesOwned()[id]; }
+/* 真人隊伍的威力倍率：魔力等級 + 圖鑑大師（組合 +15%）。AI 不吃玩家成長。 */
+function magicPowerMult(item){
+  var mult=1+magicLevelInfo().powerPct/100;
+  if(item&&item.combo&&hasUpgrade("dexMaster")) mult*=1.15;
+  return mult;
+}
+function magicPower(item,human){
+  var base=(typeof vsPower==="function")?vsPower(item):(item.power||8);
+  if(!human) return base;
+  return Math.round(base*magicPowerMult(item)*10)/10;
+}
 function coinToday(){
   var d=new Date();
   return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
@@ -2437,7 +2473,7 @@ function coinDailySave(d){
 function coinRender(){
   var bal=coinBalance();
   var el=document.getElementById("coinBalance");
-  if(el)el.textContent=bal;
+  if(el)el.textContent=bal+" · Lv"+magicLevelInfo().level;
   var big=document.getElementById("coinWalletBalance");
   if(big)big.textContent=bal;
   return bal;
@@ -2446,9 +2482,17 @@ function coinRenderWallet(){
   var w=coinLoad(), daily=coinDailyLoad();
   coinRender();
   var meta=document.getElementById("coinWalletMeta");
-  if(meta)meta.textContent="今日已賺 "+daily.earned+" / "+COIN_DAILY_CAP+
-    " 金幣（還可賺 "+Math.max(0,COIN_DAILY_CAP-daily.earned)+"）｜累計賺得 "+
-    w.lifetimeEarned+"｜累計花用 "+w.lifetimeSpent;
+  var lv=magicLevelInfo(w.lifetimeEarned), owned=upgradesOwned();
+  if(meta)meta.innerHTML="🔮 <b>魔力等級 Lv"+lv.level+"</b>（累積賺得 🪙 "+lv.earned+
+    "，花掉不掉級）"+(lv.next==null?"，已達最高等級":"，距 Lv"+(lv.level+1)+" 還差累積 🪙 "+lv.toNext)+
+    "<br>目前加成：召喚威力 +"+lv.powerPct+"%、魔力回復加快"+
+    (owned.dexMaster?"、組合威力再 +15%（📖 圖鑑大師）":"")+
+    (owned.crystal?"、開局每屬性魔力 +1（🔮 魔力水晶）":"")+
+    "；大富翁每圈獎金 +$"+lv.lapBonus+"、魔力充能 +10 🪙"+
+    "<br>永久升級："+Object.keys(UPGRADE_NAMES).map(function(id){
+      return UPGRADE_NAMES[id]+(owned[id]?"✅":"（未擁有）"); }).join("｜")+
+    "<br>今日已賺 "+daily.earned+" / "+COIN_DAILY_CAP+
+    " 金幣（還可賺 "+Math.max(0,COIN_DAILY_CAP-daily.earned)+"）｜累計花用 "+w.lifetimeSpent;
   var list=document.getElementById("coinLedger");
   if(!list)return;
   if(!w.ledger.length){
@@ -2577,7 +2621,10 @@ function coinSettlementHtml(s){
   }).join("");
   if(s.capped)html+='<div class="coin-cap">今日賺幣已達上限 '+COIN_DAILY_CAP+
     '，本局原應 +'+s.totalRequested+'，實際入帳 +'+s.totalAwarded+'。</div>';
-  html+='<div>錢包餘額 🪙 <b>'+s.balance+'</b>｜金幣可以到超級大富翁花用！</div>';
+  var lv=magicLevelInfo();
+  html+='<div>錢包餘額 🪙 <b>'+s.balance+'</b>｜🔮 魔力等級 Lv'+lv.level+
+    (lv.next==null?"（最高等級）":"（距 Lv"+(lv.level+1)+" 還差累積 🪙 "+lv.toNext+"）")+
+    '｜金幣到大富翁買永久升級，大富翁每圈也會賺金幣回來！</div>';
   return html;
 }
 function coinInit(){
@@ -2596,7 +2643,7 @@ function coinInit(){
     if(e.target===this)this.classList.remove("on");
   });
   window.addEventListener("storage",function(e){
-    if(e.key===COIN_KEY)coinRender();
+    if(e.key===COIN_KEY||e.key===UPGRADES_KEY)coinRender();
   });
   window.addEventListener("focus",coinRender);
 }
@@ -2619,7 +2666,7 @@ function soloSummonItem(item,box){
   /* 單人練習落點依跑道（空中/海面/陸地），之後仍可自由拖曳創作 */
   var o=summon(item,sc.w*(0.3+Math.random()*0.4),
     sc.h*laneHomeFrac(laneOfItem(item)));
-  o.power=vsPower(item); o.summoner="你（單人練習）";
+  o.power=magicPower(item,true); o.summoner="你（單人練習）";
   if(typeof histAdd==="function")histAdd(o,item,null,"你（單人練習）");
   if(typeof quickRecordItem==="function"&&!VS.noQuickRecord)quickRecordItem("me",item);
   select(o);
@@ -2837,7 +2884,20 @@ function resRowHtml(res,light,mine){
     }).join("")+"</div>";
 }
 var RES_CAP=6, RES_START=1, RES_INTERVAL=1.8;
-function freshRes(){return ELEMS.map(function(){return RES_START;});}
+function freshRes(start){
+  var n=(start==null)?RES_START:Math.max(0,Math.min(RES_CAP,start));
+  return ELEMS.map(function(){return n;});
+}
+/* 魔力回復間隔：真人隊伍依魔力等級加快（每級 -2%，上限 -18%）；AI 維持基本速率 */
+function resIntervalFor(team){
+  if(typeof VS!=="undefined"&&VS.ai&&VS.ai[team]) return RES_INTERVAL;
+  var lv=(typeof magicLevelInfo==="function")?magicLevelInfo().level:1;
+  return RES_INTERVAL*(1-Math.min(0.18,(lv-1)*0.02));
+}
+function startResFor(team){
+  var human=!(typeof VS!=="undefined"&&VS.ai&&VS.ai[team]);
+  return freshRes(RES_START+((human&&typeof hasUpgrade==="function"&&hasUpgrade("crystal"))?1:0));
+}
 /* 隨機補充（偏向較少的那種，避免某種永遠補不到）；雙方同一套規則 */
 function grantRes(res){
   var weights=ELEMS.map(function(e,i){return Math.max(0,RES_CAP-res[i])+1;});
@@ -3362,7 +3422,7 @@ var VS_AI_POOL=["火","水","風","電","雷","冰","狗","樹","石頭","衣服
 var VS={
   mode:"lobby", /* lobby | host | local | ai | guest | solo */
   phase:"lobby", /* lobby | playing | ended */
-  hp:[100,100], res:[freshRes(),freshRes()], resT:RES_INTERVAL, cd:[0,0],
+  hp:[100,100], res:[freshRes(),freshRes()], resT:[1.2,1.2], cd:[0,0],
   names:["紅隊","藍隊"], timeLeft:120, winner:-1,
   code:"", peer:null, conns:[null,null], tokens:[null,null], ai:[false,false],
   aiT:2.5, log:[], lastBroadcast:0, guestTeam:-1, guestConn:null, guestPeer:null,
@@ -3484,7 +3544,7 @@ function vsResetMatch(){
   vsClearBoard();
   if(typeof renderHistory==="function")renderHistory();
   VS.maxHp=EMBED.battle?EMBED.hp:100;
-  VS.hp=[VS.maxHp,VS.maxHp]; VS.res=[freshRes(),freshRes()]; VS.resT=1.2; VS.cd=[0,0];
+  VS.hp=[VS.maxHp,VS.maxHp]; VS.res=[startResFor(0),startResFor(1)]; VS.resT=[1.2,1.2]; VS.cd=[0,0];
   VS.timeLeft=EMBED.battle?EMBED.seconds:120; EMBED.reported=false; VS.winner=-1; VS.phase="playing"; VS.aiT=2.6;
   VS.aiLaneCount=[{air:0,sea:0,land:0},{air:0,sea:0,land:0}];
   VS.log=[];
@@ -3555,7 +3615,7 @@ function vsSummonItem(team,item,quiet){
   var laneY=s.h*(laneHomeFrac(laneInf)+(Math.random()-0.5)*0.05);
   var x=team===0?Math.max(44,s.w*0.10):Math.min(s.w-44,s.w*0.90);
   var o=summon(item,x,laneY,true);
-  o.team=team; o.power=vsPower(item);
+  o.team=team; o.power=magicPower(item,!VS.ai[team]);
   o.objHp=o.maxObjHp=16+o.power*1.7;
   o.laneY=laneY; o.vx=dir*46*vsSpeedScale(); o.vy=0; o.dir=dir; o.wanderT=999;
   o.summoner=VS.names[team];
@@ -3810,13 +3870,17 @@ function vsTick(dt){
   if(VS.phase!=="playing")return;
   VS.timeLeft-=dt;
   for(var i=0;i<2;i++)VS.cd[i]=Math.max(0,VS.cd[i]-dt);
-  /* 八屬性魔力定時隨機補充，雙方相同速率 */
-  VS.resT-=dt;
-  if(VS.resT<=0){
-    VS.resT+=RES_INTERVAL;
-    grantRes(VS.res[0]); grantRes(VS.res[1]);
-    vsUpdateHud(); vsBroadcast();
+  /* 八屬性魔力定時隨機補充；真人隊伍依魔力等級回復較快，AI 基本速率 */
+  if(!Array.isArray(VS.resT))VS.resT=[VS.resT||1.2,VS.resT||1.2];
+  var resChanged=false;
+  for(var rt=0;rt<2;rt++){
+    VS.resT[rt]-=dt;
+    if(VS.resT[rt]<=0){
+      VS.resT[rt]+=resIntervalFor(rt);
+      grantRes(VS.res[rt]); resChanged=true;
+    }
   }
+  if(resChanged){ vsUpdateHud(); vsBroadcast(); }
   if(VS.timeLeft<=0){
     VS.timeLeft=0;
     vsEnd(VS.hp[0]===VS.hp[1]?-1:(VS.hp[0]>VS.hp[1]?0:1),"時間到！");
@@ -5132,6 +5196,8 @@ window.__vs={VS:VS,summon:vsSummon,summonItem:vsSummonItem,speech:vsSpeech,
   laneRangeFactor:laneRangeFactor,laneHomeFrac:laneHomeFrac,
   laneThreat:vsLaneThreat,aiDesiredLane:vsAiDesiredLane,
   quickLoad:quickLoad,quickRecord:quickRecord,quickSorted:quickSorted,
+  magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,
+  magicPower:magicPower,resIntervalFor:resIntervalFor,startResFor:startResFor,coinEarn:coinEarn,coinLoad:coinLoad,
   quickRender:renderAllQuick,quickBoxes:function(){return quickBoxes;},
   summonRecipe:vsSummonRecipe,soloRecipe:soloSummonRecipe,
   quickResummonEntry:quickResummonEntry,

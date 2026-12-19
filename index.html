@@ -951,6 +951,14 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 .coin-confirm{background:#fff3c4;border:3px solid #f5a623;border-radius:16px;padding:12px;font-weight:900}
 .coin-ledger{text-align:left;font-weight:700;line-height:1.7}
 .coin-ledger .plus{color:var(--green)} .coin-ledger .minus{color:var(--accent)}
+.coin-level{background:linear-gradient(135deg,#ede9fe,#fef3c7);border:3px solid #c4b5fd;border-radius:18px;padding:12px 14px;margin:10px 0;text-align:left;font-weight:800;line-height:1.65;color:var(--ink)}
+.coin-level .lv{font-size:22px;font-weight:900;color:#6d28d9}
+.coin-level-bar{height:12px;border-radius:999px;background:#fff;border:2px solid #c4b5fd;overflow:hidden;margin:6px 0}
+.coin-level-bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#f59e0b)}
+.coin-sec{font-size:20px;font-weight:900;text-align:left;margin:18px 0 4px;color:var(--ink)}
+.coin-item.owned{border-color:#86efac;background:#f0fdf4}
+.fate-btn{min-height:52px;border-radius:16px;border:3px solid #c4b5fd;padding:8px 14px;background:linear-gradient(135deg,#ede9fe,#fef3c7);color:#5b21b6;font-weight:900;font-size:16px;box-shadow:0 4px 0 #a78bfa}
+.fate-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a78bfa}
 @media (max-width:640px){.coin-fab{min-height:46px;font-size:17px;padding:7px 13px;left:10px;top:max(8px,env(safe-area-inset-top,0px))}}
 
 /* ================= 玩法說明：黃色小問號 =================
@@ -1049,7 +1057,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤 文字魔法版：語音召喚對戰賺金幣、同格也能用文字魔法決勝負！</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤 文字魔法版：打魔法升魔力等級、買永久升級；大富翁每圈也賺金幣，兩邊同時變強！</p>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -1058,7 +1066,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
     </div>
 
     <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
-      <small>語音召喚創造物打對戰，賺 🪙 金幣回大富翁商店花用</small></button>
+      <small>打魔法賺金幣升等級、買永久升級；大富翁每圈魔力充能 +10 🪙，再回來強化魔法</small></button>
 
     <div class="card host-panel hidden" id="hostPanel">
       <h2>📱 開房間：手機掃 QR code 加入</h2>
@@ -1158,6 +1166,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
         <div class="hud-bar">
           <div class="dice-row"><div class="die-scene"><div class="die-tilt"><div class="die-cube" id="die0"></div></div></div><div class="die-scene"><div class="die-tilt"><div class="die-cube" id="die1"></div></div></div></div>
           <div class="hud-main"><div class="hud-turn" id="hudTurn"></div><div class="hud-msg" id="centerMsg"></div></div>
+          <button class="fate-btn hidden" id="fateBtn" type="button">🎲 命運骰重擲</button>
           <button class="roll-btn" id="rollBtn" type="button">🎲 擲骰子</button>
         </div>
       </div>
@@ -1820,13 +1829,98 @@ function coinSpend(amount,reason){
   coinWalletSave(w);
   return true;
 }
+/* 魔力等級：看累積賺得（lifetimeEarned），花掉金幣不掉級，永久成長。
+   文字魔法：召喚威力 +(等級-1)*3%、魔力回復加快；大富翁：每圈獎金 +$20*等級。 */
+var MAGIC_LEVELS=[0,100,250,500,900,1500,2400,3600,5200,7500];
+function magicLevelInfo(lifetime){
+  var earned=(lifetime==null)?coinWalletLoad().lifetimeEarned:coinNum(lifetime);
+  var lv=1;
+  for(var i=0;i<MAGIC_LEVELS.length;i++) if(earned>=MAGIC_LEVELS[i]) lv=i+1;
+  var cur=MAGIC_LEVELS[lv-1], next=(lv<MAGIC_LEVELS.length)?MAGIC_LEVELS[lv]:null;
+  return {level:lv,earned:earned,cur:cur,next:next,
+    toNext:next==null?0:next-earned,
+    progress:next==null?1:Math.max(0,Math.min(1,(earned-cur)/(next-cur))),
+    powerPct:(lv-1)*3, lapBonus:20*lv};
+}
+function magicLevel(){ return magicLevelInfo().level; }
+function coinEarnMonopoly(amount,reason){
+  amount=coinNum(amount); if(!amount) return 0;
+  var before=magicLevel();
+  var w=coinWalletLoad();
+  w.balance+=amount; w.lifetimeEarned+=amount;
+  w.ledger.push({t:Date.now(),delta:amount,game:"monopoly",
+    reason:String(reason||"大富翁獎勵")});
+  coinWalletSave(w);
+  var after=magicLevel();
+  if(after>before){
+    coinToast("🔮 魔力等級提升到 Lv"+after+"！魔法威力與每圈獎金都變強了");
+    if(typeof logMsg==="function")logMsg("🔮 <b>魔力等級提升到 Lv"+after+"</b>！文字魔法召喚威力 +"+((after-1)*3)+"%，大富翁每圈獎金 +$"+(20*after)+"。");
+    sfx("win");
+  }
+  return amount;
+}
+/* 永久升級：買一次、永遠有效（帳號級，不分玩家/局） */
+var UPGRADES_KEY="milkGamesUpgradesV1";
+var PERMANENT_UPGRADES=[
+  {id:"crystal",icon:"🔮",name:"魔力水晶",price:80,desc:"永久：文字魔法開局每種屬性魔力 +1（真人隊伍），一開局就能召喚更強的組合。"},
+  {id:"dexMaster",icon:"📖",name:"圖鑑大師",price:120,desc:"永久：文字魔法組合召喚威力 +15%。"},
+  {id:"vault",icon:"🏦",name:"金庫利息",price:100,desc:"永久：大富翁真人玩家每完成一圈，依金幣餘額領利息現金（每 50 金幣 +$10，上限 $100／圈）。金幣留著也有用！"},
+  {id:"barrier",icon:"🛡️",name:"守護結界",price:150,desc:"永久：大富翁每局第一次租金自動減半（每局重置，房東只收到一半）。"},
+  {id:"fateDice",icon:"🎲",name:"命運骰",price:150,desc:"永久：大富翁每局一次免費重擲骰子（擲完不滿意、移動前按命運骰按鈕，每局重置）。"}
+];
+function upgradesOwned(){
+  var raw=null;
+  try{ raw=JSON.parse(localStorage.getItem(UPGRADES_KEY)||"null"); }catch(e){}
+  var out={};
+  if(Array.isArray(raw)) raw.forEach(function(id){ out[id]=true; });
+  else if(raw&&typeof raw==="object") Object.keys(raw).forEach(function(k){ if(raw[k])out[k]=true; });
+  return out;
+}
+function upgradeSave(owned){
+  try{ localStorage.setItem(UPGRADES_KEY,JSON.stringify(owned)); }catch(e){}
+}
+function hasUpgrade(id){ return !!upgradesOwned()[id]; }
+function buyUpgrade(id){
+  var item=PERMANENT_UPGRADES.filter(function(x){return x.id===id;})[0];
+  if(!item||hasUpgrade(id)) return false;
+  if(!coinSpend(item.price,"永久升級「"+item.name+"」")) return false;
+  var owned=upgradesOwned(); owned[id]=true; upgradeSave(owned);
+  sfx("buy");
+  return true;
+}
+function vaultInterest(balance){
+  if(!hasUpgrade("vault")) return 0;
+  return Math.min(100,Math.floor(coinNum(balance==null?coinBalance():balance)/50)*10);
+}
+/* 完成一圈（p.laps 已先 +1）：基本 $100；真人再加魔力等級獎金、金庫利息，
+   並魔力充能 +10 金幣入錢包——大富翁進行中也持續賺金幣，不用切去刷魔法。 */
+function onLapComplete(p){
+  var human=p.type==="human";
+  var lv=magicLevelInfo();
+  var bonus=human?lv.lapBonus:0;
+  var interest=human?vaultInterest():0;
+  var total=100+bonus+interest;
+  changeMoney(p,total,"經過起點，領 "+total+" 元（第 "+p.laps+" 圈"
+    +(bonus?"，含魔力等級獎金 $"+bonus:"")+(interest?"，含金庫利息 $"+interest:"")+"）");
+  if(human)coinEarnMonopoly(10,"大富翁完成一圈魔力充能（"+p.name+"）");
+  sfx("coin");
+  setMsg("🏁 "+p.name+" 走滿第 "+p.laps+" 圈，領 $"+total+"！"
+    +(human?"（含等級獎金 $"+bonus+(interest?"＋利息 $"+interest:"")+"，魔力充能 +10 🪙）":"")
+    +"（"+p.laps+"/5）");
+  logMsg("🏁 <b>"+esc(p.name)+"</b> 走滿第 "+p.laps+" 圈，領 $"+total
+    +(human?"（基本 $100＋Lv"+lv.level+" 等級獎金 $"+bonus
+      +(interest?"＋🏦 金庫利息 $"+interest:"")+"），魔力充能 <b>+10 🪙</b> 入錢包":"")+"。");
+  if(p.laps>=5){ state.finished=true; state.winner=p; }
+  return total;
+}
 function updateCoinUI(){
   var b=$("coinBtn"); if(!b) return;
   if(coinBalanceCache===null) coinWalletLoad();
-  b.textContent="🪙 "+coinBalanceCache;
+  b.textContent="🪙 "+coinBalanceCache+" · Lv"+magicLevel();
+  b.title="共用金幣商店（魔力等級 Lv"+magicLevel()+"）";
 }
 window.addEventListener("storage",function(e){
-  if(e.key===COIN_WALLET_KEY){ coinBalanceCache=null; updateCoinUI(); }
+  if(e.key===COIN_WALLET_KEY||e.key===UPGRADES_KEY){ coinBalanceCache=null; updateCoinUI(); }
 });
 function coinToast(text){
   var old=$("coinToast"); if(old) old.remove();
@@ -1905,7 +1999,7 @@ function buyCoinItem(itemId){
   return true;
 }
 function coinLedgerHTML(w){
-  if(!w.ledger.length) return "<p>還沒有金幣紀錄。點首頁「🎤 文字魔法對戰」賺金幣，再回來這裡花！</p>";
+  if(!w.ledger.length) return "<p>還沒有金幣紀錄。打文字魔法或在大富翁完成一圈，都會持續賺金幣！</p>";
   var rows=w.ledger.slice(-5).reverse().map(function(e){
     var d=new Date(e.t);
     var when=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
@@ -1935,21 +2029,50 @@ function renderCoinShop(confirmId,msg){
       +'<button type="button" class="btn '+(st.ok?"primary":"")+'" data-coin-buy="'+item.id+'"'
       +(st.ok?"":" disabled")+">"+st.label+"</button></div>";
   }).join("");
+  var owned=upgradesOwned();
+  var upgradeItems=PERMANENT_UPGRADES.map(function(item){
+    var has=!!owned[item.id];
+    var st=has?{ok:false,label:"✅ 已擁有（永久有效）"}
+      :!target.canBuy?{ok:false,label:"目前不能買"}
+      :w.balance<item.price?{ok:false,label:"金幣不足（還差 "+(item.price-w.balance)+"）"}
+      :{ok:true,label:"花 "+item.price+" 金幣永久買下"};
+    return '<div class="coin-item'+(has?" owned":"")+'"><h3>'+item.icon+" "+item.name+'</h3><p>'+item.desc
+      +'</p><p class="coin-price">🪙 '+item.price+' 金幣（買一次，永遠有效）</p>'
+      +'<button type="button" class="btn '+(st.ok?"primary":"")+'" data-upgrade-buy="'+item.id+'"'
+      +(st.ok?"":" disabled")+">"+st.label+"</button></div>";
+  }).join("");
+  var lv=magicLevelInfo(w.lifetimeEarned);
+  var levelHTML='<div class="coin-level"><span class="lv">🔮 魔力等級 Lv'+lv.level+"</span>"
+    +"（累積賺得 🪙 "+lv.earned+"，花掉金幣不掉級）"
+    +'<div class="coin-level-bar"><i style="width:'+Math.round(lv.progress*100)+'%"></i></div>'
+    +(lv.next==null?"已達最高等級！":"距 Lv"+(lv.level+1)+" 還差累積 🪙 "+lv.toNext)
+    +"<br>被動效果：文字魔法召喚威力 +"+lv.powerPct+"%、魔力回復加快；大富翁真人每圈獎金 +$"+lv.lapBonus+"、魔力充能 +10 🪙"
+    +"<br>永久升級："+PERMANENT_UPGRADES.map(function(u){
+        return u.icon+u.name+(owned[u.id]?"✅":"（未擁有）"); }).join("｜")
+    +"</div>";
   var confirmHTML="";
   if(confirmId){
-    var ci=COIN_ITEMS.filter(function(x){return x.id===confirmId;})[0];
-    if(ci) confirmHTML='<div class="coin-confirm">確定花 🪙 '+ci.price+" 金幣，幫 <b>"+esc(target.name||"")
-      +"</b> 買「"+ci.name+"」嗎？<div class=\"btn-row\">"
+    var isUpg=confirmId.indexOf("upg:")===0;
+    var ci=isUpg?PERMANENT_UPGRADES.filter(function(x){return x.id===confirmId.slice(4);})[0]
+                :COIN_ITEMS.filter(function(x){return x.id===confirmId;})[0];
+    if(ci) confirmHTML='<div class="coin-confirm">確定花 🪙 '+ci.price+" 金幣，"
+      +(isUpg?"永久買下「"+ci.name+"」（買一次、永遠有效）嗎？"
+             :"幫 <b>"+esc(target.name||"")+"</b> 買「"+ci.name+"」嗎？")
+      +'<div class="btn-row">'
       +'<button type="button" class="btn primary" id="coinConfirmYes">確定購買</button>'
       +'<button type="button" class="btn" id="coinConfirmNo">取消</button></div></div>';
   }
   var panel=openPanel(
     "<h2>🪙 共用金幣商店</h2>"
     +'<div class="coin-shop-balance">🪙 '+w.balance+"</div>"
-    +"<p>金幣在<b>文字魔法</b>對戰賺取（首頁 🎤 入口），在<b>大富翁</b>花用。金幣存在<b>這台裝置的瀏覽器</b>，兩個遊戲要在同一台裝置／同一個瀏覽器玩才共用；手機掃碼加入時錢包是分開的，消費以主畫面為準。電腦玩家不使用金幣商店。</p>"
+    +"<p><b>持續循環，不是一次性的：</b>打<b>文字魔法</b>賺金幣升魔力等級、買永久升級 → <b>大富翁</b>每完成一圈魔力充能 +10 🪙 並領等級獎金、同格魔法對戰也有金幣 → 再回魔法變得更強。花掉金幣<b>不掉等級</b>。金幣存在<b>這台裝置的瀏覽器</b>，手機掃碼加入時錢包分開，消費以主畫面為準。電腦玩家不用金幣。</p>"
+    +levelHTML
     +(msg?'<p style="font-weight:900;color:var(--green)">'+esc(msg)+"</p>":"")
     +"<p style=\"font-weight:900\">"+esc(target.note)+"</p>"
     +targetRow
+    +'<div class="coin-sec">♾️ 永久升級（買一次，永遠有效）</div>'
+    +'<div class="coin-items">'+upgradeItems+"</div>"
+    +'<div class="coin-sec">🧰 一次性救急道具</div>'
     +'<div class="coin-items">'+items+"</div>"
     +confirmHTML
     +coinLedgerHTML(w)
@@ -1962,11 +2085,16 @@ function renderCoinShop(confirmId,msg){
   Array.from(panel.querySelectorAll("[data-coin-buy]")).forEach(function(btn){
     btn.onclick=function(){ sfx("click"); renderCoinShop(btn.dataset.coinBuy,null); };
   });
+  Array.from(panel.querySelectorAll("[data-upgrade-buy]")).forEach(function(btn){
+    btn.onclick=function(){ sfx("click"); renderCoinShop("upg:"+btn.dataset.upgradeBuy,null); };
+  });
   var yes=panel.querySelector("#coinConfirmYes"), no=panel.querySelector("#coinConfirmNo");
   if(yes) yes.onclick=function(){
-    var item=COIN_ITEMS.filter(function(x){return x.id===confirmId;})[0];
-    var ok=buyCoinItem(confirmId);
-    renderCoinShop(null,ok?("✅ 已購買「"+item.name+"」，剩 🪙 "+coinBalance()):"購買失敗：金幣不足或目前不能買。");
+    var isUpg=confirmId.indexOf("upg:")===0;
+    var item=isUpg?PERMANENT_UPGRADES.filter(function(x){return x.id===confirmId.slice(4);})[0]
+                  :COIN_ITEMS.filter(function(x){return x.id===confirmId;})[0];
+    var ok=isUpg?buyUpgrade(confirmId.slice(4)):buyCoinItem(confirmId);
+    renderCoinShop(null,ok?("✅ 已購買「"+item.name+"」"+(isUpg?"（永久有效）":"")+"，剩 🪙 "+coinBalance()):"購買失敗：金幣不足、已擁有或目前不能買。");
   };
   if(no) no.onclick=function(){ sfx("click"); renderCoinShop(null,null); };
 }
@@ -2594,7 +2722,7 @@ function updatePlayers(){
     var status=p.jailed?"⛓️ 監獄中":(p.skipNext?"🩹 休息中":(p.money<0?"🧱 打工中":(p.type==="ai"?"🤖 電腦":"🙋 真人")));
     d.innerHTML='<div class="ava" style="border-color:'+p.color+'">'+charSVG(p.char,p.color)+'</div>'
       +'<div class="pinfo"><div class="pname" style="color:'+p.color+'">'+esc(p.name)+'</div>'
-      +'<div class="pmeta">'+status+'｜'+p.laps+'/5 圈｜地 '+propsOf(p)+' 塊'+(p.rentShield?'｜🛡️免租':'')+(p.doubleCharm?'｜🎲雙胞胎':'')+'</div>'
+      +'<div class="pmeta">'+status+'｜'+p.laps+'/5 圈｜地 '+propsOf(p)+' 塊'+(p.rentShield?'｜🛡️免租':'')+(p.doubleCharm?'｜🎲雙胞胎':'')+(p.type==='human'&&hasUpgrade('barrier')&&!p.barrierUsed?'｜🛡️結界':'')+(p.type==='human'&&hasUpgrade('fateDice')&&!p.fateUsed?'｜🎲命運骰':'')+'</div>'
       +'<div class="lap-dots">'+dots+'</div></div>'
       +'<div><div class="pmoney'+(p.money<0?" neg":"")+'">'+moneyFmt(p.money)+'</div>'
       +'<div class="pmeta" style="text-align:right">資產 '+moneyFmt(assetsOf(p))+'</div></div>';
@@ -2951,11 +3079,8 @@ function walkStep(now){
     p.pos=idx; sfx("step"); cam.tile=idx;
     refresh();
     if(walk.dir>0&&idx===0){
-      p.laps++; changeMoney(p,100,"經過起點，領 100 元（第 "+p.laps+" 圈）");
-      sfx("coin");
-      setMsg("🏁 "+p.name+" 走滿第 "+p.laps+" 圈，領 100 元！（"+p.laps+"/5）");
+      p.laps++; onLapComplete(p);
       refresh();
-      if(p.laps>=5){ state.finished=true; state.winner=p; }
     }
     walk.nextStep++;
   }
@@ -3055,7 +3180,8 @@ function startGame(roster){
       money:500+cashPending*100, pos:0, laps:0, jailed:false, skipNext:false,
       remoteToken:s.remoteToken||null, coinCashUsed:cashPending,
       rentShield:(s.type==="human"&&!!s.coinShieldPending),
-      doubleCharm:(s.type==="human"&&!!s.coinCharmPending) };
+      doubleCharm:(s.type==="human"&&!!s.coinCharmPending),
+      barrierUsed:false, fateUsed:false };
   });
   src.forEach(function(s){ s.coinCashPending=0; s.coinShieldPending=false; s.coinCharmPending=false; });
   logLines=[];
@@ -3174,6 +3300,8 @@ async function gameLoop(gen){
         await sleep(750); if(gen!==state.gen) return;
       }
       var dice=await rollDiceAnim(gen,p); if(gen!==state.gen) return;
+      dice=await maybeFateReroll(p,gen,dice);
+      if(gen!==state.gen||!dice) return;
       var sum=dice[0]+dice[1], doubles=dice[0]===dice[1];
       setMsg(p.name+" 擲出 "+dice[0]+" + "+dice[1]+" = "+sum+(doubles?"，雙胞胎！再擲一次":""));
       logMsg("🎲 <b>"+esc(p.name)+"</b> 擲出 "+sum+" 點"+(doubles?"（雙胞胎）":""));
@@ -3216,6 +3344,30 @@ function flashTile(i){
   var el=tileEls[i]; if(!el) return;
   el.classList.remove("land-flash"); void el.offsetWidth; el.classList.add("land-flash");
 }
+/* 命運骰（永久升級）：每局一次，擲完移動前可選擇重擲或保留 */
+async function maybeFateReroll(p,gen,dice){
+  if(!p||p.type!=="human"||!hasUpgrade("fateDice")||p.fateUsed) return dice;
+  var fateBtn=$("fateBtn");
+  if(!fateBtn) return dice;
+  setMsg("🎲 "+p.name+" 擲出 "+dice[0]+" + "+dice[1]+" = "+(dice[0]+dice[1])
+    +"。命運骰本局還剩 1 次，要重擲還是就走這次？");
+  fateBtn.textContent="🎲 命運骰重擲（本局剩 1 次）";
+  fateBtn.classList.remove("hidden");
+  rollBtn.disabled=false; rollBtn.textContent="✅ 就走這次";
+  var choice=await makePromise(function(resolve){
+    fateBtn.onclick=function(){ resolve("reroll"); };
+    rollBtn.onclick=function(){ resolve("keep"); };
+  });
+  fateBtn.classList.add("hidden"); fateBtn.onclick=null;
+  rollBtn.disabled=true; rollBtn.onclick=null;
+  if(gen!==state.gen||choice===null) return null;
+  if(choice!=="reroll") return dice;
+  p.fateUsed=true;
+  logMsg("🎲 <b>"+esc(p.name)+"</b> 使用命運骰重擲！（本局已用完）");
+  setMsg("🎲 "+p.name+" 使用命運骰，重新擲骰！");
+  refresh();
+  return await rollDiceAnim(gen,p);
+}
 async function rollDiceAnim(gen,p){
   state.coinPhase="busy";
   sfx("dice");
@@ -3238,8 +3390,8 @@ async function moveSteps(p,steps,gen){
     for(var s=0;s<n;s++){
       p.pos=(p.pos+dir+32)%32; refresh(p.idx);
       if(dir>0&&p.pos===0){
-        p.laps++; changeMoney(p,100,"經過起點，領 100 元（第 "+p.laps+" 圈）");
-        if(p.laps>=5){ state.finished=true; state.winner=p; break; }
+        p.laps++; onLapComplete(p);
+        if(p.laps>=5){ break; }
       }
       await sleep(300);
       if(gen!==state.gen) return;
@@ -3350,10 +3502,17 @@ async function resolveTile(p,depth,gen){
         sfx("coin"); refresh();
         await showSceneInfo(p,t,"🛡️ 這是 <b>"+esc(owner.name)+"</b> 的「"+name+"」，但 "+esc(p.name)+" 用免租護盾擋下租金 $"+rent+"，不用付錢！");
       }else{
-        setMsg("💸 "+p.name+" 踩到 "+owner.name+" 的「"+name+"」，付租金 $"+rent+"！");
-        logMsg("💸 <b>"+esc(p.name)+"</b> 付租金 $"+rent+" 給 <b>"+esc(owner.name)+"</b>（"+name+"）");
+        var barrierNote="";
+        if(p.type==="human"&&hasUpgrade("barrier")&&!p.barrierUsed){
+          p.barrierUsed=true;
+          var fullRent=rent; rent=Math.ceil(rent/2);
+          barrierNote="（🛡️ 守護結界發動，本局第一次租金 $"+fullRent+" 減半）";
+          logMsg("🛡️ <b>"+esc(p.name)+"</b> 的守護結界發動，租金 $"+fullRent+" 減半為 $"+rent+"！");
+        }
+        setMsg("💸 "+p.name+" 踩到 "+owner.name+" 的「"+name+"」，付租金 $"+rent+"！"+barrierNote);
+        logMsg("💸 <b>"+esc(p.name)+"</b> 付租金 $"+rent+" 給 <b>"+esc(owner.name)+"</b>（"+name+"）"+barrierNote);
         p.money-=rent; owner.money+=rent; sfx("pay"); refresh();
-        await showSceneInfo(p,t,"💸 這是 <b>"+esc(owner.name)+"</b> 的「"+name+"」，"+esc(p.name)+" 付租金 $"+rent+"！");
+        await showSceneInfo(p,t,"💸 這是 <b>"+esc(owner.name)+"</b> 的「"+name+"」，"+esc(p.name)+" 付租金 $"+rent+"！"+barrierNote);
       }
     }
   }
@@ -3512,7 +3671,8 @@ async function showRules(){
       +"<li>🌲 <b>山林事件</b>：山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊，可以逃跑、餵食或連點對戰；贏有獎勵，輸扣錢還要休息一回合。</li>"
       +"<li>🌀 <b>時光機</b>：選穿越<b>古代</b>（古地名，買地、租金六折）或<b>未來</b>（科技城市，買地 1.6 倍、租金 1.8 倍），效果持續 2 輪，之後自動回到現在。</li>"
       +"<li>📱 <b>掃碼加入</b>：平板開房間，手機掃 QR code 就能加入當控制器（最多 6 支），不用 App、不用帳號；也能同裝置輪流玩、加電腦玩家。</li>"
-      +"<li>🪙 <b>共用金幣</b>：在<b>文字魔法</b>對戰賺金幣，回到大富翁點左上角 🪙 商店花用（兌換現金、雙胞胎護符、免租護盾、快速出獄／免打工）。金幣存在<b>這台裝置的瀏覽器</b>，兩個遊戲要在同一台裝置／同一個瀏覽器玩才共用；手機掃碼加入時錢包分開，消費以主畫面為準。商店在開局前或真人玩家擲骰前使用，電腦玩家不用金幣。</li>"
+      +"<li>🔮 <b>魔力等級（永久成長）</b>：依<b>累積賺得</b>金幣升級（Lv2=100、Lv3=250、Lv4=500、Lv5=900…），<b>花掉金幣不掉級</b>。等級同時強化兩邊：文字魔法召喚威力 +(等級-1)×3%、魔力回復加快；大富翁真人每圈獎金 +$20×等級。</li>"
+      +"<li>🪙 <b>金幣持續循環</b>：打文字魔法賺金幣（每日上限 500）→ 買<b>永久升級</b>（魔力水晶、圖鑑大師、金庫利息、守護結界、命運骰，買一次永遠有效）→ 大富翁真人<b>每完成一圈魔力充能 +10 🪙</b>、同格魔法對戰贏家 +20／輸家 +5 🪙 → 再回魔法變強。一次性道具（兌換現金、雙胞胎護符、免租護盾、快速出獄／免打工）是救急用。金幣存在<b>這台裝置的瀏覽器</b>，手機掃碼加入時錢包分開，消費以主畫面為準；商店在開局前或真人玩家擲骰前使用，電腦玩家不用金幣。</li>"
       +"<li>🎨 <b>製造人物</b>：選角時按「製造我的人物」自訂膚色、髮型帽子、表情、衣服、配件，儲存後出現在角色清單；掃碼加入時也能在自己手機上製造，造型會同步給大家看。</li>"
       +"</ul>",
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
@@ -3628,7 +3788,7 @@ return result;
 
 /* ================= battle lobby ================= */
 var MINI_GAMES=[
-  {id:"magic",icon:"🎤",name:"文字魔法對戰",desc:"60 秒語音召喚決勝負！說兩個詞組合成創造物，陸海空三路進攻，血多者贏，還能賺金幣。",bg:"linear-gradient(160deg,#7c3aed,#e8433f)"},
+  {id:"magic",icon:"🎤",name:"文字魔法對戰",desc:"60 秒語音召喚決勝負！說兩個詞組合成創造物，陸海空三路進攻，血多者贏；贏家再 +20 🪙、輸家 +5 🪙。",bg:"linear-gradient(160deg,#7c3aed,#e8433f)"},
   {id:"soccer",icon:"⚽",name:"足球射門",desc:"踢球的人自己選 6 區方向＋力量，守門員自己選撲救方向，秘密選好一起揭曉！同區被撲、不同區進球，每人 3 球。",bg:"linear-gradient(160deg,#2e9e5b,#177245)"},
   {id:"race",icon:"🏃",name:"瘋狂賽跑",desc:"5 秒連點衝刺，看到障礙按跳躍閃開，抓準時機按加速衝更遠！",bg:"linear-gradient(160deg,#e67e22,#c0392b)"},
   {id:"rps",icon:"✊",name:"石頭剪刀布",desc:"經典對決，三戰兩勝！猜猜對方出什麼。",bg:"linear-gradient(160deg,#8e44ad,#5b2c83)"},
@@ -3662,7 +3822,16 @@ async function maybeBattle(p,gen){
   var result=await playMiniGame(gameId,p,opp,gen);
   if(gen!==state.gen||!result) return;
   var winner=result.winner, loser=(winner===p)?opp:p;
-  winner.money+=100; loser.money-=100; refresh();
+  winner.money+=100; loser.money-=100;
+  if(gameId==="magic"){
+    /* 同格魔法對戰持續進帳：贏家 +20、輸家 +5 金幣（真人才入錢包；
+       魔法結算本身的勝負金幣另外照給） */
+    if(winner.type==="human")coinEarnMonopoly(20,"同格文字魔法對戰獲勝（"+winner.name+"）");
+    if(loser.type==="human")coinEarnMonopoly(5,"同格文字魔法對戰參加獎（"+loser.name+"）");
+    result.detail+="。🪙 同格魔法獎勵：贏家 +20、輸家 +5 金幣（真人入錢包）";
+    logMsg("🪙 同格文字魔法對戰獎勵：<b>"+esc(winner.name)+"</b> +20 🪙、<b>"+esc(loser.name)+"</b> +5 🪙（真人入錢包）。");
+  }
+  refresh();
   logMsg("🏆 <b>"+esc(winner.name)+"</b> 對戰獲勝，從 <b>"+esc(loser.name)+"</b> 拿到 100 元！");
   sfx(winner.type==="human"?"win":"coin");
   if(winner.type==="human") confetti();
@@ -5826,7 +5995,7 @@ function guestWork(box,data){
 /* init */
 updateCoinUI();
 renderSetup();
-window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork};
+window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork,magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,buyUpgrade:buyUpgrade,coinEarnMonopoly:coinEarnMonopoly,onLapComplete:onLapComplete,vaultInterest:vaultInterest,maybeFateReroll:maybeFateReroll,renderCoinShop:renderCoinShop,maybeBattle:maybeBattle};
 (function(){
   var room=null;
   try{ room=new URLSearchParams(location.search).get("room"); }catch(e){}
