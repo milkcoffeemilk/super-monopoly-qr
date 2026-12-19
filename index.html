@@ -203,6 +203,19 @@ input{font-family:inherit}
 .lobby-track.locked{pointer-events:none}
 .game-card .play:disabled{opacity:.75;cursor:default}
 
+/* 文字魔法合併版入口與全螢幕嵌入 */
+.magic-entry{display:block;width:100%;margin:14px 0 4px;padding:16px 18px;border:none;cursor:pointer;
+  border-radius:18px;color:#fff;font-family:inherit;font-weight:900;font-size:21px;text-align:center;
+  background:linear-gradient(135deg,#7c3aed,#e8433f 60%,#f59e0b);box-shadow:0 6px 0 #7c2d12,0 14px 28px rgba(0,0,0,.3)}
+.magic-entry:active{transform:translateY(3px)}
+.magic-entry small{display:block;font-size:14px;font-weight:800;opacity:.92;margin-top:3px}
+#magicOverlay{position:fixed;inset:0;z-index:95;background:#0d3b4c;display:none}
+#magicOverlay.on{display:block}
+#magicOverlay iframe{width:100%;height:100%;border:0;display:block}
+#magicCloseBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));
+  z-index:2;border:none;cursor:pointer;border-radius:999px;padding:10px 16px;font-family:inherit;
+  font-weight:900;font-size:15px;color:#fff;background:rgba(8,42,56,.82);
+  border:2px solid rgba(255,248,234,.55);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 /* battle lobby carousel */
 .lobby-track{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:26px calc(50% - 125px);
   scrollbar-width:none;cursor:grab}
@@ -1036,13 +1049,16 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤 文字魔法版：語音召喚對戰賺金幣、同格也能用文字魔法決勝負！</p>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
       <button type="button" class="mode-btn" data-mode="host">📱 開房間（平板主畫面）</button>
       <button type="button" class="mode-btn" data-mode="join">🔑 輸入房間碼加入</button>
     </div>
+
+    <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
+      <small>語音召喚創造物打對戰，賺 🪙 金幣回大富翁商店花用</small></button>
 
     <div class="card host-panel hidden" id="hostPanel">
       <h2>📱 開房間：手機掃 QR code 加入</h2>
@@ -1157,6 +1173,10 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   </section>
 </div>
 
+<div id="magicOverlay" role="dialog" aria-label="文字魔法對戰">
+  <button type="button" id="magicCloseBtn">← 回大富翁</button>
+  <iframe id="magicFrame" title="文字魔法對戰" allow="microphone; autoplay; fullscreen"></iframe>
+</div>
 <div id="overlayRoot"></div>
 
 <script>
@@ -1885,7 +1905,7 @@ function buyCoinItem(itemId){
   return true;
 }
 function coinLedgerHTML(w){
-  if(!w.ledger.length) return "<p>還沒有金幣紀錄。去文字魔法對戰賺金幣，再回來這裡花！</p>";
+  if(!w.ledger.length) return "<p>還沒有金幣紀錄。點首頁「🎤 文字魔法對戰」賺金幣，再回來這裡花！</p>";
   var rows=w.ledger.slice(-5).reverse().map(function(e){
     var d=new Date(e.t);
     var when=(d.getMonth()+1)+"/"+d.getDate()+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2);
@@ -1926,7 +1946,7 @@ function renderCoinShop(confirmId,msg){
   var panel=openPanel(
     "<h2>🪙 共用金幣商店</h2>"
     +'<div class="coin-shop-balance">🪙 '+w.balance+"</div>"
-    +"<p>金幣在<b>文字魔法</b>對戰賺取，在<b>大富翁</b>花用。金幣存在<b>這台裝置的瀏覽器</b>，兩個遊戲要在同一台裝置／同一個瀏覽器玩才共用；手機掃碼加入時錢包是分開的，消費以主畫面為準。電腦玩家不使用金幣商店。</p>"
+    +"<p>金幣在<b>文字魔法</b>對戰賺取（首頁 🎤 入口），在<b>大富翁</b>花用。金幣存在<b>這台裝置的瀏覽器</b>，兩個遊戲要在同一台裝置／同一個瀏覽器玩才共用；手機掃碼加入時錢包是分開的，消費以主畫面為準。電腦玩家不使用金幣商店。</p>"
     +(msg?'<p style="font-weight:900;color:var(--green)">'+esc(msg)+"</p>":"")
     +"<p style=\"font-weight:900\">"+esc(target.note)+"</p>"
     +targetRow
@@ -3485,7 +3505,8 @@ async function showRules(){
       +"<li>🏠 <b>買地收租</b>：踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。</li>"
       +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
       +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
-      +"<li>⛵ <b>對戰小遊戲</b>：足球射門、瘋狂賽跑、剪刀石頭布、神射手射靶、吹帆船大賽（對麥克風輕吹，越用力越持續船越快；只在本機看音量，不錄音、不上傳，沒麥克風可按住按鈕代替；頭暈就休息）。</li>"
+      +"<li>🎤 <b>文字魔法對戰</b>：同格對戰可以選它（60 秒語音召喚決勝負），也可以從首頁入口隨時進去打對戰賺金幣。說兩個詞會組合成新創造物（水＋樹＝開花巨樹），名單外的東西也能想像召喚（例如「召喚棒子」），陸海空三路都要守。</li>"
+      +"<li>⛵ <b>其他對戰小遊戲</b>：足球射門、瘋狂賽跑、剪刀石頭布、神射手射靶、吹帆船大賽（對麥克風輕吹，越用力越持續船越快；只在本機看音量，不錄音、不上傳，沒麥克風可按住按鈕代替；頭暈就休息）。</li>"
       +"<li>🧱 <b>負數打工</b>：錢變負數不會破產，但要去打工區工作（<b>1 分鐘賺 10 元</b>，時鐘快轉），賺回正值才能回棋盤。</li>"
       +"<li>⛓️ <b>監獄</b>：付 50 元出獄，或休息一回合免費出獄。</li>"
       +"<li>🌲 <b>山林事件</b>：山林格（九份、太魯閣、阿里山、日月潭、山林探險）可能遇到蟒蛇、獅子、台灣黑熊，可以逃跑、餵食或連點對戰；贏有獎勵，輸扣錢還要休息一回合。</li>"
@@ -3508,8 +3529,106 @@ $("quitBtn").onclick=async function(){
   if(yes) quitToSetup();
 };
 
+/* ================= 文字魔法合併版（magic.html 嵌入） =================
+   首頁入口賺金幣；同格對戰選「文字魔法對戰」時以 60 秒/血量60 嵌入對戰，
+   結果 postMessage 回傳，贏家照原規則拿走輸家 100 元。
+   中途關閉：賺幣模式直接回大富翁；同格對戰視為挑戰者放棄。 */
+var magicSession=null; /* {battleId,resolve,challenger,opp,gen} */
+function magicOpen(params){
+  var q=new URLSearchParams(params||{});
+  q.set("embedded","monopoly");
+  var frame=$("magicFrame");
+  frame.src="magic.html?"+q.toString();
+  $("magicOverlay").classList.add("on");
+  document.body.style.overflow="hidden";
+}
+function magicClose(){
+  var ov=$("magicOverlay");
+  ov.classList.remove("on");
+  $("magicFrame").src="about:blank";
+  document.body.style.overflow="";
+  coinBalanceCache=null; updateCoinUI();
+}
+function magicFinish(result){
+  var sess=magicSession; magicSession=null;
+  magicClose();
+  if(sess&&sess.resolve)sess.resolve(result);
+}
+window.addEventListener("message",function(e){
+  var d=e.data;
+  if(!d||d.source!=="monopoly-magic")return;
+  if(d.type==="magic-close"){
+    if(magicSession&&magicSession.battleId){
+      /* 同格對戰中途關閉 = 挑戰者放棄 */
+      magicFinish({winner:magicSession.opp,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
+        magicSession.challenger.name+" 放棄，由 "+magicSession.opp.name+" 獲勝"});
+    }else{
+      magicClose();
+      coinToast("🪙 金幣餘額 "+coinBalance()+"，可以在商店花用！");
+    }
+  }else if(d.type==="magic-result"){
+    if(magicSession&&d.battleId===magicSession.battleId){
+      var sess=magicSession;
+      var winner=d.winner===0?sess.red:(d.winner===1?sess.blue:null);
+      if(!winner){
+        /* 平手：以血量高者勝，完全相同挑戰者勝（避免卡流程） */
+        var hp=Array.isArray(d.hp)?d.hp:[0,0];
+        winner=hp[1]>hp[0]?sess.blue:sess.red;
+      }
+      magicFinish({winner:winner,
+        detail:"🎤 文字魔法對戰 "+sess.red.name+" ❤️"+Math.max(0,Math.ceil((d.hp||[])[0]||0))+
+          " vs "+sess.blue.name+" ❤️"+Math.max(0,Math.ceil((d.hp||[])[1]||0))+
+          (d.forfeit?"（挑戰者放棄）":"")+
+          (d.coins?"，本局賺 🪙 +"+d.coins:"")});
+    }else{
+      /* 賺幣模式打完一局：留在魔法畫面可再來一局，只更新餘額 */
+      coinBalanceCache=null; updateCoinUI();
+    }
+  }
+});
+$("magicEntryBtn").onclick=function(){
+  sfx("click"); magicSession=null; magicOpen({});
+};
+$("magicCloseBtn").onclick=function(){
+  sfx("click");
+  if(magicSession&&magicSession.battleId){
+    if(!confirm("文字魔法對戰還沒打完，現在回大富翁算挑戰者（"+
+      magicSession.challenger.name+"）放棄、由 "+magicSession.opp.name+" 獲勝，確定嗎？"))return;
+    magicFinish({winner:magicSession.opp,detail:"🎤 文字魔法對戰中途離開，挑戰者 "+
+      magicSession.challenger.name+" 放棄，由 "+magicSession.opp.name+" 獲勝"});
+  }else{
+    magicClose();
+    coinToast("🪙 金幣餘額 "+coinBalance()+"，可以在商店花用！");
+  }
+};
+async function gameMagic(a,b,gen){
+  /* a=後到挑戰者（紅隊左），b=先到者（藍隊右）。
+     任一方是 AI 就用跟電腦對戰模式（真人紅隊、AI 藍隊）；
+     兩位真人同裝置左右語音面板；兩位 AI 快速模擬勝負不開畫面。 */
+  if(a.type==="ai"&&b.type==="ai"){
+    await sleep(600);
+    var w=Math.random()<0.5?a:b;
+    return {winner:w,detail:"🎤 文字魔法對戰（電腦對電腦）"+w.name+" 獲勝"};
+  }
+  var human=a.type!=="ai"?a:b, aiPlayer=a.type==="ai"?a:(b.type==="ai"?b:null);
+  var mode=aiPlayer?"ai":"local";
+  var red=mode==="ai"?human:a, blue=mode==="ai"?aiPlayer:b;
+  var battleId="mb"+Date.now().toString(36)+rand(9999);
+  setMsg("🎤 文字魔法對戰："+red.name+"（紅）vs "+blue.name+"（藍），60 秒語音召喚決勝負！");
+  sendInfoToPlayer(a,"🎤 文字魔法對戰","請看主畫面，用語音召喚打 60 秒，贏家拿走輸家 100 元！");
+  sendInfoToPlayer(b,"🎤 文字魔法對戰","請看主畫面，用語音召喚打 60 秒，贏家拿走輸家 100 元！");
+  var result=await makePromise(function(resolve){
+    magicSession={battleId:battleId,resolve:resolve,challenger:a,opp:b,red:red,blue:blue,gen:gen};
+    magicOpen({battle:"1",mode:mode,red:red.name,blue:blue.name,
+      seconds:"60",hp:"60",battleId:battleId});
+  });
+  if(gen!==state.gen)return null;
+return result;
+}
+
 /* ================= battle lobby ================= */
 var MINI_GAMES=[
+  {id:"magic",icon:"🎤",name:"文字魔法對戰",desc:"60 秒語音召喚決勝負！說兩個詞組合成創造物，陸海空三路進攻，血多者贏，還能賺金幣。",bg:"linear-gradient(160deg,#7c3aed,#e8433f)"},
   {id:"soccer",icon:"⚽",name:"足球射門",desc:"踢球的人自己選 6 區方向＋力量，守門員自己選撲救方向，秘密選好一起揭曉！同區被撲、不同區進球，每人 3 球。",bg:"linear-gradient(160deg,#2e9e5b,#177245)"},
   {id:"race",icon:"🏃",name:"瘋狂賽跑",desc:"5 秒連點衝刺，看到障礙按跳躍閃開，抓準時機按加速衝更遠！",bg:"linear-gradient(160deg,#e67e22,#c0392b)"},
   {id:"rps",icon:"✊",name:"石頭剪刀布",desc:"經典對決，三戰兩勝！猜猜對方出什麼。",bg:"linear-gradient(160deg,#8e44ad,#5b2c83)"},
@@ -3705,6 +3824,7 @@ function waitButton(refs,label,cls){
   });
 }
 async function playMiniGame(id,a,b,gen){
+  if(id==="magic") return await gameMagic(a,b,gen);
   if(id==="soccer") return await gameSoccer(a,b,gen);
   if(id==="race") return await gameRace(a,b,gen);
   if(id==="rps") return await gameRPS(a,b,gen);
