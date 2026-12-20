@@ -78,7 +78,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .joy .knob{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.9);left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .actbtns{display:flex;gap:10px;align-items:flex-end}
 .act{width:78px;height:78px;border-radius:50%;font-weight:900;font-size:16px;color:#fff;border:3px solid rgba(255,255,255,.5);touch-action:none;user-select:none;-webkit-user-select:none}
-.act.pass{background:#1976d2}.act.shoot{background:#d32f2f;width:92px;height:92px;font-size:18px}.act.sprint{background:#ef8f00}
+.act{width:68px;height:68px}.act.pass{background:#1976d2}.act.shoot{background:#d32f2f;width:84px;height:84px;font-size:18px}.act.sprint{background:#ef8f00}.act.slide{background:#7b1fa2}
 .act:active{filter:brightness(1.35)}
 #powerWrap{position:absolute;bottom:158px;right:16px;width:170px;z-index:7;display:none}
 #powerWrap.show{display:block}
@@ -99,7 +99,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 #padHint{text-align:center;color:#bfe9d2;font-size:13px;margin:5px 0;font-weight:700;min-height:18px}
 #padControls{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 #padBars{flex:1;max-width:220px;padding:0 4px}
-@media (max-width:520px){.joy{width:104px;height:104px}.act{width:62px;height:62px;font-size:14px}.act.shoot{width:74px;height:74px;font-size:16px}.actbtns{gap:6px}#powerWrap{width:150px;bottom:124px}.barlabel{white-space:nowrap;overflow:hidden}}
+@media (max-width:520px){.joy{width:96px;height:96px}.act{width:54px;height:54px;font-size:13px}.act.shoot{width:66px;height:66px;font-size:15px}.actbtns{gap:6px}#powerWrap{width:150px;bottom:124px}.barlabel{white-space:nowrap;overflow:hidden}}
 @media (max-height:520px){#minimap{min-height:70px}.joy{width:108px;height:108px}.act{width:66px;height:66px}.act.shoot{width:78px;height:78px}}
 /* ---------- help ---------- */
 #helpBtn{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:52px;height:52px;border-radius:50%;background:#ffd83d;color:#5b4300;font-size:28px;font-weight:900;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.45);border:3px solid #fff3b0}
@@ -127,8 +127,8 @@ body.embedded #scr-pad{padding-top:64px}
 body.battle-local #localPad{right:50%}
 body.battle-local #localPad .padlabel{display:block}
 body.battle-local .joy{width:104px;height:104px}
-body.battle-local .act{width:62px;height:62px;font-size:14px}
-body.battle-local .act.shoot{width:74px;height:74px;font-size:16px}
+body.battle-local .act{width:54px;height:54px;font-size:13px}
+body.battle-local .act.shoot{width:64px;height:64px;font-size:15px}
 body.battle-local .actbtns{gap:6px}
 #powerWrap2{position:absolute;bottom:158px;right:16px;width:150px;z-index:7;display:none}
 body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
@@ -207,9 +207,9 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
   <canvas id="field"></canvas>
   <div id="hud">⚽ <span id="hudScore">0 : 0</span>　<span class="clk" id="hudClock">上半場 00:00</span></div>
   <div id="viewBtns">
-    <button data-view="top" class="on">俯視</button>
+    <button data-view="top">俯視</button>
     <button data-view="tilt">斜視</button>
-    <button data-view="ball">跟球</button>
+    <button data-view="ball" class="on">跟球</button>
     <button data-view="me">跟我</button>
   </div>
   <div id="banner"></div>
@@ -222,6 +222,7 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
     <div class="joy" id="joyLocal"><div class="knob"></div></div>
     <div class="actbtns">
       <button class="act sprint" id="btnSprintLocal">加速<br>搶球</button>
+      <button class="act slide" id="btnSlideLocal">滑鏟<br>搶球</button>
       <button class="act pass" id="btnPassLocal">傳球</button>
       <button class="act shoot" id="btnShootLocal">射門<br><small>按住蓄力</small></button>
     </div>
@@ -231,6 +232,7 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
     <div class="joy" id="joyLocal2"><div class="knob"></div></div>
     <div class="actbtns">
       <button class="act sprint" id="btnSprintLocal2">加速<br>搶球</button>
+      <button class="act slide" id="btnSlideLocal2">滑鏟<br>搶球</button>
       <button class="act pass" id="btnPassLocal2">傳球</button>
       <button class="act shoot" id="btnShootLocal2">射門<br><small>按住蓄力</small></button>
     </div>
@@ -270,6 +272,7 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
     </div>
     <div class="actbtns">
       <button class="act sprint" id="btnSprintPad">加速<br>搶球</button>
+      <button class="act slide" id="btnSlidePad">滑鏟<br>搶球</button>
       <button class="act pass" id="btnPassPad">傳球</button>
       <button class="act shoot" id="btnShootPad">射門<br><small>按住蓄力</small></button>
     </div>
@@ -284,7 +287,9 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
     <li><b>選人數</b>：3v3／5v5／7v7／11v11，真人不足的位置全部由電腦補滿。</li>
     <li><b>選國家</b>：60+ 國可搜尋，國旗和球衣顏色會顯示在你的球員身上。</li>
     <li><b>選位置</b>：守門員／後衛／中場／前鋒，比賽中按上方按鈕隨時換。</li>
-    <li><b>操控</b>：左下搖桿移動；右邊傳球、射門、加速／搶球。</li>
+    <li><b>操控</b>：左下搖桿移動；右邊傳球、射門、加速／搶球、<b>滑鏟</b>。自己頭上有黃色箭頭，兩隊球衣顏色不同。</li>
+    <li><b>滑鏟</b>：往移動方向滑出去鏟球，可以把球鏟開甚至鏟出場外；鏟到人會倒地犯規，滑鏟後要起身，有冷卻。鍵盤 P1 按 L、P2 按 ; 滑鏟。</li>
+    <li><b>大球場</b>：場地放大，鏡頭平滑跟球；手機小地圖看全場與自己位置。</li>
     <li><b>踢球角度</b>：持球時出現箭頭，在球場（平板）或小地圖（手機）上拖曳手指調整方向。</li>
     <li><b>蓄力</b>：按住射門蓄力，力量到頂就是最遠、不能再增加；蓄太滿容易踢偏，角度不好會被攔截或被守門員撲到。</li>
     <li><b>強力招式</b>：招式槽隨時間累積，滿了之後強力射門變成火焰球，球速更快、守門員更難撲。</li>
@@ -581,7 +586,7 @@ setTimeout(function(){$("helpBtn").classList.add("bounce")},600);
 <script>
 "use strict";
 /* ================= 比賽引擎（主機權威） ================= */
-var FW=1000, FH=640, GOAL_H=150;
+var FW=1900, FH=1180, GOAL_H=280; /* 大球場：舊版 1000x640 的約1.9倍 */
 var G=null; /* game state */
 var DIFF={easy:{sp:.82,press:1,shootErr:.22,react:.5},normal:{sp:.95,press:2,shootErr:.12,react:.75},hard:{sp:1.08,press:2,shootErr:.05,react:1}};
 function clamp(v,a,b){return v<a?a:v>b?b:v}
@@ -609,7 +614,7 @@ function newMatch(settings,humans){
     form.forEach(function(f,i){
       players.push({id:"p"+t+"_"+i,team:t,slot:i,role:f[0],fx:f[1],fy:f[2],
         x:0,y:0,vx:0,vy:0,face:t===0?0:Math.PI,human:null,country:null,
-        jx:0,jy:0,sprint:false,aim:t===0?0:Math.PI,special:0,cool:0,stagger:0,dive:0,aiT:Math.random()});
+        jx:0,jy:0,sprint:false,aim:t===0?0:Math.PI,special:0,cool:0,stagger:0,dive:0,aiT:Math.random(),runPhase:Math.random()*6,slideT:0,slideCd:0,slideHit:false,slideDir:0});
     });
   }
   /* 指派真人到同隊同位置空位，沒有就換最近空位的角色 */
@@ -617,11 +622,16 @@ function newMatch(settings,humans){
   var teamColor=[null,null];
   players.forEach(function(p){if(p.human&&!teamColor[p.team])teamColor[p.team]=COUNTRIES[p.country][2]});
   if(!teamColor[0])teamColor[0]="#2563eb";
-  if(!teamColor[1]||teamColor[1]===teamColor[0])teamColor[1]="#dc2626";
+  if(!teamColor[1])teamColor[1]="#dc2626";
+  /* 兩隊球衣必須一眼分清：顏色太近就換強對比色 */
+  function _rgb(h){h=h.replace("#","");return[parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16)]}
+  var _a=_rgb(teamColor[0]),_b=_rgb(teamColor[1]);
+  var _d=Math.sqrt((_a[0]-_b[0])*(_a[0]-_b[0])+(_a[1]-_b[1])*(_a[1]-_b[1])+(_a[2]-_b[2])*(_a[2]-_b[2]));
+  if(_d<190)teamColor[1]=(_a[0]*.3+_a[1]*.59+_a[2]*.11)>150?"#1d4ed8":"#f8fafc";
   G={settings:settings,players:players,teamColor:teamColor,
      ball:{x:FW/2,y:FH/2,vx:0,vy:0,owner:null,fire:0,lastTouch:0,looseT:0},
      score:[0,0],half:1,clock:0,phase:"play",phaseT:0,side:[0,1], /* side[team]=防守邊 0左1右 */
-     banner:"",bannerT:0,particles:[],kickTeam:0,view:"top",time:0};
+     banner:"",bannerT:0,particles:[],kickTeam:0,view:"ball",time:0,cam:{x:FW/2,y:FH/2,sc:0,tilt:.82}};
   resetKickoff(0);
   if(typeof embedResetMatch==="function")embedResetMatch();
   return G;
@@ -643,7 +653,7 @@ function homePos(p){
   /* 全隊隨球前後移動 */
   var shift=(G.ball.x/FW-.5)*FW*.16*(side===0?1:-1);
   if(p.role!=="GK")x+=shift;
-  return{x:clamp(x,24,FW-24),y:p.fy*FH};
+  return{x:clamp(x,40,FW-40),y:p.fy*FH};
 }
 function goalX(team){return G.side[team]===0?0:FW}       /* team 防守的球門 x */
 function attackX(team){return G.side[team]===0?FW:0}     /* team 進攻的球門 x */
@@ -653,22 +663,22 @@ function resetKickoff(team){
   G.ball.x=FW/2;G.ball.y=FH/2;G.ball.vx=G.ball.vy=0;G.ball.fire=0;
   var fw=G.players.filter(function(p){return p.team===team&&p.role==="FW"})[0]||
          G.players.filter(function(p){return p.team===team})[1];
-  if(fw){fw.x=FW/2+(G.side[team]===0?-26:26);fw.y=FH/2;G.ball.owner=fw;G.ball.lastTouch=team}
+  if(fw){fw.x=FW/2+(G.side[team]===0?-46:46);fw.y=FH/2;G.ball.owner=fw;G.ball.lastTouch=team}
 }
 function setBanner(txt,sec){G.banner=txt;G.bannerT=sec||2}
 function playerByHuman(id){return G.players.filter(function(p){return p.human===id})[0]||null}
 function kickBall(p,angle,power,isShot){
   var b=G.ball; if(b.owner!==p)return;
-  var sp=isShot?260+power*6.2:330+power*2.2;
+  var sp=isShot?230+power*4.4:250+power*1.1; /* 球速放慢：傳球約舊版70%、射門約80% */
   var dev=0;
   if(isShot&&power>88)dev=(Math.random()-.5)*.16; /* 蓄太滿踢偏 */
   var a=angle+dev;
   b.owner=null;b.looseT=0;b.lastTouch=p.team;
-  b.x=p.x+Math.cos(a)*24;b.y=p.y+Math.sin(a)*24;
+  b.x=p.x+Math.cos(a)*40;b.y=p.y+Math.sin(a)*40;
   b.vx=Math.cos(a)*sp;b.vy=Math.sin(a)*sp;
   b.fire=(isShot&&p.special>=100&&power>=55)?1:0;
   if(b.fire){p.special=0;setBanner("🔥 火焰射門！",1.4)}
-  p.cool=.35;
+  p.cool=.3;
 }
 function doPass(p,angle){kickBall(p,angle,45,false)}
 function doShoot(p,angle,power){kickBall(p,angle,clamp(power,5,100),true)}
@@ -676,7 +686,7 @@ function doTackle(p){
   if(p.cool>0||p.stagger>0)return;
   p.cool=.7;
   var b=G.ball;
-  if(b.owner&&b.owner.team!==p.team&&dist(p,b.owner)<58){
+  if(b.owner&&b.owner.team!==p.team&&dist(p,b.owner)<88){
     var d=DIFF[G.settings.diff];
     var chance=p.human?.78:.55*d.react+.15;
     if(Math.random()<chance){
@@ -686,8 +696,15 @@ function doTackle(p){
   }else if(p.role==="GK"){
     /* 撲救：往搖桿/面向方向飛撲 */
     var a=(p.jx||p.jy)?Math.atan2(p.jy,p.jx):p.face;
-    p.dive=.45;p.vx=Math.cos(a)*430;p.vy=Math.sin(a)*430;
+    p.dive=.5;p.vx=Math.cos(a)*640;p.vy=Math.sin(a)*640;
   }
+}
+function doSlide(p){
+  if(!p||p.slideCd>0||p.stagger>0||p.slideT>0)return;
+  if(G.ball.owner===p)return; /* 持球不能滑鏟 */
+  var a=(p.jx||p.jy)?Math.atan2(p.jy,p.jx):p.face;
+  p.slideDir=a;p.face=a;p.slideT=.55;p.slideCd=1.7;p.slideHit=false;
+  p.vx=Math.cos(a)*660;p.vy=Math.sin(a)*660;
 }
 function switchRole(humanId,role){
   var p=playerByHuman(humanId); if(!p||p.role===role)return;
@@ -719,14 +736,14 @@ function aiControl(p,dt){
         var m=mates[Math.floor(Math.random()*mates.length)];
         doPass(p,Math.atan2(m.y-p.y,m.x-p.x));p.aiT=1;
       }
-      tx=myGoal+(G.side[p.team]===0?44:-44);ty=FH/2;
+      tx=myGoal+(G.side[p.team]===0?78:-78);ty=FH/2;
     }else{
-      tx=myGoal+(G.side[p.team]===0?40:-40);
-      ty=clamp(b.y,FH/2-GOAL_H/2-10,FH/2+GOAL_H/2+10);
+      tx=myGoal+(G.side[p.team]===0?72:-72);
+      ty=clamp(b.y,FH/2-GOAL_H/2-16,FH/2+GOAL_H/2+16);
       /* 球高速飛來就撲 */
-      var toward=(G.side[p.team]===0&&b.vx<-260)||(G.side[p.team]===1&&b.vx>260);
-      if(toward&&Math.abs(b.x-myGoal)<190&&p.cool<=0){
-        p.jx=(G.side[p.team]===0?-.3:.3);p.jy=clamp((b.y-p.y)/80,-1,1);
+      var toward=(G.side[p.team]===0&&b.vx<-200)||(G.side[p.team]===1&&b.vx>200);
+      if(toward&&Math.abs(b.x-myGoal)<340&&p.cool<=0){
+        p.jx=(G.side[p.team]===0?-.3:.3);p.jy=clamp((b.y-p.y)/140,-1,1);
         doTackle(p);
       }
     }
@@ -739,19 +756,19 @@ function aiControl(p,dt){
     var nearestOpp=Math.min.apply(null,G.players.filter(function(q){return q.team!==p.team}).map(function(q){return dist(p,q)}));
     if(p.aiT<=0){
       p.aiT=.45+Math.random()*.5;
-      if(goalDist<300&&Math.abs(p.y-FH/2)<230){
+      if(goalDist<540&&Math.abs(p.y-FH/2)<410){
         var err=(Math.random()-.5)*2*d.shootErr;
-        doShoot(p,Math.atan2(FH/2+(Math.random()-.5)*90-p.y,atkGoal-p.x)+err,55+Math.random()*40);
+        doShoot(p,Math.atan2(FH/2+(Math.random()-.5)*160-p.y,atkGoal-p.x)+err,55+Math.random()*40);
         return;
       }
-      if(nearestOpp<95&&Math.random()<.75){
+      if(nearestOpp<165&&Math.random()<.75){
         var mates=G.players.filter(function(q){return q.team===p.team&&q!==p&&q.role!=="GK"});
         mates.sort(function(a,c){return Math.abs(atkGoal-a.x)-Math.abs(atkGoal-c.x)});
         var m=mates[Math.floor(Math.random()*Math.min(2,mates.length))];
-        if(m){doPass(p,Math.atan2(m.y+ (m.vy*.25)-p.y,m.x+(m.vx*.25)-p.x));return}
+        if(m){doPass(p,Math.atan2(m.y+(m.vy*.45)-p.y,m.x+(m.vx*.45)-p.x));return}
       }
     }
-    tx=atkGoal;ty=FH/2+(p.y-FH/2)*.55;sprint=nearestOpp>120;
+    tx=atkGoal;ty=FH/2+(p.y-FH/2)*.55;sprint=nearestOpp>210;
     moveToward(p,tx,ty,dt,sprint?1:.8);
     return;
   }
@@ -761,17 +778,19 @@ function aiControl(p,dt){
   var rank=sorted.indexOf(p);
   if(!b.owner){
     /*  loose ball：最近的去追 */
-    if(rank===0){moveToward(p,b.x+b.vx*.18,b.y+b.vy*.18,dt,1);return}
+    if(rank===0){moveToward(p,b.x+b.vx*.3,b.y+b.vy*.3,dt,1);return}
   }else if(ownerTeam!==p.team){
     if(rank<d.press){
       moveToward(p,b.owner.x,b.owner.y,dt,1);
-      if(dist(p,b.owner)<52&&p.cool<=0&&Math.random()<d.react)doTackle(p);
+      var _od=dist(p,b.owner);
+      if(_od>105&&_od<190&&p.slideCd<=0&&Math.random()<dt*.55){p.jx=(b.owner.x-p.x)/_od;p.jy=(b.owner.y-p.y)/_od;doSlide(p)}
+      else if(_od<84&&p.cool<=0&&Math.random()<d.react)doTackle(p);
       return;
     }
   }else{
     /* 隊友持球：跑位接應，往前場拉開 */
     var h=homePos(p);
-    tx=h.x+(G.side[p.team]===0?70:-70);ty=h.y+(b.y>FH/2?-40:40);
+    tx=h.x+(G.side[p.team]===0?130:-130);ty=h.y+(b.y>FH/2?-74:74);
     moveToward(p,tx,ty,dt,.72);return;
   }
   var hh=homePos(p);
@@ -779,9 +798,9 @@ function aiControl(p,dt){
 }
 function moveToward(p,tx,ty,dt,speedF){
   var dx=tx-p.x,dy=ty-p.y,len=Math.sqrt(dx*dx+dy*dy);
-  if(len<8){p.vx*=.8;p.vy*=.8;return}
+  if(len<14){p.vx*=.8;p.vy*=.8;return}
   var d=DIFF[G.settings.diff];
-  var sp=205*speedF*(p.human?1:d.sp);
+  var sp=322*speedF*(p.human?1:d.sp);
   p.vx=dx/len*sp;p.vy=dy/len*sp;
   p.face=Math.atan2(dy,dx);
   if(G.ball.owner===p)p.aim=p.face;
@@ -816,29 +835,59 @@ function update(dt){
     if(p.cool>0)p.cool-=dt;
     if(p.stagger>0)p.stagger-=dt;
     if(p.dive>0)p.dive-=dt;
+    if(p.slideCd>0)p.slideCd-=dt;
+    if(p.slideT>0)p.slideT-=dt;
     p.special=clamp(p.special+dt*2.2,0,100); /* 約45秒累積滿招式 */
-    if(p.stagger>0){p.vx*=.85;p.vy*=.85}
+    var _spd=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+    p.runPhase+=_spd*dt*.042; /* 跑步擺腿/擺臂相位 */
+    if(p.slideT>0){var _sf=Math.pow(.18,dt);p.vx*=_sf;p.vy*=_sf}
+    else if(p.stagger>0){p.vx*=.85;p.vy*=.85}
     else if(p.human){
       var len=Math.sqrt(p.jx*p.jx+p.jy*p.jy);
       if(p.dive>0){/* 撲救中保持速度 */}
       else if(len>.12){
-        var sp=(p.sprint?300:212)*(b.owner===p&&p.sprint?.92:1);
+        var sp=(p.sprint?468:332)*(b.owner===p&&p.sprint?.92:1);
         p.vx=p.jx/len*Math.min(len,1)*sp;p.vy=p.jy/len*Math.min(len,1)*sp;
         p.face=Math.atan2(p.jy,p.jx);
         if(b.owner===p&&!p.aimLock)p.aim=p.face;
       }else{p.vx*=.8;p.vy*=.8}
     }else aiControl(p,dt);
-    p.x=clamp(p.x+p.vx*dt,16,FW-16);
-    p.y=clamp(p.y+p.vy*dt,16,FH-16);
+    p.x=clamp(p.x+p.vx*dt,26,FW-26);
+    p.y=clamp(p.y+p.vy*dt,26,FH-26);
   });
   /* 球員互推，避免重疊 */
   for(var i=0;i<G.players.length;i++)for(var j=i+1;j<G.players.length;j++){
     var a=G.players[i],c=G.players[j],dx=c.x-a.x,dy=c.y-a.y,dd=Math.sqrt(dx*dx+dy*dy);
-    if(dd>0&&dd<30){var push=(30-dd)/2;a.x-=dx/dd*push;a.y-=dy/dd*push;c.x+=dx/dd*push;c.y+=dy/dd*push}
+    if(dd>0&&dd<48){var push=(48-dd)/2;a.x-=dx/dd*push;a.y-=dy/dd*push;c.x+=dx/dd*push;c.y+=dy/dd*push}
   }
+  /* 滑鏟判定：鏟到球把球踢開（可能出場外），只鏟到人則犯規倒地 */
+  G.players.forEach(function(p){
+    if(p.slideT<=0||p.slideHit)return;
+    if(b.owner&&b.owner.team!==p.team){
+      var od=dist(p,b.owner);
+      if(od<62){
+        p.slideHit=true;
+        if(Math.random()<.82){
+          var ka=p.slideDir+(Math.random()-.5)*.7;
+          b.owner.stagger=.8;b.owner=null;b.looseT=.3;b.lastTouch=p.team;b.fire=0;
+          b.x=p.x+Math.cos(ka)*46;b.y=p.y+Math.sin(ka)*46;
+          b.vx=Math.cos(ka)*430;b.vy=Math.sin(ka)*430;
+          if(p.human)setBanner("🦵 滑鏟搶到球了！",1);
+          broadcastState(true);
+        }else{p.stagger=.9;if(p.human)setBanner("🦵 滑鏟沒鏟到…",.9)}
+      }else if(od<86&&p.slideT<.18){
+        p.slideHit=true;p.slideT=0;p.stagger=1.1;
+        setBanner("🟨 滑鏟犯規！"+(p.human?"你":"對方")+"倒地起身中",1.1);
+      }
+    }else if(!b.owner&&dist(p,b)<56){
+      p.slideHit=true;b.lastTouch=p.team;b.looseT=.3;
+      b.vx=Math.cos(p.slideDir)*470;b.vy=Math.sin(p.slideDir)*470;
+      if(p.human)setBanner("🦵 把球鏟開了！",.9);
+    }
+  });
   if(b.owner){
     var o=b.owner;
-    var ahead=o.sprint&&o.human?34:26;
+    var ahead=o.sprint&&o.human?56:44;
     b.x=o.x+Math.cos(o.face)*ahead;b.y=o.y+Math.sin(o.face)*ahead;
     b.vx=o.vx;b.vy=o.vy;
   }else stepBall(dt,false);
@@ -849,13 +898,13 @@ function update(dt){
 function stepBall(dt,dead){
   var b=G.ball;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
-  var fr=Math.pow(.32,dt);b.vx*=fr;b.vy*=fr;
+  var fr=Math.pow(.5,dt);b.vx*=fr;b.vy*=fr; b.rot=(b.rot||0)+Math.sqrt(b.vx*b.vx+b.vy*b.vy)*dt/16;
   if(Math.abs(b.vx)<4&&Math.abs(b.vy)<4){b.vx=0;b.vy=0;b.fire=0}
   if(dead)return;
   b.looseT+=dt;
   var speed=Math.sqrt(b.vx*b.vx+b.vy*b.vy);
   /* 進球 / 出底線 */
-  if(b.x<8||b.x>FW-8){
+  if(b.x<12||b.x>FW-12){
     var leftSide=b.x<FW/2;
     var defTeam=G.side[0]===(leftSide?0:1)?0:1;
     if(Math.abs(b.y-FH/2)<GOAL_H/2){
@@ -866,15 +915,15 @@ function stepBall(dt,dead){
     }
     /* 簡化：守方守門員發球（角球/球門球不分） */
     var gk=G.players.filter(function(p){return p.team===defTeam&&p.role==="GK"})[0];
-    giveBall(gk,goalX(defTeam)+(G.side[defTeam]===0?70:-70),FH/2);
+    giveBall(gk,goalX(defTeam)+(G.side[defTeam]===0?125:-125),FH/2);
     setBanner("🧤 守門員發球",1.2);return;
   }
-  if(b.y<10||b.y>FH-10){
+  if(b.y<16||b.y>FH-16){
     /* 簡化邊線球：對方最近球員發球 */
     var other=1-b.lastTouch;
     var cand=G.players.filter(function(p){return p.team===other&&p.role!=="GK"})
       .sort(function(a,c){return dist(a,b)-dist(c,b)})[0];
-    giveBall(cand,clamp(b.x,60,FW-60),b.y<FH/2?36:FH-36);
+    giveBall(cand,clamp(b.x,110,FW-110),b.y<FH/2?62:FH-62);
     setBanner("🙌 邊線球",1);return;
   }
   /* 撲救 / 攔截 / 接球 */
@@ -882,33 +931,33 @@ function stepBall(dt,dead){
     var p=G.players[i];
     if(p.cool>0&&b.looseT<.25)continue;
     var dd=dist(p,b);
-    var reach=p.role==="GK"?(p.dive>0?52:38):30;
+    var reach=p.role==="GK"?(p.dive>0?80:58):46;
     if(dd<reach){
-      if(p.role==="GK"&&p.team!==b.lastTouch&&speed>240){
+      if(p.role==="GK"&&p.team!==b.lastTouch&&speed>195){
         var d=DIFF[G.settings.diff];
         var saveChance=(p.human?.85:.62*d.react+.2)-(b.fire?.3:0);
         if(Math.random()<saveChance){
           /* 撲出：彈開或抱住 */
-          if(speed<430||p.dive>0){giveBall(p,p.x,p.y);setBanner("🧤 守門員撲到了！",1.3)}
-          else{b.vx=-b.vx*.45;b.vy=(b.y<FH/2?-1:1)*220;b.fire=0;b.lastTouch=p.team;setBanner("🧤 撲出去了！",1.3)}
+          if(speed<350||p.dive>0){giveBall(p,p.x,p.y);setBanner("🧤 守門員撲到了！",1.3)}
+          else{b.vx=-b.vx*.45;b.vy=(b.y<FH/2?-1:1)*190;b.fire=0;b.lastTouch=p.team;setBanner("🧤 撲出去了！",1.3)}
           broadcastState(true);return;
         }
         continue; /* 沒撲到，球繼續飛 */
       }
-      if(speed<520||p.team===b.lastTouch){
+      if(speed<430||p.team===b.lastTouch){
         b.owner=p;b.lastTouch=p.team;b.fire=0;
         p.face=p.human?p.face:Math.atan2(FH/2-p.y,attackX(p.team)-p.x);
         p.aim=p.face;
         return;
       }
       /* 高速球擦身：稍微偏轉，攔截失敗 */
-      b.vy+=(Math.random()-.5)*90;
+      b.vy+=(Math.random()-.5)*75;
     }
   }
 }
 function giveBall(p,x,y){
   if(!p)return;
-  p.x=clamp(x,20,FW-20);p.y=clamp(y,20,FH-20);
+  p.x=clamp(x,34,FW-34);p.y=clamp(y,34,FH-34);
   G.ball.owner=p;G.ball.lastTouch=p.team;G.ball.vx=G.ball.vy=0;G.ball.fire=0;
   G.ball.x=p.x;G.ball.y=p.y;p.aiT=1.1;
 }
@@ -923,67 +972,133 @@ function fitCanvas(){
 }
 window.addEventListener("resize",fitCanvas);
 function fmtClock(sec){var m=Math.floor(sec/60),s=Math.floor(sec%60);return (m<10?"0":"")+m+":"+(s<10?"0":"")+s}
+function shade(hex,f){
+  var h=hex.replace("#",""),r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);
+  function c(v){return clamp(Math.round(f>0?v+(255-v)*f:v*(1+f)),0,255)}
+  return "rgb("+c(r)+","+c(g)+","+c(b)+")";
+}
+function kitOf(p){
+  if(p.role==="GK")return p.team===0?{shirt:"#facc15",shorts:"#111827",socks:"#facc15"}
+                                   :{shirt:"#ec4899",shorts:"#1e1b4b",socks:"#ec4899"};
+  var base=G.teamColor[p.team];
+  var h=base.replace("#",""),lum=(parseInt(h.substr(0,2),16)*.3+parseInt(h.substr(2,2),16)*.59+parseInt(h.substr(4,2),16)*.11);
+  return {shirt:base,shorts:lum>150?"#1f2937":"#f8fafc",socks:base};
+}
 function draw(){
   if(!G)return;
   var W=cv.width,H=cv.height;
   ctx.setTransform(1,0,0,1,0,0);
-  ctx.fillStyle="#04241a";ctx.fillRect(0,0,W,H);
-  /* 相機 */
-  var zoom=1,cx=FW/2,cy=FH/2,tilt=1;
-  if(G.view==="ball"){zoom=1.55;cx=G.ball.x;cy=G.ball.y}
-  if(G.view==="me"){var me=playerByHuman("local")||G.players.filter(function(p){return p.human})[0];
-    zoom=1.55;if(me){cx=me.x;cy=me.y}else{cx=G.ball.x;cy=G.ball.y}}
-  if(G.view==="tilt"){tilt=.72;zoom=1.06}
-  var base=Math.min(W/(FW+70),H/((FH+70)*tilt));
-  var sc=base*zoom;
-  var vw=W/sc,vh=H/(sc*tilt);
-  cx=clamp(cx,Math.min(FW/2,vw/2),Math.max(FW/2,FW-vw/2));
-  cy=clamp(cy,Math.min(FH/2,vh/2),Math.max(FH/2,FH-vh/2));
-  ctx.translate(W/2,H/2);ctx.scale(sc,sc*tilt);ctx.translate(-cx,-cy);
-  /* 草皮條紋 */
-  for(var i=0;i<10;i++){ctx.fillStyle=i%2?"#0e7a3e":"#0a6b35";ctx.fillRect(i*FW/10,-40,FW/10,FH+80)}
-  ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;
-  ctx.strokeRect(20,20,FW-40,FH-40);
-  ctx.beginPath();ctx.moveTo(FW/2,20);ctx.lineTo(FW/2,FH-20);ctx.stroke();
-  ctx.beginPath();ctx.arc(FW/2,FH/2,82,0,7);ctx.stroke();
-  ctx.beginPath();ctx.arc(FW/2,FH/2,5,0,7);ctx.fillStyle="#fff";ctx.fill();
+  var bg=ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,"#0b2a4a");bg.addColorStop(.45,"#06351f");bg.addColorStop(1,"#04241a");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* 相機：平滑跟隨（ critically-damped 近似 lerp），不跳格 */
+  var tilt=.82,tx=FW/2,ty=FH/2,tsc;
+  var followW=(W<640?820:1220); /* 跟隨時看見的場地寬度（邏輯單位） */
+  if(G.view==="top"){tilt=1;tsc=Math.min(W/(FW+120),H/(FH+120))}
+  else if(G.view==="tilt"){tilt=.7;tsc=Math.min(W/(FW+120),H/((FH+160)*tilt))}
+  else{
+    tsc=W/followW;
+    if(G.view==="me"){var me=playerByHuman("local")||G.players.filter(function(q){return q.human})[0];
+      if(me){tx=me.x;ty=me.y}else{tx=G.ball.x;ty=G.ball.y}}
+    else{tx=G.ball.x+(G.ball.vx*.22);ty=G.ball.y+(G.ball.vy*.22)}
+  }
+  var now=performance.now(),cdt=Math.min(.05,(now-(draw._t||now))/1000);draw._t=now;
+  if(!G.cam.sc){G.cam.x=tx;G.cam.y=ty;G.cam.sc=tsc;G.cam.tilt=tilt}
+  var k=1-Math.pow(.0018,cdt); /* 約0.35秒跟上 */
+  G.cam.x+=(tx-G.cam.x)*k;G.cam.y+=(ty-G.cam.y)*k;
+  G.cam.sc+=(tsc-G.cam.sc)*k;G.cam.tilt+=(tilt-G.cam.tilt)*k;
+  var sc=G.cam.sc,ct=G.cam.tilt;
+  var vw=W/sc,vh=H/(sc*ct);
+  var cx=vw>=FW+160?FW/2:clamp(G.cam.x,vw/2-80,FW-vw/2+80);
+  var cy=vh>=FH+160?FH/2:clamp(G.cam.y,vh/2-60,FH-vh/2+60);
+  ctx.translate(W/2,H/2);ctx.scale(sc,sc*ct);ctx.translate(-cx,-cy);
+  /* 看台 + 廣告牌（立體背景） */
+  ctx.fillStyle="#0a2e52";ctx.fillRect(-320,-300,FW+640,190);
+  for(var r=0;r<5;r++)for(var i=0;i<90;i++){
+    ctx.fillStyle=["#f59e0b","#38bdf8","#f8fafc","#f472b6","#a3e635"][(i*7+r*3)%5];
+    ctx.globalAlpha=.75;ctx.beginPath();ctx.arc(-280+i*(FW+560)/90,-268+r*34,7,0,7);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  var ads=["台灣超級大富翁","🎤 文字魔法","⚽ 足球大賽","🏒 空氣曲棍球","🕹️ 彈珠台","🎮 小遊戲大廳"];
+  for(var a=0;a<6;a++){
+    ctx.fillStyle=["#1d4ed8","#7c3aed","#047857","#0369a1","#be185d","#b45309"][a];
+    ctx.fillRect(-80+a*(FW+160)/6,-108,(FW+160)/6-6,64);
+    ctx.fillStyle="rgba(255,255,255,.92)";ctx.font="900 34px 'PingFang TC','Microsoft JhengHei',sans-serif";
+    ctx.textAlign="center";ctx.fillText(ads[a],-80+(a+.5)*(FW+160)/6,-66);
+    ctx.fillStyle=["#1d4ed8","#7c3aed","#047857","#0369a1","#be185d","#b45309"][a];
+    ctx.fillRect(-80+a*(FW+160)/6,FH+44,(FW+160)/6-6,64);
+    ctx.fillStyle="rgba(255,255,255,.92)";ctx.fillText(ads[a],-80+(a+.5)*(FW+160)/6,FH+86);
+  }
+  /* 草皮：條紋 + 光影漸層 */
+  for(var i2=0;i2<14;i2++){
+    var gg=ctx.createLinearGradient(0,-40,0,FH+40);
+    gg.addColorStop(0,i2%2?"#12914b":"#0d7f40");gg.addColorStop(1,i2%2?"#0a6b35":"#085c2c");
+    ctx.fillStyle=gg;ctx.fillRect(i2*FW/14,-40,FW/14+1,FH+80);
+  }
+  ctx.fillStyle="rgba(255,255,255,.05)";
+  ctx.beginPath();ctx.ellipse(FW/2,FH/2,FW*.42,FH*.4,0,0,7);ctx.fill();
+  /* 場地線（陰影層 + 白線層，立體感） */
+  function fieldLines(off,style,lw){
+    ctx.strokeStyle=style;ctx.lineWidth=lw;ctx.save();ctx.translate(off,off*1.6);
+    ctx.strokeRect(30,30,FW-60,FH-60);
+    ctx.beginPath();ctx.moveTo(FW/2,30);ctx.lineTo(FW/2,FH-30);ctx.stroke();
+    ctx.beginPath();ctx.arc(FW/2,FH/2,150,0,7);ctx.stroke();
+    [0,1].forEach(function(side){
+      ctx.strokeRect(side===0?30:FW-270,FH/2-300,240,600);
+      ctx.strokeRect(side===0?30:FW-125,FH/2-155,95,310);
+      ctx.beginPath();
+      if(side===0)ctx.arc(270,FH/2,120,-.93,.93);else ctx.arc(FW-270,FH/2,120,Math.PI-.93,Math.PI+.93);
+      ctx.stroke();
+    });
+    ctx.restore();
+  }
+  fieldLines(4,"rgba(0,0,0,.28)",7);
+  fieldLines(0,"rgba(255,255,255,.94)",5);
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(FW/2,FH/2,8,0,7);ctx.fill();
+  /* 球門立體：球網深度 + 門柱 */
   [0,1].forEach(function(side){
-    var gx=side===0?20:FW-20,dir=side===0?1:-1;
-    ctx.strokeRect(side===0?20:FW-150,FH/2-165,130,330);
-    ctx.strokeRect(side===0?20:FW-70,FH/2-85,50,170);
-    /* 球門 */
-    ctx.fillStyle="rgba(255,255,255,.25)";
-    ctx.fillRect(side===0?-6:FW-14,FH/2-GOAL_H/2,20,GOAL_H);
-    ctx.strokeStyle="#fff";ctx.lineWidth=4;
-    ctx.strokeRect(side===0?-6:FW-14,FH/2-GOAL_H/2,20,GOAL_H);
-    ctx.lineWidth=3;
+    var gx=side===0?30:FW-30,dir=side===0?-1:1,gy=FH/2-GOAL_H/2;
+    ctx.fillStyle="rgba(255,255,255,.16)";
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+dir*58,gy+26);ctx.lineTo(gx+dir*58,gy+GOAL_H-26);
+    ctx.lineTo(gx,gy+GOAL_H);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.4)";ctx.lineWidth=1.6;
+    for(var n=1;n<6;n++){ctx.beginPath();ctx.moveTo(gx,gy+GOAL_H*n/6);
+      ctx.lineTo(gx+dir*58,gy+26+(GOAL_H-52)*n/6);ctx.stroke()}
+    ctx.strokeStyle="#f8fafc";ctx.lineWidth=9;ctx.lineCap="round";
+    ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx,gy+GOAL_H);ctx.stroke();
+    ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(gx,gy,8,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(gx,gy+GOAL_H,8,0,7);ctx.fill();
   });
   /* 火焰粒子 */
   G.particles.forEach(function(pt){
     ctx.fillStyle="rgba(255,"+Math.floor(120+Math.random()*100)+",0,"+(pt.life*2)+")";
-    ctx.beginPath();ctx.arc(pt.x,pt.y,10*pt.life*2.4,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(pt.x,pt.y,14*pt.life*2.4,0,7);ctx.fill();
   });
-  /* 持球箭頭（真人） */
+  /* 持球瞄準箭頭（真人） */
   var b=G.ball;
   if(b.owner&&b.owner.human&&G.phase==="play"){
-    var o=b.owner,a=o.aim;
-    ctx.save();ctx.translate(o.x,o.y);ctx.rotate(a);
+    var o=b.owner,a2=o.aim;
+    ctx.save();ctx.translate(o.x,o.y);ctx.rotate(a2);
     ctx.fillStyle=o.special>=100?"#ff5722":"#ffd83d";
-    ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(30,-9);ctx.lineTo(74,-9);ctx.lineTo(74,-20);ctx.lineTo(104,0);
-    ctx.lineTo(74,20);ctx.lineTo(74,9);ctx.lineTo(30,9);ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(48,-13);ctx.lineTo(112,-13);ctx.lineTo(112,-29);ctx.lineTo(156,0);
+    ctx.lineTo(112,29);ctx.lineTo(112,13);ctx.lineTo(48,13);ctx.closePath();ctx.fill();ctx.stroke();
     ctx.restore();
   }
-  /* 球員（依 y 排序） */
-  G.players.slice().sort(function(a,c){return a.y-c.y}).forEach(function(p){drawPlayer(p)});
-  /* 球 */
+  /* 球員（依 y 排序，近的蓋遠的） */
+  G.players.slice().sort(function(x,y){return x.y-y.y}).forEach(function(p){drawPlayer(p)});
+  /* 球：影子 + 旋轉斑點 */
   ctx.save();ctx.translate(b.x,b.y);
-  ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(2,8,13,5,0,0,7);ctx.fill();
-  ctx.fillStyle=b.fire?"#ff7043":"#fff";ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();
-  ctx.strokeStyle="#333";ctx.lineWidth=1.6;ctx.stroke();
-  ctx.fillStyle="#222";
-  for(var k=0;k<5;k++){var ang=k/5*Math.PI*2+G.time*2;
-    ctx.beginPath();ctx.arc(Math.cos(ang)*7,Math.sin(ang)*7,3,0,7);ctx.fill()}
+  ctx.fillStyle="rgba(0,0,0,.35)";ctx.beginPath();ctx.ellipse(4,14,19,7,0,0,7);ctx.fill();
+  var bgd=ctx.createRadialGradient(-6,-7,3,0,0,18);
+  bgd.addColorStop(0,b.fire?"#ffb74d":"#ffffff");bgd.addColorStop(1,b.fire?"#e64a19":"#cbd5e1");
+  ctx.fillStyle=bgd;ctx.beginPath();ctx.arc(0,0,17,0,7);ctx.fill();
+  ctx.strokeStyle="#334155";ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle="#1e293b";
+  for(var kk=0;kk<5;kk++){var ang=kk/5*Math.PI*2+(b.rot||0);
+    ctx.beginPath();ctx.arc(Math.cos(ang)*9.5,Math.sin(ang)*9.5,4,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(0,0,4.6,0,7);ctx.fill();
   ctx.restore();
   /* HUD */
   $("hudScore").textContent=((typeof EMBED!=="undefined"&&EMBED.hasNames)
@@ -998,35 +1113,133 @@ function draw(){
   if(me2){$("specialBar").style.width=me2.special+"%"}
 }
 function drawPlayer(p){
-  var color=(typeof EMBED!=="undefined"&&EMBED.battle)?G.teamColor[p.team]
-    :(p.human?COUNTRIES[p.country][2]:G.teamColor[p.team]);
-  if(p.role==="GK"&&!p.human)color=p.team===0?"#111":"#7b1fa2";
+  var kit=kitOf(p);
+  var speed=Math.sqrt(p.vx*p.vx+p.vy*p.vy);
+  var run=clamp(speed/330,0,1.4);
+  var ph=p.runPhase||0;
+  var swing=Math.sin(ph)*run;         /* 擺腿 */
+  var swing2=Math.sin(ph+Math.PI)*run;
+  var bob=Math.abs(Math.cos(ph))*4*run;
+  var flip=Math.cos(p.face)<0?-1:1;
+  var skins=["#ffd9b3","#f2c79b","#d99e6a","#a9713f","#7c4a21"];
+  var hairs=["#1f2937","#111827","#4a2c14","#6b4423","#0f172a"];
+  var skin=skins[(p.slot+p.team*3)%skins.length];
+  var hair=hairs[(p.slot*2+p.team)%hairs.length];
   ctx.save();ctx.translate(p.x,p.y);
-  ctx.fillStyle="rgba(0,0,0,.32)";ctx.beginPath();ctx.ellipse(2,16,17,6,0,0,7);ctx.fill();
-  if(G.ball.owner===p){ctx.strokeStyle="#ffd83d";ctx.lineWidth=3.5;
-    ctx.beginPath();ctx.arc(0,2,24+Math.sin(G.time*6)*2,0,7);ctx.stroke()}
-  if(p.human){ctx.strokeStyle="#fff";ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(0,2,21,0,7);ctx.stroke()}
-  if(p.special>=100&&p.human){ctx.strokeStyle="rgba(255,87,34,.9)";ctx.lineWidth=3;
-    ctx.beginPath();ctx.arc(0,2,27+Math.sin(G.time*8)*3,0,7);ctx.stroke()}
-  /* 身體（球衣） */
-  ctx.fillStyle=color;ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;
-  ctx.beginPath();ctx.arc(0,6,16,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="rgba(255,255,255,.85)";ctx.fillRect(-16,10,32,5);
-  /* 頭 */
-  ctx.fillStyle="#ffd9b3";ctx.beginPath();ctx.arc(0,-12,10,0,7);ctx.fill();ctx.stroke();
-  ctx.fillStyle="#333";ctx.beginPath();ctx.arc(0,-16,10,Math.PI,0);ctx.fill();
-  /* 面向小點 */
-  ctx.fillStyle="#fff";ctx.beginPath();
-  ctx.arc(Math.cos(p.face)*15,6+Math.sin(p.face)*15,3.4,0,7);ctx.fill();
+  /* 地面影子 */
+  ctx.fillStyle="rgba(0,0,0,.34)";ctx.beginPath();ctx.ellipse(4,8,30,10,0,0,7);ctx.fill();
+  /* 自己標記：黃色光圈（P1）/ 白色光圈（P2） */
+  var isP1=p.human==="local",isP2=p.human==="local2";
+  if(isP1||isP2){
+    ctx.strokeStyle=isP1?"#ffd83d":"#ffffff";ctx.lineWidth=5;
+    ctx.beginPath();ctx.ellipse(0,6,38+Math.sin(G.time*6)*3,15,0,0,7);ctx.stroke();
+  }else if(G.ball.owner===p){
+    ctx.strokeStyle="rgba(255,216,61,.85)";ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(0,6,34,13,0,0,7);ctx.stroke();
+  }
+  if(p.special>=100&&p.human){
+    ctx.strokeStyle="rgba(255,87,34,.9)";ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(0,6,44+Math.sin(G.time*8)*3,17,0,0,7);ctx.stroke();
+  }
+  ctx.scale(flip,1);
+  if(p.slideT>0){
+    /* 滑鏟：身體躺下往前滑，雙腿伸直 */
+    ctx.rotate(-.5);
+    ctx.strokeStyle=skin;ctx.lineCap="round";
+    ctx.lineWidth=11;
+    ctx.beginPath();ctx.moveTo(6,-6);ctx.lineTo(44,4);ctx.stroke();   /* 前腿 */
+    ctx.beginPath();ctx.moveTo(2,-2);ctx.lineTo(34,12);ctx.stroke();  /* 後腿 */
+    ctx.fillStyle="#111827";
+    ctx.beginPath();ctx.ellipse(50,5,10,6,0,0,7);ctx.fill();
+    ctx.beginPath();ctx.ellipse(40,14,10,6,0,0,7);ctx.fill();
+    ctx.fillStyle=kit.shorts;ctx.beginPath();ctx.ellipse(2,-8,17,13,0,0,7);ctx.fill();
+    var sg=ctx.createLinearGradient(-34,-34,10,-4);
+    sg.addColorStop(0,shade(kit.shirt,.35));sg.addColorStop(1,shade(kit.shirt,-.25));
+    ctx.fillStyle=sg;ctx.beginPath();ctx.ellipse(-16,-20,24,16,-.5,0,7);ctx.fill();
+    ctx.strokeStyle=skin;ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(-24,-24);ctx.lineTo(-44,-6);ctx.stroke();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(-40,-38,13,0,7);ctx.fill();
+    ctx.fillStyle=hair;ctx.beginPath();ctx.arc(-42,-43,13,Math.PI*.9,Math.PI*2.05);ctx.fill();
+  }else{
+    var lean=clamp(speed/900,0,.32)*(p.sprint?1.25:1);
+    ctx.translate(0,-bob);ctx.rotate(lean*.6);
+    /* 雙腿（跑步擺動）+ 球襪 + 鞋 */
+    function leg(hipX,sw,front){
+      var kneeX=hipX+sw*17,kneeY=-24+Math.max(0,-sw)*7;
+      var footX=hipX+sw*30,footY=2-Math.max(0,sw)*10-run*2;
+      ctx.strokeStyle=skin;ctx.lineCap="round";ctx.lineWidth=front?12:11;
+      ctx.beginPath();ctx.moveTo(hipX,-34);ctx.lineTo(kneeX,kneeY);ctx.stroke();
+      ctx.strokeStyle=kit.socks;ctx.lineWidth=front?10:9;
+      ctx.beginPath();ctx.moveTo(kneeX,kneeY);ctx.lineTo(footX,footY-3);ctx.stroke();
+      ctx.fillStyle="#111827";
+      ctx.beginPath();ctx.ellipse(footX+6,footY,11,5.5,0,0,7);ctx.fill();
+      ctx.fillStyle="#f8fafc";ctx.fillRect(footX-3,footY+2,19,3);
+    }
+    leg(-7,swing2,false);
+    /* 後手臂 */
+    ctx.strokeStyle=skin;ctx.lineCap="round";ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(-13,-58);ctx.lineTo(-13+swing*15,-34);ctx.stroke();
+    ctx.strokeStyle=shade(kit.shirt,-.15);ctx.lineWidth=13;
+    ctx.beginPath();ctx.moveTo(-13,-62);ctx.lineTo(-13+swing*7,-50);ctx.stroke();
+    /* 軀幹球衣（漸層立體）+ 號碼 */
+    var tg=ctx.createLinearGradient(-20,-72,20,-30);
+    tg.addColorStop(0,shade(kit.shirt,.42));tg.addColorStop(.55,kit.shirt);tg.addColorStop(1,shade(kit.shirt,-.32));
+    ctx.fillStyle=tg;
+    ctx.beginPath();
+    ctx.moveTo(-17,-70);ctx.quadraticCurveTo(0,-78,17,-70);
+    ctx.lineTo(14,-36);ctx.quadraticCurveTo(0,-30,-14,-36);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.9)";ctx.fillRect(-15,-44,30,5);
+    ctx.font="900 19px sans-serif";ctx.textAlign="center";
+    ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.45)";
+    var num=String(p.slot+1);
+    ctx.save();ctx.translate(0,-50);ctx.scale(flip,1);
+    ctx.strokeText(num,0,0);ctx.fillStyle="#fff";ctx.fillText(num,0,0);ctx.restore();
+    /* 短褲 */
+    ctx.fillStyle=kit.shorts;
+    ctx.beginPath();ctx.moveTo(-15,-38);ctx.lineTo(15,-38);ctx.lineTo(13,-24);
+    ctx.lineTo(3,-27);ctx.lineTo(0,-24);ctx.lineTo(-4,-27);ctx.lineTo(-13,-24);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1.6;ctx.stroke();
+    leg(7,swing,true);
+    /* 前手臂 */
+    ctx.strokeStyle=skin;ctx.lineWidth=10;
+    ctx.beginPath();ctx.moveTo(14,-58);ctx.lineTo(14+swing2*15,-34);ctx.stroke();
+    ctx.strokeStyle=shade(kit.shirt,-.05);ctx.lineWidth=13;
+    ctx.beginPath();ctx.moveTo(14,-62);ctx.lineTo(14+swing2*7,-50);ctx.stroke();
+    /* 頭 + 頭髮 + 臉 */
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(2,-86,14.5,0,7);ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.fillStyle=hair;
+    ctx.beginPath();ctx.arc(0,-91,14.5,Math.PI*.95,Math.PI*2.02);ctx.fill();
+    ctx.beginPath();ctx.ellipse(-3,-97,12,7,-.25,0,7);ctx.fill();
+    ctx.fillStyle="#1f2937";ctx.beginPath();ctx.arc(9,-85,2.1,0,7);ctx.fill();
+  }
   ctx.restore();
+  /* 自己箭頭（黃色跳動，P2 白色） */
+  if(isP1||isP2){
+    var ay=p.y-128+Math.sin(G.time*7)*7;
+    ctx.save();ctx.translate(p.x,ay);
+    ctx.fillStyle=isP1?"#ffd83d":"#ffffff";
+    ctx.strokeStyle="rgba(0,0,0,.55)";ctx.lineWidth=3;ctx.lineJoin="round";
+    ctx.beginPath();ctx.moveTo(-15,-26);ctx.lineTo(15,-26);ctx.lineTo(15,-8);
+    ctx.lineTo(26,-8);ctx.lineTo(0,18);ctx.lineTo(-26,-8);ctx.lineTo(-15,-8);
+    ctx.closePath();ctx.fill();ctx.stroke();
+    ctx.font="900 17px sans-serif";ctx.textAlign="center";
+    ctx.fillStyle="#111827";ctx.fillText(isP1?"P1":"P2",0,-12);
+    ctx.restore();
+  }else if(p.human){
+    ctx.save();ctx.translate(p.x,p.y-116+Math.sin(G.time*7)*5);
+    ctx.fillStyle="rgba(255,255,255,.92)";ctx.strokeStyle="rgba(0,0,0,.4)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(-10,-12);ctx.lineTo(10,-12);ctx.lineTo(0,8);ctx.closePath();
+    ctx.fill();ctx.stroke();ctx.restore();
+  }
   /* 標籤 */
-  ctx.save();ctx.translate(p.x,p.y-34);
-  ctx.font="700 14px 'PingFang TC','Microsoft JhengHei',sans-serif";
+  ctx.save();ctx.translate(p.x,p.y-104);
+  ctx.font="700 17px 'PingFang TC','Microsoft JhengHei',sans-serif";
   ctx.textAlign="center";
   var label=(typeof EMBED!=="undefined"&&EMBED.battle&&p.human)?EMBED.names[p.team]
     :(p.human?COUNTRIES[p.country][1]+" "+COUNTRIES[p.country][0]:ROLE_ICON[p.role]);
-  ctx.lineWidth=4;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeText(label,0,0);
+  ctx.lineWidth=5;ctx.strokeStyle="rgba(0,0,0,.55)";ctx.strokeText(label,0,0);
   ctx.fillStyle="#fff";ctx.fillText(label,0,0);
   ctx.restore();
 }
@@ -1174,6 +1387,7 @@ function hostOnData(conn,m){
   else if(m.t==="pass")doPass(p,typeof m.aim==="number"?m.aim:p.aim);
   else if(m.t==="shoot")doShoot(p,typeof m.aim==="number"?m.aim:p.aim,clamp(+m.power||50,0,100));
   else if(m.t==="tackle")doTackle(p);
+  else if(m.t==="slide")doSlide(p);
   else if(m.t==="role"&&ROLE_NAME[m.role]){switchRole(conn._profileKey||conn.peer,m.role);broadcastState(true)}
 }
 var lastBroadcast=0;
@@ -1188,7 +1402,7 @@ function broadcastState(force){
     try{conn.send({t:"state",started:matchStarted,score:G.score,half:G.half,clock:G.clock,
       phase:G.phase,banner:G.bannerT>0?G.banner:"",
       ball:{x:Math.round(G.ball.x),y:Math.round(G.ball.y),owner:G.ball.owner?G.ball.owner.human||"ai":null,fire:G.ball.fire},
-      players:G.players.map(function(p){return{x:Math.round(p.x),y:Math.round(p.y),team:p.team,
+      players:G.players.map(function(p){return{x:Math.round(p.x),y:Math.round(p.y),team:p.team,slot:p.slot,
         human:p.human===id?2:(p.human?1:0),country:p.country,role:p.role}}),
       teamColor:G.teamColor,
       you:me?{hasBall:G.ball.owner===me,special:Math.round(me.special),role:me.role,team:me.team,
@@ -1263,6 +1477,8 @@ $("btnPassLocal").addEventListener("pointerdown",function(e){e.preventDefault();
 var localCharger=makeCharger($("powerBar"),function(pw){
   var p=G&&playerByHuman("local");if(p)doShoot(p,p.aim,pw)});
 wireHold($("btnShootLocal"),localCharger.down,localCharger.up);
+$("btnSlideLocal").addEventListener("pointerdown",function(e){e.preventDefault();
+  var p=G&&playerByHuman("local");if(p)doSlide(p)});
 wireHold($("btnSprintLocal"),
   function(){var p=G&&playerByHuman("local");if(p){p.sprint=true;doTackle(p)}},
   function(){var p=G&&playerByHuman("local");if(p)p.sprint=false});
@@ -1276,6 +1492,8 @@ $("btnPassLocal2").addEventListener("pointerdown",function(e){e.preventDefault()
 var local2Charger=makeCharger($("powerBar2"),function(pw){
   var p=G&&playerByHuman("local2");if(p)doShoot(p,p.aim,pw)});
 wireHold($("btnShootLocal2"),local2Charger.down,local2Charger.up);
+$("btnSlideLocal2").addEventListener("pointerdown",function(e){e.preventDefault();
+  var p=G&&playerByHuman("local2");if(p)doSlide(p)});
 wireHold($("btnSprintLocal2"),
   function(){var p=G&&playerByHuman("local2");if(p){p.sprint=true;doTackle(p)}},
   function(){var p=G&&playerByHuman("local2");if(p)p.sprint=false});
@@ -1306,12 +1524,14 @@ window.addEventListener("keydown",function(e){
   var p=G&&playerByHuman("local");if(!p)return;
   if(e.key.toLowerCase()==="j")doPass(p,p.aim);
   if(e.key.toLowerCase()==="k"&&!e.repeat)localCharger.down();
+  if(e.key.toLowerCase()==="l"&&!e.repeat)doSlide(p);
   if(e.key==="Shift"&&!e.repeat){p.sprint=true;doTackle(p)}
   var p2=G&&playerByHuman("local2");
   if(p2){
     if(e.key===",")doPass(p2,p2.aim);
     if(e.key==="."&&!e.repeat)local2Charger.down();
     if(e.key==="/"&&!e.repeat){p2.sprint=true;doTackle(p2)}
+    if(e.key===";"&&!e.repeat)doSlide(p2);
   }
 });
 window.addEventListener("keyup",function(e){
@@ -1417,6 +1637,7 @@ $("btnPassPad").addEventListener("pointerdown",function(e){e.preventDefault();
   padSend({t:"pass",aim:padInput.aim})});
 var padCharger=makeCharger($("padPower"),function(pw){padSend({t:"shoot",aim:padInput.aim,power:pw})});
 wireHold($("btnShootPad"),padCharger.down,padCharger.up);
+$("btnSlidePad").addEventListener("pointerdown",function(e){e.preventDefault();padSend({t:"slide"})});
 wireHold($("btnSprintPad"),
   function(){padInput.sprint=true;padSend({t:"tackle"});sendInput()},
   function(){padInput.sprint=false;sendInput()});
@@ -1478,16 +1699,21 @@ function drawMinimap(){
   mmCtx.strokeStyle="rgba(255,255,255,.85)";mmCtx.lineWidth=3/sc*.6+2;
   mmCtx.strokeRect(20,20,FW-40,FH-40);
   mmCtx.beginPath();mmCtx.moveTo(FW/2,20);mmCtx.lineTo(FW/2,FH-20);mmCtx.stroke();
-  mmCtx.beginPath();mmCtx.arc(FW/2,FH/2,82,0,7);mmCtx.stroke();
+  mmCtx.beginPath();mmCtx.arc(FW/2,FH/2,150,0,7);mmCtx.stroke();
   mmCtx.fillStyle="rgba(255,255,255,.3)";
   mmCtx.fillRect(-6,FH/2-GOAL_H/2,20,GOAL_H);mmCtx.fillRect(FW-14,FH/2-GOAL_H/2,20,GOAL_H);
   s.players.forEach(function(p){
-    var color=p.human&&p.country!=null?COUNTRIES[p.country][2]:s.teamColor[p.team];
-    mmCtx.fillStyle=color;mmCtx.strokeStyle=p.human===2?"#ffd83d":"rgba(0,0,0,.5)";
-    mmCtx.lineWidth=p.human===2?6:2.5;
-    mmCtx.beginPath();mmCtx.arc(p.x,p.y,p.human===2?24:17,0,7);mmCtx.fill();mmCtx.stroke();
-    if(p.human===2){mmCtx.font="30px sans-serif";mmCtx.textAlign="center";
-      mmCtx.fillText("⭐",p.x,p.y-32)}
+    var color=p.role==="GK"?(p.team===0?"#facc15":"#ec4899"):s.teamColor[p.team];
+    mmCtx.fillStyle=color;mmCtx.strokeStyle=p.human===2?"#ffd83d":"rgba(255,255,255,.85)";
+    mmCtx.lineWidth=p.human===2?9:4;
+    mmCtx.beginPath();mmCtx.arc(p.x,p.y,p.human===2?34:25,0,7);mmCtx.fill();mmCtx.stroke();
+    if(p.human===2){ /* 自己：黃色箭頭 */
+      mmCtx.save();mmCtx.translate(p.x,p.y-58+Math.sin(Date.now()/160)*6);
+      mmCtx.fillStyle="#ffd83d";mmCtx.strokeStyle="rgba(0,0,0,.55)";mmCtx.lineWidth=4;mmCtx.lineJoin="round";
+      mmCtx.beginPath();mmCtx.moveTo(-20,-26);mmCtx.lineTo(20,-26);mmCtx.lineTo(20,-6);
+      mmCtx.lineTo(34,-6);mmCtx.lineTo(0,26);mmCtx.lineTo(-34,-6);mmCtx.lineTo(-20,-6);
+      mmCtx.closePath();mmCtx.fill();mmCtx.stroke();mmCtx.restore();
+    }
     else if(p.human===1&&p.country!=null){mmCtx.font="26px sans-serif";mmCtx.textAlign="center";
       mmCtx.fillText(COUNTRIES[p.country][1],p.x,p.y-24)}
   });
@@ -1501,7 +1727,7 @@ function drawMinimap(){
     mmCtx.restore();
   }
   mmCtx.fillStyle=s.ball.fire?"#ff5722":"#fff";mmCtx.strokeStyle="#222";mmCtx.lineWidth=2;
-  mmCtx.beginPath();mmCtx.arc(s.ball.x,s.ball.y,15,0,7);mmCtx.fill();mmCtx.stroke();
+  mmCtx.beginPath();mmCtx.arc(s.ball.x,s.ball.y,22,0,7);mmCtx.fill();mmCtx.stroke();
 }
 /* ================= 入口：?room= 掃碼直達 ================= */
 (function(){
