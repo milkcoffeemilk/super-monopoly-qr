@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🍳 開心廚房｜台灣超級大富翁</title>
+<meta name="description" content="客人點餐、選食材、掌控火候出餐的台灣小吃廚房遊戲，90 秒拚高分賺金幣。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#3a2200;
+  background:linear-gradient(180deg,#fff3d6 0%,#ffd9a0 42%,#ffb26b 100%);min-height:100vh}
+main{max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+h1{margin:2px auto 2px 0;font-size:clamp(24px,6vw,34px);font-weight:900}
+.icon-btn{border:2px solid rgba(122,63,0,.35);background:rgba(255,255,255,.75);cursor:pointer;
+  border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:15px;color:#5b3400}
+#backBtn{display:none}
+body.embedded #backBtn{display:block}
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.hud .box{background:rgba(255,255,255,.82);border:2px solid rgba(122,63,0,.22);border-radius:16px;
+  padding:7px 4px;text-align:center;box-shadow:0 4px 0 rgba(122,63,0,.18)}
+.hud .lab{font-size:12px;font-weight:900;color:#96600f}
+.hud .val{font-size:21px;font-weight:900;line-height:1.2}
+#timeVal.low{color:#d92d20}
+#msg{min-height:28px;text-align:center;font-weight:900;font-size:16.5px;color:#6b3a00;margin:2px 0 8px}
+.section-title{font-weight:900;font-size:15px;color:#7a3f00;margin:10px 2px 6px}
+#customers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.customer{position:relative;border:3px solid rgba(122,63,0,.25);background:linear-gradient(180deg,#fffdf6,#fff1d6);
+  border-radius:20px;padding:9px 7px 10px;cursor:pointer;font-family:inherit;color:inherit;text-align:center;
+  box-shadow:0 5px 0 rgba(122,63,0,.22);min-height:158px}
+.customer.sel{border-color:#e8590c;box-shadow:0 0 0 3px #ffd43b,0 6px 0 rgba(122,63,0,.3)}
+.customer.empty{opacity:.55;cursor:default}
+.customer .face{font-size:42px;line-height:1.15;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.customer .dish{font-weight:900;font-size:16.5px;margin-top:1px}
+.customer .need{font-size:19px;letter-spacing:1px;min-height:26px}
+.customer .need .got{opacity:.32;filter:grayscale(1)}
+.patience{height:10px;border-radius:999px;background:#f1ddba;overflow:hidden;margin-top:6px}
+.patience i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#51cf66,#94d82d)}
+.patience i.warn{background:linear-gradient(90deg,#fab005,#fd7e14)}
+.patience i.danger{background:linear-gradient(90deg,#fa5252,#e03131)}
+.customer .bubble{position:absolute;top:-7px;right:-3px;background:#e8590c;color:#fff;font-weight:900;
+  font-size:12.5px;border-radius:999px;padding:3px 9px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.counter{background:linear-gradient(180deg,#8a4b16,#6b3408);border-radius:24px;padding:14px 14px 12px;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 10px 24px rgba(90,45,0,.35);color:#fff;margin-top:4px}
+#recipeLine{text-align:center;font-weight:900;font-size:17px;min-height:26px}
+#recipeLine .got{opacity:.45}
+.pot-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px}
+.pot{position:relative;width:132px;height:92px}
+.pot .steam{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:24px;opacity:0;pointer-events:none}
+.pot.cooking .steam{opacity:1;animation:steam 1s ease-in-out infinite alternate}
+@keyframes steam{from{transform:translate(-58%,3px) scale(.92)}to{transform:translate(-42%,-5px) scale(1.08)}}
+.pot .bowl{position:absolute;left:8px;right:8px;top:26px;height:58px;
+  background:radial-gradient(ellipse at 50% 18%,#5a5a5a 0 34%,#262626 38%,#4a4a4a 72%,#171717 100%);
+  border-radius:12px 12px 58px 58px;box-shadow:0 10px 16px rgba(0,0,0,.45),inset 0 -8px 12px rgba(255,255,255,.14)}
+.pot .rim{position:absolute;left:0;right:0;top:16px;height:26px;border-radius:50%;
+  background:radial-gradient(ellipse at center,#3d2b18 0 52%,#777 56%,#c9c9c9 78%,#666 100%)}
+.pot .food{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:27px;letter-spacing:1px;min-height:34px}
+.pot .flame{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font-size:22px;opacity:0}
+.pot.cooking .flame{opacity:1;animation:flick .28s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(.92)}to{transform:scale(1.1)}}
+#potState{font-weight:900;font-size:16px;min-width:118px;line-height:1.5}
+#gaugeWrap{display:none;margin:10px 2px 2px}
+#gaugeWrap.on{display:block}
+.gauge{position:relative;height:26px;border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.7);
+  background:linear-gradient(90deg,#74c0fc 0 42%,#51cf66 42% 68%,#ffd43b 68% 84%,#fa5252 84% 100%)}
+.gauge .needle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;
+  border:2px solid #3a2200;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.gauge-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-top:3px;color:#ffe8c2}
+.actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:9px;margin-top:11px}
+.act{border:none;cursor:pointer;border-radius:16px;padding:14px 6px;font-family:inherit;
+  font-weight:900;font-size:17.5px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.act:active{transform:translateY(3px)}
+.act:disabled{opacity:.42;cursor:default;transform:none}
+#trashBtn{background:linear-gradient(135deg,#868e96,#495057)}
+#cookBtn{background:linear-gradient(135deg,#fd7e14,#e03131)}
+#serveBtn{background:linear-gradient(135deg,#37b24d,#1e7a34)}
+#ingredients{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.ing{border:3px solid rgba(122,63,0,.22);background:linear-gradient(180deg,#fffdf6,#ffe9c4);cursor:pointer;
+  border-radius:18px;padding:9px 2px 7px;font-family:inherit;color:inherit;text-align:center;
+  box-shadow:0 4px 0 rgba(122,63,0,.22)}
+.ing:active{transform:translateY(2px)}
+.ing .e{font-size:31px;line-height:1.2;display:block}
+.ing .n{font-size:14px;font-weight:900}
+.ing.need{border-color:#e8590c;background:linear-gradient(180deg,#fff4e0,#ffd8a8)}
+.ing.done{opacity:.4}
+.shake{animation:shake .32s ease-in-out}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1)}45%{transform:scale(1.07)}100%{transform:scale(1)}}
+#panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(58,30,0,.55);padding:16px}
+#panel.on{display:flex}
+.panel-card{background:linear-gradient(180deg,#fffdf6,#ffedcb);border-radius:26px;max-width:460px;width:100%;
+  padding:24px 22px;text-align:center;box-shadow:0 22px 50px rgba(0,0,0,.4);max-height:92vh;overflow:auto}
+.panel-card h2{margin:0 0 6px;font-size:27px;font-weight:900}
+.panel-card .big{font-size:42px;font-weight:900;color:#e8590c;margin:4px 0}
+.panel-card p{font-weight:800;line-height:1.65;color:#6b3a00;margin:8px 0}
+.panel-btn{display:block;width:100%;border:none;cursor:pointer;border-radius:16px;padding:15px;
+  font-family:inherit;font-weight:900;font-size:18px;margin-top:10px;color:#fff;
+  background:linear-gradient(135deg,#fd7e14,#e8590c);box-shadow:0 5px 0 #9a4a00}
+.panel-btn.ghost{background:linear-gradient(135deg,#868e96,#495057);box-shadow:0 5px 0 #343a40}
+@media (max-width:520px){
+  #ingredients{grid-template-columns:repeat(4,1fr);gap:7px}
+  .ing .e{font-size:27px}.ing .n{font-size:12.5px}
+  .customer{min-height:146px}.customer .face{font-size:36px}
+  .hud .val{font-size:18px}
+  #potState{min-width:96px;font-size:14.5px}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>🍳 開心廚房</h1>
+    <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
+    <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
+  </header>
+
+  <div class="hud">
+    <div class="box"><div class="lab">分數</div><div class="val" id="scoreVal">0</div></div>
+    <div class="box"><div class="lab">剩餘時間</div><div class="val" id="timeVal">90</div></div>
+    <div class="box"><div class="lab">連擊</div><div class="val" id="comboVal">×0</div></div>
+    <div class="box"><div class="lab" id="hiLab">最高分</div><div class="val" id="hiVal">0</div></div>
+  </div>
+  <div id="msg">客人來了！點客人看訂單，再點食材下鍋。</div>
+
+  <div class="section-title">🧑‍🤝‍🧑 客人訂單（點客人選訂單，食材不用背，照圖示點）</div>
+  <div id="customers"></div>
+
+  <div class="counter">
+    <div id="recipeLine">先選一位客人</div>
+    <div class="pot-wrap">
+      <div class="pot" id="pot">
+        <div class="steam">♨️</div>
+        <div class="rim"></div>
+        <div class="food" id="potFood"></div>
+        <div class="bowl"></div>
+        <div class="flame">🔥🔥🔥</div>
+      </div>
+      <div id="potState">鍋子是空的<br>點食材下鍋</div>
+    </div>
+    <div id="gaugeWrap">
+      <div class="gauge"><div class="needle" id="needle" style="left:0%"></div></div>
+      <div class="gauge-labels"><span>🥶 太生</span><span>✨ 完美</span><span>🙂 還不錯</span><span>🔥 燒焦</span></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="act" id="trashBtn">🗑️ 倒掉</button>
+      <button type="button" class="act" id="cookBtn" disabled>🔥 開火</button>
+      <button type="button" class="act" id="serveBtn" disabled>🍽️ 起鍋出餐</button>
+    </div>
+  </div>
+
+  <div class="section-title">🧺 食材架（橘框＝目前訂單需要的）</div>
+  <div id="ingredients"></div>
+</main>
+
+<div id="panel" role="dialog" aria-label="開心廚房">
+  <div class="panel-card">
+    <h2 id="panelTitle">🍳 開心廚房</h2>
+    <div class="big" id="panelBig"></div>
+    <p id="panelText"></p>
+    <button type="button" class="panel-btn" id="panelMain">▶ 開始營業</button>
+    <button type="button" class="panel-btn ghost" id="panelBack" style="display:none">回大廳</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function escHtml(s){return String(s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(n){return Number(n||0).toLocaleString("zh-TW");}
+
+/* ===== 大富翁合併版：嵌入契約 + 共用金幣錢包（比照 pinball.html） =====
+   ?embedded=monopoly（完整版 90 秒，from=hall 時回程回大廳）
+   &battle=1&mode=ai|local&red=&blue=&battleId=&seconds=60（同格速戰 60 秒比高分）
+   嵌入時金幣由母頁發（result 帶 coins 門檻金額）；直接開啟本頁自己發。
+   每日上限與其他小遊戲共用 textMagicCoinDailyV1（500），ledger game:"monopoly"。 */
+var EMBED={on:false,from:"",battle:false,mode:"ai",names:["紅方","藍方"],
+  seconds:60,battleId:"",reported:false,coinIssued:false};
+try{
+  var _q=new URLSearchParams(location.search);
+  EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.battle=EMBED.on&&_q.get("battle")==="1";
+  EMBED.mode=_q.get("mode")==="local"?"local":"ai";
+  EMBED.seconds=Math.max(15,Math.min(180,parseInt(_q.get("seconds"),10)||60));
+  EMBED.battleId=_q.get("battleId")||"";
+  var _r=_q.get("red"),_b=_q.get("blue");
+  if(_r||_b)EMBED.names=[(_r||"紅方").slice(0,12),(_b||"藍方").slice(0,12)];
+}catch(e){}
+var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
+
+var COIN_KEY="milkGamesCoinWalletV1",COIN_DAILY_KEY="textMagicCoinDailyV1",COIN_DAILY_CAP=500;
+function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+function coinLoad(){
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_KEY)||"null");}catch(e){raw=null;}
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)){
+    var empty={balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};
+    try{localStorage.setItem(COIN_KEY,JSON.stringify(empty));}catch(e){}
+    return empty;
+  }
+  raw.balance=coinNum(raw.balance);raw.lifetimeEarned=coinNum(raw.lifetimeEarned);
+  raw.lifetimeSpent=coinNum(raw.lifetimeSpent);
+  if(!Array.isArray(raw.ledger))raw.ledger=[];
+  raw.ledger=raw.ledger.filter(function(e){
+    return e&&typeof e==="object"&&isFinite(Number(e.t))&&isFinite(Number(e.delta))&&
+      Number(e.delta)!==0&&(e.game==="text-magic"||e.game==="monopoly");
+  }).map(function(e){return{t:Number(e.t),delta:Math.trunc(Number(e.delta)),game:e.game,
+    reason:String(e.reason||"").slice(0,120)};}).slice(-50);
+  return raw;
+}
+function coinSave(w){
+  w.balance=coinNum(w.balance);w.lifetimeEarned=coinNum(w.lifetimeEarned);
+  w.lifetimeSpent=coinNum(w.lifetimeSpent);
+  if(!Array.isArray(w.ledger))w.ledger=[];w.ledger=w.ledger.slice(-50);
+  try{localStorage.setItem(COIN_KEY,JSON.stringify(w));}catch(e){}
+  return w;
+}
+function coinToday(){var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");}
+function coinDailyLoad(){
+  var today=coinToday(),raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_DAILY_KEY)||"null");}catch(e){}
+  if(!raw||typeof raw!=="object"||raw.date!==today)return{date:today,earned:0};
+  return{date:today,earned:Math.min(COIN_DAILY_CAP,coinNum(raw.earned))};
+}
+function coinEarn(amount,reason){
+  amount=coinNum(amount);
+  var daily=coinDailyLoad();
+  var awarded=Math.min(amount,Math.max(0,COIN_DAILY_CAP-daily.earned));
+  var w=coinLoad();
+  if(awarded>0){
+    w.balance+=awarded;w.lifetimeEarned+=awarded;
+    w.ledger.push({t:Date.now(),delta:awarded,game:"monopoly",
+      reason:String(reason||"開心廚房獎勵").slice(0,120)});
+    coinSave(w);daily.earned+=awarded;
+    try{localStorage.setItem(COIN_DAILY_KEY,JSON.stringify(daily));}catch(e){}
+  }
+  return{requested:amount,awarded:awarded,capped:awarded<amount,balance:w.balance,
+    dailyEarned:daily.earned,dailyRemaining:Math.max(0,COIN_DAILY_CAP-daily.earned)};
+}
+/* 分數門檻金幣：10000+30、6000+20、3000+10、未達參加獎+5 */
+function coinsForScore(score){
+  if(score>=10000)return 30;
+  if(score>=6000)return 20;
+  if(score>=3000)return 10;
+  return 5;
+}
+function embedPost(type,winner,score,coins,forfeit){
+  if(!EMBED.on)return;
+  try{parent.postMessage({source:"monopoly-kitchen",type:type,battleId:EMBED.battleId,
+    winner:(winner===0||winner===1)?winner:null,
+    score:Array.isArray(score)?score:[0,0],
+    coins:coinNum(coins),forfeit:!!forfeit},"*");}catch(e){}
+}
+
+/* ===== 音效（WebAudio 合成，可靜音） ===== */
+var AC=null,muted=false;
+try{muted=localStorage.getItem("kitchenMutedV1")==="1";}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(freq,dur,type,vol,slideTo){
+  if(muted)return;
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sfx(name){
+  if(name==="add")beep(660,0.08,"sine",0.06,880);
+  else if(name==="wrong")beep(180,0.16,"square",0.05,120);
+  else if(name==="fire")beep(240,0.3,"sawtooth",0.045,520);
+  else if(name==="perfect"){[784,1047,1319].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.14,"triangle",0.08);},i*90);});}
+  else if(name==="serve"){[523,659,784].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.14,"triangle",0.08);},i*90);});}
+  else if(name==="burnt")beep(320,0.35,"sawtooth",0.06,90);
+  else if(name==="leave")beep(440,0.25,"sine",0.06,220);
+  else if(name==="bell")beep(1568,0.18,"sine",0.07);
+  else if(name==="win"){[523,659,784,1047].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.18,"triangle",0.09);},i*130);});}
+}
+$("muteBtn").textContent=muted?"🔇":"🔊";
+$("muteBtn").addEventListener("click",function(){
+  muted=!muted;
+  try{localStorage.setItem("kitchenMutedV1",muted?"1":"0");}catch(e){}
+  $("muteBtn").textContent=muted?"🔇":"🔊";
+  if(!muted)sfx("bell");
+});
+
+/* ===== 食材與料理（台灣/家常風，配方直接顯示不用背） ===== */
+var INGREDIENTS=[
+  {id:"rice",e:"🍚",n:"米飯"},{id:"egg",e:"🥚",n:"雞蛋"},
+  {id:"scallion",e:"🌿",n:"青蔥"},{id:"beef",e:"🥩",n:"牛肉"},
+  {id:"noodle",e:"🍜",n:"麵條"},{id:"veg",e:"🥬",n:"青菜"},
+  {id:"pearl",e:"⚫",n:"珍珠"},{id:"milk",e:"🥛",n:"牛奶"},
+  {id:"tea",e:"🍵",n:"紅茶"},{id:"pork",e:"🐷",n:"豬肉"},
+  {id:"wrapper",e:"🫓",n:"餃子皮"},{id:"chicken",e:"🍗",n:"雞肉"},
+  {id:"mango",e:"🥭",n:"芒果"},{id:"ice",e:"🧊",n:"剉冰"},
+  {id:"shrimp",e:"🦐",n:"蝦仁"},{id:"tofu",e:"⬜",n:"豆腐"}
+];
+var ING={};INGREDIENTS.forEach(function(i){ING[i.id]=i;});
+var DISHES=[
+  {id:"friedrice",e:"🍳",n:"蛋炒飯",base:500,cook:2.6,need:["rice","egg","scallion"]},
+  {id:"beefnoodle",e:"🍜",n:"牛肉麵",base:700,cook:3.2,need:["noodle","beef","veg","scallion"]},
+  {id:"boba",e:"🧋",n:"珍珠奶茶",base:450,cook:2.2,need:["pearl","milk","tea"]},
+  {id:"braised",e:"🍱",n:"滷肉飯",base:600,cook:3.0,need:["rice","pork","egg"]},
+  {id:"dumpling",e:"🥟",n:"煎餃",base:550,cook:2.8,need:["wrapper","pork","veg"]},
+  {id:"chickensteak",e:"🍗",n:"香酥雞排",base:650,cook:3.0,need:["chicken","egg","scallion"]},
+  {id:"mangoice",e:"🍧",n:"芒果冰",base:500,cook:2.0,need:["mango","ice","milk"]},
+  {id:"hotpot",e:"🍲",n:"小火鍋",base:850,cook:3.6,need:["beef","tofu","veg","shrimp"]},
+  {id:"shrimpfried",e:"🍤",n:"蝦仁炒飯",base:700,cook:3.0,need:["rice","shrimp","egg","scallion"]}
+];
+var FACES=["😀","😋","🤤","😊","🥰","😎","🤗","😺","🐰","🐼"];
+var GAME_SECONDS=90;
+
+function hiScore(){
+  var v=0;try{v=parseInt(localStorage.getItem("kitchenHiScoreV1"),10)||0;}catch(e){}
+  return v;
+}
+
+/* ===== 遊戲狀態 =====
+   phase: idle(未開始) / playing / over / between(速戰換人)
+   pot: {orderIdx, got:[ingredientIds], cooking:bool, cookT:0..1} */
+var G=null;
+function newState(){
+  return {phase:"idle",score:0,combo:0,bestCombo:0,served:0,lost:0,perfects:0,
+    timeLeft:EMBED.battle?EMBED.seconds:GAME_SECONDS,elapsed:0,
+    customers:[null,null,null],selected:-1,pot:null,spawnT:0,
+    turn:0,scores:[0,0],
+    aiTarget:EMBED.battle&&EMBED.mode==="ai"?2500+Math.floor(Math.random()*3000):0,
+    lastTick:0};
+}
+function difficulty(){
+  /* 依已進行比例漸進：訂單間隔、耐心、複雜料理機率 */
+  var total=EMBED.battle?EMBED.seconds:GAME_SECONDS;
+  var p=total>0?Math.min(1,G.elapsed/total):0;
+  return {patience:34-p*13,                 /* 34s -> 21s */
+          spawnGap:2.6-p*1.3,               /* 補客間隔 */
+          complexChance:0.25+p*0.55};
+}
+function pickDish(){
+  var d=difficulty();
+  var simple=DISHES.filter(function(x){return x.need.length<=3;});
+  var complex=DISHES.filter(function(x){return x.need.length>=4;});
+  var pool=Math.random()<d.complexChance?complex:simple;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function spawnCustomer(slot){
+  var dish=pickDish(),pat=difficulty().patience*(0.9+Math.random()*0.25);
+  G.customers[slot]={dish:dish,face:FACES[Math.floor(Math.random()*FACES.length)],
+    patience:pat,patienceMax:pat};
+  if(G.selected<0)selectOrder(slot,true);
+  sfx("bell");
+}
+function setMsg(t){$("msg").textContent=t;}
+function selectedCustomer(){
+  return G&&G.selected>=0?G.customers[G.selected]:null;
+}
+function selectOrder(idx,silent){
+  if(!G||!G.customers[idx])return false;
+  if(G.pot&&G.pot.cooking&&G.pot.orderIdx!==idx){
+    if(!silent)setMsg("🔥 正在煮「"+G.customers[G.pot.orderIdx].dish.n+"」，先起鍋再換訂單！");
+    return false;
+  }
+  if(G.pot&&G.pot.got.length&&G.pot.orderIdx!==idx){
+    /* 換訂單就倒掉鍋裡半成品，避免食材對不上 */
+    G.pot=null;
+    if(!silent)setMsg("換訂單了，鍋子清空重新備料。");
+  }
+  G.selected=idx;
+  render();
+  return true;
+}
+function ensurePot(){
+  if(!G.pot)G.pot={orderIdx:G.selected,got:[],cooking:false,cookT:0};
+  return G.pot;
+}
+function addIngredient(id){
+  if(!G||G.phase!=="playing")return false;
+  var cust=selectedCustomer();
+  if(!cust){setMsg("先點一位客人選訂單！");return false;}
+  var pot=ensurePot();
+  if(pot.cooking){setMsg("🔥 已經開火了，看火候起鍋！");return false;}
+  if(pot.orderIdx!==G.selected)pot={orderIdx:G.selected,got:[],cooking:false,cookT:0},G.pot=pot;
+  if(cust.dish.need.indexOf(id)<0){
+    sfx("wrong");G.combo=0;
+    setMsg("❌「"+cust.dish.n+"」不需要"+ING[id].e+ING[id].n+"，照訂單圖示點喔！");
+    var el=document.querySelector('.ing[data-ing="'+id+'"]');
+    if(el){el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");}
+    render();return false;
+  }
+  if(pot.got.indexOf(id)>=0){
+    setMsg(ING[id].e+ING[id].n+"已經下鍋了，還差："+missingText(cust,pot));
+    return false;
+  }
+  pot.got.push(id);sfx("add");
+  if(pot.got.length>=cust.dish.need.length){
+    setMsg("✅ 食材齊了！按「🔥 開火」，指針到綠色完美區再起鍋！");
+  }else{
+    setMsg("👍 "+ING[id].e+ING[id].n+"下鍋，還差："+missingText(cust,pot));
+  }
+  render();
+  return true;
+}
+function missingText(cust,pot){
+  return cust.dish.need.filter(function(id){return pot.got.indexOf(id)<0;})
+    .map(function(id){return ING[id].e+ING[id].n;}).join("、");
+}
+function trashPot(){
+  if(!G||G.phase!=="playing"||!G.pot)return;
+  G.pot=null;sfx("wrong");
+  setMsg("🗑️ 鍋子倒掉清空，重新備料。");
+  render();
+}
+function startCook(){
+  if(!G||G.phase!=="playing")return false;
+  var cust=selectedCustomer(),pot=G.pot;
+  if(!cust||!pot||pot.cooking)return false;
+  if(pot.got.length<cust.dish.need.length){
+    setMsg("食材還沒齊，還差："+missingText(cust,pot));return false;
+  }
+  pot.cooking=true;pot.cookT=0;sfx("fire");
+  setMsg("🔥 開火！指針到✨完美區按「起鍋出餐」！");
+  render();
+  return true;
+}
+/* 火候判定：cookT 0..1，完美 0.42~0.68、還不錯 0.68~0.84、太生 <0.42、燒焦 >=0.84 */
+function qualityFor(t){
+  if(t<0.42)return {id:"raw",label:"🥶 太生了",mult:0.6};
+  if(t<0.68)return {id:"perfect",label:"✨ 完美火候",mult:1.5};
+  if(t<0.84)return {id:"good",label:"🙂 還不錯",mult:1.0};
+  return {id:"burnt",label:"🔥 燒焦了",mult:0.3};
+}
+function serve(){
+  if(!G||G.phase!=="playing")return false;
+  var pot=G.pot;
+  if(!pot||!pot.cooking)return false;
+  var cust=G.customers[pot.orderIdx];
+  if(!cust){G.pot=null;render();return false;}
+  var q=qualityFor(pot.cookT);
+  var patienceRatio=Math.max(0,cust.patience/cust.patienceMax);
+  var tip=Math.round(300*patienceRatio);
+  if(q.id==="perfect"||q.id==="good")G.combo++;else G.combo=0;
+  G.bestCombo=Math.max(G.bestCombo,G.combo);
+  if(q.id==="perfect")G.perfects++;
+  var comboBonus=G.combo>=2?(G.combo-1)*50:0;
+  var gain=Math.round(cust.dish.base*q.mult)+tip+comboBonus;
+  G.score+=gain;G.served++;
+  sfx(q.id==="perfect"?"perfect":q.id==="burnt"?"burnt":"serve");
+  setMsg(q.label+"！"+cust.dish.e+cust.dish.n+" 出餐 +"+fmt(gain)+" 分"
+    +"（小費 "+tip+(comboBonus?"、連擊 +"+comboBonus:"")+"）"+(G.combo>=2?" 🔥"+G.combo+" 連擊！":""));
+  G.customers[pot.orderIdx]=null;
+  G.pot=null;
+  if(G.selected===pot.orderIdx)G.selected=-1;
+  G.spawnT=Math.min(G.spawnT,0.9);
+  autoSelect();
+  render();
+  return gain;
+}
+function autoSelect(){
+  if(G.selected>=0&&G.customers[G.selected])return;
+  for(var i=0;i<3;i++)if(G.customers[i]){G.selected=i;return;}
+  G.selected=-1;
+}
+function customerLeaves(idx){
+  var cust=G.customers[idx];if(!cust)return;
+  G.customers[idx]=null;G.lost++;G.combo=0;
+  G.score=Math.max(0,G.score-200);
+  if(G.pot&&G.pot.orderIdx===idx)G.pot=null;
+  if(G.selected===idx)G.selected=-1;
+  sfx("leave");
+  setMsg("😤 客人等太久走了！「"+cust.dish.n+"」沒出餐，-200 分、連擊中斷。");
+  autoSelect();
+}
+
+/* ===== 主迴圈 ===== */
+var rafId=null;
+function loop(ts){
+  rafId=requestAnimationFrame(loop);
+  if(!G)return;
+  if(!G.lastTick)G.lastTick=ts;
+  var dt=Math.min(0.1,(ts-G.lastTick)/1000);G.lastTick=ts;
+  if(G.phase!=="playing")return;
+  G.elapsed+=dt;G.timeLeft-=dt;
+  /* 補客人 */
+  var empty=G.customers.filter(function(c){return !c;}).length;
+  if(empty>0){
+    G.spawnT-=dt;
+    if(G.spawnT<=0){
+      for(var i=0;i<3;i++)if(!G.customers[i]){spawnCustomer(i);break;}
+      G.spawnT=difficulty().spawnGap;
+    }
+  }
+  /* 耐心 */
+  for(var j=0;j<3;j++){
+    var c=G.customers[j];
+    if(c){c.patience-=dt;if(c.patience<=0)customerLeaves(j);}
+  }
+  /* 火候 */
+  if(G.pot&&G.pot.cooking){
+    var cust=G.customers[G.pot.orderIdx];
+    var cookSec=cust?cust.dish.cook:3;
+    G.pot.cookT+=dt/cookSec;
+    if(G.pot.cookT>=1){G.pot.cookT=1;serve();} /* 燒到底自動起鍋 */
+  }
+  if(G.timeLeft<=0){
+    G.timeLeft=0;endRound();
+  }
+  render();
+}
+function startRound(){
+  var keepTurn=G?G.turn:0,keepScores=G?G.scores:[0,0],keepAi=G?G.aiTarget:0;
+  G=newState();
+  G.turn=keepTurn;G.scores=keepScores;if(keepAi)G.aiTarget=keepAi;
+  G.phase="playing";G.lastTick=0;
+  spawnCustomer(0);spawnCustomer(1);
+  G.spawnT=2.2;
+  $("panel").classList.remove("on");
+  setMsg(EMBED.battle
+    ?(EMBED.mode==="ai"
+      ?"⚔️ "+EMBED.names[0]+"："+EMBED.seconds+" 秒開心廚房，超過電腦目標分 "+fmt(G.aiTarget)+" 就贏！"
+      :"⚔️ "+EMBED.names[G.turn]+"："+EMBED.seconds+" 秒開心廚房拚高分！")
+    :"🍳 開店了！90 秒盡量出餐，完美火候有 1.5 倍分！");
+  render();
+}
+function endRound(){
+  if(EMBED.battle){endBattleTurn();return;}
+  G.phase="over";
+  var score=G.score,coins=coinsForScore(score),coinText="";
+  var isHi=score>hiScore();
+  if(isHi){try{localStorage.setItem("kitchenHiScoreV1",String(score));}catch(e){}}
+  if(EMBED.on){
+    if(!EMBED.reported){
+      EMBED.reported=true;
+      embedPost("kitchen-result",null,[score,0],coins,false);
+    }
+    coinText="🪙 本局金幣 +"+coins+"（依分數門檻，由"+(EMBED.from==="hall"?"大廳":"大富翁")+"發放，每日上限 500 與小遊戲共用）";
+  }else if(!EMBED.coinIssued){
+    EMBED.coinIssued=true;
+    var res=coinEarn(coins,"開心廚房 "+fmt(score)+" 分");
+    coinText="🪙 本局金幣 +"+res.awarded+"（錢包餘額 "+res.balance+"）"
+      +(res.capped?"；今日賺幣已達上限 500，原應 +"+res.requested:"");
+  }
+  sfx("win");render();
+  showPanel(isHi?"🏆 新最高分！":"🏁 打烊結算",fmt(score)+" 分",
+    "出餐 "+G.served+" 道・完美火候 "+G.perfects+" 次・最高連擊 ×"+G.bestCombo
+    +(G.lost?"・客人跑掉 "+G.lost+" 位":"")+"<br>"+escHtml(coinText)
+    +"<br>門檻：3,000 分 +10、6,000 +20、10,000 +30 🪙；最高分 "+fmt(hiScore())+" 分。",
+    "🍳 再來一局",BACK_LABEL);
+}
+function endBattleTurn(){
+  G.scores[G.turn]=G.score;
+  if(EMBED.mode==="local"&&G.turn===0){
+    G.phase="between";
+    var first=G.score;
+    showPanel("🔁 換 "+EMBED.names[1]+" 下廚！",fmt(first)+" 分",
+      escHtml(EMBED.names[0])+" 打完 "+EMBED.seconds+" 秒得 <b>"+fmt(first)+"</b> 分。<br>換 <b>"
+      +escHtml(EMBED.names[1])+"</b> 下廚 "+EMBED.seconds+" 秒，分高者贏家拿走輸家 100 元！",
+      "▶ "+EMBED.names[1]+" 開始",BACK_LABEL);
+    $("panelMain").onclick=function(){
+      G.turn=1;
+      $("panelMain").onclick=panelMainDefault;
+      startRound();
+    };
+    render();
+    return;
+  }
+  finishBattle();
+}
+function finishBattle(){
+  G.phase="over";
+  var red,blue,winner;
+  if(EMBED.mode==="ai"){
+    red=G.score;blue=G.aiTarget;
+    winner=red>blue?0:(red<blue?1:null);
+  }else{
+    red=G.scores[0];blue=G.scores[1];
+    winner=red>blue?0:(red<blue?1:null);
+  }
+  if(!EMBED.reported){
+    EMBED.reported=true;
+    embedPost("kitchen-result",winner,[red,blue],0,false);
+  }
+  sfx("win");render();
+  showPanel(winner===null?"🤝 平手！":"🏆 "+EMBED.names[winner]+" 獲勝！",
+    fmt(red)+" : "+fmt(blue),
+    escHtml(EMBED.names[0])+" <b>"+fmt(red)+"</b> 分 vs "+escHtml(EMBED.names[1])
+    +" <b>"+fmt(blue)+"</b> 分<br>🪙 速戰獎勵由大富翁發放（贏 +20／輸 +5），贏家拿走輸家 100 元。",
+    "🎲 回大富翁看結果",BACK_LABEL);
+  $("panelMain").onclick=function(){closeEmbedded();};
+}
+function panelMainDefault(){
+  if(EMBED.battle&&G&&G.phase==="over"){closeEmbedded();return;}
+  EMBED.reported=false;EMBED.coinIssued=false;
+  if(G){G.turn=0;G.scores=[0,0];}
+  startRound();
+}
+function showPanel(title,big,html,mainLabel,backLabel){
+  $("panelTitle").textContent=title;
+  $("panelBig").textContent=big||"";
+  $("panelText").innerHTML=html;
+  $("panelMain").textContent=mainLabel;
+  $("panelBack").textContent=backLabel;
+  $("panelBack").style.display=EMBED.on?"block":"none";
+  $("panel").classList.add("on");
+}
+function closeEmbedded(){
+  if(!EMBED.on)return;
+  var unfinished=EMBED.battle&&!EMBED.reported;
+  embedPost("kitchen-close",null,[G?G.score:0,0],0,unfinished);
+}
+
+/* ===== 畫面 ===== */
+function faceFor(cust){
+  var r=cust.patience/cust.patienceMax;
+  if(r<0.22)return "😤";
+  if(r<0.45)return "😐";
+  return cust.face;
+}
+function render(){
+  if(!G)return;
+  $("scoreVal").textContent=fmt(G.score);
+  var t=Math.max(0,Math.ceil(G.timeLeft));
+  $("timeVal").textContent=t;
+  $("timeVal").className="val"+(t<=10&&G.phase==="playing"?" low":"");
+  $("comboVal").textContent="×"+G.combo;
+  if(EMBED.battle){
+    $("hiLab").textContent=EMBED.mode==="ai"?"電腦目標分":"回合";
+    $("hiVal").textContent=EMBED.mode==="ai"?fmt(G.aiTarget):EMBED.names[G.turn];
+  }else{
+    $("hiLab").textContent="最高分";
+    $("hiVal").textContent=fmt(Math.max(hiScore(),G.score));
+  }
+  /* 客人 */
+  var custHtml=G.customers.map(function(c,i){
+    if(!c)return '<div class="customer empty"><div class="face">🪑</div>'
+      +'<div class="dish">空位</div><div class="need">等客人…</div></div>';
+    var pot=(G.pot&&G.pot.orderIdx===i)?G.pot:null;
+    var need=c.dish.need.map(function(id){
+      var got=pot&&pot.got.indexOf(id)>=0;
+      return '<span class="'+(got?"got":"")+'" title="'+ING[id].n+'">'+ING[id].e+'</span>';
+    }).join("");
+    var r=Math.max(0,c.patience/c.patienceMax);
+    var cls=r<0.22?"danger":(r<0.45?"warn":"");
+    return '<button type="button" class="customer'+(G.selected===i?" sel":"")+'" data-cust="'+i+'">'
+      +(G.selected===i?'<span class="bubble">料理中</span>':"")
+      +'<div class="face">'+faceFor(c)+'</div>'
+      +'<div class="dish">'+c.dish.e+" "+c.dish.n+'</div>'
+      +'<div class="need">'+need+'</div>'
+      +'<div class="patience"><i class="'+cls+'" style="width:'+Math.round(r*100)+'%"></i></div>'
+      +'</button>';
+  }).join("");
+  var custEl=$("customers");
+  if(custEl._html!==custHtml){
+    custEl.innerHTML=custHtml;custEl._html=custHtml;
+    custEl.querySelectorAll("[data-cust]").forEach(function(btn){
+      btn.addEventListener("click",function(){
+        audio();selectOrder(parseInt(btn.getAttribute("data-cust"),10));
+      });
+    });
+  }else{
+    /* 只更新耐心條寬度，避免每幀重建按鈕 */
+    G.customers.forEach(function(c,i){
+      if(!c)return;
+      var bar=custEl.children[i]&&custEl.children[i].querySelector(".patience i");
+      if(bar){
+        var r=Math.max(0,c.patience/c.patienceMax);
+        bar.style.width=Math.round(r*100)+"%";
+        bar.className=r<0.22?"danger":(r<0.45?"warn":"");
+      }
+    });
+  }
+  /* 配方列與鍋子 */
+  var cust=selectedCustomer(),pot=G.pot;
+  if(cust){
+    var potForSel=pot&&pot.orderIdx===G.selected?pot:null;
+    $("recipeLine").innerHTML=cust.dish.e+" "+escHtml(cust.dish.n)+"："
+      +cust.dish.need.map(function(id){
+        var got=potForSel&&potForSel.got.indexOf(id)>=0;
+        return '<span class="'+(got?"got":"")+'">'+ING[id].e+ING[id].n+(got?"✓":"")+"</span>";
+      }).join(" ＋ ");
+  }else{
+    $("recipeLine").textContent=G.phase==="playing"?"等客人上門…":"先選一位客人";
+  }
+  $("potFood").textContent=pot?pot.got.map(function(id){return ING[id].e;}).join(""):"";
+  $("pot").className="pot"+(pot&&pot.cooking?" cooking":"");
+  $("potState").innerHTML=!pot||!pot.got.length
+    ?"鍋子是空的<br>點食材下鍋"
+    :(pot.cooking?"🔥 煮「"+(G.customers[pot.orderIdx]?G.customers[pot.orderIdx].dish.n:"")+"」中…<br>看火候起鍋！"
+      :"已下鍋 "+pot.got.length+" 樣<br>"+(cust&&pot.got.length>=cust.dish.need.length?"可以開火了！":"繼續加食材"));
+  $("gaugeWrap").className=pot&&pot.cooking?"on":"";
+  if(pot&&pot.cooking)$("needle").style.left=Math.round(pot.cookT*100)+"%";
+  $("cookBtn").disabled=!(G.phase==="playing"&&cust&&pot&&!pot.cooking&&pot.got.length>=cust.dish.need.length);
+  $("serveBtn").disabled=!(G.phase==="playing"&&pot&&pot.cooking);
+  $("trashBtn").disabled=!(G.phase==="playing"&&pot&&pot.got.length&&!pot.cooking);
+  /* 食材架標示 */
+  document.querySelectorAll(".ing").forEach(function(el){
+    var id=el.getAttribute("data-ing");
+    var need=cust&&cust.dish.need.indexOf(id)>=0;
+    var done=pot&&pot.orderIdx===G.selected&&pot.got.indexOf(id)>=0;
+    el.className="ing"+(need&&!done?" need":"")+(done?" done":"");
+  });
+}
+function buildIngredients(){
+  $("ingredients").innerHTML=INGREDIENTS.map(function(i){
+    return '<button type="button" class="ing" data-ing="'+i.id+'">'
+      +'<span class="e">'+i.e+'</span><span class="n">'+i.n+'</span></button>';
+  }).join("");
+  document.querySelectorAll(".ing").forEach(function(el){
+    el.addEventListener("click",function(){audio();addIngredient(el.getAttribute("data-ing"));});
+  });
+}
+
+/* ===== 初始化 ===== */
+G=newState();
+buildIngredients();
+$("cookBtn").addEventListener("click",function(){audio();startCook();});
+$("serveBtn").addEventListener("click",function(){audio();serve();});
+$("trashBtn").addEventListener("click",function(){audio();trashPot();});
+$("panelMain").onclick=panelMainDefault;
+$("panelBack").onclick=function(){closeEmbedded();};
+if(EMBED.on){
+  document.body.classList.add("embedded");
+  $("backBtn").textContent=BACK_LABEL;
+  $("backBtn").addEventListener("click",function(){
+    if(EMBED.battle&&!EMBED.reported&&G.phase==="playing"){
+      if(!confirm("開心廚房速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
+    }
+    closeEmbedded();
+  });
+}
+render();
+rafId=requestAnimationFrame(loop);
+if(EMBED.battle){
+  showPanel("🍳 開心廚房速戰","",
+    (EMBED.mode==="ai"
+      ?escHtml(EMBED.names[0])+" 下廚 <b>"+EMBED.seconds+" 秒</b>，分數超過電腦目標分 <b>"+fmt(G.aiTarget)+"</b> 就贏！"
+      :escHtml(EMBED.names[0])+" 與 "+escHtml(EMBED.names[1])+" 輪流各下廚 <b>"+EMBED.seconds+" 秒</b>，分高者贏！")
+    +"<br>點客人看訂單、點食材下鍋、開火看火候，完美區起鍋分數最高。贏家拿走輸家 100 元！",
+    "▶ 開始下廚",BACK_LABEL);
+}else{
+  showPanel("🍳 開心廚房","",
+    "客人點餐後，點訂單上的食材下鍋（不用背配方，照圖示點），食材齊了按<b>開火</b>，"
+    +"火候指針到<b>✨完美區</b>按起鍋出餐，分數 1.5 倍！<br>"
+    +"90 秒盡量出餐，客人耐心耗盡會跑掉扣分。3,000 分 +10 🪙、6,000 +20、10,000 +30。",
+    "▶ 開始營業",BACK_LABEL);
+}
+/* 供本地測試 */
+window.__kitchen={get G(){return G;},EMBED:EMBED,DISHES:DISHES,INGREDIENTS:INGREDIENTS,
+  startRound:startRound,addIngredient:addIngredient,startCook:startCook,serve:serve,
+  selectOrder:selectOrder,coinsForScore:coinsForScore,qualityFor:qualityFor,
+  spawnCustomer:spawnCustomer,customerLeaves:customerLeaves,endRound:endRound,render:render};
+</script>
+</body>
+</html>
