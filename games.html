@@ -287,5 +287,44 @@ refreshWallet();
 /* 供本地測試 */
 window.openGame=openGame;window.closeGame=closeGame;window.refreshWallet=refreshWallet;
 </script>
+
+<!-- 🎄 聖誕限定（2026-12-21~12-26 自動顯示，之後自動關閉，不用再改回來） -->
+<style>
+#xmasBanner{display:none;margin:0 auto 16px;max-width:640px;text-align:center;
+  background:linear-gradient(135deg,#b91c1c,#166534);border:2px solid #fde68a;
+  border-radius:18px;padding:12px 18px;font-weight:900;font-size:18px;line-height:1.5;
+  box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#xmasSnow{position:fixed;inset:0;pointer-events:none;z-index:5;display:none}
+</style>
+<div id="xmasBanner">🎄 聖誕快樂！找家人朋友掃碼一起玩 🎁<br>
+<span style="font-size:14px;color:#fef3c7">聖誕限定下雪大廳 · 到 12/26 自動恢復平常樣子</span></div>
+<canvas id="xmasSnow"></canvas>
+<script>
+(function(){
+  var now=new Date(), start=new Date(2026,11,21), end=new Date(2026,11,27);
+  if(now<start||now>=end) return;               // 12/27 起自動關閉
+  var banner=document.getElementById('xmasBanner');
+  var main=document.querySelector('main');
+  if(main&&banner) main.insertBefore(banner, main.firstChild);
+  banner.style.display='block';
+  document.title='🎄 小遊戲大廳｜聖誕快樂';
+  var cv=document.getElementById('xmasSnow'), ctx=cv.getContext('2d');
+  cv.style.display='block';
+  var W,H,flakes=[];
+  function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  resize(); addEventListener('resize',resize);
+  for(var i=0;i<90;i++) flakes.push({x:Math.random()*2000,y:Math.random()*2000,
+    r:1+Math.random()*2.6,s:.4+Math.random()*1.1,ph:Math.random()*6.28});
+  (function tick(t){
+    ctx.clearRect(0,0,W,H); ctx.fillStyle='rgba(255,255,255,.9)';
+    flakes.forEach(function(f){
+      f.y+=f.s; f.x+=Math.sin(t/900+f.ph)*.4;
+      if(f.y>H+6){f.y=-6;f.x=Math.random()*W;}
+      ctx.beginPath(); ctx.arc(f.x% (W+10),f.y,f.r,0,6.29); ctx.fill();
+    });
+    requestAnimationFrame(tick);
+  })(0);
+})();
+</script>
 </body>
 </html>
