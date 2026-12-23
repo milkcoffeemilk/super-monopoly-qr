@@ -1174,6 +1174,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
         <div class="swatches" id="guestSwatches"></div>
         <button class="start-btn" id="guestJoinBtn" type="button">🙋 加入房間</button>
         <p id="guestJoinStatus" style="text-align:center;font-weight:900">正在連線到房間…</p>
+        <button class="start-btn hidden" id="guestRetryBtn" type="button">🔁 重新連線加入</button>
       </div>
       <div id="guestPlay" class="hidden">
         <div class="phone-head" id="phoneHead"></div>
@@ -5552,7 +5553,9 @@ var net={ mode:"local", phase:"lobby", peer:null, code:"", slots:[],
   stateTimer:null, hostStarted:false };
 var guest={ peer:null, conn:null, code:"", token:"", slot:-1, joined:false,
   name:"", char:"cat", color:COLORS[1], lobby:null, state:null,
-  promptId:null, cleanup:null, reconnects:0 };
+  promptId:null, cleanup:null, reconnects:0, pendingJoin:false,
+  connectTimer:null, connectAttempts:0 };
+var GUEST_CONNECT_TIMEOUT=10000; /* 連線逾時：自動重試，不要無限卡在「正在連線」 */
 
 function roomCodeGen(){
   var chars="ABCDEFGHJKMNPQRSTUVWXYZ23456789", out="";
@@ -5776,14 +5779,23 @@ function firstFreeColor(){
 function hostOnData(conn,data){
   if(!data||typeof data!=="object") return;
   var token=data.token;
+  /* 同 token 但原手機還連著（例如複製了玩家一網址列含 #t= 的連結）：
+     大廳階段請對方換新身分，避免第二支手機被當玩家一重連、永遠進不了房間。
+     遊戲中則維持原重連接管邏輯。 */
+  function tokenConflict(existing){
+    return net.phase==="lobby"&&existing&&existing.type==="remote"
+      &&existing.conn&&existing.conn!==conn&&existing.conn.open&&existing.connected;
+  }
   if(data.t==="hello"){
     var existing=token?slotByToken(token):null;
+    if(tokenConflict(existing)){ sendConn(conn,{t:"tokenConflict"}); return; }
     if(existing&&existing.type==="remote"){ attachSlot(conn,existing); }
     else sendConn(conn,lobbyPayload(token));
     return;
   }
   if(data.t==="join"){
     var slot=token?slotByToken(token):null;
+    if(tokenConflict(slot)){ sendConn(conn,{t:"tokenConflict"}); return; }
     if(slot&&slot.type==="remote"){ attachSlot(conn,slot); return; }
     if(net.phase==="game"){ sendConn(conn,{t:"reject",reason:"遊戲已經開始了，請等下一局或請房主回大廳。"}); return; }
     if(net.slots.length>=6){ sendConn(conn,{t:"reject",reason:"房間已滿（最多 6 位）。"}); return; }
@@ -5871,17 +5883,37 @@ function startGuest(code){
 }
 function connectGuest(){
   $("guestJoinStatus").textContent="正在連線到房間 "+guest.code+"…";
+  var rb=$("guestRetryBtn"); if(rb) rb.classList.add("hidden");
+  if(guest.connectTimer){ clearTimeout(guest.connectTimer); guest.connectTimer=null; }
   if(guest.peer&&!guest.peer.destroyed){ try{ guest.peer.destroy(); }catch(e){} }
   var peer=new Peer(undefined,PEER_OPTS);
   guest.peer=peer;
   watchPeerReconnect(peer,function(m){ guestStatus(m); });
+  /* 連線逾時保護：peer 或 conn 任一沒 open 都不無限等，自動重試 3 次後給錯誤+重試鈕 */
+  guest.connectTimer=setTimeout(function(){
+    guest.connectTimer=null;
+    if(guest.conn&&guest.conn.open) return;
+    if(guest.connectAttempts<3){
+      guest.connectAttempts++;
+      $("guestJoinStatus").textContent="⏳ 連線逾時，正在自動重試（"+guest.connectAttempts+"/3）…";
+      connectGuest();
+    }else{
+      $("guestJoinStatus").textContent="❌ 連不上房間 "+guest.code+"：請確認平板還開著房間、兩邊網路正常，再按重新連線。";
+      guestStatus("❌ 連不上房間，請按「重新連線加入」。");
+      var b=$("guestRetryBtn"); if(b) b.classList.remove("hidden");
+    }
+  },GUEST_CONNECT_TIMEOUT);
   peer.on("open",function(){
     var conn=peer.connect(PEER_PREFIX+guest.code.toLowerCase(),{reliable:true});
     guest.conn=conn;
     conn.on("open",function(){
-      guest.reconnects=0; showConnBadge(conn);
+      guest.reconnects=0; guest.connectAttempts=0; showConnBadge(conn);
+      if(guest.connectTimer){ clearTimeout(guest.connectTimer); guest.connectTimer=null; }
       guestSend({t:"hello"});
-      if(!guest.joined) $("guestJoinStatus").textContent="已連上房間，選好角色按「加入房間」！";
+      if(guest.pendingJoin&&!guest.joined){
+        guestSend({t:"join",name:guest.name,char:guest.char,color:guest.color});
+        $("guestJoinStatus").textContent="加入中…";
+      }else if(!guest.joined) $("guestJoinStatus").textContent="已連上房間，選好角色按「加入房間」！";
     });
     conn.on("data",function(data){ guestOnData(data); });
     conn.on("close",function(){
@@ -5894,7 +5926,10 @@ function connectGuest(){
         guestStatus("⚠️ 連不上房間，請確認平板還開著房間，然後重新整理這一頁。");
       }
     });
-    conn.on("error",function(){});
+    conn.on("error",function(err){
+      if(guest.conn!==conn||conn.open) return;
+      $("guestJoinStatus").textContent="⚠️ 連線出問題（"+(err&&err.type||"未知")+"），正在自動重試…";
+    });
   });
   peer.on("disconnected",function(){ try{ peer.reconnect(); }catch(e){} });
   peer.on("error",function(err){
@@ -5908,7 +5943,8 @@ function connectGuest(){
       $("guestJoinStatus").textContent="❌ 找不到這個房間：請確認平板已開房間、房間碼正確。";
       guestStatus("❌ 找不到房間 "+guest.code+"，請確認平板已開房間後重新整理。");
     }else{
-      $("guestJoinStatus").textContent="⚠️ 連線出問題（"+(err&&err.type||"未知")+"），請確認網路後重新整理。";
+      $("guestJoinStatus").textContent="⚠️ 連線出問題（"+(err&&err.type||"未知")+"），請確認網路後按重新連線。";
+      var b=$("guestRetryBtn"); if(b) b.classList.remove("hidden");
     }
   });
 }
@@ -5964,14 +6000,21 @@ $("guestJoinBtn").onclick=function(){
   var name=$("guestName").value.trim();
   guest.name=name||("玩家"+(1+rand(90)));
   sfx("click");
+  guest.pendingJoin=true;
   if(!guest.conn||!guest.conn.open){
-    $("guestJoinStatus").textContent="還沒連上房間，正在重連…";
-    connectGuest();
-    setTimeout(function(){ guestSend({t:"join",name:guest.name,char:guest.char,color:guest.color}); },1600);
+    /* 連上後 conn open 會自動補送 join；不要銷毀正在連線的 peer，也不要用固定延遲賭它已 open */
+    $("guestJoinStatus").textContent="正在連線到房間 "+guest.code+"…連上後會自動加入";
+    if(!guest.peer||guest.peer.destroyed) connectGuest();
     return;
   }
   guestSend({t:"join",name:guest.name,char:guest.char,color:guest.color});
   $("guestJoinStatus").textContent="加入中…";
+};
+$("guestRetryBtn").onclick=function(){
+  sfx("click"); guest.connectAttempts=0; guest.reconnects=0;
+  if(!guest.name) guest.name=($("guestName").value.trim()||("玩家"+(1+rand(90))));
+  guest.pendingJoin=true;
+  connectGuest();
 };
 function guestOnData(data){
   if(!data||typeof data!=="object") return;
@@ -5979,8 +6022,15 @@ function guestOnData(data){
     guest.lobby=data;
     if(!guest.joined) renderGuestPickers();
     else renderGuestLobbyWaiting();
+  }else if(data.t==="tokenConflict"){
+    /* 與已在房間的手機同身分（複製了別人的連結）：換新 token 重新加入 */
+    guest.token="g"+Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+    try{ history.replaceState(null,"","#t="+guest.token); }catch(e){}
+    guestSend({t:"hello"});
+    if(guest.pendingJoin&&!guest.joined)
+      guestSend({t:"join",name:guest.name,char:guest.char,color:guest.color});
   }else if(data.t==="joined"){
-    guest.joined=true;
+    guest.joined=true; guest.pendingJoin=false;
     guest.name=data.name; guest.char=data.char; guest.color=data.color;
     $("guestJoinCard").classList.add("hidden");
     $("guestPlay").classList.remove("hidden");
