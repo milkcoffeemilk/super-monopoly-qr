@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🗺️ 台灣爭霸・流水線</title>
+<meta name="description" content="台灣六大區即時爭奪戰：各縣市特產即時產資源，升級城市、拉輸送線、進攻相鄰城市，統一全台！">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;
+  background:linear-gradient(180deg,#082f49 0%,#0c4a6e 45%,#14532d 100%);
+  color:#fff;min-height:100vh;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+button{font-family:inherit;cursor:pointer}
+.wrap{max-width:1020px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 10px calc(18px + env(safe-area-inset-bottom))}
+.topbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.topbar h1{font-size:clamp(22px,6vw,34px);margin:2px auto 2px 0;font-weight:900;letter-spacing:.02em}
+.icon-btn{border:2px solid rgba(255,255,255,.45);background:rgba(8,42,56,.75);color:#fff;
+  border-radius:999px;padding:8px 13px;font-weight:900;font-size:14px}
+#backBtn{display:none}
+body.embedded #backBtn{display:block}
+.help-fab{width:42px;height:42px;border-radius:50%;border:3px solid #b45309;background:#facc15;
+  color:#713f12;font-size:22px;font-weight:900;box-shadow:0 4px 0 #92400e}
+.resources{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 8px}
+.res{background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.28);border-radius:14px;
+  padding:7px 4px;text-align:center;font-weight:900;font-size:15px;min-width:0}
+.res small{display:block;font-size:11px;color:#bae6fd;font-weight:800}
+.controls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.controls select,.controls button{border:2px solid rgba(255,255,255,.4);background:rgba(8,42,56,.8);
+  color:#fff;border-radius:999px;padding:8px 12px;font-weight:900;font-size:14px}
+.controls button.sel{background:#facc15;color:#713f12;border-color:#fde68a}
+.controls .spacer{flex:1}
+#clock{font-weight:900;background:rgba(0,0,0,.3);border-radius:999px;padding:8px 12px}
+.territory{display:flex;height:18px;border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.4);margin:4px 0 8px;background:#64748b}
+.territory i{display:block;height:100%;transition:width .4s}
+#terrPlayer{background:#2563eb}#terrRed{background:#dc2626}#terrGreen{background:#16a34a}#terrNeutral{background:#94a3b8}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:900;margin:2px 0 8px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:4px;border:2px solid #fff}
+.layout{display:grid;grid-template-columns:minmax(0,540px) minmax(280px,1fr);gap:14px;align-items:start}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+.map-box{position:relative;width:min(100%,540px);margin:0 auto;aspect-ratio:400/560;
+  background:radial-gradient(circle at 70% 20%,#38bdf8 0,#0369a1 45%,#082f49 100%);
+  border:3px solid rgba(255,255,255,.45);border-radius:24px;overflow:hidden;
+  box-shadow:0 18px 38px rgba(0,0,0,.4)}
+.map-box svg.base,.map-box svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.map-box svg.lines{z-index:3;pointer-events:none}
+.region-label{position:absolute;z-index:2;transform:translate(-50%,-50%);font-weight:900;
+  font-size:clamp(12px,3.4vw,17px);color:rgba(255,255,255,.95);text-shadow:0 2px 5px rgba(0,0,0,.65);
+  pointer-events:none;white-space:nowrap}
+.city{position:absolute;z-index:5;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+  border:3px solid #fff;color:#fff;font-size:18px;line-height:1;padding:0;
+  box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .18s,box-shadow .18s}
+.city .cname{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-size:11px;font-weight:900;
+  color:#fff;background:rgba(2,6,23,.55);border-radius:999px;padding:1px 5px;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none;z-index:2}
+.city .troops{position:absolute;right:-11px;top:-9px;background:#111827;color:#fff;border:2px solid #fff;
+  border-radius:999px;font-size:10px;font-weight:900;padding:1px 5px;pointer-events:none}
+.city .stars{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:8px;color:#fde68a;
+  text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}
+.city.owner-player{background:linear-gradient(145deg,#60a5fa,#1d4ed8)}
+.city.owner-red{background:linear-gradient(145deg,#f87171,#b91c1c)}
+.city.owner-green{background:linear-gradient(145deg,#4ade80,#15803d)}
+.city.owner-neutral{background:linear-gradient(145deg,#cbd5e1,#64748b)}
+.city.selected{transform:scale(1.22);box-shadow:0 0 0 5px #facc15,0 8px 18px rgba(0,0,0,.5);z-index:8}
+.city.targetable{animation:pulse 1s infinite alternate}
+.city.linkable{box-shadow:0 0 0 5px #22d3ee,0 5px 12px rgba(0,0,0,.45)}
+@keyframes pulse{from{box-shadow:0 0 0 2px rgba(250,204,21,.4)}to{box-shadow:0 0 0 8px rgba(250,204,21,.95)}}
+.city.battle{animation:shake .12s 8 alternate}
+@keyframes shake{from{transform:translateX(-3px) scale(1.15)}to{transform:translateX(3px) scale(1.15)}}
+.panel{background:rgba(255,255,255,.96);color:#1e293b;border-radius:22px;padding:16px;
+  box-shadow:0 14px 32px rgba(0,0,0,.35)}
+.panel h2{margin:0 0 4px;font-size:25px}
+.panel .sub{color:#475569;font-weight:800;line-height:1.55}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.info{background:#f1f5f9;border-radius:14px;padding:9px 11px;font-weight:800;line-height:1.45}
+.info b{color:#0f172a}
+.actions{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.action{border:none;border-radius:16px;padding:14px;font-size:17px;font-weight:900;color:#fff;
+  box-shadow:0 5px 0 rgba(0,0,0,.3)}
+.action:active{transform:translateY(3px)}
+.action.upgrade{background:linear-gradient(135deg,#7c3aed,#db2777)}
+.action.link{background:linear-gradient(135deg,#0891b2,#2563eb)}
+.action.attack{background:linear-gradient(135deg,#dc2626,#f97316)}
+.action:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.link-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.link-item{display:flex;justify-content:space-between;align-items:center;background:#ecfeff;
+  border:2px solid #a5f3fc;border-radius:12px;padding:7px 10px;font-weight:900}
+.link-item button{border:none;background:#dc2626;color:#fff;border-radius:999px;padding:5px 10px;font-weight:900}
+#banner{margin:10px 0;background:linear-gradient(135deg,#fef3c7,#fde68a);color:#713f12;
+  border:2px solid #f59e0b;border-radius:16px;padding:11px 14px;font-weight:900;line-height:1.55}
+#log{margin-top:12px;background:rgba(0,0,0,.28);border-radius:16px;padding:11px 14px;
+  font-size:14px;font-weight:700;line-height:1.65;max-height:150px;overflow:auto}
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,6,23,.72);display:none;
+  align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal-card{background:#fff;color:#1e293b;border-radius:24px;max-width:560px;width:100%;
+  max-height:90dvh;overflow:auto;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.modal-card h2{margin-top:0;font-size:28px}
+.modal-card li{margin:8px 0;line-height:1.6;font-weight:700}
+.modal-card .action{width:100%;margin-top:10px}
+@media(max-width:430px){
+  .resources{grid-template-columns:repeat(5,1fr);gap:4px}
+  .res{font-size:13px;padding:6px 1px}.res small{font-size:10px}
+  .city{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:16px}
+  .city .cname{top:32px;font-size:10px}
+  .panel{padding:13px}.info-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
+    <h1>🗺️ 台灣爭霸・流水線</h1>
+    <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
+    <button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明">?</button>
+  </div>
+
+  <div class="resources" aria-label="資源">
+    <div class="res">🌾 <span id="res-food">0</span><small>糧食</small></div>
+    <div class="res">🪵 <span id="res-wood">0</span><small>木材</small></div>
+    <div class="res">🪨 <span id="res-ore">0</span><small>礦產</small></div>
+    <div class="res">💰 <span id="res-money">0</span><small>金錢</small></div>
+    <div class="res">🔬 <span id="res-tech">0</span><small>科技</small></div>
+  </div>
+
+  <div class="controls">
+    <label style="font-weight:900">難度
+      <select id="difficulty">
+        <option value="easy">簡單</option>
+        <option value="normal" selected>普通</option>
+        <option value="hard">困難</option>
+      </select>
+    </label>
+    <button type="button" id="pauseBtn">⏸️ 暫停</button>
+    <button type="button" id="speed1Btn" class="sel">▶️ 1x</button>
+    <button type="button" id="speed2Btn">⏩ 2x</button>
+    <button type="button" id="restartBtn">🔄 重開</button>
+    <span class="spacer"></span>
+    <span id="clock">⏱️ 10:00</span>
+  </div>
+
+  <div class="territory" aria-label="領土比例">
+    <i id="terrPlayer"></i><i id="terrRed"></i><i id="terrGreen"></i><i id="terrNeutral"></i>
+  </div>
+  <div class="legend">
+    <span><i class="dot" style="background:#2563eb"></i>你 <b id="countPlayer">0</b> 城</span>
+    <span><i class="dot" style="background:#dc2626"></i>紅軍 <b id="countRed">0</b> 城</span>
+    <span><i class="dot" style="background:#16a34a"></i>綠軍 <b id="countGreen">0</b> 城</span>
+    <span><i class="dot" style="background:#94a3b8"></i>中立 <b id="countNeutral">0</b> 城</span>
+  </div>
+
+  <div id="banner">👆 先點自己的城市看特產：升級城市、拉輸送線集中兵力，再進攻相鄰城市。佔領整個區域，產出 +20%！</div>
+
+  <div class="layout">
+    <div class="map-box" id="mapBox" aria-label="台灣六大區地圖">
+      <svg class="base" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <clipPath id="islandClip">
+            <path d="M207,28 C241,12 292,22 324,52 C343,78 335,112 324,150 C335,205 324,270 305,335 C289,405 257,485 211,538 C187,548 157,528 133,500 C103,462 81,410 70,350 C60,285 70,205 103,140 C130,88 163,45 207,28 Z"/>
+          </clipPath>
+        </defs>
+        <g clip-path="url(#islandClip)">
+          <rect x="40" y="0" width="330" height="560" fill="#fef3c7"/>
+          <polygon points="135,0 365,0 350,112 305,155 234,132 166,108 120,55" fill="#60a5fa" opacity=".72"/>
+          <polygon points="55,100 220,118 230,185 193,238 55,235 55,155" fill="#34d399" opacity=".72"/>
+          <polygon points="55,228 251,222 265,292 230,345 55,345" fill="#fbbf24" opacity=".78"/>
+          <polygon points="55,338 247,332 251,462 73,482 55,410" fill="#fb923c" opacity=".78"/>
+          <polygon points="73,452 278,438 292,505 211,560 99,535" fill="#f472b6" opacity=".78"/>
+          <polygon points="238,105 365,118 350,305 324,462 243,438 224,250" fill="#a78bfa" opacity=".72"/>
+          <path d="M207,28 C241,12 292,22 324,52 C343,78 335,112 324,150 C335,205 324,270 305,335 C289,405 257,485 211,538 C187,548 157,528 133,500 C103,462 81,410 70,350 C60,285 70,205 103,140 C130,88 163,45 207,28 Z"
+            fill="none" stroke="#fff" stroke-width="5"/>
+        </g>
+        <ellipse cx="48" cy="402" rx="27" ry="16" fill="#fb923c" stroke="#fff" stroke-width="4"/>
+        <ellipse cx="343" cy="472" rx="21" ry="14" fill="#a78bfa" stroke="#fff" stroke-width="4"/>
+      </svg>
+      <svg class="lines" id="lineSvg" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <span class="region-label" style="left:47%;top:4.5%">北北基</span>
+      <span class="region-label" style="left:18%;top:31%">桃竹苗</span>
+      <span class="region-label" style="left:17%;top:51%">中彰投</span>
+      <span class="region-label" style="left:18%;top:70%">雲嘉南</span>
+      <span class="region-label" style="left:66%;top:87%">高屏</span>
+      <span class="region-label" style="left:88%;top:56%">花東</span>
+    </div>
+
+    <section class="panel" id="cityPanel" aria-live="polite"></section>
+  </div>
+  <div id="log"></div>
+</div>
+
+<div class="modal" id="helpModal" role="dialog" aria-label="玩法說明">
+  <div class="modal-card">
+    <h2>🗺️ 台灣爭霸怎麼玩？</h2>
+    <ul>
+      <li>台灣分六大區：<b>北北基、桃竹苗、中彰投、雲嘉南、高屏、花東</b>。你是藍軍，和紅軍、綠軍即時爭奪 19 座城市。</li>
+      <li>每座城市依特產即時產一種資源：🌾糧食、🪵木材、🪨礦產、💰金錢、🔬科技。點城市看特產、地標與產量。</li>
+      <li><b>升級城市</b>（最高 Lv5）提高產出、兵力上限與城防，圖示會變大加星。</li>
+      <li><b>輸送線</b>：選自己的城市按「連輸送線」，再點另一座自己的城市。資源包沿線流動，目的地補兵更快、進攻更強、升級更便宜。</li>
+      <li><b>進攻</b>：選自己的城市，再點相鄰的中立／敵方城市，按進攻。兵力、城防、等級與輸送支援決定勝負。</li>
+      <li>佔領<b>整個區域</b>，該區所有城市產出 +20%，結算再 +10 🪙。</li>
+      <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
+    </ul>
+    <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
+  </div>
+</div>
+
+<div class="modal" id="endModal" role="dialog" aria-label="結算">
+  <div class="modal-card" style="text-align:center">
+    <h2 id="endTitle">🏆 統一全台！</h2>
+    <p id="endText" style="font-weight:800;line-height:1.7"></p>
+    <button type="button" class="action attack" id="againBtn">🔄 再來一局</button>
+    <button type="button" class="action link" id="endBackBtn">← 回去</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function fmt(n){return Math.floor(Number(n)||0).toLocaleString("zh-TW");}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+
+/* ===== 嵌入契約 + 共用金幣（比照 flow/kitchen） ===== */
+var EMBED={on:false,from:""};
+try{
+  var _q=new URLSearchParams(location.search);
+  EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+}catch(e){}
+var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
+var COIN_KEY="milkGamesCoinWalletV1",COIN_DAILY_KEY="textMagicCoinDailyV1",COIN_DAILY_CAP=500;
+function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+function coinLoad(){
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_KEY)||"null");}catch(e){}
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)){
+    var empty={balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};
+    try{localStorage.setItem(COIN_KEY,JSON.stringify(empty));}catch(e){}
+    return empty;
+  }
+  raw.balance=coinNum(raw.balance);raw.lifetimeEarned=coinNum(raw.lifetimeEarned);
+  raw.lifetimeSpent=coinNum(raw.lifetimeSpent);
+  if(!Array.isArray(raw.ledger))raw.ledger=[];
+  raw.ledger=raw.ledger.filter(function(e){
+    return e&&typeof e==="object"&&isFinite(Number(e.t))&&isFinite(Number(e.delta))&&
+      Number(e.delta)!==0&&(e.game==="text-magic"||e.game==="monopoly");
+  }).map(function(e){return{t:Number(e.t),delta:Math.trunc(Number(e.delta)),game:e.game,
+    reason:String(e.reason||"").slice(0,120)};}).slice(-50);
+  return raw;
+}
+function coinSave(w){
+  w.balance=coinNum(w.balance);w.lifetimeEarned=coinNum(w.lifetimeEarned);
+  w.lifetimeSpent=coinNum(w.lifetimeSpent);
+  if(!Array.isArray(w.ledger))w.ledger=[];w.ledger=w.ledger.slice(-50);
+  try{localStorage.setItem(COIN_KEY,JSON.stringify(w));}catch(e){}
+  return w;
+}
+function coinToday(){var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");}
+function coinDailyLoad(){
+  var today=coinToday(),raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_DAILY_KEY)||"null");}catch(e){}
+  if(!raw||typeof raw!=="object"||raw.date!==today)return{date:today,earned:0};
+  return{date:today,earned:Math.min(COIN_DAILY_CAP,coinNum(raw.earned))};
+}
+function coinEarn(amount,reason){
+  amount=coinNum(amount);
+  var daily=coinDailyLoad();
+  var awarded=Math.min(amount,Math.max(0,COIN_DAILY_CAP-daily.earned));
+  var w=coinLoad();
+  if(awarded>0){
+    w.balance+=awarded;w.lifetimeEarned+=awarded;
+    w.ledger.push({t:Date.now(),delta:awarded,game:"monopoly",
+      reason:String(reason||"台灣爭霸獎勵").slice(0,120)});
+    coinSave(w);daily.earned+=awarded;
+    try{localStorage.setItem(COIN_DAILY_KEY,JSON.stringify(daily));}catch(e){}
+  }
+  return{requested:amount,awarded:awarded,capped:awarded<amount,balance:w.balance};
+}
+function embedPost(type,coins,reason,humanWon){
+  if(!EMBED.on)return;
+  try{parent.postMessage({source:"monopoly-taiwan",type:type,battleId:"",
+    winner:humanWon===true?0:(humanWon===false?1:null),
+    score:[S?countCities("player"):0,CITY_DEFS.length],
+    coins:coinNum(coins),reason:String(reason||""),
+    humanWon:humanWon===undefined?null:humanWon,forfeit:false},"*");}catch(e){}
+}
+
+/* ===== 音效 ===== */
+var AC=null,muted=false,userGestured=false;
+document.addEventListener("pointerdown",function(){userGestured=true;});
+try{muted=localStorage.getItem("taiwanMutedV1")==="1";}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(freq,dur,type,vol,slideTo,delay){
+  if(muted||!userGestured)return;
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+(delay||0);
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.03);
+  }catch(e){}
+}
+function sfx(name){
+  if(name==="click")beep(660,.06,"sine",.05);
+  else if(name==="link"){beep(659,.1,"sine",.07);beep(880,.12,"sine",.07,null,.08);}
+  else if(name==="upgrade")[523,659,784,1047].forEach(function(f,i){beep(f,.15,"triangle",.09,null,i*.09);});
+  else if(name==="capture")[392,523,659,784,1047,1319].forEach(function(f,i){beep(f,.17,"triangle",.09,null,i*.09);});
+  else if(name==="battle"){beep(160,.25,"square",.07,90);beep(220,.2,"sawtooth",.05,110,.08);}
+  else if(name==="alarm"){beep(880,.16,"square",.06);beep(880,.16,"square",.06,null,.2);}
+  else if(name==="wrong")beep(180,.16,"square",.05,120);
+  else if(name==="win")[523,659,784,1047,1319,1568].forEach(function(f,i){beep(f,.2,"triangle",.09,null,i*.11);});
+}
+
+/* ===== 地圖與城市定義 ===== */
+var RES={
+  food:{e:"🌾",n:"糧食"},wood:{e:"🪵",n:"木材"},ore:{e:"🪨",n:"礦產"},
+  money:{e:"💰",n:"金錢"},tech:{e:"🔬",n:"科技"}
+};
+var REGIONS={
+  north:{n:"北北基"},taozhumiao:{n:"桃竹苗"},central:{n:"中彰投"},
+  yunjianan:{n:"雲嘉南"},gaoping:{n:"高屏"},huadong:{n:"花東"}
+};
+var FACTIONS={
+  player:{n:"你（藍軍）",color:"#2563eb"},
+  red:{n:"紅軍",color:"#dc2626"},
+  green:{n:"綠軍",color:"#16a34a"},
+  neutral:{n:"中立",color:"#64748b"}
+};
+/* x/y 為 400x560 地圖座標；rate 為 Lv1 每秒產出 */
+var CITY_DEFS=[
+ {id:"keelung",n:"基隆",region:"north",x:289,y:48,icon:"🐟",res:"food",rate:1.20,special:"海產與漁港",landmark:"基隆港・廟口夜市",neighbors:["taipei","yilan"]},
+ {id:"taipei",n:"台北",region:"north",x:251,y:76,icon:"💻",res:"tech",rate:1.60,special:"科技與金融",landmark:"台北 101",neighbors:["keelung","newtaipei","yilan","taoyuan"]},
+ {id:"newtaipei",n:"新北",region:"north",x:207,y:94,icon:"🏭",res:"money",rate:1.30,special:"工業與製造",landmark:"九份・淡水老街",neighbors:["taipei","yilan","taoyuan"]},
+ {id:"yilan",n:"宜蘭",region:"north",x:305,y:122,icon:"♨️",res:"food",rate:1.05,special:"溫泉與三星蔥",landmark:"礁溪溫泉",neighbors:["keelung","taipei","newtaipei","taoyuan","hualien"]},
+ {id:"taoyuan",n:"桃園",region:"taozhumiao",x:168,y:126,icon:"✈️",res:"money",rate:1.50,special:"機場物流",landmark:"桃園國際機場・大溪老街",neighbors:["taipei","newtaipei","yilan","hsinchu"]},
+ {id:"hsinchu",n:"新竹",region:"taozhumiao",x:138,y:166,icon:"🔬",res:"tech",rate:1.85,special:"半導體",landmark:"新竹科學園區・城隍廟",neighbors:["taoyuan","miaoli","nantou"]},
+ {id:"miaoli",n:"苗栗",region:"taozhumiao",x:122,y:206,icon:"🍓",res:"wood",rate:1.15,special:"草莓與木雕",landmark:"大湖草莓・三義木雕",neighbors:["hsinchu","taichung","nantou"]},
+ {id:"taichung",n:"台中",region:"central",x:130,y:256,icon:"⚙️",res:"tech",rate:1.25,special:"精密機械與太陽餅",landmark:"台中車站・高美濕地",neighbors:["miaoli","changhua","nantou"]},
+ {id:"changhua",n:"彰化",region:"central",x:103,y:298,icon:"🌸",res:"food",rate:1.35,special:"花卉與農業",landmark:"鹿港老街・八卦山大佛",neighbors:["taichung","nantou","yunlin","penghu"]},
+ {id:"nantou",n:"南投",region:"central",x:178,y:302,icon:"🍵",res:"wood",rate:1.25,special:"茶葉與山林",landmark:"日月潭・清境農場",neighbors:["hsinchu","miaoli","taichung","changhua","yunlin","chiayi","hualien"]},
+ {id:"yunlin",n:"雲林",region:"yunjianan",x:97,y:344,icon:"🌾",res:"food",rate:1.70,special:"農業糧倉",landmark:"西螺大橋・北港朝天宮",neighbors:["changhua","nantou","chiayi","penghu"]},
+ {id:"chiayi",n:"嘉義",region:"yunjianan",x:119,y:386,icon:"🪵",res:"wood",rate:1.60,special:"阿里山木材與雞肉飯",landmark:"阿里山森林鐵路",neighbors:["nantou","yunlin","tainan","kaohsiung","penghu"]},
+ {id:"tainan",n:"台南",region:"yunjianan",x:122,y:436,icon:"🏯",res:"ore",rate:1.45,special:"鹽業、小吃與礦產優勢",landmark:"安平古堡・赤崁樓",neighbors:["chiayi","kaohsiung","penghu"]},
+ {id:"penghu",n:"澎湖",region:"yunjianan",x:48,y:402,icon:"🦑",res:"food",rate:1.10,special:"海產與觀光",landmark:"跨海大橋・雙心石滬",neighbors:["changhua","yunlin","chiayi","tainan"]},
+ {id:"kaohsiung",n:"高雄",region:"gaoping",x:143,y:478,icon:"🚢",res:"money",rate:1.60,special:"港口與鋼鐵",landmark:"高雄港・駁二藝術特區",neighbors:["chiayi","tainan","pingtung","taitung"]},
+ {id:"pingtung",n:"屏東",region:"gaoping",x:197,y:512,icon:"🍍",res:"wood",rate:1.65,special:"熱帶水果與樹木優勢",landmark:"墾丁・鵝鑾鼻燈塔",neighbors:["kaohsiung","taitung","lanyu"]},
+ {id:"hualien",n:"花蓮",region:"huadong",x:311,y:242,icon:"🪨",res:"ore",rate:1.80,special:"大理石礦產",landmark:"太魯閣峽谷",neighbors:["yilan","nantou","taitung"]},
+ {id:"taitung",n:"台東",region:"huadong",x:273,y:392,icon:"🎈",res:"food",rate:1.25,special:"釋迦與熱氣球",landmark:"鹿野高台・三仙台",neighbors:["hualien","kaohsiung","pingtung","lanyu"]},
+ {id:"lanyu",n:"蘭嶼",region:"huadong",x:343,y:472,icon:"🐠",res:"food",rate:0.90,special:"飛魚與達悟文化",landmark:"拼板舟・地下屋",neighbors:["taitung","pingtung"]}
+];
+var CITY_BY_ID={};
+CITY_DEFS.forEach(function(c){CITY_BY_ID[c.id]=c;});
+var DIFF={
+  easy:{n:"簡單",aiInterval:8.5,attackEvery:30,prod:0.78,attackRatio:1.35,grace:75,startTroops:0.9},
+  normal:{n:"普通",aiInterval:7.0,attackEvery:23,prod:0.92,attackRatio:1.16,grace:60,startTroops:1.0},
+  hard:{n:"困難",aiInterval:5.0,attackEvery:16,prod:1.08,attackRatio:1.00,grace:40,startTroops:1.12}
+};
+var GAME_SECONDS=600;
+var S=null;
+
+function startResources(){
+  return {food:130,wood:90,ore:65,money:150,tech:35};
+}
+function initialOwner(id){
+  if(["taipei","newtaipei","taoyuan"].indexOf(id)>=0)return "player";
+  if(["tainan","kaohsiung","pingtung"].indexOf(id)>=0)return "red";
+  if(["yilan","hualien","taitung"].indexOf(id)>=0)return "green";
+  return "neutral";
+}
+function initGame(diff){
+  diff=DIFF[diff]?diff:"normal";
+  var cities={};
+  CITY_DEFS.forEach(function(def){
+    var owner=initialOwner(def.id);
+    var capital=(def.id==="taipei"||def.id==="kaohsiung"||def.id==="hualien");
+    var troops=owner==="neutral"?Math.round(34+def.rate*16):
+      Math.round((capital?72:52)*(owner==="player"?1:DIFF[diff].startTroops));
+    cities[def.id]={id:def.id,owner:owner,level:capital?2:1,troops:troops,cooldown:0};
+  });
+  S={
+    difficulty:diff,speed:1,elapsed:0,timeLeft:GAME_SECONDS,ended:false,settled:false,
+    cities:cities,
+    resources:{player:startResources(),red:startResources(),green:startResources()},
+    links:[
+      {a:"taipei",b:"taoyuan",owner:"player"},
+      {a:"kaohsiung",b:"pingtung",owner:"red"},
+      {a:"hualien",b:"taitung",owner:"green"}
+    ],
+    selected:"taipei",preferredSource:"taipei",linkMode:false,
+    rewardedRegions:[],aiTimer:0,aiAttackAt:{red:18,green:26},log:[],lastResult:null,coinAward:0
+  };
+  $("difficulty").value=diff;
+  $("endModal").classList.remove("on");
+  setBanner("👆 你從北台灣出發：點基隆或新竹看看特產，升級城市、拉輸送線，再進攻相鄰城市。紅軍在南部、綠軍在東部！");
+  addLog("🗺️ 台灣爭霸開始（"+DIFF[diff].n+"）：藍軍北、紅軍南、綠軍東，中立城市等你佔領。");
+  buildCityNodes();
+  renderAll();
+  updateSpeedButtons();
+  return S;
+}
+function city(id){return S.cities[id];}
+function def(id){return CITY_BY_ID[id];}
+function countCities(owner){
+  return CITY_DEFS.filter(function(c){return S.cities[c.id].owner===owner;}).length;
+}
+function regionCities(region){
+  return CITY_DEFS.filter(function(c){return c.region===region;});
+}
+function ownsRegion(owner,region){
+  return regionCities(region).every(function(c){return S.cities[c.id].owner===owner;});
+}
+function productionRate(id){
+  var c=city(id),d=def(id);
+  if(c.owner==="neutral")return 0;
+  var rate=d.rate*(1+0.45*(c.level-1));
+  if(ownsRegion(c.owner,d.region))rate*=1.20;
+  if(c.owner!=="player")rate*=DIFF[S.difficulty].prod;
+  return rate;
+}
+function troopCap(id){
+  var c=city(id);
+  return 42+36*c.level+incomingLinks(id).length*10;
+}
+function incomingLinks(id){
+  var c=city(id);
+  return S.links.filter(function(l){
+    return l.owner===c.owner&&l.b===id;
+  });
+}
+function outgoingLinks(id){
+  return S.links.filter(function(l){return l.a===id;});
+}
+function linksFor(id){
+  return S.links.filter(function(l){return l.a===id||l.b===id;});
+}
+function upgradeCost(id){
+  var c=city(id);
+  if(c.level>=5)return null;
+  var mult=Math.pow(c.level,1.35);
+  var discount=Math.max(0.75,1-incomingLinks(id).length*0.05);
+  function v(base){return Math.ceil(base*mult*discount);}
+  return {food:v(35),wood:v(30),ore:v(18),money:v(45),tech:v(8)};
+}
+function costText(cost){
+  if(!cost)return "已滿級";
+  return Object.keys(RES).filter(function(k){return cost[k]>0;}).map(function(k){
+    return RES[k].e+cost[k];
+  }).join(" ");
+}
+function canAfford(owner,cost){
+  if(owner==="neutral"||!cost)return false;
+  return Object.keys(cost).every(function(k){return S.resources[owner][k]>=cost[k];});
+}
+function pay(owner,cost){
+  if(!canAfford(owner,cost))return false;
+  Object.keys(cost).forEach(function(k){S.resources[owner][k]-=cost[k];});
+  return true;
+}
+function defensePower(id){
+  var c=city(id);
+  return c.troops*(0.82+0.13*c.level)+c.level*7;
+}
+function attackCost(sourceId,targetId){
+  var t=city(targetId);
+  return {food:Math.ceil(14+t.troops*0.16),money:Math.ceil(10+t.level*6)};
+}
+function attackPower(sourceId,force){
+  var c=city(sourceId);
+  var supply=Math.min(0.18,incomingLinks(sourceId).length*0.06);
+  var tech=Math.min(0.15,(S.resources[c.owner]?S.resources[c.owner].tech:0)/1200);
+  return force*(1+supply+tech);
+}
+function addLog(text){
+  if(!S)return;
+  S.log.unshift(text);
+  S.log=S.log.slice(0,30);
+  $("log").innerHTML=S.log.map(function(x){return "<div>"+esc(x)+"</div>";}).join("");
+}
+function setBanner(text){$("banner").textContent=text;}
+
+function upgradeCity(owner,id,silent){
+  var c=city(id);
+  if(!c||c.owner!==owner||c.level>=5)return false;
+  var cost=upgradeCost(id);
+  if(!pay(owner,cost)){
+    if(owner==="player"&&!silent){setBanner("資源不夠升級 "+def(id).n+"，需要 "+costText(cost)+"。先佔領產資源的城市或等產出累積。");sfx("wrong");}
+    return false;
+  }
+  c.level++;
+  c.troops=Math.min(troopCap(id),c.troops+18);
+  if(owner==="player"){sfx("upgrade");setBanner("⬆️ "+def(id).n+" 升級到 Lv"+c.level+"！產出、兵力上限與城防提升。");}
+  addLog((owner==="player"?"🔵 你":owner==="red"?"🔴 紅軍":"🟢 綠軍")+"把 "+def(id).n+" 升級到 Lv"+c.level+"。");
+  renderAll();
+  return true;
+}
+function linkExists(a,b){
+  return S.links.some(function(l){
+    return (l.a===a&&l.b===b)||(l.a===b&&l.b===a);
+  });
+}
+function createLink(owner,a,b,free){
+  if(a===b||linkExists(a,b))return false;
+  if(city(a).owner!==owner||city(b).owner!==owner)return false;
+  if(!free&&!pay(owner,{wood:10,money:10})){
+    if(owner==="player"){setBanner("拉輸送線需要 🪵10 💰10，資源還不夠。");sfx("wrong");}
+    return false;
+  }
+  S.links.push({a:a,b:b,owner:owner});
+  if(owner==="player"){
+    sfx("link");
+    setBanner("🚚 輸送線完成："+def(a).n+" → "+def(b).n+"。"+def(b).n+" 補兵更快、進攻更強、升級更便宜！");
+  }
+  addLog((owner==="player"?"🔵 你":owner==="red"?"🔴 紅軍":"🟢 綠軍")+"建立輸送線 "+def(a).n+" → "+def(b).n+"。");
+  renderAll();
+  return true;
+}
+function removeLink(owner,a,b){
+  var idx=-1;
+  S.links.forEach(function(l,i){
+    if(l.owner===owner&&((l.a===a&&l.b===b)||(l.a===b&&l.b===a)))idx=i;
+  });
+  if(idx<0)return false;
+  S.links.splice(idx,1);
+  if(owner==="player"){sfx("click");setBanner("已拆除輸送線 "+def(a).n+" ↔ "+def(b).n+"。");}
+  renderAll();
+  return true;
+}
+function checkRegionReward(owner,region){
+  if(!ownsRegion(owner,region))return;
+  if(owner==="player"){
+    if(S.rewardedRegions.indexOf(region)<0){
+      S.rewardedRegions.push(region);
+      setBanner("🎉 佔領整個"+REGIONS[region].n+"！該區產出 +20%，結算再 +10 🪙。");
+      sfx("capture");
+    }
+  }else{
+    addLog("⚠️ "+FACTIONS[owner].n+"佔領整個"+REGIONS[region].n+"，產出 +20%！");
+    if(owner!=="neutral")sfx("alarm");
+  }
+}
+function attackCity(owner,sourceId,targetId,opts){
+  opts=opts||{};
+  var src=city(sourceId),tgt=city(targetId);
+  if(S.ended||!src||!tgt||src.owner!==owner||tgt.owner===owner)return null;
+  if(def(sourceId).neighbors.indexOf(targetId)<0)return null;
+  if(src.cooldown>0&&!opts.ignoreCooldown){
+    if(owner==="player")setBanner(def(sourceId).n+" 剛打完，要等 "+Math.ceil(src.cooldown)+" 秒整補。");
+    return null;
+  }
+  var force=Math.floor(src.troops*0.68);
+  if(force<12){
+    if(owner==="player"){setBanner(def(sourceId).n+" 兵力太少，先等補兵或拉輸送線支援。");sfx("wrong");}
+    return null;
+  }
+  var cost=attackCost(sourceId,targetId);
+  if(!pay(owner,cost)){
+    if(owner==="player"){setBanner("進攻 "+def(targetId).n+" 需要 "+costText(cost)+"，資源不夠。");sfx("wrong");}
+    return null;
+  }
+  src.troops-=force;
+  src.cooldown=5;
+  var atk=attackPower(sourceId,force)*(opts.fixedRandom?1:(0.90+Math.random()*0.20));
+  var defPow=defensePower(targetId)*(opts.fixedRandom?1:(0.92+Math.random()*0.16));
+  var oldOwner=tgt.owner;
+  var won=atk>defPow;
+  animateBattle(targetId);
+  sfx("battle");
+  if(won){
+    var survivors=Math.max(9,Math.round(force-defPow*0.52));
+    tgt.owner=owner;
+    tgt.level=Math.max(1,tgt.level-(oldOwner==="neutral"?0:1));
+    tgt.troops=Math.min(troopCap(targetId),survivors);
+    tgt.cooldown=2;
+    S.links=S.links.filter(function(l){
+      return city(l.a).owner===city(l.b).owner;
+    });
+    addLog((owner==="player"?"🔵 你":owner==="red"?"🔴 紅軍":"🟢 綠軍")+
+      "攻下 "+def(targetId).n+"（"+def(targetId).special+"）！");
+    if(owner==="player"){
+      sfx("capture");
+      setBanner("🏴 攻下 "+def(targetId).n+"！"+def(targetId).landmark+" 開始為你產 "+RES[def(targetId).res].e+RES[def(targetId).res].n+"。");
+      S.selected=targetId;S.preferredSource=targetId;
+    }else if(oldOwner==="player"){
+      setBanner("🚨 "+def(targetId).n+" 被"+FACTIONS[owner].n+"攻下！快從相鄰城市反攻。");
+      sfx("alarm");
+    }
+    checkRegionReward(owner,def(targetId).region);
+  }else{
+    tgt.troops=Math.max(5,Math.round(tgt.troops-atk*0.42));
+    src.troops+=Math.round(force*0.18);
+    addLog((owner==="player"?"🔵 你":owner==="red"?"🔴 紅軍":"🟢 綠軍")+
+      "進攻 "+def(targetId).n+" 失敗，守軍還剩 "+Math.floor(tgt.troops)+" 兵。");
+    if(owner==="player"){
+      setBanner("💥 進攻 "+def(targetId).n+" 失敗！先升級出發城市、拉輸送線補兵，或換較弱的相鄰城市。");
+      sfx("wrong");
+    }
+  }
+  renderAll();
+  checkEnd();
+  return {won:won,force:force,attack:atk,defense:defPow,target:targetId,source:sourceId};
+}
+function doAI(owner){
+  var diff=DIFF[S.difficulty];
+  var own=CITY_DEFS.filter(function(c){return city(c.id).owner===owner;});
+  if(!own.length)return;
+  /* 升級：優先前線與低等級城市 */
+  if(Math.random()<0.55){
+    var up=own.filter(function(c){return city(c.id).level<5;}).sort(function(a,b){
+      return city(a.id).level-city(b.id).level;
+    });
+    for(var i=0;i<up.length;i++){
+      if(canAfford(owner,upgradeCost(up[i].id))){upgradeCity(owner,up[i].id,true);break;}
+    }
+  }
+  /* 輸送線：後方城市支援前線 */
+  var ownLinks=S.links.filter(function(l){return l.owner===owner;}).length;
+  if(own.length>=2&&ownLinks<Math.min(6,own.length)&&Math.random()<0.35){
+    var fronts=own.filter(function(c){
+      return c.neighbors.some(function(n){return city(n).owner!==owner;});
+    });
+    var dest=fronts.length?fronts[Math.floor(Math.random()*fronts.length)]:own[0];
+    var sources=own.filter(function(c){return c.id!==dest.id&&!linkExists(c.id,dest.id);});
+    if(sources.length){
+      var src=sources[Math.floor(Math.random()*sources.length)];
+      createLink(owner,src.id,dest.id,false);
+    }
+  }
+  /* 進攻：寬限期不打玩家，挑最弱相鄰目標 */
+  var candidates=[];
+  own.forEach(function(c){
+    if(city(c.id).cooldown>0||city(c.id).troops<65)return;
+    c.neighbors.forEach(function(n){
+      var t=city(n);
+      if(t.owner===owner)return;
+      if(t.owner==="player"&&S.elapsed<diff.grace)return;
+      var force=city(c.id).troops*0.68;
+      var ratio=attackPower(c.id,force)/Math.max(1,defensePower(n));
+      candidates.push({source:c.id,target:n,ratio:ratio,
+        score:defensePower(n)+(t.owner==="player"?18:0)});
+    });
+  });
+  candidates.sort(function(a,b){return a.score-b.score;});
+  if(S.elapsed>=S.aiAttackAt[owner]&&candidates.length&&
+     candidates[0].ratio>=diff.attackRatio&&Math.random()<0.80){
+    S.aiAttackAt[owner]=S.elapsed+diff.attackEvery;
+    attackCity(owner,candidates[0].source,candidates[0].target,{});
+  }
+}
+function tick(dt){
+  if(!S||S.ended||dt<=0)return;
+  S.elapsed+=dt;
+  S.timeLeft=Math.max(0,GAME_SECONDS-S.elapsed);
+  CITY_DEFS.forEach(function(d){
+    var c=city(d.id);
+    c.cooldown=Math.max(0,c.cooldown-dt);
+    if(c.owner==="neutral")return;
+    S.resources[c.owner][d.res]+=productionRate(d.id)*dt;
+    if(d.res!=="money")S.resources[c.owner].money+=0.12*c.level*dt;
+    var cap=troopCap(d.id);
+    if(c.troops<cap){
+      var regen=0.55+0.28*c.level+incomingLinks(d.id).length*0.85;
+      c.troops=Math.min(cap,c.troops+regen*dt);
+    }
+  });
+  S.aiTimer+=dt;
+  var interval=DIFF[S.difficulty].aiInterval;
+  while(S.aiTimer>=interval&&!S.ended){
+    S.aiTimer-=interval;
+    doAI("red");
+    if(!S.ended)doAI("green");
+  }
+  renderDynamic();
+  checkEnd();
+}
+function tickSeconds(seconds){
+  var remain=Number(seconds)||0;
+  while(remain>0&&!S.ended){
+    var step=Math.min(0.25,remain);
+    tick(step);
+    remain-=step;
+  }
+  renderAll();
+  return S;
+}
+function checkEnd(){
+  if(!S||S.ended)return;
+  var p=countCities("player");
+  if(p===CITY_DEFS.length)endGame("win","統一全台");
+  else if(p===0)endGame("lose","城市全失");
+  else if(S.timeLeft<=0){
+    var counts={player:p,red:countCities("red"),green:countCities("green")};
+    var max=Math.max(counts.player,counts.red,counts.green);
+    var leaders=Object.keys(counts).filter(function(k){return counts[k]===max;});
+    if(leaders.length===1&&leaders[0]==="player")endGame("win","時間到，領土最多");
+    else if(leaders.indexOf("player")>=0)endGame("draw","時間到，領土並列第一");
+    else endGame("lose","時間到，領土落後");
+  }
+}
+function endGame(result,reasonText){
+  if(S.ended)return;
+  S.ended=true;
+  S.lastResult=result;
+  var base=result==="win"?40:(result==="draw"?20:10);
+  var regionCoins=S.rewardedRegions.length*10;
+  var total=base+regionCoins;
+  var awarded=total;
+  if(!S.settled){
+    S.settled=true;
+    var reason="台灣爭霸"+(result==="win"?"獲勝":result==="draw"?"平手":"落敗")+
+      "（佔領 "+S.rewardedRegions.length+" 區）";
+    if(EMBED.on){
+      embedPost("taiwan-result",total,reason,result==="win"?true:(result==="lose"?false:null));
+    }else{
+      awarded=coinEarn(total,reason).awarded;
+    }
+  }
+  S.coinAward=awarded;
+  $("endTitle").textContent=result==="win"?"🏆 台灣統一！":
+    result==="draw"?"🤝 勢均力敵":"💔 爭霸失敗";
+  $("endText").innerHTML=esc(reasonText||"")+"<br>你佔領 <b>"+countCities("player")+
+    " / "+CITY_DEFS.length+"</b> 座城市，完整佔領 <b>"+S.rewardedRegions.length+
+    "</b> 個區域。<br>🪙 結算金幣 <b>+"+awarded+"</b>（基本 "+base+"＋區域 "+regionCoins+
+    "，每日上限與小遊戲共用 500）";
+  $("endBackBtn").textContent=EMBED.on?BACK_LABEL:"關閉";
+  $("endModal").classList.add("on");
+  sfx(result==="win"?"win":"alarm");
+  renderAll();
+}
+
+/* ===== 畫面 ===== */
+function buildCityNodes(){
+  var box=$("mapBox");
+  box.querySelectorAll(".city").forEach(function(el){el.remove();});
+  CITY_DEFS.forEach(function(d){
+    var btn=document.createElement("button");
+    btn.type="button";
+    btn.className="city";
+    btn.id="city-"+d.id;
+    btn.style.left=(d.x/400*100)+"%";
+    btn.style.top=(d.y/560*100)+"%";
+    btn.setAttribute("aria-label",d.n);
+    btn.innerHTML="<span>"+d.icon+"</span><span class=\"cname\">"+d.n+"</span>"+
+      "<span class=\"troops\"></span><span class=\"stars\"></span>";
+    btn.addEventListener("click",function(){onCityClick(d.id);});
+    box.appendChild(btn);
+  });
+}
+function onCityClick(id){
+  if(S.ended)return;
+  sfx("click");
+  var c=city(id);
+  if(S.linkMode){
+    if(c.owner==="player"&&id!==S.selected){
+      var from=S.selected;
+      S.linkMode=false;
+      createLink("player",from,id,false);
+      S.selected=id;S.preferredSource=id;
+      renderAll();
+      return;
+    }
+    S.linkMode=false;
+    setBanner("已取消連輸送線。");
+  }
+  if(c.owner==="player"){
+    S.selected=id;S.preferredSource=id;
+  }else{
+    var prev=S.selected;
+    if(prev&&city(prev).owner==="player"&&def(prev).neighbors.indexOf(id)>=0){
+      S.preferredSource=prev;
+    }else{
+      var sources=def(id).neighbors.filter(function(n){return city(n).owner==="player";})
+        .sort(function(a,b){return city(b).troops-city(a).troops;});
+      S.preferredSource=sources.length?sources[0]:null;
+    }
+    S.selected=id;
+  }
+  renderAll();
+}
+function animateBattle(id){
+  var el=$("city-"+id);
+  if(!el)return;
+  el.classList.remove("battle");
+  void el.offsetWidth;
+  el.classList.add("battle");
+  setTimeout(function(){el.classList.remove("battle");},1100);
+}
+function renderDynamic(){
+  if(!S)return;
+  Object.keys(RES).forEach(function(k){
+    $("res-"+k).textContent=fmt(S.resources.player[k]);
+  });
+  var mm=Math.floor(S.timeLeft/60),ss=Math.floor(S.timeLeft%60);
+  $("clock").textContent="⏱️ "+mm+":"+String(ss).padStart(2,"0");
+  ["player","red","green","neutral"].forEach(function(owner){
+    var n=countCities(owner);
+    $("count"+owner.charAt(0).toUpperCase()+owner.slice(1)).textContent=n;
+    $("terr"+owner.charAt(0).toUpperCase()+owner.slice(1)).style.width=
+      (n/CITY_DEFS.length*100)+"%";
+  });
+  CITY_DEFS.forEach(function(d){
+    var el=$("city-"+d.id),c=city(d.id);
+    if(!el)return;
+    el.className="city owner-"+c.owner+
+      (S.selected===d.id?" selected":"")+
+      (isTargetable(d.id)?" targetable":"")+
+      (S.linkMode&&c.owner==="player"&&d.id!==S.selected?" linkable":"");
+    el.querySelector(".troops").textContent=Math.floor(c.troops);
+    el.querySelector(".stars").textContent="★".repeat(c.level);
+    var scale=0.92+c.level*0.07;
+    el.style.transform=(S.selected===d.id?"scale("+(scale*1.12)+")":"scale("+scale+")");
+  });
+  renderLines();
+}
+function isTargetable(id){
+  var sel=S.selected;
+  return sel&&city(sel).owner==="player"&&city(id).owner!=="player"&&
+    def(sel).neighbors.indexOf(id)>=0;
+}
+function svgEl(name,attrs){
+  var el=document.createElementNS("http://www.w3.org/2000/svg",name);
+  Object.keys(attrs||{}).forEach(function(k){el.setAttribute(k,attrs[k]);});
+  return el;
+}
+function renderLines(){
+  var svg=$("lineSvg");
+  if(!svg||!S)return;
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  /* 選取城市的相鄰路線 */
+  if(S.selected){
+    def(S.selected).neighbors.forEach(function(n){
+      var a=def(S.selected),b=def(n);
+      svg.appendChild(svgEl("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,
+        stroke:"rgba(255,255,255,.55)","stroke-width":2,"stroke-dasharray":"5 6"}));
+    });
+  }
+  /* 輸送線 + 流動資源包 */
+  var now=Date.now()/1000;
+  S.links.forEach(function(l,idx){
+    var a=def(l.a),b=def(l.b),color=FACTIONS[l.owner].color;
+    svg.appendChild(svgEl("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,
+      stroke:color,"stroke-width":4,"stroke-linecap":"round",opacity:.88}));
+    svg.appendChild(svgEl("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,
+      stroke:"#fff","stroke-width":1.6,"stroke-dasharray":"3 9",opacity:.9}));
+    for(var i=0;i<2;i++){
+      var t=((now*0.45)+(idx*0.37)+(i*0.5))%1;
+      svg.appendChild(svgEl("circle",{
+        cx:a.x+(b.x-a.x)*t,cy:a.y+(b.y-a.y)*t,r:5,
+        fill:"#facc15",stroke:"#fff","stroke-width":2
+      }));
+    }
+    var angle=Math.atan2(b.y-a.y,b.x-a.x);
+    var ax=b.x-Math.cos(angle)*22,ay=b.y-Math.sin(angle)*22;
+    svg.appendChild(svgEl("polygon",{
+      points:ax+","+ay+" "+(ax-Math.cos(angle-0.45)*11)+","+(ay-Math.sin(angle-0.45)*11)+
+        " "+(ax-Math.cos(angle+0.45)*11)+","+(ay-Math.sin(angle+0.45)*11),
+      fill:color,stroke:"#fff","stroke-width":1.5
+    }));
+  });
+}
+function renderPanel(){
+  var id=S.selected||"taipei",d=def(id),c=city(id);
+  var owner=FACTIONS[c.owner];
+  var rate=productionRate(id);
+  var html="<h2>"+d.icon+" "+d.n+" <small style=\"font-size:15px;color:"+owner.color+"\">● "+owner.n+"</small></h2>"+
+    "<div class=\"sub\">"+REGIONS[d.region].n+"・"+esc(d.special)+"<br>🏛️ "+esc(d.landmark)+"</div>"+
+    "<div class=\"info-grid\">"+
+    "<div class=\"info\">等級<br><b>Lv"+c.level+" "+"★".repeat(c.level)+"</b></div>"+
+    "<div class=\"info\">兵力 / 上限<br><b>"+Math.floor(c.troops)+" / "+troopCap(id)+"</b></div>"+
+    "<div class=\"info\">特產產出<br><b>"+RES[d.res].e+" "+RES[d.res].n+" "+
+      (c.owner==="neutral"?"佔領後 "+d.rate.toFixed(2):rate.toFixed(2))+" /秒</b></div>"+
+    "<div class=\"info\">城防估計<br><b>"+Math.round(defensePower(id))+"</b>"+
+      (ownsRegion(c.owner,d.region)&&c.owner!=="neutral"?"<br>🎉 區域加成 +20%":"")+"</div>"+
+    "</div>";
+  if(c.owner==="player"){
+    var cost=upgradeCost(id);
+    html+="<div class=\"actions\">"+
+      "<button type=\"button\" class=\"action upgrade\" id=\"upgradeBtn\" "+
+        (!cost||!canAfford("player",cost)?"disabled":"")+">⬆️ 升級城市"+
+        (cost?"（"+costText(cost)+"）":"（已滿級 Lv5）")+"</button>"+
+      "<button type=\"button\" class=\"action link\" id=\"linkBtn\">🚚 "+
+        (S.linkMode?"點另一座自己的城市完成輸送線…":"連輸送線到另一座自己的城市（🪵10 💰10）")+"</button>"+
+      "</div><div class=\"sub\" style=\"margin-top:10px\">相鄰城市："+
+      d.neighbors.map(function(n){
+        return def(n).icon+def(n).n+"（"+FACTIONS[city(n).owner].n+"）";
+      }).join("、")+"。點相鄰的中立／敵方城市即可進攻。</div>";
+    var myLinks=linksFor(id).filter(function(l){return l.owner==="player";});
+    if(myLinks.length){
+      html+="<div class=\"link-list\">"+myLinks.map(function(l){
+        return "<div class=\"link-item\"><span>🚚 "+def(l.a).n+" → "+def(l.b).n+"</span>"+
+          "<button type=\"button\" data-remove-link=\""+l.a+"|"+l.b+"\">拆除</button></div>";
+      }).join("")+"</div>";
+    }
+  }else{
+    var srcId=S.preferredSource;
+    if(!srcId||city(srcId).owner!=="player"||def(srcId).neighbors.indexOf(id)<0){
+      var sources=d.neighbors.filter(function(n){return city(n).owner==="player";})
+        .sort(function(a,b){return city(b).troops-city(a).troops;});
+      srcId=sources.length?sources[0]:null;
+      S.preferredSource=srcId;
+    }
+    if(srcId){
+      var src=city(srcId),force=Math.floor(src.troops*0.68);
+      var aCost=attackCost(srcId,id);
+      var can=force>=12&&canAfford("player",aCost)&&src.cooldown<=0;
+      html+="<div class=\"actions\"><button type=\"button\" class=\"action attack\" id=\"attackBtn\" "+
+        (can?"":"disabled")+">⚔️ 從"+def(srcId).n+"進攻（出兵 "+force+"，"+costText(aCost)+"）</button></div>"+
+        "<div class=\"sub\" style=\"margin-top:10px\">我方攻擊估計 <b>"+
+        Math.round(attackPower(srcId,force))+"</b> vs 城防 <b>"+Math.round(defensePower(id))+
+        "</b>。"+(src.cooldown>0?"出發城市整補中 "+Math.ceil(src.cooldown)+" 秒。":
+        force<12?"出發城市兵力不足。":!canAfford("player",aCost)?"資源不足。":"勝負還有一點隨機，兵力越懸殊越穩。")+"</div>";
+    }else{
+      html+="<div class=\"sub\">這座城市不與你的領土相鄰，先攻下旁邊的城市再推進。</div>";
+    }
+  }
+  $("cityPanel").innerHTML=html;
+  var up=$("upgradeBtn");
+  if(up)up.onclick=function(){upgradeCity("player",id,false);};
+  var link=$("linkBtn");
+  if(link)link.onclick=function(){
+    S.linkMode=!S.linkMode;
+    setBanner(S.linkMode?"🚚 已選 "+d.n+" 為輸送起點，點另一座自己的城市完成連線。":"已取消連輸送線。");
+    renderAll();
+  };
+  var atk=$("attackBtn");
+  if(atk)atk.onclick=function(){attackCity("player",S.preferredSource,id,{});};
+  document.querySelectorAll("[data-remove-link]").forEach(function(btn){
+    btn.onclick=function(){
+      var parts=btn.getAttribute("data-remove-link").split("|");
+      removeLink("player",parts[0],parts[1]);
+    };
+  });
+}
+function renderAll(){
+  renderDynamic();
+  renderPanel();
+}
+function updateSpeedButtons(){
+  $("pauseBtn").classList.toggle("sel",S.speed===0);
+  $("speed1Btn").classList.toggle("sel",S.speed===1);
+  $("speed2Btn").classList.toggle("sel",S.speed===2);
+  $("pauseBtn").textContent=S.speed===0?"▶️ 繼續":"⏸️ 暫停";
+}
+function setSpeed(v){
+  S.speed=v;
+  updateSpeedButtons();
+  renderDynamic();
+}
+
+/* ===== 事件 ===== */
+$("backBtn").textContent=BACK_LABEL;
+$("backBtn").onclick=function(){
+  sfx("click");
+  if(EMBED.on)embedPost("taiwan-close",0,"",null);
+};
+$("muteBtn").textContent=muted?"🔇":"🔊";
+$("muteBtn").onclick=function(){
+  muted=!muted;
+  try{localStorage.setItem("taiwanMutedV1",muted?"1":"0");}catch(e){}
+  $("muteBtn").textContent=muted?"🔇":"🔊";
+  if(!muted)sfx("click");
+};
+$("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
+$("helpClose").onclick=function(){sfx("click");$("helpModal").classList.remove("on");};
+$("difficulty").onchange=function(){initGame(this.value);};
+$("restartBtn").onclick=function(){sfx("click");initGame($("difficulty").value);};
+$("pauseBtn").onclick=function(){setSpeed(S.speed===0?1:0);};
+$("speed1Btn").onclick=function(){setSpeed(1);};
+$("speed2Btn").onclick=function(){setSpeed(2);};
+$("againBtn").onclick=function(){initGame($("difficulty").value);};
+$("endBackBtn").onclick=function(){
+  $("endModal").classList.remove("on");
+  if(EMBED.on)embedPost("taiwan-close",0,"",null);
+};
+if(EMBED.on)document.body.classList.add("embedded");
+
+initGame("normal");
+setInterval(function(){
+  if(!S||S.ended)return;
+  if(S.speed>0){
+    tick(0.2*S.speed);
+    /* 面板數字每秒更新，避免按鈕頻繁重建 */
+    if(Math.floor(S.elapsed*5)%5===0)renderPanel();
+  }else{
+    renderLines();
+  }
+},200);
+setInterval(function(){if(S&&!S.ended)renderLines();},120);
+
+/* 供本地測試 */
+window.__taiwanTest={
+  state:function(){return S;},
+  init:initGame,tick:tick,tickSeconds:tickSeconds,
+  select:onCityClick,upgrade:upgradeCity,createLink:createLink,removeLink:removeLink,
+  attack:attackCity,endGame:endGame,countCities:countCities,
+  productionRate:productionRate,upgradeCost:upgradeCost,ownsRegion:ownsRegion,
+  setSpeed:setSpeed,cities:CITY_DEFS
+};
+</script>
+</body>
+</html>
