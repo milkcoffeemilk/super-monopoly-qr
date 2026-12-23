@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、戰鬥陀螺、放置戰鬥。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、戰鬥陀螺、放置戰鬥。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -38,7 +38,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.hockey{background:linear-gradient(150deg,#0284c7,#1d6fb8 65%,#57c8f2)}
 .card.pinball{background:linear-gradient(150deg,#db2777,#7c3aed 65%,#f59e0b)}
 .card.kitchen{background:linear-gradient(150deg,#f97316,#dc2626 65%,#facc15);grid-column:span 2}
-@media (max-width:720px){.card.kitchen{grid-column:auto}}
+.card.flow{background:linear-gradient(150deg,#0369a1,#0d9488 65%,#f59e0b);grid-column:span 2}
+@media (max-width:720px){.card.kitchen,.card.flow{grid-column:auto}}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.cards.more{grid-template-columns:1fr}}
@@ -107,6 +108,12 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
       <span class="desc">客人點餐、點食材下鍋、掌控火候出餐！蛋炒飯、牛肉麵、珍珠奶茶，90 秒拚高分，完美火候分數加倍。</span>
       <span class="coins">🪙 3,000 分 +10・6,000 +20・10,000 +30</span>
     </button>
+    <button type="button" class="card flow" data-game="flow">
+      <span class="icon">🧊</span>
+      <span class="name">方塊流水線</span>
+      <span class="desc">放下立體方塊連成流程圖：礦場、伐木場、水源不斷發送資源，加工成零件、電力、晶片賣到商店，送得越多方塊越能升級！</span>
+      <span class="coins">🪙 完成任務里程碑 +10～30・工廠自動存檔</span>
+    </button>
   </div>
 
   <h2 class="more-title">其他掃碼遊戲</h2>
@@ -151,6 +158,7 @@ var GAMES={
   hockey:{name:"空氣曲棍球",icon:"🏒",file:"hockey.html",allow:"autoplay; fullscreen"},
   pinball:{name:"彈珠台",icon:"🕹️",file:"pinball.html",allow:"autoplay; fullscreen"},
   kitchen:{name:"開心廚房",icon:"🍳",file:"kitchen.html",allow:"autoplay; fullscreen"},
+  flow:{name:"方塊流水線",icon:"🧊",file:"flow.html",allow:"autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -261,7 +269,8 @@ window.addEventListener("message",function(e){
   var gameId=d.source==="monopoly-football"?"football":
              d.source==="monopoly-hockey"?"hockey":
              d.source==="monopoly-pinball"?"pinball":
-             d.source==="monopoly-kitchen"?"kitchen":null;
+             d.source==="monopoly-kitchen"?"kitchen":
+             d.source==="monopoly-flow"?"flow":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
@@ -271,10 +280,10 @@ window.addEventListener("message",function(e){
     }
   }else if(d.type===gameId+"-result"&&current===gameId){
     var amount,reason;
-    if(gameId==="pinball"||gameId==="kitchen"){
-      /* 彈珠台/開心廚房依分數門檻由子頁回報 coins（上限 30），大廳發放 */
+    if(gameId==="pinball"||gameId==="kitchen"||gameId==="flow"){
+      /* 彈珠台/開心廚房依分數、方塊流水線依任務里程碑由子頁回報 coins（上限 30），大廳發放 */
       amount=Math.max(0,Math.min(30,coinNum(d.coins)));
-      reason=g.name+" "+(Array.isArray(d.score)?d.score[0]:0)+" 分";
+      reason=gameId==="flow"?(d.reason||"方塊流水線任務里程碑"):g.name+" "+(Array.isArray(d.score)?d.score[0]:0)+" 分";
     }else{
       if(d.humanWon!==true&&d.humanWon!==false&&d.humanWon!==null)return;
       amount=d.humanWon===true?30:(d.humanWon===false?10:15);

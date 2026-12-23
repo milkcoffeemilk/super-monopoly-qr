@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🧊 方塊流水線｜小遊戲大廳</title>
+<meta name="description" content="放下立體方塊、連成流程圖：礦場、伐木場、水源不斷發送資源，加工成零件、電力、晶片賣到商店，送得越多方塊越能升級。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;
+  background:linear-gradient(180deg,#0b2a4a 0%,#123f63 55%,#0d5c46 100%);color:#fff;
+  display:flex;flex-direction:column;overflow:hidden;user-select:none;-webkit-user-select:none}
+header{display:flex;align-items:center;gap:7px;padding:calc(8px + env(safe-area-inset-top)) 10px 6px;flex-wrap:wrap}
+h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.02em;white-space:nowrap}
+.chip{background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);
+  border-radius:999px;padding:5px 10px;font-weight:900;font-size:14px;white-space:nowrap}
+.icon-btn{border:2px solid rgba(255,255,255,.4);background:rgba(8,42,56,.75);color:#fff;
+  border-radius:999px;padding:7px 13px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
+.icon-btn:active{transform:translateY(2px)}
+#backBtn{display:none}
+body.embedded #backBtn{display:block}
+#helpBtn{margin-left:auto;width:40px;height:40px;border-radius:50%;border:3px solid #b45309;
+  background:#facc15;color:#713f12;font-size:22px;font-weight:900;cursor:pointer;font-family:inherit;
+  box-shadow:0 4px 0 #b45309}
+#hint{padding:0 12px 4px;font-size:13.5px;font-weight:700;color:#cdeffd;min-height:20px}
+#boardWrap{flex:1;position:relative;min-height:0}
+#board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#palette{display:flex;gap:8px;overflow-x:auto;padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+  background:rgba(4,24,38,.55);scrollbar-width:none}
+#palette::-webkit-scrollbar{display:none}
+.pal{flex:0 0 auto;width:104px;border:3px solid rgba(255,255,255,.25);border-radius:16px;
+  background:rgba(255,255,255,.1);color:#fff;font-family:inherit;cursor:pointer;
+  padding:8px 6px 7px;text-align:center}
+.pal .e{font-size:27px;line-height:1.15;display:block}
+.pal .n{font-weight:900;font-size:15px;display:block}
+.pal .r{font-size:11.5px;font-weight:700;color:#d7f3ff;display:block;line-height:1.35;min-height:30px}
+.pal .c{font-size:13px;font-weight:900;color:#ffe9a8;display:block}
+.pal.sel{border-color:#facc15;background:rgba(250,204,21,.25);box-shadow:0 0 0 2px #facc15,0 6px 16px rgba(0,0,0,.35)}
+.pal.poor{opacity:.45}
+#panel{display:none;margin:0 10px 8px;
+  background:rgba(7,32,48,.95);border:2px solid rgba(255,233,168,.65);border-radius:18px;
+  padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.5);max-width:560px;margin:0 auto}
+#panel.on{display:block}
+#panel h2{margin:0 0 4px;font-size:19px}
+#panel .stats{font-size:13.5px;font-weight:700;color:#d7f3ff;line-height:1.5}
+#panel .bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;margin:7px 0}
+#panel .bar i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#facc15);border-radius:999px}
+#panel .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.act{border:none;border-radius:999px;padding:10px 15px;font-family:inherit;font-weight:900;
+  font-size:15px;cursor:pointer;color:#17301f;background:linear-gradient(135deg,#a7f3d0,#4ade80);
+  box-shadow:0 4px 0 #166534}
+.act:active{transform:translateY(2px)}
+.act:disabled{opacity:.45;box-shadow:none}
+.act.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03;box-shadow:0 4px 0 #92400e}
+.act.glow{animation:pulse .8s ease-in-out infinite alternate}
+@keyframes pulse{from{box-shadow:0 4px 0 #92400e,0 0 4px #facc15}to{box-shadow:0 4px 0 #92400e,0 0 20px #facc15}}
+.act.danger{background:linear-gradient(135deg,#fecaca,#f87171);color:#450a0a;box-shadow:0 4px 0 #991b1b}
+.act.plain{background:rgba(255,255,255,.16);color:#fff;box-shadow:0 4px 0 rgba(0,0,0,.4)}
+#toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:60;background:rgba(20,12,45,.95);color:#ffe9a8;font-weight:900;font-size:15px;
+  padding:11px 18px;border-radius:999px;border:2px solid rgba(255,207,63,.65);
+  box-shadow:0 10px 26px rgba(0,0,0,.45);display:none;max-width:92vw;text-align:center;line-height:1.5}
+.modal{position:fixed;inset:0;z-index:70;background:rgba(3,18,28,.72);display:none;
+  align-items:center;justify-content:center;padding:18px}
+.modal.on{display:flex}
+.sheet{background:#fff8ea;color:#263238;border-radius:22px;max-width:480px;width:100%;
+  max-height:86vh;overflow:auto;padding:20px 22px;box-shadow:0 22px 50px rgba(0,0,0,.5)}
+.sheet h2{margin:0 0 10px;font-size:22px}
+.sheet ul{margin:0;padding-left:22px;line-height:1.75;font-weight:700;font-size:15.5px}
+.sheet .close{margin-top:16px;width:100%}
+.ms{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #d6c9a8;
+  font-weight:800;font-size:15px;line-height:1.45}
+.ms.done{color:#15803d}
+.ms .rw{white-space:nowrap;color:#b45309}
+</style>
+</head>
+<body>
+<header>
+  <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
+  <h1>🧊 方塊流水線</h1>
+  <span class="chip" id="moneyChip">💰 0</span>
+  <span class="chip" id="soldChip">🏪 送達 0</span>
+  <span class="chip" id="coinChip">🪙 0</span>
+  <button type="button" class="icon-btn" id="msBtn">🎯 任務</button>
+  <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
+  <button type="button" id="helpBtn" aria-label="玩法說明" title="玩法說明">?</button>
+</header>
+<div id="hint">下方選方塊點空格放置；點一個方塊，再點另一個方塊，就能連輸送線！</div>
+<div id="boardWrap">
+  <canvas id="board"></canvas>
+</div>
+<div id="panel" role="dialog" aria-label="方塊資訊"></div>
+<div id="palette" aria-label="建造方塊"></div>
+<div id="toast" role="status"></div>
+
+<div class="modal" id="helpModal"><div class="sheet">
+  <h2>🧊 方塊流水線怎麼玩</h2>
+  <ul>
+    <li>🏗️ <b>放方塊</b>：下方選一種方塊，再點地圖空格放下（花遊戲金錢 💰）。</li>
+    <li>🔗 <b>連流程圖</b>：點一個方塊，再點另一個方塊建立輸送線（$5）；資源包會沿線不斷流過去。</li>
+    <li>⛏️ 礦場產鐵礦、🌲 伐木場產木材、💧 水源產水。</li>
+    <li>⚙️ 加工廠收鐵礦＋木材 → 零件；🔋 發電廠收水 → 電力；🧪 研究所收零件＋電力 → 晶片。缺料會顯示等待，齊料自動生產。</li>
+    <li>🏪 商店收任何成品換錢：原料 $2、電力 $8、零件 $15、晶片 $50。</li>
+    <li>⭐ <b>升級</b>：方塊發送＋接收越多，進度條越滿；滿了按升級，產速變快、方塊變大發光。</li>
+    <li>🎯 完成任務里程碑賺共用金幣 🪙（每日上限與其他小遊戲共用 500）。</li>
+    <li>💾 工廠會自動存檔，離開再回來還在，離線期間也會適量生產。</li>
+  </ul>
+  <button type="button" class="act gold close" data-close="helpModal">懂了，開始串流水線！</button>
+</div></div>
+
+<div class="modal" id="msModal"><div class="sheet">
+  <h2>🎯 任務里程碑</h2>
+  <div id="msList"></div>
+  <button type="button" class="act plain close" id="resetBtn" style="background:#fee2e2;color:#7f1d1d">🔄 拆掉重蓋（重置工廠）</button>
+  <button type="button" class="act gold close" data-close="msModal">繼續經營</button>
+</div></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+function escHtml(s){return String(s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function fmt(n){return Number(n||0).toLocaleString("zh-TW");}
+
+/* ===== 嵌入契約 + 共用金幣錢包（比照 kitchen/pinball） =====
+   ?embedded=monopoly（from=hall 時回程回大廳）；建造型，無同格速戰。
+   里程碑金幣：嵌入時 postMessage 由母頁/大廳發（每筆 ≤30）；
+   直接開啟本頁自己發。每日上限共用 textMagicCoinDailyV1（500）。 */
+var EMBED={on:false,from:""};
+try{
+  var _q=new URLSearchParams(location.search);
+  EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+}catch(e){}
+var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
+var COIN_KEY="milkGamesCoinWalletV1",COIN_DAILY_KEY="textMagicCoinDailyV1",COIN_DAILY_CAP=500;
+function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
+function coinLoad(){
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_KEY)||"null");}catch(e){raw=null;}
+  if(!raw||typeof raw!=="object"||Array.isArray(raw)){
+    var empty={balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};
+    try{localStorage.setItem(COIN_KEY,JSON.stringify(empty));}catch(e){}
+    return empty;
+  }
+  raw.balance=coinNum(raw.balance);raw.lifetimeEarned=coinNum(raw.lifetimeEarned);
+  raw.lifetimeSpent=coinNum(raw.lifetimeSpent);
+  if(!Array.isArray(raw.ledger))raw.ledger=[];
+  raw.ledger=raw.ledger.filter(function(e){
+    return e&&typeof e==="object"&&isFinite(Number(e.t))&&isFinite(Number(e.delta))&&
+      Number(e.delta)!==0&&(e.game==="text-magic"||e.game==="monopoly");
+  }).map(function(e){return{t:Number(e.t),delta:Math.trunc(Number(e.delta)),game:e.game,
+    reason:String(e.reason||"").slice(0,120)};}).slice(-50);
+  return raw;
+}
+function coinSave(w){
+  w.balance=coinNum(w.balance);w.lifetimeEarned=coinNum(w.lifetimeEarned);
+  w.lifetimeSpent=coinNum(w.lifetimeSpent);
+  if(!Array.isArray(w.ledger))w.ledger=[];w.ledger=w.ledger.slice(-50);
+  try{localStorage.setItem(COIN_KEY,JSON.stringify(w));}catch(e){}
+  return w;
+}
+function coinToday(){var d=new Date();
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
+    String(d.getDate()).padStart(2,"0");}
+function coinDailyLoad(){
+  var today=coinToday(),raw=null;
+  try{raw=JSON.parse(localStorage.getItem(COIN_DAILY_KEY)||"null");}catch(e){}
+  if(!raw||typeof raw!=="object"||raw.date!==today)return{date:today,earned:0};
+  return{date:today,earned:Math.min(COIN_DAILY_CAP,coinNum(raw.earned))};
+}
+function coinEarn(amount,reason){
+  amount=coinNum(amount);
+  var daily=coinDailyLoad();
+  var awarded=Math.min(amount,Math.max(0,COIN_DAILY_CAP-daily.earned));
+  var w=coinLoad();
+  if(awarded>0){
+    w.balance+=awarded;w.lifetimeEarned+=awarded;
+    w.ledger.push({t:Date.now(),delta:awarded,game:"monopoly",
+      reason:String(reason||"方塊流水線獎勵").slice(0,120)});
+    coinSave(w);daily.earned+=awarded;
+    try{localStorage.setItem(COIN_DAILY_KEY,JSON.stringify(daily));}catch(e){}
+  }
+  return{requested:amount,awarded:awarded,capped:awarded<amount,balance:w.balance};
+}
+function embedPost(type,coins,reason){
+  if(!EMBED.on)return;
+  try{parent.postMessage({source:"monopoly-flow",type:type,battleId:"",
+    winner:null,score:[S?S.sold:0,0],coins:coinNum(coins),
+    reason:String(reason||""),forfeit:false},"*");}catch(e){}
+}
+
+/* ===== 音效（WebAudio 合成，可靜音） ===== */
+var AC=null,muted=false,userGestured=false;
+document.addEventListener("pointerdown",function(){userGestured=true;},{once:false});
+try{muted=localStorage.getItem("flowMutedV1")==="1";}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(freq,dur,type,vol,slideTo){
+  if(muted||!userGestured)return;
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+function sfx(name){
+  if(name==="place")beep(392,0.12,"triangle",0.09,587);
+  else if(name==="link"){[659,880].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.1,"sine",0.07);},i*80);});}
+  else if(name==="wrong")beep(180,0.16,"square",0.05,120);
+  else if(name==="sell")beep(1175,0.07,"sine",0.035,1568);
+  else if(name==="upgrade"){[523,659,784,1047,1319].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.16,"triangle",0.09);},i*95);});}
+  else if(name==="milestone"){[784,1047,1319,1568].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.18,"triangle",0.09);},i*110);});}
+  else if(name==="click")beep(660,0.06,"sine",0.05);
+}
+
+/* ===== 方塊與資源定義 ===== */
+var RES={
+  iron:{e:"🪨",n:"鐵礦",price:2}, wood:{e:"🪵",n:"木材",price:2},
+  water:{e:"💧",n:"水",price:2}, power:{e:"⚡",n:"電力",price:8},
+  part:{e:"⚙️",n:"零件",price:15}, chip:{e:"💾",n:"晶片",price:50}
+};
+var TYPES={
+  mine:   {e:"⛏️",n:"礦場",  cost:60, cycle:3.5, inputs:[],            output:"iron",
+           color:"#8d6e63",recipe:"產 🪨鐵礦"},
+  forest: {e:"🌲",n:"伐木場",cost:60, cycle:3.5, inputs:[],            output:"wood",
+           color:"#2e7d32",recipe:"產 🪵木材"},
+  water:  {e:"💧",n:"水源",  cost:60, cycle:3.0, inputs:[],            output:"water",
+           color:"#0288d1",recipe:"產 💧水"},
+  factory:{e:"⚙️",n:"加工廠",cost:140,cycle:4.0, inputs:["iron","wood"],output:"part",
+           color:"#ef6c00",recipe:"🪨+🪵 → ⚙️零件"},
+  power:  {e:"🔋",n:"發電廠",cost:120,cycle:3.5, inputs:["water"],    output:"power",
+           color:"#f9a825",recipe:"💧 → ⚡電力"},
+  lab:    {e:"🧪",n:"研究所",cost:220,cycle:5.0, inputs:["part","power"],output:"chip",
+           color:"#7b1fa2",recipe:"⚙️+⚡ → 💾晶片"},
+  shop:   {e:"🏪",n:"商店",  cost:100,cycle:0,   inputs:["*"],         output:null,
+           color:"#c62828",recipe:"收成品換 💰"}
+};
+var TYPE_ORDER=["mine","forest","water","factory","power","lab","shop"];
+var COLS=6,ROWS=5,LINK_COST=5,LINK_REFUND=2,MAX_LV=5;
+var UPGRADE_NEED=[0,10,30,70,150];   /* Lv1→2 需吞吐 10，之後 30/70/150 */
+var UPGRADE_COST=[0,80,160,300,500];
+var SAVE_KEY="flowFactoryV1";
+
+/* ===== 狀態 ===== */
+var S=null,selectedId=null,buildType=null,particles=[],nextId=1,sendSeq=0;
+function newNode(type,x,y){
+  return{id:nextId++,type:type,x:x,y:y,lv:1,sent:0,recv:0,
+    buffer:{},outbox:0,timer:0,active:false,waiting:false,born:Date.now()};
+}
+function demoState(){
+  nextId=1;
+  var s={money:260,sold:0,earnedMoney:0,nodes:[],links:[],claimed:{},ts:Date.now()};
+  var mine=newNode("mine",0,1),forest=newNode("forest",0,3),
+      factory=newNode("factory",2,2),shop=newNode("shop",4,2),
+      water=newNode("water",2,4);
+  s.nodes=[mine,forest,factory,shop,water];
+  s.links=[{id:nextId++,from:mine.id,to:factory.id,cool:0,packets:[]},
+           {id:nextId++,from:forest.id,to:factory.id,cool:0.4,packets:[]},
+           {id:nextId++,from:factory.id,to:shop.id,cool:0.2,packets:[]}];
+  return s;
+}
+function nodeById(id){for(var i=0;i<S.nodes.length;i++)if(S.nodes[i].id===id)return S.nodes[i];return null;}
+function nodeAt(x,y){for(var i=0;i<S.nodes.length;i++)if(S.nodes[i].x===x&&S.nodes[i].y===y)return S.nodes[i];return null;}
+function save(){
+  if(!S)return;
+  S.ts=Date.now();
+  try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+    money:S.money,sold:S.sold,earnedMoney:S.earnedMoney,claimed:S.claimed,ts:S.ts,
+    nodes:S.nodes.map(function(n){return{id:n.id,type:n.type,x:n.x,y:n.y,lv:n.lv,
+      sent:n.sent,recv:n.recv,buffer:n.buffer,outbox:n.outbox};}),
+    links:S.links.map(function(l){return{id:l.id,from:l.from,to:l.to};})
+  }));}catch(e){}
+}
+function load(){
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");}catch(e){}
+  if(!raw||!Array.isArray(raw.nodes)||!raw.nodes.length)return null;
+  var s={money:coinNum(raw.money),sold:coinNum(raw.sold),
+    earnedMoney:coinNum(raw.earnedMoney),claimed:raw.claimed||{},
+    nodes:[],links:[],ts:Number(raw.ts)||Date.now()};
+  raw.nodes.forEach(function(n){
+    if(!TYPES[n.type])return;
+    s.nodes.push({id:n.id,type:n.type,x:n.x,y:n.y,
+      lv:Math.max(1,Math.min(MAX_LV,n.lv||1)),sent:coinNum(n.sent),recv:coinNum(n.recv),
+      buffer:(n.buffer&&typeof n.buffer==="object")?n.buffer:{},
+      outbox:coinNum(n.outbox),timer:0,active:false,waiting:false,born:Date.now()});
+    if(n.id>=nextId)nextId=n.id+1;
+  });
+  (raw.links||[]).forEach(function(l){
+    s.links.push({id:l.id,from:l.from,to:l.to,cool:0,packets:[]});
+    if(l.id>=nextId)nextId=l.id+1;
+  });
+  s.links=s.links.filter(function(l){
+    return s.nodes.some(function(n){return n.id===l.from;})&&
+           s.nodes.some(function(n){return n.id===l.to;});});
+  return s.nodes.length?s:null;
+}
+
+/* ===== 里程碑 ===== */
+function hasChain3(){
+  return S.nodes.some(function(lab){
+    if(lab.type!=="lab")return false;
+    var fromFactory=false,fromPower=false,toShop=false;
+    S.links.forEach(function(l){
+      var a=nodeById(l.from),b=nodeById(l.to);
+      if(!a||!b)return;
+      if(l.to===lab.id&&a.type==="factory")fromFactory=true;
+      if(l.to===lab.id&&a.type==="power")fromPower=true;
+      if(l.from===lab.id&&b.type==="shop")toShop=true;
+    });
+    return fromFactory&&fromPower&&toShop;
+  });
+}
+var MILESTONES=[
+  {id:"sold10", n:"🏪 累計送達商店 10 件", coins:10, test:function(){return S.sold>=10;}},
+  {id:"sold30", n:"🏪 累計送達商店 30 件", coins:15, test:function(){return S.sold>=30;}},
+  {id:"sold80", n:"🏪 累計送達商店 80 件", coins:20, test:function(){return S.sold>=80;}},
+  {id:"sold200",n:"🏪 累計送達商店 200 件",coins:30, test:function(){return S.sold>=200;}},
+  {id:"blocks8",n:"🧊 地圖上有 8 個方塊",   coins:10, test:function(){return S.nodes.length>=8;}},
+  {id:"chain3", n:"🔗 建成 3 層加工鏈（加工廠＋發電廠→研究所→商店）",coins:20,test:hasChain3},
+  {id:"lv3",    n:"⭐ 任一方塊升到 Lv3",    coins:15,
+   test:function(){return S.nodes.some(function(n){return n.lv>=3;});}}
+];
+var quiet=false; /* 離線模擬時不逐筆出聲 */
+function checkMilestones(){
+  MILESTONES.forEach(function(m){
+    if(S.claimed[m.id]||!m.test())return;
+    S.claimed[m.id]=Date.now(); /* 先標記，防重複領取 */
+    var reason="方塊流水線任務："+m.n;
+    if(EMBED.on){
+      embedPost("flow-result",m.coins,reason);
+      if(!quiet)toast("🎯 任務完成！"+m.n+"　+"+m.coins+" 🪙");
+    }else{
+      var r=coinEarn(m.coins,reason);
+      if(!quiet)toast(r.awarded>0
+        ?"🎯 任務完成！"+m.n+"　+"+r.awarded+" 🪙（餘額 "+r.balance+"）"
+        :"🎯 任務完成！"+m.n+"（今日金幣已達上限 500）");
+    }
+    if(!quiet){sfx("milestone");burst(innerWidth/2,140,26);}
+    refreshHUD();save();
+  });
+}
+
+/* ===== 模擬 ===== */
+function speedMult(n){return 1+0.6*(n.lv-1);}
+function outputAmt(n){return n.lv>=4?2:1;}
+function throughput(n){return n.sent+n.recv;}
+function canUpgrade(n){
+  return n.lv<MAX_LV&&throughput(n)>=UPGRADE_NEED[n.lv];
+}
+function tick(dt){
+  S.nodes.forEach(function(n){
+    var t=TYPES[n.type];
+    if(!t.output)return; /* 商店 */
+    if(t.inputs.length&&!n.active){
+      var ready=t.inputs.every(function(r){return (n.buffer[r]||0)>=1;});
+      n.waiting=!ready;
+      if(ready){
+        t.inputs.forEach(function(r){n.buffer[r]--;});
+        n.active=true;n.timer=0;
+      }
+    }
+    if(!t.inputs.length)n.active=n.outbox<9;
+    if(n.active){
+      n.timer+=dt*speedMult(n);
+      if(n.timer>=t.cycle){
+        n.timer=0;
+        n.outbox=Math.min(12,n.outbox+outputAmt(n));
+        if(t.inputs.length)n.active=false;
+      }
+    }
+  });
+  /* 輪流發送：同一方塊分流到多條線時輪替，不讓第一條線全拿；
+     下游料倉滿 12 時背壓停送，資源留在待送區 */
+  S.links.slice().sort(function(p,q){return (p.last||0)-(q.last||0);})
+  .forEach(function(l){
+    var a=nodeById(l.from),b=nodeById(l.to);
+    if(!a||!b)return;
+    l.cool-=dt;
+    var res=TYPES[a.type].output;
+    var downstreamFull=b.type!=="shop"&&(b.buffer[res]||0)>=12;
+    if(a.outbox>0&&l.cool<=0&&l.packets.length<4&&!downstreamFull){
+      a.outbox--;a.sent++;
+      l.packets.push({t:0,res:res});
+      l.cool=0.85/speedMult(a);
+      l.last=++sendSeq;
+    }
+    for(var i=l.packets.length-1;i>=0;i--){
+      var p=l.packets[i];
+      p.t+=dt/1.1;
+      if(p.t>=1){
+        l.packets.splice(i,1);
+        b.recv++;
+        if(b.type==="shop"){
+          var price=RES[p.res].price;
+          S.money+=price;S.earnedMoney+=price;S.sold++;
+          if(!quiet){sfx("sell");floatText(b,"+$"+price);}
+          checkMilestones();
+        }else{
+          b.buffer[p.res]=(b.buffer[p.res]||0)+1;
+        }
+      }
+    }
+  });
+}
+function simulate(seconds){
+  var steps=Math.round(seconds/0.1);
+  for(var i=0;i<steps;i++)tick(0.1);
+  refreshHUD();renderPanel();save();
+}
+
+/* ===== 操作 ===== */
+function place(type,x,y){
+  var t=TYPES[type];
+  if(!t||nodeAt(x,y))return{ok:false,why:"occupied"};
+  if(S.money<t.cost){toast("💰 錢不夠！"+t.e+t.n+" 要 $"+t.cost+"，先讓流水線賣貨賺錢");sfx("wrong");
+    return{ok:false,why:"money"};}
+  S.money-=t.cost;
+  var n=newNode(type,x,y);
+  S.nodes.push(n);
+  sfx("place");burstAt(n,14);
+  setHint(t.e+" "+t.n+" 放好了！點它，再點要送去的方塊連輸送線。");
+  selectedId=n.id;buildType=null;
+  refreshAll();checkMilestones();save();
+  return{ok:true,node:n};
+}
+function accepts(target,res){
+  var t=TYPES[target.type];
+  if(!res)return false;
+  if(t.inputs.indexOf("*")>=0)return true;
+  return t.inputs.indexOf(res)>=0;
+}
+function connect(fromId,toId){
+  var a=nodeById(fromId),b=nodeById(toId);
+  if(!a||!b||a===b)return{ok:false,why:"self"};
+  var res=TYPES[a.type].output;
+  if(!res){toast("🏪 商店是終點，不能再往外送");sfx("wrong");return{ok:false,why:"shop"};}
+  if(S.links.some(function(l){return l.from===fromId&&l.to===toId;})){
+    toast("這條輸送線已經連好了");return{ok:false,why:"dup"};}
+  if(!accepts(b,res)){
+    var t=TYPES[b.type];
+    toast(t.inputs.length
+      ?"🚫 "+t.e+t.n+" 只收 "+t.inputs.map(function(r){return RES[r].e+RES[r].n;}).join("＋")+
+        "，"+TYPES[a.type].n+"送的是 "+RES[res].e+RES[res].n
+      :"🚫 "+t.e+t.n+" 是產地，不收資源；把它的產品送去加工廠或商店");
+    sfx("wrong");return{ok:false,why:"mismatch"};
+  }
+  if(S.money<LINK_COST){toast("💰 連輸送線要 $"+LINK_COST+"，錢不夠");sfx("wrong");
+    return{ok:false,why:"money"};}
+  S.money-=LINK_COST;
+  S.links.push({id:nextId++,from:fromId,to:toId,cool:0,packets:[]});
+  sfx("link");
+  setHint("🔗 連好了！"+RES[res].e+RES[res].n+" 會不斷從 "+TYPES[a.type].n+" 流到 "+TYPES[b.type].n+"。");
+  refreshAll();checkMilestones();save();
+  return{ok:true};
+}
+function disconnect(linkId){
+  var i=S.links.findIndex(function(l){return l.id===linkId;});
+  if(i<0)return false;
+  S.links.splice(i,1);
+  S.money+=LINK_REFUND;
+  sfx("click");toast("✂️ 輸送線斷開，退 $"+LINK_REFUND);
+  refreshAll();save();
+  return true;
+}
+function demolish(id){
+  var n=nodeById(id);if(!n)return false;
+  var refund=Math.floor(TYPES[n.type].cost/2)+(n.lv-1)*20;
+  S.nodes=S.nodes.filter(function(x){return x.id!==id;});
+  S.links=S.links.filter(function(l){return l.from!==id&&l.to!==id;});
+  S.money+=refund;
+  if(selectedId===id)selectedId=null;
+  sfx("click");toast("🗑️ "+TYPES[n.type].n+" 拆除了，退 $"+refund);
+  refreshAll();save();
+  return true;
+}
+function upgrade(id){
+  var n=nodeById(id);if(!n)return{ok:false};
+  if(n.lv>=MAX_LV){toast("⭐ 已經最高等級 Lv"+MAX_LV);return{ok:false,why:"max"};}
+  if(!canUpgrade(n)){
+    toast("⭐ 還差 "+(UPGRADE_NEED[n.lv]-throughput(n))+" 次發送/接收才能升級");
+    sfx("wrong");return{ok:false,why:"need"};}
+  var cost=UPGRADE_COST[n.lv];
+  if(S.money<cost){toast("💰 升級要 $"+cost+"，錢不夠");sfx("wrong");
+    return{ok:false,why:"money"};}
+  S.money-=cost;n.lv++;
+  sfx("upgrade");burstAt(n,34);
+  toast("⭐ "+TYPES[n.type].e+TYPES[n.type].n+" 升到 Lv"+n.lv+"！產速 ×"+speedMult(n).toFixed(1)+
+    (n.lv===4?"，每次產 2 個！":""));
+  refreshAll();checkMilestones();save();
+  return{ok:true,lv:n.lv};
+}
+
+/* ===== 畫面 ===== */
+var canvas=$("board"),ctx=canvas.getContext("2d"),W=0,H=0,DPR=1;
+function resize(){
+  var r=$("boardWrap").getBoundingClientRect();
+  DPR=Math.min(2,window.devicePixelRatio||1);
+  W=r.width;H=r.height;
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
+}
+window.addEventListener("resize",resize);
+function cellCenter(x,y){
+  return{cx:10+(x+0.5)*(W-20)/COLS,cy:6+(y+0.55)*(H-12)/ROWS};
+}
+function shade(hex,f){
+  var n=parseInt(hex.slice(1),16);
+  var r=Math.min(255,Math.round(((n>>16)&255)*f)),
+      g=Math.min(255,Math.round(((n>>8)&255)*f)),
+      b=Math.min(255,Math.round((n&255)*f));
+  return "rgb("+r+","+g+","+b+")";
+}
+function poly(pts,fill,stroke){
+  ctx.beginPath();
+  pts.forEach(function(p,i){if(i)ctx.lineTo(p[0],p[1]);else ctx.moveTo(p[0],p[1]);});
+  ctx.closePath();
+  if(fill){ctx.fillStyle=fill;ctx.fill();}
+  if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke();}
+}
+var floaters=[];
+function floatText(node,text){
+  var c=cellCenter(node.x,node.y);
+  floaters.push({x:c.cx,y:c.cy-46,text:text,t:0});
+}
+function burst(x,y,count){
+  var colors=["#facc15","#4ade80","#38bdf8","#f472b6","#fff"];
+  for(var i=0;i<count;i++){
+    var a=Math.random()*Math.PI*2,v=40+Math.random()*130;
+    particles.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-70,
+      t:0,life:0.7+Math.random()*0.6,c:colors[i%colors.length],
+      r:2+Math.random()*3.5});
+  }
+}
+function burstAt(node,count){
+  var c=cellCenter(node.x,node.y);
+  burst(c.cx,c.cy-24,count);
+}
+function drawCube(n,now){
+  var t=TYPES[n.type],c=cellCenter(n.x,n.y);
+  var tile=Math.min(W/COLS,H/ROWS);
+  var s=tile*(0.34+0.035*(n.lv-1));       /* 升級變大 */
+  var h=s*(0.95+0.16*(n.lv-1));
+  var bob=Math.sin(now/700+n.id*1.7)*1.6;
+  var cx=c.cx,baseY=c.cy+s*0.42;
+  var topY=baseY-h+bob;
+  /* 地面影子 */
+  ctx.beginPath();
+  ctx.ellipse(cx,baseY+s*0.16,s*1.05,s*0.34,0,0,Math.PI*2);
+  ctx.fillStyle="rgba(0,0,0,.28)";ctx.fill();
+  /* 升級光環 */
+  if(canUpgrade(n)){
+    ctx.beginPath();
+    ctx.ellipse(cx,baseY+s*0.16,s*(1.25+0.1*Math.sin(now/180)),s*0.42,0,0,Math.PI*2);
+    ctx.strokeStyle="rgba(250,204,21,.95)";ctx.lineWidth=3;ctx.stroke();
+  }else if(n.lv>=3){
+    ctx.beginPath();
+    ctx.ellipse(cx,baseY+s*0.16,s*1.18,s*0.4,0,0,Math.PI*2);
+    ctx.strokeStyle="rgba(250,204,21,.4)";ctx.lineWidth=2;ctx.stroke();
+  }
+  /* 立體方塊三面 */
+  var L=[cx-s,topY+s*0.5],R=[cx+s,topY+s*0.5],T=[cx,topY],C=[cx,topY+s];
+  var Lb=[cx-s,baseY],Rb=[cx+s,baseY],Cb=[cx,baseY+s*0.5];
+  poly([L,C,Cb,Lb],shade(t.color,0.72),"rgba(0,0,0,.25)");   /* 左面 */
+  poly([C,R,Rb,Cb],shade(t.color,0.5),"rgba(0,0,0,.25)");    /* 右面 */
+  poly([T,R,C,L],shade(t.color,1.25),"rgba(255,255,255,.55)");/* 頂面 */
+  if(selectedId===n.id){
+    poly([T,R,Rb,Cb,Lb,L],null,"#facc15");
+    ctx.lineWidth=3;ctx.stroke();
+  }
+  /* 圖示與標示 */
+  ctx.textAlign="center";ctx.textBaseline="middle";
+  ctx.font=Math.round(s*0.95)+"px system-ui";
+  ctx.fillText(t.e,cx,topY+s*0.52);
+  ctx.font="900 "+Math.max(11,Math.round(tile*0.21))+"px system-ui";
+  ctx.lineWidth=3.5;ctx.strokeStyle="rgba(3,25,38,.85)";
+  var label=t.n+(t.output?" →"+RES[t.output].e:"");
+  ctx.strokeText(label,cx,baseY+s*0.62);
+  ctx.fillStyle="#fff";ctx.fillText(label,cx,baseY+s*0.62);
+  /* 星星等級 */
+  ctx.font=Math.round(tile*0.2)+"px system-ui";
+  var stars="";for(var i=0;i<n.lv;i++)stars+="⭐";
+  ctx.fillText(stars,cx,topY-tile*0.16);
+  /* 等待缺料 / 庫存 */
+  ctx.font="800 "+Math.max(10,Math.round(tile*0.19))+"px system-ui";
+  if(t.inputs.length&&n.waiting){
+    var lack=t.inputs.filter(function(r){return (n.buffer[r]||0)<1;})
+      .map(function(r){return RES[r].e;}).join("");
+    ctx.strokeText("⏳缺"+lack,cx,baseY+s*0.62+tile*0.24);
+    ctx.fillStyle="#fde68a";ctx.fillText("⏳缺"+lack,cx,baseY+s*0.62+tile*0.24);
+  }else if(n.outbox>0){
+    ctx.strokeText(RES[t.output].e+"×"+n.outbox,cx,baseY+s*0.62+tile*0.24);
+    ctx.fillStyle="#d7f3ff";ctx.fillText(RES[t.output].e+"×"+n.outbox,cx,baseY+s*0.62+tile*0.24);
+  }
+  /* 升級進度條 */
+  var bw=tile*0.78,bx=cx-bw/2,by=baseY+s*0.62+tile*0.38;
+  ctx.fillStyle="rgba(0,0,0,.45)";
+  ctx.beginPath();ctx.roundRect(bx,by,bw,5,3);ctx.fill();
+  var frac=n.lv>=MAX_LV?1:Math.min(1,throughput(n)/UPGRADE_NEED[n.lv]);
+  ctx.fillStyle=canUpgrade(n)?"#facc15":"#4ade80";
+  if(frac>0){ctx.beginPath();ctx.roundRect(bx,by,bw*frac,5,3);ctx.fill();}
+  /* 生產進度（頂面小弧） */
+  if(n.active&&t.cycle){
+    ctx.beginPath();
+    ctx.arc(cx,topY+s*0.52,s*0.62,-Math.PI/2,
+      -Math.PI/2+Math.PI*2*Math.min(1,n.timer/t.cycle));
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.stroke();
+  }
+}
+function draw(now){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  var tile=Math.min(W/COLS,H/ROWS);
+  /* 格子地圖 */
+  for(var y=0;y<ROWS;y++)for(var x=0;x<COLS;x++){
+    var c=cellCenter(x,y),s=tile*0.46;
+    poly([[c.cx,c.cy-s*0.5],[c.cx+s,c.cy],[c.cx,c.cy+s*0.5],[c.cx-s,c.cy]],
+      (x+y)%2?"rgba(255,255,255,.07)":"rgba(255,255,255,.12)",
+      "rgba(255,255,255,.16)");
+    if(buildType&&!nodeAt(x,y)){
+      ctx.beginPath();ctx.arc(c.cx,c.cy,4,0,Math.PI*2);
+      ctx.fillStyle="rgba(250,204,21,"+(0.5+0.4*Math.sin(now/220))+")";ctx.fill();
+    }
+  }
+  /* 輸送線（流程圖箭頭） */
+  S.links.forEach(function(l){
+    var a=nodeById(l.from),b=nodeById(l.to);
+    if(!a||!b)return;
+    var ca=cellCenter(a.x,a.y),cb=cellCenter(b.x,b.y);
+    var dx=cb.cx-ca.cx,dy=cb.cy-ca.cy,len=Math.hypot(dx,dy)||1;
+    var ux=dx/len,uy=dy/len,trim=tile*0.34;
+    var x1=ca.cx+ux*trim,y1=ca.cy-14+uy*trim,x2=cb.cx-ux*trim,y2=cb.cy-14-uy*trim;
+    ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+    ctx.strokeStyle="rgba(125,211,252,.9)";ctx.lineWidth=4;
+    ctx.setLineDash([9,7]);ctx.lineDashOffset=-now/28;ctx.stroke();
+    ctx.setLineDash([]);
+    /* 箭頭 */
+    var ang=Math.atan2(y2-y1,x2-x1);
+    poly([[x2,y2],[x2-13*Math.cos(ang-0.45),y2-13*Math.sin(ang-0.45)],
+          [x2-13*Math.cos(ang+0.45),y2-13*Math.sin(ang+0.45)]],"#7dd3fc");
+    /* 流動資源包 */
+    l.packets.forEach(function(p){
+      var px=x1+(x2-x1)*p.t,py=y1+(y2-y1)*p.t-Math.sin(p.t*Math.PI)*10;
+      ctx.beginPath();ctx.arc(px,py,11,0,Math.PI*2);
+      ctx.fillStyle="rgba(255,248,234,.96)";ctx.fill();
+      ctx.strokeStyle="#f59e0b";ctx.lineWidth=2;ctx.stroke();
+      ctx.font="13px system-ui";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(RES[p.res].e,px,py+0.5);
+    });
+  });
+  /* 方塊（由上而下畫，遮擋正確） */
+  S.nodes.slice().sort(function(a,b){return a.y-b.y;})
+    .forEach(function(n){drawCube(n,now);});
+  /* 飄字與粒子 */
+  floaters=floaters.filter(function(f){return f.t<1.1;});
+  floaters.forEach(function(f){
+    ctx.font="900 15px system-ui";ctx.textAlign="center";
+    ctx.globalAlpha=1-f.t/1.1;
+    ctx.lineWidth=3.5;ctx.strokeStyle="rgba(3,25,38,.85)";
+    ctx.strokeText(f.text,f.x,f.y-f.t*34);
+    ctx.fillStyle="#fde68a";ctx.fillText(f.text,f.x,f.y-f.t*34);
+    ctx.globalAlpha=1;
+  });
+  particles=particles.filter(function(p){return p.t<p.life;});
+  particles.forEach(function(p){
+    ctx.globalAlpha=1-p.t/p.life;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle=p.c;ctx.fill();ctx.globalAlpha=1;
+  });
+}
+var lastT=0,saveTimer=0,hudTimer=0;
+function frame(now){
+  var dt=Math.min(0.05,lastT?(now-lastT)/1000:0.016);
+  lastT=now;
+  tick(dt);
+  particles.forEach(function(p){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;});
+  floaters.forEach(function(f){f.t+=dt;});
+  draw(now);
+  saveTimer+=dt;hudTimer+=dt;
+  if(saveTimer>3){saveTimer=0;save();}
+  if(hudTimer>0.6){hudTimer=0;refreshHUD();if(selectedId)renderPanel();}
+  requestAnimationFrame(frame);
+}
+
+/* ===== UI ===== */
+var toastTimer=null;
+function toast(text){
+  var t=$("toast");t.textContent=text;t.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.style.display="none";},3400);
+}
+function setHint(text){$("hint").textContent=text;}
+function refreshHUD(){
+  $("moneyChip").textContent="💰 "+fmt(S.money);
+  $("soldChip").textContent="🏪 送達 "+fmt(S.sold);
+  $("coinChip").textContent="🪙 "+coinLoad().balance;
+  document.querySelectorAll(".pal").forEach(function(el){
+    var t=TYPES[el.getAttribute("data-type")];
+    el.classList.toggle("poor",S.money<t.cost);
+    el.classList.toggle("sel",buildType===el.getAttribute("data-type"));
+  });
+}
+function buildPalette(){
+  $("palette").innerHTML=TYPE_ORDER.map(function(id){
+    var t=TYPES[id];
+    return '<button type="button" class="pal" data-type="'+id+'">'+
+      '<span class="e">'+t.e+'</span><span class="n">'+t.n+'</span>'+
+      '<span class="r">'+escHtml(t.recipe)+'</span>'+
+      '<span class="c">$'+t.cost+'</span></button>';
+  }).join("");
+  document.querySelectorAll(".pal").forEach(function(el){
+    el.addEventListener("click",function(){
+      var id=el.getAttribute("data-type");
+      buildType=buildType===id?null:id;
+      selectedId=null;renderPanel();
+      sfx("click");
+      setHint(buildType
+        ?"🏗️ 選了 "+TYPES[id].e+TYPES[id].n+"（$"+TYPES[id].cost+"），點地圖空格放下"
+        :"下方選方塊點空格放置；點一個方塊，再點另一個方塊，就能連輸送線！");
+      refreshHUD();
+    });
+  });
+}
+function renderPanel(){
+  var panel=$("panel"),n=selectedId?nodeById(selectedId):null;
+  if(!n){if(panel.className){panel.className="";panel.innerHTML="";resize();}return;}
+  var t=TYPES[n.type],tp=throughput(n);
+  var need=n.lv<MAX_LV?UPGRADE_NEED[n.lv]:null;
+  var buf=Object.keys(n.buffer).filter(function(r){return n.buffer[r]>0;})
+    .map(function(r){return RES[r].e+"×"+n.buffer[r];}).join(" ")||"空";
+  var outs=S.links.filter(function(l){return l.from===n.id;});
+  var ins=S.links.filter(function(l){return l.to===n.id;});
+  var linkBtns=outs.map(function(l){
+    var b=nodeById(l.to);
+    return '<button type="button" class="act plain" data-disconnect="'+l.id+'">✂️ 斷開 → '+
+      (b?TYPES[b.type].e+TYPES[b.type].n:"?")+'</button>';
+  }).join("");
+  panel.innerHTML=
+    "<h2>"+t.e+" "+t.n+"　"+"⭐".repeat(n.lv)+" Lv"+n.lv+"</h2>"+
+    '<div class="stats">'+escHtml(t.recipe)+
+    (t.cycle?"・每 "+(t.cycle/speedMult(n)).toFixed(1)+" 秒產 "+outputAmt(n)+" 個":"")+
+    "<br>📤 已發送 "+n.sent+"　📥 已接收 "+n.recv+
+    (t.inputs.length?"　🎒 料倉 "+buf:"")+
+    (t.output?"　📦 待送 "+RES[t.output].e+"×"+n.outbox:"")+
+    (t.inputs.length&&n.waiting?"<br>⏳ 缺料等待中，把原料連進來就會自動生產":"")+
+    (need?"<br>⭐ 升級進度 "+tp+" / "+need+"（發送＋接收）":"<br>⭐ 已最高等級")+
+    "<br>🔗 輸入線 "+ins.length+" 條・輸出線 "+outs.length+" 條"+
+    (t.output?"<br>👉 現在點另一個方塊，就能把 "+RES[t.output].e+RES[t.output].n+" 送過去":"")+
+    "</div>"+
+    (need?'<div class="bar"><i style="width:'+Math.min(100,tp/need*100)+'%"></i></div>':"")+
+    '<div class="row">'+
+    (need?'<button type="button" class="act gold'+(canUpgrade(n)?" glow":"")+
+      '" id="upBtn" '+(canUpgrade(n)&&S.money>=UPGRADE_COST[n.lv]?"":"disabled")+">⬆️ 升級 Lv"+
+      (n.lv+1)+"（$"+UPGRADE_COST[n.lv]+"）</button>":"")+
+    linkBtns+
+    '<button type="button" class="act danger" id="demoBtn">🗑️ 拆除（退 $'+
+      (Math.floor(t.cost/2)+(n.lv-1)*20)+"）</button>"+
+    '<button type="button" class="act plain" id="panelClose">✖ 關閉</button>'+
+    "</div>";
+  if(panel.className!=="on"){panel.className="on";resize();}
+  var up=$("upBtn");if(up)up.addEventListener("click",function(){upgrade(n.id);});
+  $("demoBtn").addEventListener("click",function(){demolish(n.id);});
+  $("panelClose").addEventListener("click",function(){
+    selectedId=null;renderPanel();sfx("click");});
+  panel.querySelectorAll("[data-disconnect]").forEach(function(el){
+    el.addEventListener("click",function(){
+      disconnect(Number(el.getAttribute("data-disconnect")));});
+  });
+}
+function refreshAll(){refreshHUD();renderPanel();}
+function renderMilestones(){
+  $("msList").innerHTML=MILESTONES.map(function(m){
+    var done=!!S.claimed[m.id];
+    return '<div class="ms'+(done?" done":"")+'"><span>'+(done?"✅ ":"⬜ ")+
+      escHtml(m.n)+'</span><span class="rw">+'+m.coins+" 🪙</span></div>";
+  }).join("");
+}
+canvas.addEventListener("pointerdown",function(e){
+  audio();
+  var r=canvas.getBoundingClientRect();
+  var px=e.clientX-r.left,py=e.clientY-r.top;
+  var gx=Math.floor(px/(W/COLS)),gy=Math.floor(py/(H/ROWS));
+  if(gx<0||gx>=COLS||gy<0||gy>=ROWS)return;
+  var n=nodeAt(gx,gy);
+  if(n){
+    if(selectedId&&selectedId!==n.id){
+      var r2=connect(selectedId,n.id);
+      if(r2.ok){renderPanel();return;}
+      /* 連不上就改選這個方塊看資訊 */
+    }
+    selectedId=n.id;buildType=null;
+    sfx("click");refreshAll();
+    return;
+  }
+  if(buildType){place(buildType,gx,gy);return;}
+  selectedId=null;renderPanel();
+});
+$("helpBtn").addEventListener("click",function(){sfx("click");$("helpModal").classList.add("on");});
+$("msBtn").addEventListener("click",function(){
+  sfx("click");renderMilestones();$("msModal").classList.add("on");});
+document.querySelectorAll("[data-close]").forEach(function(el){
+  el.addEventListener("click",function(){
+    $(el.getAttribute("data-close")).classList.remove("on");sfx("click");});
+});
+$("resetBtn").addEventListener("click",function(){
+  if(!confirm("確定拆掉整個工廠重蓋？任務金幣已領的不會重複給。"))return;
+  var claimed=S.claimed;
+  S=demoState();S.claimed=claimed;
+  selectedId=null;buildType=null;
+  $("msModal").classList.remove("on");
+  toast("🔄 新工廠蓋好了，示範流水線開始運轉！");
+  refreshAll();save();
+});
+$("muteBtn").textContent=muted?"🔇":"🔊";
+$("muteBtn").addEventListener("click",function(){
+  muted=!muted;
+  try{localStorage.setItem("flowMutedV1",muted?"1":"0");}catch(e){}
+  $("muteBtn").textContent=muted?"🔇":"🔊";
+  if(!muted)sfx("click");
+});
+if(EMBED.on){
+  document.body.classList.add("embedded");
+  $("backBtn").textContent=BACK_LABEL;
+  $("backBtn").addEventListener("click",function(){
+    save();sfx("click");embedPost("flow-close",0,"");
+  });
+}
+window.addEventListener("beforeunload",save);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)save();});
+
+/* ===== 啟動（含離線累積） ===== */
+S=load();
+var offlineMsg="";
+if(!S){
+  S=demoState();
+  offlineMsg="🏭 示範流水線運轉中：礦場＋伐木場 → 加工廠 → 商店。把💧水源也串起來，再蓋發電廠和研究所吧！";
+}else{
+  var elapsed=(Date.now()-S.ts)/1000;
+  if(elapsed>90){
+    var beforeMoney=S.money,beforeSold=S.sold;
+    quiet=true;
+    simulate(Math.min(elapsed,300)); /* 最多累積 5 分鐘產量 */
+    quiet=false;
+    var dm=S.money-beforeMoney,ds=S.sold-beforeSold;
+    if(ds>0)offlineMsg="🌙 你不在的時候工廠繼續運轉：送達 "+ds+" 件、賺了 $"+dm+"！";
+  }
+}
+buildPalette();
+resize();
+refreshAll();
+if(offlineMsg)setHint(offlineMsg);
+checkMilestones();
+save();
+requestAnimationFrame(frame);
+
+/* 供本地測試 */
+window.__flow={
+  get state(){return S;},place:place,connect:connect,disconnect:disconnect,
+  demolish:demolish,upgrade:upgrade,tick:tick,simulate:simulate,
+  nodeAt:nodeAt,nodeById:nodeById,canUpgrade:canUpgrade,
+  checkMilestones:checkMilestones,MILESTONES:MILESTONES,TYPES:TYPES,
+  coinEarn:coinEarn,save:save,
+  reset:function(){var c=S.claimed;S=demoState();S.claimed=c;selectedId=null;refreshAll();save();}
+};
+</script>
+</body>
+</html>
