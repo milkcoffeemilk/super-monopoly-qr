@@ -49,7 +49,8 @@ body.embedded #backBtn{display:block}
   pointer-events:none;white-space:nowrap}
 .city{position:absolute;z-index:5;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
   border:3px solid #fff;color:#fff;font-size:18px;line-height:1;padding:0;
-  box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .18s,box-shadow .18s}
+  box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .18s,box-shadow .18s;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .city .cname{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-size:11px;font-weight:900;
   color:#fff;background:rgba(2,6,23,.55);border-radius:999px;padding:1px 5px;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none;z-index:2}
 .city .troops{position:absolute;right:-11px;top:-9px;background:#111827;color:#fff;border:2px solid #fff;
@@ -855,7 +856,29 @@ function buildCityNodes(){
     btn.setAttribute("aria-label",d.n);
     btn.innerHTML="<span>"+d.icon+"</span><span class=\"cname\">"+d.n+"</span>"+
       "<span class=\"troops\"></span><span class=\"stars\"></span>";
-    btn.addEventListener("click",function(){onCityClick(d.id);});
+    /* 短按靠 click；長按在 Android 會跳系統選單並吃掉 click，
+       所以長按 450ms 直接觸發同一個動作，並擋掉 contextmenu */
+    var pressTimer=null,pressFired=false,pressX=0,pressY=0,pressId=null;
+    function clearPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}pressId=null;}
+    btn.addEventListener("pointerdown",function(ev){
+      pressFired=false;pressX=ev.clientX;pressY=ev.clientY;pressId=ev.pointerId;
+      clearTimeout(pressTimer);
+      pressTimer=setTimeout(function(){
+        pressTimer=null;pressFired=true;
+        onCityClick(d.id);
+      },450);
+    });
+    btn.addEventListener("pointermove",function(ev){
+      if(pressId===ev.pointerId&&Math.hypot(ev.clientX-pressX,ev.clientY-pressY)>14)clearPress();
+    });
+    btn.addEventListener("pointerup",clearPress);
+    btn.addEventListener("pointercancel",clearPress);
+    btn.addEventListener("pointerleave",clearPress);
+    btn.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+    btn.addEventListener("click",function(){
+      if(pressFired){pressFired=false;return;}
+      onCityClick(d.id);
+    });
     box.appendChild(btn);
   });
 }
