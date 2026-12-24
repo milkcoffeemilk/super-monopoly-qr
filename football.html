@@ -1564,25 +1564,36 @@ setInterval(function(){
 <script>
 "use strict";
 /* ================= 手機控制器 ================= */
-var padPeer=null,padConn=null,padCode="",padRetries=0,padToken="";
+var padPeer=null,padConn=null,padCode="",padRetries=0,padToken="",padConnectAttempts=0,padJoinGen=0;
 try{padToken=localStorage.getItem("footballPadToken")||""}catch(e){}
 if(!padToken){padToken="p"+Math.random().toString(36).slice(2,10);try{localStorage.setItem("footballPadToken",padToken)}catch(e){}}
 var padState=null,padInput={jx:0,jy:0,sprint:false,aim:0,aimLock:false};
-function joinRoom(code){
+function joinRoom(code,isRetry){
+  if(!isRetry)padConnectAttempts=0;
+  var joinGen=++padJoinGen;
   code=(code||"").trim().toUpperCase(); padCode=code;
   if(code.length<4){$("homeErr").textContent="請輸入平板上顯示的房間代碼";return}
   if(!window.Peer){$("homeErr").textContent="連線元件載入失敗，請重新整理";return}
   $("homeErr").textContent="連線中…";
   if(padPeer){try{padPeer.destroy()}catch(e){}}
+  var opened=false;
+  var timer=setTimeout(function(){
+      if(opened||joinGen!==padJoinGen)return;
+      padConnectAttempts++;
+      if(padConnectAttempts<=3){
+        $("homeErr").textContent="連線卡住了，自動重試中（"+padConnectAttempts+"/3）…";
+        joinRoom(code,true);
+      }else{
+        $("homeErr").textContent="連不上房間，請確認平板已開房、代碼正確，兩台都要有網路，再按加入重試。";
+      }
+    },9000);
   padPeer=new Peer(undefined,PEER_OPTS);
   watchPeerReconnect(padPeer,function(m){$("homeErr").textContent=m});
   padPeer.on("open",function(){
     padConn=padPeer.connect(PEER_PREFIX+code.toLowerCase(),{reliable:true});
-    var timer=setTimeout(function(){
-      if(!padState)$("homeErr").textContent="連不上房間，請確認平板已開房、代碼正確，兩台都要有網路。";
-    },9000);
     padConn.on("open",function(){
-      showConnBadge(padConn); padRetries=0;
+      opened=true;
+      showConnBadge(padConn); padRetries=0; padConnectAttempts=0;
       clearTimeout(timer);
       sendProfile();
       enterPad();
@@ -1592,9 +1603,11 @@ function joinRoom(code){
       if(m.t==="state"){padState=m;renderPad()}
     });
     padConn.on("close",function(){
+      if(joinGen!==padJoinGen)return;
+      clearTimeout(timer);
       padRetries++;
       if(padRetries<=8){$("padState").textContent="⚠️ 連線中斷，正在自動重連回你的位置…（"+padRetries+"）";
-        setTimeout(function(){joinRoom(padCode)},1800);}
+        setTimeout(function(){joinRoom(padCode,true)},1800);}
       else $("padState").textContent="⚠️ 連不上房間，請確認平板還開著房間，重新整理再加入";
     });
     padConn.on("error",function(){$("homeErr").textContent="連線失敗，請再試一次"});

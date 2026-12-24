@@ -4212,7 +4212,9 @@ function vsGuestApplyState(st){
     VS._guestLastLog=st.log[0]; vsGuestLog(st.log[0]);
   }
 }
-function vsJoinGuest(code){
+function vsJoinGuest(code,isRetry){
+  if(!isRetry)VS.guestConnectAttempts=0;
+  var joinGen=(VS.guestJoinGen=(VS.guestJoinGen||0)+1);
   code=(code||"").trim().toUpperCase();
   if(code.length<4){ $("guestStatus").textContent="請輸入 6 碼房間碼。"; return; }
   VS.mode="guest"; VS.code=code;
@@ -4227,10 +4229,22 @@ function vsJoinGuest(code){
   VS.guestPeer=peer;
   watchPeerReconnect(peer,function(m){ $("guestStatus").textContent=m; });
   var retries=0;
+  var opened=false;
+  var connectTimer=setTimeout(function(){
+    if(opened||joinGen!==VS.guestJoinGen)return;
+    VS.guestConnectAttempts=(VS.guestConnectAttempts||0)+1;
+    if(VS.guestConnectAttempts<=3){
+      $("guestStatus").textContent="連線卡住了，自動重試中（"+VS.guestConnectAttempts+"/3）…";
+      vsJoinGuest(code,true);
+    }else{
+      $("guestStatus").textContent="⚠️ 連不上房間，請確認平板還開著房間、兩邊網路正常，再重新整理加入。";
+    }
+  },10000);
   function connect(){
     var conn=peer.connect(VS_PEER_PREFIX+code.toLowerCase(),{reliable:true});
     VS.guestConn=conn;
     conn.on("open",function(){
+      opened=true; clearTimeout(connectTimer);
       showConnBadge(conn);
       conn.send({t:"hello",token:VS.guestToken,
         name:($("guestName").value.trim()||"玩家")});
@@ -4238,7 +4252,7 @@ function vsJoinGuest(code){
     conn.on("data",function(data){
       if(!data)return;
       if(data.t==="joined"){
-        VS.guestTeam=data.team; VS.guestRetries=0;
+        VS.guestTeam=data.team; VS.guestRetries=0; VS.guestConnectAttempts=0;
         $("guestStatus").innerHTML="✅ 已加入，你是 <span class='team-badge t"+data.team+"'>"+
           (data.team===0?"🔴 紅隊":"🔵 藍隊")+"</span> 等平板按開始對戰…";
         vsGuestLog("✅ 連上對戰板了！");
@@ -4257,6 +4271,8 @@ function vsJoinGuest(code){
       }
     });
     conn.on("close",function(){
+      if(joinGen!==VS.guestJoinGen)return;
+      clearTimeout(connectTimer);
       VS.guestRetries=(VS.guestRetries||0)+1;
       if(VS.guestRetries<=8){
         $("guestStatus").textContent="⚠️ 與對戰板斷線，正在自動重連回你的位置…（"+VS.guestRetries+"）";
