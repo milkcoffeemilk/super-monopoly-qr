@@ -18,7 +18,15 @@ button{font-family:inherit;cursor:pointer}
 .icon-btn{border:2px solid rgba(255,255,255,.45);background:rgba(8,42,56,.75);color:#fff;
   border-radius:999px;padding:8px 13px;font-weight:900;font-size:14px}
 #backBtn{display:none}
-.fs-btn{font-size:15px;font-weight:900;white-space:nowrap}
+/* 全螢幕按鈕：固定右上浮層，emoji+中文標籤（不用 ⛶，裝置字型可能缺字），
+   z-index 高於地圖/面板/modal/旋轉遮罩，橫直式都看得到 */
+#fsBtn,#factoryFsBtn{position:fixed;top:calc(8px + env(safe-area-inset-top));
+  right:calc(8px + env(safe-area-inset-right));z-index:140;min-height:44px;min-width:44px;
+  padding:10px 16px;font-size:16px;font-weight:900;white-space:nowrap;line-height:1.2;
+  background:#facc15;color:#713f12;border:3px solid #fff;border-radius:999px;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);touch-action:manipulation}
+.topbar{padding-right:138px} /* 預留浮層按鈕空間，標題不被蓋住 */
+body.factory-open #fsBtn{display:none} /* 工廠開啟時只留工廠那顆，避免同位置互相遮擋 */
 :fullscreen body,.wrap{max-height:100dvh}
 html:fullscreen{background:#0f172a}
 html:fullscreen .wrap{height:100dvh;overflow:auto}
@@ -291,7 +299,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   padding:13px 26px;font-size:17px;font-weight:900;box-shadow:0 5px 0 #92400e}
 #rotateHint .portrait-ok{border:2px solid rgba(255,255,255,.5);background:none;color:#e0f2fe;
   border-radius:999px;padding:8px 18px;font-weight:900;font-size:14px}
-#rotatePill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+#rotatePill{position:fixed;top:calc(60px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
   z-index:129;display:none;pointer-events:none;background:rgba(8,47,73,.88);color:#e0f2fe;
   border-radius:999px;padding:6px 14px;font-size:13px;font-weight:900;white-space:nowrap;
   box-shadow:0 4px 14px rgba(0,0,0,.35)}
@@ -313,7 +321,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   #factoryEff{grid-area:feff;margin:0;align-content:start}
   #factoryPalette{grid-area:fpal;margin:0;overflow-y:auto;min-height:0;padding-right:2px}
   #factoryInfo{grid-area:finfo;overflow-y:auto;max-height:38dvh}
-  .factory-more{position:fixed;top:10px;right:10px;z-index:70;max-width:min(560px,86vw);
+  .factory-more{position:fixed;top:60px;right:10px;z-index:70;max-width:min(560px,86vw);
     box-shadow:0 16px 40px rgba(0,0,0,.4)}
   #statusTip{position:fixed;left:12px;bottom:12px;z-index:65;max-width:min(560px,58vw);margin:0;
     box-shadow:0 12px 30px rgba(0,0,0,.35)}
@@ -353,7 +361,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   .res small{display:inline;margin-left:4px}
   .controls button,.controls select{padding:5px 11px;font-size:13px}
   #clock{padding:5px 11px}
-  .more-menu{position:fixed;top:8px;right:8px;z-index:60;max-width:min(540px,72vw);
+  .more-menu{position:fixed;top:60px;right:8px;z-index:60;max-width:min(540px,72vw);
     box-shadow:0 16px 40px rgba(0,0,0,.45)}
   .city{font-size:30px}
   .factory-card{grid-template-columns:minmax(0,1fr) 300px;padding:8px 12px}
@@ -367,7 +375,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   <div class="topbar">
     <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
     <h1>🗺️ 台灣爭霸・流水線</h1>
-    <button type="button" class="icon-btn fs-btn" id="fsBtn" aria-label="全螢幕">⛶ 全螢幕</button>
+    <button type="button" class="icon-btn fs-btn" id="fsBtn" aria-label="全螢幕">🔲 全螢幕</button>
     <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
     <button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明">?</button>
   </div>
@@ -474,7 +482,7 @@ button.stat-chip{cursor:pointer;font:inherit}
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
       <li><b>橫式螢幕</b>：本遊戲以橫式設計，手機橫著拿地圖在左、資訊在右，工廠畫布橫向展開。直式會出現旋轉提示，也可以按「直式繼續玩」。</li>
-      <li><b>全螢幕</b>：點上方 ⛶ 全螢幕可以藏起瀏覽器網址列、畫面用滿整個螢幕，再點一次退出。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 ⛶。</li>
+      <li><b>全螢幕</b>：點右上角黃色「🔲 全螢幕」按鈕可以藏起瀏覽器網址列、畫面用滿整個螢幕，再點「🔲 退出全螢幕」退出。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點該按鈕。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
   </div>
@@ -485,7 +493,7 @@ button.stat-chip{cursor:pointer;font:inherit}
     <div class="topbar">
       <button type="button" class="icon-btn" id="factoryBackBtn" style="background:#b45309">← 回地圖</button>
       <h2 id="factoryTitle" style="margin:2px auto 2px 4px">🏭 城市工廠</h2>
-      <button type="button" class="icon-btn fs-btn" id="factoryFsBtn" style="background:#b45309" aria-label="全螢幕">⛶</button>
+      <button type="button" class="icon-btn fs-btn" id="factoryFsBtn" aria-label="全螢幕">🔲 全螢幕</button>
       <button type="button" class="icon-btn" id="factoryMoreBtn" style="background:#b45309">⋯ 更多</button>
     </div>
     <div class="sub" id="factorySub" style="color:#475569;font-weight:800;line-height:1.6"></div>
@@ -538,7 +546,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   <div class="rotate-phone">📱</div>
   <h2>🔄 請把手機轉成橫式</h2>
   <p>台灣爭霸是橫式遊戲，橫著拿地圖和工廠都看得更清楚。</p>
-  <button type="button" class="rotate-go" id="rotateGoBtn">🔄 轉成橫式開始</button>
+  <button type="button" class="rotate-go" id="rotateGoBtn">🔲 全螢幕開始</button>
   <button type="button" class="portrait-ok" id="portraitOkBtn">直式繼續玩</button>
 </div>
 <div id="rotatePill" aria-hidden="true">🔄 把手機轉橫式，地圖看更清楚</div>
@@ -2200,14 +2208,14 @@ function openFactory(cityId){
   FACTORY_UI.tempLink=null;FACTORY_UI.statusTip=null;
   closeRadial();
   ensureFactory(cityId);
-  $("factoryModal").classList.add("on");
+  $("factoryModal").classList.add("on");document.body.classList.add("factory-open");
   bindFactoryCanvas();
   var card=document.querySelector(".factory-card");
   if(card)card.scrollTop=0;
   fitFactoryView();
   renderFactory();
 }
-function closeFactory(){$("factoryModal").classList.remove("on");renderAll();}
+function closeFactory(){$("factoryModal").classList.remove("on");document.body.classList.remove("factory-open");renderAll();}
 function warehouseText(){
   var w=warehouse(),keys=Object.keys(w).filter(function(k){return w[k]>0;});
   if(!keys.length)return "倉庫是空的";
@@ -3134,8 +3142,8 @@ function tryLandscape(){
 function syncFsBtns(){
   var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
   var a=$("fsBtn"),b=$("factoryFsBtn");
-  if(a){a.textContent=on?"⛶ 退出":"⛶ 全螢幕";a.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
-  if(b){b.textContent=on?"⛶ 退出":"⛶";b.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
+  if(a){a.textContent=on?"🔲 退出全螢幕":"🔲 全螢幕";a.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
+  if(b){b.textContent=on?"🔲 退出全螢幕":"🔲 全螢幕";b.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
 }
 function toggleFullscreen(){
   try{sfx("click");}catch(e){}
