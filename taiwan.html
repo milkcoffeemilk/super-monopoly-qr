@@ -53,7 +53,7 @@ body.embedded #backBtn{display:block}
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .city .cname{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-size:11px;font-weight:900;
   color:#fff;background:rgba(2,6,23,.55);border-radius:999px;padding:1px 5px;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none;z-index:2}
-.city .troops{position:absolute;right:-11px;top:-9px;background:#111827;color:#fff;border:2px solid #fff;
+.city .troops{position:absolute;right:-13px;bottom:-9px;background:#111827;color:#fff;border:2px solid #fff;
   border-radius:999px;font-size:10px;font-weight:900;padding:1px 5px;pointer-events:none}
 .city .stars{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:8px;color:#fde68a;
   text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}
@@ -65,6 +65,32 @@ body.embedded #backBtn{display:block}
 .city.targetable{animation:pulse 1s infinite alternate}
 .city.linkable{box-shadow:0 0 0 5px #22d3ee,0 5px 12px rgba(0,0,0,.45)}
 @keyframes pulse{from{box-shadow:0 0 0 2px rgba(250,204,21,.4)}to{box-shadow:0 0 0 8px rgba(250,204,21,.95)}}
+/* 圖示徽章：可動作時出現在城市/節點圖示上，點了直接動作 */
+.cbadge,.fbadge{position:absolute;width:27px;height:27px;border-radius:50%;background:#dc2626;
+  border:2.5px solid #fff;color:#fff;font-size:13px;line-height:1;display:flex;align-items:center;
+  justify-content:center;z-index:10;box-shadow:0 3px 8px rgba(0,0,0,.45);cursor:pointer;
+  animation:badgePulse 1.7s ease-in-out infinite;touch-action:manipulation}
+.cbadge{top:-13px;width:23px;height:23px;font-size:11px;border-width:2px}
+.cbadge.gold{background:linear-gradient(145deg,#f59e0b,#d97706)}
+.cbadge.armed{background:#7f1d1d;animation-duration:.55s}
+.fbadge{top:-15px;width:30px;height:30px;font-size:15px;z-index:6}
+.fbadge.warn{background:#d97706}
+.fbadge.sell{background:#047857}
+@keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.more-menu{display:none;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;
+  background:rgba(2,6,23,.45);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:9px}
+.more-menu.on{display:flex}
+.more-menu select,.more-menu>button{border:2px solid rgba(255,255,255,.4);background:rgba(8,42,56,.85);
+  color:#fff;border-radius:999px;padding:8px 12px;font-weight:900;font-size:14px}
+.more-menu button.sel{background:#facc15;color:#713f12;border-color:#fde68a}
+.factory-more{background:#fff;border:2px solid #fed7aa}
+.factory-more>button{border:none;color:#fff;border-radius:999px;padding:9px 13px;font-weight:900;font-size:13px}
+.chip-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.chip{border:2px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:999px;
+  padding:7px 12px;font-weight:900;font-size:13px}
+.chip.sel{background:#facc15;border-color:#f59e0b;color:#713f12}
+.badge-hint{margin-top:10px;background:#fef2f2;border:2px solid #fecaca;border-radius:14px;
+  padding:9px 12px;font-weight:900;line-height:1.6;color:#7f1d1d}
 .city.battle{animation:shake .12s 8 alternate}
 @keyframes shake{from{transform:translateX(-3px) scale(1.15)}to{transform:translateX(3px) scale(1.15)}}
 .panel{background:rgba(255,255,255,.96);color:#1e293b;border-radius:22px;padding:16px;
@@ -204,6 +230,11 @@ body.embedded #backBtn{display:block}
   </div>
 
   <div class="controls">
+    <button type="button" id="moreBtn" aria-label="更多功能">⋯ 更多</button>
+    <span class="spacer"></span>
+    <span id="clock">⏱️ 10:00</span>
+  </div>
+  <div class="more-menu" id="moreMenu">
     <label style="font-weight:900">難度
       <select id="difficulty">
         <option value="easy">簡單</option>
@@ -214,10 +245,8 @@ body.embedded #backBtn{display:block}
     <button type="button" id="pauseBtn">⏸️ 暫停</button>
     <button type="button" id="speed1Btn" class="sel">▶️ 1x</button>
     <button type="button" id="speed2Btn">⏩ 2x</button>
-    <button type="button" id="restartBtn">🔄 重開</button>
     <button type="button" id="marketBtn">🏪 市場貿易</button>
-    <span class="spacer"></span>
-    <span id="clock">⏱️ 10:00</span>
+    <button type="button" id="restartBtn">🔄 重開</button>
   </div>
 
   <div class="territory" aria-label="領土比例">
@@ -230,7 +259,7 @@ body.embedded #backBtn{display:block}
     <span><i class="dot" style="background:#94a3b8"></i>中立 <b id="countNeutral">0</b> 城</span>
   </div>
 
-  <div id="banner">👆 點自己的城市直接進工廠設計流水線；點相鄰的中立／敵方城市進攻。佔領整個區域，產出 +20%！</div>
+  <div id="banner">👆 點自己的城市進工廠；城市圖示上的紅點徽章可以直接動作：⬆️升級 🚶移民 ⭐繁榮 ⚔️進攻。佔領整個區域，產出 +20%！</div>
 
   <div class="layout">
     <div class="map-box" id="mapBox" aria-label="台灣六大區地圖">
@@ -278,9 +307,10 @@ body.embedded #backBtn{display:block}
       <li><b>輸送線</b>：選自己的城市按「連輸送線」，再點另一座自己的城市。資源包沿線流動，目的地補兵更快、進攻更強、升級更便宜。</li>
       <li><b>進攻</b>：選自己的城市，再點相鄰的中立／敵方城市，按進攻。兵力、城防、等級與輸送支援決定勝負。</li>
       <li>佔領<b>整個區域</b>，該區所有城市產出 +20%，結算再 +10 🪙。</li>
-      <li><b>城市工廠</b>：點自己的城市直接進工廠。工廠是流程圖畫布：選下方節點再點畫布任意位置放下，節點可自由拖曳，拖紅色輸出埠到另一節點（或點節點按連線再點目標）拉曲線箭頭連線；拖空白平移、雙指或按鈕縮放。一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機），缺料顯示瓶頸，佈局自動存檔。升級／移民／輸送線在工廠上方按鈕。</li>
+      <li><b>城市工廠</b>：點自己的城市直接進工廠。工廠是流程圖畫布：選下方節點再點畫布任意位置放下，節點可自由拖曳，拖紅色輸出埠到另一節點（或點節點按連線再點目標）拉曲線箭頭連線；拖空白平移、雙指或按鈕縮放。一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機），缺料顯示瓶頸，佈局自動存檔。升級／移民點城市圖示上的紅點徽章，輸送線在城市資訊下方小按鈕。</li>
       <li><b>買賣貿易</b>：產品入倉庫後到「市場貿易」賣錢、買缺的原料（倉庫料工廠會自動調貨）。紅/綠軍會高價收購，賣給敵人賺更多但對方也變強。</li>
       <li><b>繁榮移民</b>：工廠產值、銷售、人口與等級決定繁榮度，繁榮城市人口成長、產出加成。人口 70 以上可移民到自己或相鄰中立城市，人數壓過門檻就能和平佔領。</li>
+      <li><b>圖示紅點徽章</b>：城市圖示上出現紅點就代表現在可以動作，點徽章直接執行——⬆️資源夠可升級、🚶人口達標可移民、⭐繁榮城市、⚔️相鄰可進攻（點一次先確認、再點一次出兵）。工廠節點上也有徽章：⬆️可升級、⚠️缺料、💰有產品可賣。其他功能收在「⋯ 更多」裡。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
@@ -292,10 +322,14 @@ body.embedded #backBtn{display:block}
     <div class="topbar">
       <button type="button" class="icon-btn" id="factoryBackBtn" style="background:#b45309">← 回地圖</button>
       <h2 id="factoryTitle" style="margin:2px auto 2px 4px">🏭 城市工廠</h2>
-      <button type="button" class="icon-btn" id="factoryMarketBtn" style="background:#047857">🏪 市場</button>
+      <button type="button" class="icon-btn" id="factoryMoreBtn" style="background:#b45309">⋯ 更多</button>
     </div>
     <div class="sub" id="factorySub" style="color:#475569;font-weight:800;line-height:1.6"></div>
-    <div class="factory-citybar" id="factoryCityBar"></div>
+    <div class="more-menu factory-more" id="factoryMoreMenu">
+      <div class="factory-citybar" id="factoryCityBar" style="margin:0"></div>
+      <button type="button" id="factoryMarketBtn" style="background:#047857">🏪 市場</button>
+      <button type="button" id="factoryPauseBtn" style="background:#2563eb">⏸️ 暫停戰局專心蓋工廠</button>
+    </div>
     <div id="factoryViewport" aria-label="工廠流程圖畫布">
       <div id="factoryWorld">
         <svg id="factoryLines" viewBox="0 0 1200 800" aria-hidden="true"></svg>
@@ -311,7 +345,6 @@ body.embedded #backBtn{display:block}
     <div id="factoryEff"></div>
     <div id="factoryPalette"></div>
     <div id="factoryInfo"></div>
-    <button type="button" class="action link" id="factoryPauseBtn" style="width:100%;margin-top:10px">⏸️ 暫停戰局專心蓋工廠</button>
   </div>
 </div>
 
@@ -525,7 +558,7 @@ function initGame(diff){
   CITY_DEFS.forEach(function(d){cities[d.id].prosperity=prosperityOf(d.id);});
   $("difficulty").value=diff;
   $("endModal").classList.remove("on");
-  setBanner("👆 你從北台灣出發：點基隆或新竹看看特產，升級城市、拉輸送線，再進攻相鄰城市。紅軍在南部、綠軍在東部！");
+  setBanner("👆 你從北台灣出發：城市圖示上的紅點徽章可以直接動作（⬆️升級 🚶移民 ⚔️進攻），點自己的城市進工廠。紅軍在南部、綠軍在東部！");
   addLog("🗺️ 台灣爭霸開始（"+DIFF[diff].n+"）：藍軍北、紅軍南、綠軍東，中立城市等你佔領。");
   buildCityNodes();
   renderAll();
@@ -867,6 +900,64 @@ function endGame(result,reasonText){
 }
 
 /* ===== 畫面 ===== */
+/* 圖示徽章：可動作才出現，點徽章直接執行，不用開面板找按鈕 */
+function attackSourceFor(targetId){
+  var sources=def(targetId).neighbors.filter(function(n){return city(n).owner==="player";})
+    .sort(function(a,b){return city(b).troops-city(a).troops;});
+  for(var i=0;i<sources.length;i++){
+    var src=city(sources[i]),force=Math.floor(src.troops*0.68);
+    if(force>=12&&src.cooldown<=0&&canAfford("player",attackCost(sources[i],targetId)))
+      return sources[i];
+  }
+  return null;
+}
+function cityBadges(id){
+  var c=city(id),out=[];
+  if(!S||S.ended)return out;
+  if(c.owner==="player"){
+    var cost=upgradeCost(id);
+    if(cost&&canAfford("player",cost))
+      out.push({key:"upgrade",icon:"⬆️",label:def(id).n+"可升級，點我升級（"+costText(cost)+"）"});
+    if((c.pop||0)>=70&&def(id).neighbors.some(function(n){
+        var o=city(n).owner;return o==="player"||o==="neutral";}))
+      out.push({key:"migrate",icon:"🚶",label:def(id).n+"可移民，點我選目的地"});
+    if(prosperityOf(id)>=100)
+      out.push({key:"prosper",icon:"⭐",gold:true,label:def(id).n+"繁榮城市，點我進工廠"});
+  }else{
+    var src=attackSourceFor(id);
+    if(src){
+      var armed=S.attackArm&&S.attackArm.target===id;
+      out.push({key:"attack",icon:armed?"❗":"⚔️",armed:!!armed,src:src,
+        label:armed?"再點一次確認從"+def(src).n+"進攻"+def(id).n:"可從"+def(src).n+"進攻"+def(id).n+"，點我確認"});
+    }
+  }
+  return out;
+}
+function onCityBadge(id,key){
+  if(S.ended)return;
+  sfx("click");
+  if(key==="upgrade"){S.selected=id;S.preferredSource=id;upgradeCity("player",id,false);return;}
+  if(key==="migrate"){
+    S.selected=id;S.preferredSource=id;S.migrateMode=true;S.linkMode=false;
+    setBanner("🚶 已選 "+def(id).n+" 出發（移民 "+migrationAmount(id)+" 人），點相鄰的自己或中立城市。");
+    renderAll();return;
+  }
+  if(key==="prosper"){S.selected=id;S.preferredSource=id;renderAll();openFactory(id);return;}
+  if(key==="attack"){
+    var src=attackSourceFor(id);if(!src)return;
+    if(S.attackArm&&S.attackArm.target===id&&S.attackArm.src===src){
+      S.attackArm=null;S.selected=id;S.preferredSource=src;
+      attackCity("player",src,id,{});
+    }else{
+      S.attackArm={target:id,src:src};S.selected=id;S.preferredSource=src;
+      var force=Math.floor(city(src).troops*0.68);
+      setBanner("⚔️ 從"+def(src).n+"出兵 "+force+" 進攻"+def(id).n+"（"+costText(attackCost(src,id))+
+        "），我方約 "+Math.round(attackPower(src,force))+" vs 城防 "+Math.round(defensePower(id))+
+        "。再點一次 ❗ 徽章確認出兵，點其他地方取消。");
+      renderAll();
+    }
+  }
+}
 function buildCityNodes(){
   var box=$("mapBox");
   box.querySelectorAll(".city").forEach(function(el){el.remove();});
@@ -885,6 +976,7 @@ function buildCityNodes(){
     var pressTimer=null,pressFired=false,pressX=0,pressY=0,pressId=null;
     function clearPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}pressId=null;}
     btn.addEventListener("pointerdown",function(ev){
+      if(ev.target.closest&&ev.target.closest("[data-badge]"))return;
       pressFired=false;pressX=ev.clientX;pressY=ev.clientY;pressId=ev.pointerId;
       clearTimeout(pressTimer);
       pressTimer=setTimeout(function(){
@@ -899,8 +991,11 @@ function buildCityNodes(){
     btn.addEventListener("pointercancel",clearPress);
     btn.addEventListener("pointerleave",clearPress);
     btn.addEventListener("contextmenu",function(ev){ev.preventDefault();});
-    btn.addEventListener("click",function(){
+    btn.addEventListener("click",function(ev){
+      var badge=ev.target.closest?ev.target.closest("[data-badge]"):null;
+      if(badge){ev.stopPropagation();onCityBadge(d.id,badge.getAttribute("data-badge"));return;}
       if(pressFired){pressFired=false;return;}
+      if(S.attackArm&&S.attackArm.target!==d.id)S.attackArm=null;
       onCityClick(d.id);
     });
     box.appendChild(btn);
@@ -980,6 +1075,23 @@ function renderDynamic(){
       (isTargetable(d.id)?" targetable":"")+
       (S.linkMode&&c.owner==="player"&&d.id!==S.selected?" linkable":"");
     el.querySelector(".troops").textContent=Math.floor(c.troops);
+    var badges=cityBadges(d.id);
+    var sig=badges.map(function(b){return b.key+(b.armed?"!":"");}).join(",");
+    if(el._badgeSig!==sig){
+      el._badgeSig=sig;
+      el.querySelectorAll(".cbadge").forEach(function(x){x.remove();});
+      badges.forEach(function(b,i){
+        var bs=document.createElement("span");
+        bs.className="cbadge"+(b.gold?" gold":"")+(b.armed?" armed":"");
+        bs.setAttribute("data-badge",b.key);
+        bs.setAttribute("role","button");
+        bs.setAttribute("aria-label",b.label);
+        bs.title=b.label;
+        bs.textContent=b.icon;
+        bs.style.left="calc(50% + "+((i-(badges.length-1)/2)*25-11)+"px)";
+        el.appendChild(bs);
+      });
+    }
     el.querySelector(".stars").textContent="★".repeat(c.level);
     var scale=0.92+c.level*0.07+Math.min(0.22,(c.pop||0)/900);
     el.style.transform=(S.selected===d.id?"scale("+(scale*1.12)+")":"scale("+scale+")");
@@ -1061,19 +1173,21 @@ function renderPanel(){
     "</div>";
   if(c.owner==="player"){
     var cost=upgradeCost(id);
-    html+="<div class=\"actions\">"+
-      "<button type=\"button\" class=\"action upgrade\" id=\"upgradeBtn\" "+
-        (!cost||!canAfford("player",cost)?"disabled":"")+">⬆️ 升級城市"+
-        (cost?"（"+costText(cost)+"）":"（已滿級 Lv5）")+"</button>"+
-      "<button type=\"button\" class=\"action factory\" id=\"factoryBtn\">🏭 城市工廠流程圖（點城市也可直接進）</button>"+
-      "<button type=\"button\" class=\"action migrate\" id=\"migrateBtn\">🚶 "+
-        (S.migrateMode?"點相鄰城市完成移民…":"移民到相鄰城市（人口 "+Math.floor(c.pop||0)+"，需 70+）")+"</button>"+
-      "<button type=\"button\" class=\"action link\" id=\"linkBtn\">🚚 "+
-        (S.linkMode?"點另一座自己的城市完成輸送線…":"連輸送線到另一座自己的城市（🪵10 💰10）")+"</button>"+
+    var badges=cityBadges(id);
+    var hint=badges.length?
+      "🔴 圖示紅點可以直接動作："+badges.map(function(b){return b.icon;}).join(" ")+
+      "（點城市圖示上的徽章）":
+      "升級需要 "+(cost?costText(cost):"已滿級")+"；人口 70+ 會出現 🚶 移民徽章，繁榮 100+ 出現 ⭐。";
+    html+="<div class=\"badge-hint\">"+hint+"</div>"+
+      "<div class=\"chip-row\">"+
+      "<button type=\"button\" class=\"chip\" id=\"factoryBtn\">🏭 進工廠</button>"+
+      "<button type=\"button\" class=\"chip"+(S.linkMode?" sel":"")+"\" id=\"linkBtn\">🚚 "+
+        (S.linkMode?"點另一座自己的城市…":"連輸送線 🪵10💰10")+"</button>"+
+      (S.migrateMode?"<span class=\"chip sel\">🚶 移民中：點相鄰城市</span>":"")+
       "</div><div class=\"sub\" style=\"margin-top:10px\">相鄰城市："+
       d.neighbors.map(function(n){
         return def(n).icon+def(n).n+"（"+FACTIONS[city(n).owner].n+"）";
-      }).join("、")+"。點相鄰的中立／敵方城市即可進攻。</div>";
+      }).join("、")+"。相鄰中立／敵方城市圖示上的 ⚔️ 徽章點兩下就進攻。</div>";
     var myLinks=linksFor(id).filter(function(l){return l.owner==="player";});
     if(myLinks.length){
       html+="<div class=\"link-list\">"+myLinks.map(function(l){
@@ -1093,19 +1207,18 @@ function renderPanel(){
       var src=city(srcId),force=Math.floor(src.troops*0.68);
       var aCost=attackCost(srcId,id);
       var can=force>=12&&canAfford("player",aCost)&&src.cooldown<=0;
-      html+="<div class=\"actions\"><button type=\"button\" class=\"action attack\" id=\"attackBtn\" "+
-        (can?"":"disabled")+">⚔️ 從"+def(srcId).n+"進攻（出兵 "+force+"，"+costText(aCost)+"）</button></div>"+
+      html+="<div class=\"badge-hint\">"+(can?
+        "⚔️ 點這座城市圖示上的 ⚔️ 紅點徽章進攻（從"+def(srcId).n+"出兵 "+force+"，"+costText(aCost)+"，再點一次 ❗ 確認）":
+        "還不能進攻："+(src.cooldown>0?"出發城市整補中 "+Math.ceil(src.cooldown)+" 秒":
+        force<12?"出發城市兵力不足":"資源不足，需要 "+costText(aCost))+"，條件夠了圖示上會出現 ⚔️ 徽章")+"</div>"+
         "<div class=\"sub\" style=\"margin-top:10px\">我方攻擊估計 <b>"+
         Math.round(attackPower(srcId,force))+"</b> vs 城防 <b>"+Math.round(defensePower(id))+
-        "</b>。"+(src.cooldown>0?"出發城市整補中 "+Math.ceil(src.cooldown)+" 秒。":
-        force<12?"出發城市兵力不足。":!canAfford("player",aCost)?"資源不足。":"勝負還有一點隨機，兵力越懸殊越穩。")+"</div>";
+        "</b>。勝負還有一點隨機，兵力越懸殊越穩。</div>";
     }else{
       html+="<div class=\"sub\">這座城市不與你的領土相鄰，先攻下旁邊的城市再推進。</div>";
     }
   }
   $("cityPanel").innerHTML=html;
-  var up=$("upgradeBtn");
-  if(up)up.onclick=function(){upgradeCity("player",id,false);};
   var link=$("linkBtn");
   if(link)link.onclick=function(){
     S.linkMode=!S.linkMode;
@@ -1114,18 +1227,6 @@ function renderPanel(){
   };
   var fac=$("factoryBtn");
   if(fac)fac.onclick=function(){openFactory(id);};
-  var mig=$("migrateBtn");
-  if(mig)mig.onclick=function(){
-    if((city(id).pop||0)<70){
-      setBanner(def(id).n+" 人口 "+Math.floor(city(id).pop||0)+"，要 70 以上才能移民。先蓋工廠、賣產品繁榮城市。");
-      sfx("wrong");return;
-    }
-    S.migrateMode=!S.migrateMode;
-    setBanner(S.migrateMode?"🚶 已選 "+d.n+" 出發（移民 "+migrationAmount(id)+" 人），點相鄰的自己或中立城市。":"已取消移民。");
-    renderAll();
-  };
-  var atk=$("attackBtn");
-  if(atk)atk.onclick=function(){attackCity("player",S.preferredSource,id,{});};
   document.querySelectorAll("[data-remove-link]").forEach(function(btn){
     btn.onclick=function(){
       var parts=btn.getAttribute("data-remove-link").split("|");
@@ -1819,6 +1920,26 @@ function renderFactory(){
       (buf?"<span class=\"fbuf\">"+buf+"</span>":"")+
       (b.processing>0?"<span class=\"fproc\">加工中…</span>":"")+
       (b.waiting?"<span class=\"fwarn\">⚠️ "+esc(b.waiting)+"</span>":"");
+    /* 節點徽章：可升級/缺料/可賣才出現，點了直接動作 */
+    var fbadges=[];
+    if(b.level<5&&S.resources.player.money>=40*b.level)
+      fbadges.push({key:"upgrade",icon:"⬆️",label:bd.n+"可升級，點我升級提速（💰"+(40*b.level)+"）"});
+    if(b.waiting)
+      fbadges.push({key:"warn",icon:"⚠️",cls:" warn",label:bd.n+b.waiting+"，點我看缺什麼"});
+    if(bd.out&&(warehouse()[bd.out]||0)>0)
+      fbadges.push({key:"sell",icon:"💰",cls:" sell",
+        label:"倉庫有"+GOODS[bd.out].n+" x"+warehouse()[bd.out]+"，點我全部賣到市場"});
+    fbadges.forEach(function(fb,i){
+      var bs=document.createElement("span");
+      bs.className="fbadge"+(fb.cls||"");
+      bs.setAttribute("data-fbadge",fb.key);
+      bs.setAttribute("role","button");
+      bs.setAttribute("aria-label",fb.label);
+      bs.title=fb.label;
+      bs.textContent=fb.icon;
+      bs.style.right=(-12-i*33)+"px";
+      el.appendChild(bs);
+    });
     attachNodePointer(el,b);
     nodes.appendChild(el);
   });
@@ -2044,12 +2165,19 @@ function renderFactory(){
       (Object.keys(sd.ins).map(function(k){return GOODS[k].e+GOODS[k].n+"x"+sd.ins[k];}).join("＋")+
        " → "+GOODS[sd.out].e+GOODS[sd.out].n+"（"+sd.cycle+" 秒/件，售價約 💰"+GOODS[sd.out].price+"）");
     var myLinks=f.links.filter(function(l){return l.a===sel.uid||l.b===sel.uid;});
+    var missingItems=sd.gather?[]:Object.keys(sd.ins).filter(function(k){
+      return (sel.buffer[k]||0)+(warehouse()[k]||0)<sd.ins[k];});
     info.innerHTML="<b>"+sd.e+" "+sd.n+" Lv"+sel.level+"</b>｜"+esc(recipe)+
       "<br>累計產出 "+sel.totalOut+" 件"+(sel.waiting?"｜⚠️ "+esc(sel.waiting):"")+
       "<div class=\"factions\">"+
       "<button type=\"button\" id=\"fConnectBtn\">🔗 "+(FACTORY_UI.connectFrom===sel.uid?"點目標節點完成連線…":"連線到加工節點")+"</button>"+
       "<button type=\"button\" id=\"fUpgradeBtn\" "+(sel.level>=5?"disabled":"")+">⬆️ 升級提速 💰"+(40*sel.level)+"</button>"+
       "<button type=\"button\" id=\"fRemoveBtn\">🗑️ 拆除（退 40%）</button></div>"+
+      (missingItems.length?"<div class=\"factions\">"+missingItems.map(function(k){
+        var bc=Math.ceil(S.prices[k].p*1.15*5);
+        return "<button type=\"button\" data-quick-buy-node=\""+k+"\" "+
+          (S.resources.player.money<bc?"disabled":"")+">🛒 買 "+GOODS[k].e+GOODS[k].n+" x5（💰"+bc+"）</button>";
+      }).join("")+"</div>":"")+
       (myLinks.length?"<div class=\"link-list\">"+myLinks.map(function(l){
         var other=findBlock(cityId,l.a===sel.uid?l.b:l.a);
         return "<div class=\"link-item\"><span>🔗 "+blockDef(findBlock(cityId,l.a).type).n+
@@ -2063,6 +2191,13 @@ function renderFactory(){
     $("fRemoveBtn").onclick=function(){
       removeBlock(cityId,sel.uid);FACTORY_UI.selectedUid=null;renderFactory();renderAll();
     };
+    info.querySelectorAll("[data-quick-buy-node]").forEach(function(btn){
+      btn.onclick=function(){
+        var k=btn.getAttribute("data-quick-buy-node");
+        if(tradeBuy(k,5))setBanner("🛒 已買入 "+GOODS[k].n+" x5 入倉庫，工廠會自動調貨。");
+        renderFactory();renderAll();
+      };
+    });
     info.querySelectorAll("[data-unlink]").forEach(function(btn){
       btn.onclick=function(){
         var parts=btn.getAttribute("data-unlink").split("|");
@@ -2107,10 +2242,30 @@ function applyCompatHighlight(srcUid){
     nodeEl.classList.add((!od.gather&&od.ins[item])?"compat":"dim");
   });
 }
+function onFactoryBadge(cityId,b,key){
+  var bd=blockDef(b.type);
+  if(key==="upgrade"){
+    if(upgradeBlock(cityId,b.uid))setBanner("⬆️ "+bd.n+" 升級到 Lv"+b.level+"，生產更快了！");
+    FACTORY_UI.selectedUid=b.uid;
+  }else if(key==="warn"){
+    FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;
+    setBanner("⚠️ "+bd.n+b.waiting+"。下方資訊有快速買入，或點節點看下一步補料。");
+    sfx("wrong");
+  }else if(key==="sell"&&bd.out){
+    var qty=warehouse()[bd.out]||0;
+    if(qty>0){
+      var gain=tradeSell(bd.out,qty,null);
+      if(gain!==null)setBanner("💰 賣出 "+GOODS[bd.out].e+GOODS[bd.out].n+" x"+qty+"，賺 💰"+gain+"！");
+    }
+    FACTORY_UI.selectedUid=b.uid;
+  }
+  renderFactory();renderAll();
+}
 function attachNodePointer(el,b){
   el.addEventListener("pointerdown",function(ev){
     ev.stopPropagation();ev.preventDefault();
     var cityId=FACTORY_UI.city;
+    var badgeEl=ev.target.closest?ev.target.closest("[data-fbadge]"):null;
     var isPort=ev.target.classList&&ev.target.classList.contains("out");
     var startX=ev.clientX,startY=ev.clientY,origX=b.x,origY=b.y,moved=false;
     FACTORY_UI.dragging=true;
@@ -2154,6 +2309,7 @@ function attachNodePointer(el,b){
         renderFactory();renderAll();return;
       }
       FACTORY_UI.tempLink=null;
+      if(badgeEl&&!moved){onFactoryBadge(cityId,b,badgeEl.getAttribute("data-fbadge"));return;}
       if(moved&&!isPort){
         factorySave();sfx("click");
         FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;
@@ -2336,6 +2492,8 @@ $("muteBtn").onclick=function(){
 $("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
 $("helpClose").onclick=function(){sfx("click");$("helpModal").classList.remove("on");};
 $("marketBtn").onclick=function(){sfx("click");openMarket();};
+$("moreBtn").onclick=function(){sfx("click");$("moreMenu").classList.toggle("on");};
+$("factoryMoreBtn").onclick=function(){sfx("click");$("factoryMoreMenu").classList.toggle("on");};
 $("marketClose").onclick=function(){sfx("click");$("marketModal").classList.remove("on");renderAll();};
 $("factoryBackBtn").onclick=function(){sfx("click");closeFactory();};
 $("factoryMarketBtn").onclick=function(){sfx("click");openMarket();};
@@ -2388,6 +2546,8 @@ window.__taiwanTest={
   factoryUI:FACTORY_UI,migrateFactoryLayout:migrateFactoryLayout,
   downstreamRecipes:downstreamRecipes,placeNextBlock:placeNextBlock,
   blockOutputItem:blockOutputItem,renderFactory:renderFactory,
+  cityBadges:cityBadges,onCityBadge:onCityBadge,attackSourceFor:attackSourceFor,
+  onFactoryBadge:onFactoryBadge,renderAll:renderAll,renderDynamic:renderDynamic,
   factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView
 };
 </script>
