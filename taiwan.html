@@ -42,7 +42,30 @@ body.embedded #backBtn{display:block}
   background:radial-gradient(circle at 70% 20%,#38bdf8 0,#0369a1 45%,#082f49 100%);
   border:3px solid rgba(255,255,255,.45);border-radius:24px;overflow:hidden;
   box-shadow:0 18px 38px rgba(0,0,0,.4)}
+.map-box{touch-action:none}
+#mapWorld{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
 .map-box svg.base,.map-box svg.lines{position:absolute;inset:0;width:100%;height:100%}
+.map-zoom{position:absolute;right:10px;bottom:10px;z-index:20;display:flex;gap:6px}
+.map-zoom button{width:42px;height:42px;border:2px solid rgba(255,255,255,.7);border-radius:50%;
+  background:rgba(8,42,56,.88);color:#fff;font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.map-hint{position:absolute;left:10px;top:10px;z-index:20;background:rgba(2,6,23,.55);color:#fff;
+  border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;pointer-events:none}
+/* 環狀選單：按住圖示拖曳浮現，滑向選項放開執行 */
+#radialMenu{position:fixed;inset:0;z-index:90;display:none;pointer-events:none}
+#radialMenu.on{display:block}
+#radialMenu .rback{position:absolute;inset:0;background:rgba(2,6,23,.28)}
+#radialMenu .rcenter{position:absolute;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;
+  background:rgba(15,23,42,.85);border:3px solid #fff;color:#fff;display:flex;align-items:center;
+  justify-content:center;font-size:19px;font-weight:900;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+#radialMenu .ritem{position:absolute;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;
+  background:rgba(255,255,255,.97);border:3px solid #f59e0b;color:#713f12;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:0;font-weight:900;box-shadow:0 8px 20px rgba(0,0,0,.4);
+  transition:transform .12s,background .12s;text-align:center;padding:2px}
+#radialMenu .ritem .ric{font-size:25px;line-height:1.05}
+#radialMenu .ritem .rlab{font-size:11px;line-height:1.15}
+#radialMenu .ritem.hot{transform:scale(1.28);background:#facc15;border-color:#fff;z-index:2}
+#radialMenu .ritem.off{opacity:.48;filter:grayscale(.7);border-color:#94a3b8}
+#radialMenu .ritem.off.hot{background:#e2e8f0}
 .map-box svg.lines{z-index:3;pointer-events:none}
 .region-label{position:absolute;z-index:2;transform:translate(-50%,-50%);font-weight:900;
   font-size:clamp(12px,3.4vw,17px);color:rgba(255,255,255,.95);text-shadow:0 2px 5px rgba(0,0,0,.65);
@@ -50,12 +73,12 @@ body.embedded #backBtn{display:block}
 .city{position:absolute;z-index:5;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
   border:none;background:none;color:#fff;font-size:31px;line-height:1;padding:0;cursor:pointer;
   filter:drop-shadow(0 4px 4px rgba(0,0,0,.55)) drop-shadow(0 0 7px var(--owner,rgba(255,255,255,.6)));
-  transition:transform .18s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+  transition:transform .18s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .city::before{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);
   width:34px;height:11px;border-radius:50%;background:radial-gradient(ellipse,var(--owner,rgba(255,255,255,.7)),transparent 72%);
   opacity:.85;pointer-events:none}
 .city>span:first-child{position:relative;z-index:1}
-.city .cname{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:11px;font-weight:900;
+.city .cname{position:absolute;left:50%;top:44px;transform:translateX(-50%) scale(var(--inv,1));transform-origin:top center;font-size:11px;font-weight:900;
   color:#fff;background:rgba(2,6,23,.55);border-radius:999px;padding:1px 5px;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none;z-index:2}
 .city .troops{position:absolute;right:-9px;bottom:-7px;background:#111827;color:#fff;border:2px solid #fff;
   border-radius:999px;font-size:10px;font-weight:900;padding:1px 5px;pointer-events:none}
@@ -301,10 +324,11 @@ button.stat-chip{cursor:pointer;font:inherit}
     <span><i class="dot" style="background:#94a3b8"></i>中立 <b id="countNeutral">0</b> 城</span>
   </div>
 
-  <div id="banner">👆 點自己的城市進工廠；城市圖示上的紅點徽章可以直接動作：⬆️升級 🚶移民 ⭐繁榮 ⚔️進攻。佔領整個區域，產出 +20%！</div>
+  <div id="banner">👆 點自己的城市進工廠；按住城市圖示拖曳會出現環狀選單，滑向選項放開就執行。地圖可雙指縮放。佔領整個區域，產出 +20%！</div>
 
   <div class="layout">
     <div class="map-box" id="mapBox" aria-label="台灣六大區地圖">
+     <div id="mapWorld">
       <svg class="base" viewBox="0 0 400 560" preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <clipPath id="islandClip">
@@ -332,6 +356,13 @@ button.stat-chip{cursor:pointer;font:inherit}
       <span class="region-label" style="left:18%;top:70%">雲嘉南</span>
       <span class="region-label" style="left:66%;top:87%">高屏</span>
       <span class="region-label" style="left:88%;top:56%">花東</span>
+     </div>
+      <div class="map-hint">🤏 雙指縮放・拖曳平移・按住城市拖曳出選單</div>
+      <div class="map-zoom">
+        <button type="button" id="mapZoomOut" aria-label="地圖縮小">－</button>
+        <button type="button" id="mapZoomHome" aria-label="回到全圖">⌂</button>
+        <button type="button" id="mapZoomIn" aria-label="地圖放大">＋</button>
+      </div>
     </div>
 
     <section class="panel" id="cityPanel" aria-live="polite"></section>
@@ -352,6 +383,7 @@ button.stat-chip{cursor:pointer;font:inherit}
       <li><b>城市工廠</b>：點自己的城市直接進工廠。工廠是流程圖畫布：選下方節點再點畫布任意位置放下，節點可自由拖曳，拖紅色輸出埠到另一節點（或點節點按連線再點目標）拉曲線箭頭連線；拖空白平移、雙指或按鈕縮放。一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機），缺料顯示瓶頸，佈局自動存檔。升級／移民點城市圖示上的紅點徽章，輸送線在城市資訊下方小按鈕。</li>
       <li><b>買賣貿易</b>：產品入倉庫後到「市場貿易」賣錢、買缺的原料（倉庫料工廠會自動調貨）。紅/綠軍會高價收購，賣給敵人賺更多但對方也變強。</li>
       <li><b>繁榮移民</b>：工廠產值、銷售、人口與等級決定繁榮度，繁榮城市人口成長、產出加成。人口 70 以上可移民到自己或相鄰中立城市，人數壓過門檻就能和平佔領。</li>
+      <li><b>環狀選單＋地圖縮放</b>：按住城市或工廠節點圖示（或紅點徽章）約 0.3 秒不放，圖示周圍會浮現環狀選單，手指滑向想要的選項（會放大）再放開就執行，滑回中心放開取消；只有一項時只出現一項。短按維持原樣（點自己城市進工廠、點徽章直接動作）；工廠節點直接拖是移動位置，按住停頓才出選單，拖紅色輸出埠是連線。台灣地圖可雙指捏合縮放、拖曳平移，也可用右下 －/⌂/＋ 按鈕，⌂ 回到全圖。</li>
       <li><b>圖示紅點徽章</b>：城市圖示上出現紅點就代表現在可以動作，點徽章直接執行——⬆️資源夠可升級、🚶人口達標可移民、⭐繁榮城市、⚔️相鄰可進攻（點一次先確認、再點一次出兵）。工廠節點上也有徽章：⬆️可升級、💰有產品可賣。其他功能收在「⋯ 更多」裡。</li>
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
@@ -378,7 +410,7 @@ button.stat-chip{cursor:pointer;font:inherit}
         <svg id="factoryLines" viewBox="0 0 1200 800" aria-hidden="true"></svg>
         <div id="factoryNodes"></div>
       </div>
-      <div class="fhint" id="factoryHint">拖節點移動・拖紅點連線・拖空白平移</div>
+      <div class="fhint" id="factoryHint">按住節點拖曳出選單・拖節點移動・拖紅點連線</div>
       <div class="fzoom">
         <button type="button" id="fZoomOut" aria-label="縮小">－</button>
         <button type="button" id="fZoomFit" aria-label="回到示範位置">⌂</button>
@@ -410,6 +442,8 @@ button.stat-chip{cursor:pointer;font:inherit}
     <button type="button" class="action link" id="endBackBtn">← 回去</button>
   </div>
 </div>
+
+<div id="radialMenu" aria-hidden="true"><div class="rback"></div></div>
 
 <script>
 "use strict";
@@ -602,7 +636,7 @@ function initGame(diff){
   CITY_DEFS.forEach(function(d){cities[d.id].prosperity=prosperityOf(d.id);});
   $("difficulty").value=diff;
   $("endModal").classList.remove("on");
-  setBanner("👆 你從北台灣出發：城市圖示上的紅點徽章可以直接動作（⬆️升級 🚶移民 ⚔️進攻），點自己的城市進工廠。紅軍在南部、綠軍在東部！");
+  setBanner("👆 你從北台灣出發：點自己的城市進工廠；按住城市圖示拖曳出環狀選單，滑向選項放開執行。地圖可雙指縮放，紅軍在南部、綠軍在東部！");
   addLog("🗺️ 台灣爭霸開始（"+DIFF[diff].n+"）：藍軍北、紅軍南、綠軍東，中立城市等你佔領。");
   buildCityNodes();
   renderAll();
@@ -1005,8 +1039,218 @@ function onCityBadge(id,key){
     }
   }
 }
+
+/* ===== 環狀選單：按住圖示拖曳，滑向選項放開執行，滑回中心取消 ===== */
+var RADIAL={on:false,cx:0,cy:0,items:[],hot:-1,onPick:null};
+function showRadial(cx,cy,items,onPick){
+  if(!items||!items.length)return false;
+  cx=clamp(cx,100,Math.max(100,innerWidth-100));
+  cy=clamp(cy,110,Math.max(110,innerHeight-110));
+  RADIAL={on:true,cx:cx,cy:cy,items:items,hot:-1,onPick:onPick};
+  var box=$("radialMenu");
+  box.innerHTML='<div class="rback"></div>'+
+    '<div class="rcenter" style="left:'+cx+'px;top:'+cy+'px">✕</div>'+
+    items.map(function(it,i){
+      var ang=items.length===1?-Math.PI/2:(-Math.PI/2+i*2*Math.PI/items.length);
+      var r=items.length===1?74:82;
+      var x=cx+Math.cos(ang)*r,y=cy+Math.sin(ang)*r;
+      it._ang=ang;
+      return '<div class="ritem'+(it.disabled?" off":"")+'" data-radial="'+i+'" style="left:'+x+'px;top:'+y+'px">'+
+        '<span class="ric">'+it.icon+'</span><span class="rlab">'+esc(it.label)+'</span></div>';
+    }).join("");
+  box.classList.add("on");
+  if(navigator.vibrate)try{navigator.vibrate(12);}catch(e){}
+  return true;
+}
+function updateRadial(x,y){
+  if(!RADIAL.on)return -1;
+  var dx=x-RADIAL.cx,dy=y-RADIAL.cy,dist=Math.hypot(dx,dy),hot=-1;
+  if(dist>36){
+    var ang=Math.atan2(dy,dx),best=1e9;
+    RADIAL.items.forEach(function(it,i){
+      var d=Math.abs(((ang-it._ang+Math.PI*3)%(Math.PI*2))-Math.PI);
+      if(d<best){best=d;hot=i;}
+    });
+    /* 單項在上方：要往上滑才算選到 */
+    if(RADIAL.items.length===1&&dy>-24)hot=-1;
+  }
+  RADIAL.hot=hot;
+  document.querySelectorAll("#radialMenu .ritem").forEach(function(el,i){
+    el.classList.toggle("hot",i===hot);
+  });
+  return hot;
+}
+function finishRadial(x,y){
+  if(!RADIAL.on)return null;
+  var hot=(x===undefined)?RADIAL.hot:updateRadial(x,y);
+  var item=hot>=0?RADIAL.items[hot]:null;
+  var cb=RADIAL.onPick;
+  RADIAL={on:false,cx:0,cy:0,items:[],hot:-1,onPick:null};
+  $("radialMenu").classList.remove("on");
+  $("radialMenu").innerHTML='<div class="rback"></div>';
+  if(item&&cb)cb(item);
+  return item;
+}
+function closeRadial(){
+  RADIAL={on:false,cx:0,cy:0,items:[],hot:-1,onPick:null};
+  var box=$("radialMenu");if(box){box.classList.remove("on");box.innerHTML='<div class="rback"></div>';}
+}
+function cityRadialItems(id){
+  var c=city(id),items=[];
+  if(c.owner==="player"){
+    var cost=upgradeCost(id),canUp=!!cost&&canAfford("player",cost);
+    items.push({key:"upgrade",icon:"⬆️",label:"升級",disabled:!canUp,
+      reason:!cost?def(id).n+" 已滿級 Lv5":"升級需要 "+costText(cost)+"，資源還不夠",
+      action:function(){S.selected=id;S.preferredSource=id;upgradeCity("player",id,false);}});
+    var canMig=(c.pop||0)>=70&&def(id).neighbors.some(function(n){
+      var o=city(n).owner;return o==="player"||o==="neutral";});
+    items.push({key:"migrate",icon:"🚶",label:"移民",disabled:!canMig,
+      reason:def(id).n+" 人口 "+Math.floor(c.pop||0)+"，要 70 以上且有相鄰自己/中立城市才能移民",
+      action:function(){onCityBadge(id,"migrate");}});
+    items.push({key:"factory",icon:"🏭",label:"工廠",
+      action:function(){S.selected=id;S.preferredSource=id;renderAll();openFactory(id);}});
+    items.push({key:"link",icon:"🚚",label:"輸送線",
+      action:function(){S.selected=id;S.preferredSource=id;S.linkMode=true;S.migrateMode=false;
+        setBanner("🚚 已選 "+def(id).n+" 為輸送起點，點另一座自己的城市完成連線。");renderAll();}});
+    items.push({key:"market",icon:"🏪",label:"市場",
+      action:function(){S.selected=id;renderAll();openMarket();}});
+  }else{
+    var src=attackSourceFor(id);
+    items.push({key:"attack",icon:"⚔️",label:"進攻",disabled:!src,
+      reason:"現在不能進攻 "+def(id).n+"（要相鄰自己城市兵力/資源足夠且不在整補）",
+      action:function(){S.selected=id;S.preferredSource=src;S.attackArm=null;attackCity("player",src,id,{});}});
+    items.push({key:"info",icon:"ℹ️",label:"資訊",
+      action:function(){onCityClick(id);}});
+    items.push({key:"market",icon:"🏪",label:"市場",
+      action:function(){S.selected=id;renderAll();openMarket();}});
+  }
+  return items;
+}
+function openCityRadial(id,btn){
+  var r=btn.getBoundingClientRect();
+  return showRadial(r.left+r.width/2,r.top+r.height/2,cityRadialItems(id),function(it){
+    if(it.disabled){setBanner("🚫 "+it.reason);sfx("wrong");return;}
+    sfx("click");it.action();
+  });
+}
+function nodeRadialItems(cityId,b){
+  var bd=blockDef(b.type),items=[];
+  var upCost=40*b.level,canUp=b.level<5&&S.resources.player.money>=upCost;
+  items.push({key:"upgrade",icon:"⬆️",label:"升級",disabled:!canUp,
+    reason:b.level>=5?bd.n+" 已滿級":"升級需要 💰"+upCost,
+    action:function(){onFactoryBadge(cityId,b,"upgrade");}});
+  var st=blockStatus(cityId,b);
+  if(st.kind==="missing"&&st.items.length){
+    var miss=st.items[0],bc=Math.ceil(S.prices[miss].p*1.15*5);
+    items.push({key:"buy",icon:"🛒",label:"買"+GOODS[miss].e+"x5",
+      disabled:S.resources.player.money<bc,reason:"買 "+GOODS[miss].n+" x5 需要 💰"+bc,
+      action:function(){
+        if(tradeBuy(miss,5)!==null)setBanner("🛒 已買 "+GOODS[miss].e+GOODS[miss].n+" x5 入倉庫，工廠會自動調貨。");
+        FACTORY_UI.selectedUid=b.uid;renderFactory();renderAll();}});
+  }
+  var outItem=bd.gather||bd.out,qty=warehouse()[outItem]||0;
+  items.push({key:"sell",icon:"💰",label:"賣出",disabled:qty<=0,
+    reason:"倉庫還沒有 "+GOODS[outItem].n+" 可賣",
+    action:function(){
+      var gain=tradeSell(outItem,qty,null);
+      if(gain!==null)setBanner("💰 賣出 "+GOODS[outItem].e+GOODS[outItem].n+" x"+qty+"，賺 💰"+gain+"！");
+      FACTORY_UI.selectedUid=b.uid;renderFactory();renderAll();}});
+  items.push({key:"connect",icon:"🔗",label:"連線",
+    action:function(){FACTORY_UI.selectedUid=b.uid;FACTORY_UI.connectFrom=b.uid;FACTORY_UI.selectedLink=null;
+      setBanner("🔗 已選 "+bd.n+"，點綠框目標節點完成連線。");renderFactory();}});
+  items.push({key:"remove",icon:"🗑️",label:"拆除",
+    action:function(){removeBlock(cityId,b.uid);FACTORY_UI.selectedUid=null;
+      setBanner("🗑️ 已拆除 "+bd.n+"，退回部分費用。");renderFactory();renderAll();}});
+  return items;
+}
+function openNodeRadial(cityId,b,el){
+  var r=el.getBoundingClientRect();
+  return showRadial(r.left+r.width/2,r.top+r.height/2,nodeRadialItems(cityId,b),function(it){
+    if(it.disabled){setBanner("🚫 "+it.reason);sfx("wrong");renderFactory();return;}
+    sfx("click");it.action();
+  });
+}
+/* ===== 台灣地圖縮放/平移 ===== */
+var MAP_VIEW={x:0,y:0,scale:1},MAP_PAN_END=0;
+function applyMapView(){
+  var box=$("mapBox"),world=$("mapWorld");if(!box||!world)return;
+  var w=box.clientWidth,h=box.clientHeight;
+  MAP_VIEW.scale=clamp(MAP_VIEW.scale,1,3);
+  MAP_VIEW.x=clamp(MAP_VIEW.x,w*(1-MAP_VIEW.scale),0);
+  MAP_VIEW.y=clamp(MAP_VIEW.y,h*(1-MAP_VIEW.scale),0);
+  world.style.transform="translate("+MAP_VIEW.x+"px,"+MAP_VIEW.y+"px) scale("+MAP_VIEW.scale+")";
+  world.style.setProperty("--inv",String(1/Math.sqrt(MAP_VIEW.scale)));
+}
+function zoomMapBy(factor,cx,cy){
+  var box=$("mapBox"),r=box.getBoundingClientRect();
+  if(cx===undefined){cx=r.width/2;cy=r.height/2;}
+  var ns=clamp(MAP_VIEW.scale*factor,1,3);
+  MAP_VIEW.x=cx-(cx-MAP_VIEW.x)*(ns/MAP_VIEW.scale);
+  MAP_VIEW.y=cy-(cy-MAP_VIEW.y)*(ns/MAP_VIEW.scale);
+  MAP_VIEW.scale=ns;applyMapView();
+  return MAP_VIEW.scale;
+}
+function resetMapView(){MAP_VIEW={x:0,y:0,scale:1};applyMapView();}
+function bindMapCanvas(){
+  if(bindMapCanvas._bound)return;bindMapCanvas._bound=true;
+  var box=$("mapBox"),pointers={},pinch=null,pan=null;
+  box.addEventListener("pointerdown",function(ev){
+    if(ev.target.closest&&ev.target.closest(".map-zoom"))return;
+    pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+    var ids=Object.keys(pointers);
+    if(ids.length===2){
+      var a=pointers[ids[0]],b=pointers[ids[1]];
+      pinch={dist:Math.hypot(a.x-b.x,a.y-b.y),scale:MAP_VIEW.scale,
+        cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,vx:MAP_VIEW.x,vy:MAP_VIEW.y};
+      pan=null;closeRadial();
+      document.querySelectorAll(".city").forEach(function(el){
+        if(el._cancelPress)el._cancelPress();});
+      return;
+    }
+    pan={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,ox:MAP_VIEW.x,oy:MAP_VIEW.y,
+      moved:false,cityEl:ev.target.closest?ev.target.closest(".city"):null};
+  });
+  box.addEventListener("pointermove",function(ev){
+    if(pointers[ev.pointerId])pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+    var ids=Object.keys(pointers);
+    if(pinch&&ids.length>=2){
+      var a=pointers[ids[0]],b=pointers[ids[1]],r=box.getBoundingClientRect();
+      var dist=Math.hypot(a.x-b.x,a.y-b.y);
+      var ns=clamp(pinch.scale*dist/Math.max(1,pinch.dist),1,3);
+      var cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
+      var pcx=pinch.cx-r.left,pcy=pinch.cy-r.top;
+      MAP_VIEW.scale=ns;
+      MAP_VIEW.x=cx-(pcx-pinch.vx)*(ns/pinch.scale);
+      MAP_VIEW.y=cy-(pcy-pinch.vy)*(ns/pinch.scale);
+      applyMapView();return;
+    }
+    if(!pan||pan.id!==ev.pointerId||RADIAL.on)return;
+    var dx=ev.clientX-pan.sx,dy=ev.clientY-pan.sy;
+    if(!pan.moved&&Math.hypot(dx,dy)>14){
+      pan.moved=true;
+      if(pan.cityEl&&pan.cityEl._cancelPress)pan.cityEl._cancelPress();
+    }
+    if(pan.moved){MAP_VIEW.x=pan.ox+dx;MAP_VIEW.y=pan.oy+dy;applyMapView();}
+  });
+  function endPointer(ev){
+    delete pointers[ev.pointerId];
+    if(Object.keys(pointers).length<2)pinch=null;
+    if(pan&&pan.id===ev.pointerId){
+      if(pan.moved)MAP_PAN_END=Date.now();
+      pan=null;
+    }
+  }
+  box.addEventListener("pointerup",endPointer);
+  box.addEventListener("pointercancel",endPointer);
+  box.addEventListener("contextmenu",function(ev){ev.preventDefault();});
+  $("mapZoomIn").onclick=function(){zoomMapBy(1.35);sfx("click");};
+  $("mapZoomOut").onclick=function(){zoomMapBy(0.74);sfx("click");};
+  $("mapZoomHome").onclick=function(){resetMapView();sfx("click");};
+  applyMapView();
+}
+
 function buildCityNodes(){
-  var box=$("mapBox");
+  var box=$("mapWorld");
   box.querySelectorAll(".city").forEach(function(el){el.remove();});
   CITY_DEFS.forEach(function(d){
     var btn=document.createElement("button");
@@ -1018,30 +1262,39 @@ function buildCityNodes(){
     btn.setAttribute("aria-label",d.n);
     btn.innerHTML="<span>"+d.icon+"</span><span class=\"cname\">"+d.n+"</span>"+
       "<span class=\"troops\"></span><span class=\"stars\"></span>";
-    /* 短按靠 click；長按在 Android 會跳系統選單並吃掉 click，
-       所以長按 450ms 直接觸發同一個動作，並擋掉 contextmenu */
-    var pressTimer=null,pressFired=false,pressX=0,pressY=0,pressId=null;
+    /* 短按靠 click（進工廠/徽章直接動作）；按住約 0.3 秒浮現環狀選單，
+       滑向選項放開執行、滑回中心取消；先拖曳則是平移地圖 */
+    var pressTimer=null,pressFired=false,pressX=0,pressY=0,pressId=null,radialOpen=false;
     function clearPress(){if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}pressId=null;}
+    btn._cancelPress=function(){clearPress();if(radialOpen){radialOpen=false;closeRadial();pressFired=true;}};
     btn.addEventListener("pointerdown",function(ev){
-      if(ev.target.closest&&ev.target.closest("[data-badge]"))return;
-      pressFired=false;pressX=ev.clientX;pressY=ev.clientY;pressId=ev.pointerId;
+      pressFired=false;radialOpen=false;
+      pressX=ev.clientX;pressY=ev.clientY;pressId=ev.pointerId;
       clearTimeout(pressTimer);
       pressTimer=setTimeout(function(){
-        pressTimer=null;pressFired=true;
-        onCityClick(d.id);
-      },450);
+        pressTimer=null;radialOpen=true;pressFired=true;
+        openCityRadial(d.id,btn);
+      },320);
     });
     btn.addEventListener("pointermove",function(ev){
-      if(pressId===ev.pointerId&&Math.hypot(ev.clientX-pressX,ev.clientY-pressY)>14)clearPress();
+      if(pressId!==ev.pointerId)return;
+      if(radialOpen){updateRadial(ev.clientX,ev.clientY);return;}
+      if(Math.hypot(ev.clientX-pressX,ev.clientY-pressY)>14)clearPress();
     });
-    btn.addEventListener("pointerup",clearPress);
-    btn.addEventListener("pointercancel",clearPress);
-    btn.addEventListener("pointerleave",clearPress);
+    btn.addEventListener("pointerup",function(ev){
+      if(radialOpen){radialOpen=false;finishRadial(ev.clientX,ev.clientY);}
+      clearPress();
+    });
+    btn.addEventListener("pointercancel",function(){
+      if(radialOpen){radialOpen=false;closeRadial();}
+      clearPress();
+    });
     btn.addEventListener("contextmenu",function(ev){ev.preventDefault();});
     btn.addEventListener("click",function(ev){
       var badge=ev.target.closest?ev.target.closest("[data-badge]"):null;
       if(badge){ev.stopPropagation();onCityBadge(d.id,badge.getAttribute("data-badge"));return;}
       if(pressFired){pressFired=false;return;}
+      if(Date.now()-MAP_PAN_END<350)return;
       if(S.attackArm&&S.attackArm.target!==d.id)S.attackArm=null;
       onCityClick(d.id);
     });
@@ -1965,7 +2218,7 @@ function renderFactory(){
     FACTORY_UI.connectFrom?"🔗 點綠框目標節點完成連線":
     FACTORY_UI.deleteMode?"🗑️ 點節點拆除、點連線斷線":
     FACTORY_UI.selectedUid?"👇 下方只顯示下一步能接的物件":
-    "點節點看下一步・拖節點移動・拖空白平移";
+    "按住節點拖曳出選單・拖節點移動・拖紅點連線";
   /* 流程圖連線（貝茲曲線箭頭 + 流動資源包） */
   var svg=$("factoryLines");
   while(svg.firstChild)svg.removeChild(svg.firstChild);
@@ -2456,12 +2709,24 @@ function attachNodePointer(el,b){
     var badgeEl=ev.target.closest?ev.target.closest("[data-fbadge]"):null;
     var isPort=ev.target.classList&&ev.target.classList.contains("out");
     var startX=ev.clientX,startY=ev.clientY,origX=b.x,origY=b.y,moved=false;
+    var radialOpen=false,pressTimer=null;
+    if(!isPort){
+      pressTimer=setTimeout(function(){
+        pressTimer=null;
+        if(moved)return;
+        radialOpen=true;openNodeRadial(cityId,b,el);
+      },380);
+    }
     FACTORY_UI.dragging=true;
     try{el.setPointerCapture(ev.pointerId);}catch(e){}
     function onMove(e2){
+      if(radialOpen){updateRadial(e2.clientX,e2.clientY);return;}
       var dx=(e2.clientX-startX)/FACTORY_UI.view.scale;
       var dy=(e2.clientY-startY)/FACTORY_UI.view.scale;
-      if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7)moved=true;
+      if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7){
+        if(!moved&&pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+        moved=true;
+      }
       if(!moved)return;
       if(isPort){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
@@ -2480,6 +2745,10 @@ function attachNodePointer(el,b){
       el.removeEventListener("pointerup",onUp);
       el.removeEventListener("pointercancel",onUp);
       FACTORY_UI.dragging=false;
+      if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+      if(radialOpen){
+        radialOpen=false;finishRadial(e2.clientX,e2.clientY);return;
+      }
       if(isPort&&moved){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
         var f=ensureFactory(cityId);
@@ -2703,6 +2972,7 @@ $("endBackBtn").onclick=function(){
 };
 if(EMBED.on)document.body.classList.add("embedded");
 
+bindMapCanvas();
 initGame("normal");
 offlineFactoryCatchup();
 setInterval(function(){
@@ -2737,7 +3007,11 @@ window.__taiwanTest={
   blockOutputItem:blockOutputItem,renderFactory:renderFactory,blockStatus:blockStatus,showStatusTip:showStatusTip,
   cityBadges:cityBadges,onCityBadge:onCityBadge,attackSourceFor:attackSourceFor,
   onFactoryBadge:onFactoryBadge,renderAll:renderAll,renderDynamic:renderDynamic,
-  factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView
+  factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView,
+  radialState:function(){return RADIAL;},showRadial:showRadial,updateRadial:updateRadial,finishRadial:finishRadial,
+  closeRadial:closeRadial,cityRadialItems:cityRadialItems,nodeRadialItems:nodeRadialItems,
+  mapView:function(){return MAP_VIEW;},zoomMapBy:zoomMapBy,resetMapView:resetMapView,
+  applyMapView:applyMapView
 };
 </script>
 </body>
