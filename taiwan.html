@@ -2097,9 +2097,15 @@ function openFactory(cityId){
   FACTORY_UI.city=cityId;FACTORY_UI.palette=null;FACTORY_UI.selectedUid=null;
   FACTORY_UI.connectFrom=null;FACTORY_UI.deleteMode=false;FACTORY_UI.selectedLink=null;
   FACTORY_UI.showAll=false;
+  /* 清掉上次殘留的觸控狀態，避免殘留 pointer 把下一次點按誤判成捏合讓視角跳走 */
+  FACTORY_UI.pointers={};FACTORY_UI.pinch=null;FACTORY_UI.dragging=false;
+  FACTORY_UI.tempLink=null;FACTORY_UI.statusTip=null;
+  closeRadial();
   ensureFactory(cityId);
   $("factoryModal").classList.add("on");
   bindFactoryCanvas();
+  var card=document.querySelector(".factory-card");
+  if(card)card.scrollTop=0;
   fitFactoryView();
   renderFactory();
 }
@@ -2113,8 +2119,10 @@ function warehouseText(){
 }
 function fitFactoryView(){
   var vp=$("factoryViewport"),f=FACTORY_UI.city?ensureFactory(FACTORY_UI.city):null;
-  if(!vp||!f||!f.blocks.length){FACTORY_UI.view={x:6,y:6,scale:0.62};applyFactoryView();return;}
-  var xs=f.blocks.map(function(b){return b.x;}),ys=f.blocks.map(function(b){return b.y;});
+  var blocks=f?f.blocks.filter(function(b){
+    return isFinite(b.x)&&isFinite(b.y);}):[];
+  if(!vp||!blocks.length){FACTORY_UI.view={x:6,y:6,scale:0.62};applyFactoryView();return;}
+  var xs=blocks.map(function(b){return b.x;}),ys=blocks.map(function(b){return b.y;});
   var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs);
   var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
   var vw=vp.clientWidth||360,vh=vp.clientHeight||400;
@@ -2126,7 +2134,20 @@ function fitFactoryView(){
   applyFactoryView();
 }
 function applyFactoryView(){
-  var v=FACTORY_UI.view,w=$("factoryWorld");
+  var v=FACTORY_UI.view,w=$("factoryWorld"),vp=$("factoryViewport");
+  /* view 異常（NaN/無限/縮放歸零）自動 fit 回來，節點不會整批消失 */
+  if(!v||!isFinite(v.x)||!isFinite(v.y)||!isFinite(v.scale)||v.scale<=0){
+    FACTORY_UI.view={x:6,y:6,scale:0.62};
+    if(FACTORY_UI.city&&$("factoryModal").classList.contains("on"))fitFactoryView();
+    else if(w)w.style.transform="translate(6px,6px) scale(0.62)";
+    return;
+  }
+  v.scale=clamp(v.scale,0.3,1.6);
+  /* 平移範圍夾住：世界（1200x800）至少留一塊在視野內，拖不丟 */
+  if(vp&&vp.clientWidth>0&&vp.clientHeight>0){
+    v.x=clamp(v.x,-(1200*v.scale)+90,vp.clientWidth-90);
+    v.y=clamp(v.y,-(800*v.scale)+90,vp.clientHeight-90);
+  }
   if(w)w.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.scale+")";
 }
 function factoryWorldPoint(clientX,clientY){
@@ -2180,6 +2201,9 @@ function renderFactoryCityBar(cityId){
 }
 function renderFactory(){
   var cityId=FACTORY_UI.city;if(!cityId)return;
+  /* 重建 DOM 時保留捲動位置，避免點節點後版面高度變化把畫布捲出畫面看似消失 */
+  var _card=document.querySelector(".factory-card");
+  var _scroll=_card?_card.scrollTop:0;
   var d=def(cityId),f=ensureFactory(cityId);
   $("factoryTitle").textContent="🏭 "+d.n+"城市工廠";
   $("factorySub").innerHTML='<div class="icon-row">'+
@@ -2582,6 +2606,7 @@ function renderFactory(){
       "節點可自由拖曳，拖右邊紅點到綠框節點也能連線；拖空白平移畫布，雙指或右下按鈕縮放。";
   }
   $("factoryPauseBtn").textContent=FACTORY_UI.pauseWar?"▶️ 戰局已暫停（點此繼續）":"⏸️ 暫停戰局專心蓋工廠";
+  if(_card&&Math.abs(_card.scrollTop-_scroll)>1)_card.scrollTop=_scroll;
 }
 function onFactoryNodeTap(uid){
   var cityId=FACTORY_UI.city;
@@ -2740,11 +2765,23 @@ function attachNodePointer(el,b){
         renderFactoryLinesOnly();
       }
     }
-    function onUp(e2){
+    function cleanup(){
       el.removeEventListener("pointermove",onMove);
       el.removeEventListener("pointerup",onUp);
-      el.removeEventListener("pointercancel",onUp);
+      el.removeEventListener("pointercancel",onCancel);
       FACTORY_UI.dragging=false;
+      if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
+    }
+    function onCancel(){
+      /* 系統取消觸控（來電/手勢接管）不當成點按：不選取、不執行環狀選單、不動視角 */
+      cleanup();
+      if(radialOpen){radialOpen=false;closeRadial();}
+      FACTORY_UI.tempLink=null;
+      if(moved&&!isPort){b.x=origX;b.y=origY;}
+      renderFactory();
+    }
+    function onUp(e2){
+      cleanup();
       if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
       if(radialOpen){
         radialOpen=false;finishRadial(e2.clientX,e2.clientY);return;
@@ -2776,7 +2813,7 @@ function attachNodePointer(el,b){
     }
     el.addEventListener("pointermove",onMove);
     el.addEventListener("pointerup",onUp);
-    el.addEventListener("pointercancel",onUp);
+    el.addEventListener("pointercancel",onCancel);
   });
 }
 function renderFactoryLinesOnly(){
@@ -2805,73 +2842,82 @@ function bindFactoryCanvas(){
   if(FACTORY_UI._canvasBound)return;
   FACTORY_UI._canvasBound=true;
   var vp=$("factoryViewport");
-  vp.addEventListener("pointerdown",function(ev){
-    if(ev.target.closest(".fzoom"))return;
-    FACTORY_UI.pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+  /* 統一追蹤所有落在畫布空白處的 pointer：每支手指 up/cancel 都清理，
+     不再有殘留 pointer 把下一次點按誤判成捏合、視角跳走節點消失 */
+  var pan=null; /* {id,sx,sy,ox,oy,moved} 單指平移/點空白 */
+  function pinchStart(){
     var ids=Object.keys(FACTORY_UI.pointers);
-    if(ids.length===2){
-      var p1=FACTORY_UI.pointers[ids[0]],p2=FACTORY_UI.pointers[ids[1]];
-      FACTORY_UI.pinch={dist:Math.hypot(p1.x-p2.x,p1.y-p2.y),
-        scale:FACTORY_UI.view.scale,
-        cx:(p1.x+p2.x)/2,cy:(p1.y+p2.y)/2,
-        vx:FACTORY_UI.view.x,vy:FACTORY_UI.view.y};
-      FACTORY_UI.dragging=true;
-      return;
-    }
-    var startX=ev.clientX,startY=ev.clientY;
-    var origX=FACTORY_UI.view.x,origY=FACTORY_UI.view.y,moved=false;
+    if(ids.length<2)return;
+    var p1=FACTORY_UI.pointers[ids[0]],p2=FACTORY_UI.pointers[ids[1]];
+    FACTORY_UI.pinch={dist:Math.max(1,Math.hypot(p1.x-p2.x,p1.y-p2.y)),
+      scale:FACTORY_UI.view.scale,
+      cx:(p1.x+p2.x)/2,cy:(p1.y+p2.y)/2,
+      vx:FACTORY_UI.view.x,vy:FACTORY_UI.view.y};
+    if(pan)pan.moved=true; /* 捏合過就不算點空白 */
+  }
+  vp.addEventListener("pointerdown",function(ev){
+    if(ev.target.closest&&ev.target.closest(".fzoom"))return;
+    FACTORY_UI.pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
     FACTORY_UI.dragging=true;
     try{vp.setPointerCapture(ev.pointerId);}catch(e){}
-    function onMove(e2){
-      if(FACTORY_UI.pointers[e2.pointerId])
-        FACTORY_UI.pointers[e2.pointerId]={x:e2.clientX,y:e2.clientY};
-      var pids=Object.keys(FACTORY_UI.pointers);
-      if(FACTORY_UI.pinch&&pids.length>=2){
-        var a=FACTORY_UI.pointers[pids[0]],bb=FACTORY_UI.pointers[pids[1]];
-        var dist=Math.hypot(a.x-bb.x,a.y-bb.y);
-        var ns=clamp(FACTORY_UI.pinch.scale*dist/Math.max(1,FACTORY_UI.pinch.dist),0.3,1.6);
-        var r=vp.getBoundingClientRect();
-        var cx=(a.x+bb.x)/2-r.left,cy=(a.y+bb.y)/2-r.top;
-        var pcx=FACTORY_UI.pinch.cx-r.left,pcy=FACTORY_UI.pinch.cy-r.top;
-        FACTORY_UI.view.scale=ns;
-        FACTORY_UI.view.x=cx-(pcx-FACTORY_UI.pinch.vx)*(ns/FACTORY_UI.pinch.scale);
-        FACTORY_UI.view.y=cy-(pcy-FACTORY_UI.pinch.vy)*(ns/FACTORY_UI.pinch.scale);
-        applyFactoryView();moved=true;return;
-      }
-      if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7)moved=true;
-      if(!moved)return;
-      FACTORY_UI.view.x=origX+(e2.clientX-startX);
-      FACTORY_UI.view.y=origY+(e2.clientY-startY);
-      applyFactoryView();
-    }
-    function onUp(e2){
-      vp.removeEventListener("pointermove",onMove);
-      vp.removeEventListener("pointerup",onUp);
-      vp.removeEventListener("pointercancel",onUp);
-      delete FACTORY_UI.pointers[e2.pointerId];
-      if(Object.keys(FACTORY_UI.pointers).length<2)FACTORY_UI.pinch=null;
-      FACTORY_UI.dragging=false;
-      if(moved)return;
-      /* 點空白：放節點 / 取消選取 */
-      var cityId=FACTORY_UI.city;if(!cityId)return;
-      if(FACTORY_UI.palette){
-        var pt=factoryWorldPoint(e2.clientX,e2.clientY);
-        var b=placeBlock(cityId,FACTORY_UI.palette,pt.x,pt.y,false);
-        if(b){
-          FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;FACTORY_UI.selectedLink=null;
-          if(blockDef(b.type).gather)guideAdvance(1);
-        }
-        renderFactory();renderAll();return;
-      }
-      if(FACTORY_UI.connectFrom){FACTORY_UI.connectFrom=null;renderFactory();return;}
-      FACTORY_UI.selectedUid=null;FACTORY_UI.selectedLink=null;renderFactory();
-    }
-    vp.addEventListener("pointermove",onMove);
-    vp.addEventListener("pointerup",onUp);
-    vp.addEventListener("pointercancel",onUp);
+    var ids=Object.keys(FACTORY_UI.pointers);
+    if(ids.length===2){pinchStart();return;}
+    if(ids.length>2)return;
+    pan={id:ev.pointerId,sx:ev.clientX,sy:ev.clientY,
+      ox:FACTORY_UI.view.x,oy:FACTORY_UI.view.y,moved:false};
   });
+  vp.addEventListener("pointermove",function(ev){
+    if(!FACTORY_UI.pointers[ev.pointerId])return;
+    FACTORY_UI.pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+    var ids=Object.keys(FACTORY_UI.pointers);
+    if(FACTORY_UI.pinch&&ids.length>=2){
+      var a=FACTORY_UI.pointers[ids[0]],bb=FACTORY_UI.pointers[ids[1]];
+      var dist=Math.hypot(a.x-bb.x,a.y-bb.y);
+      var ns=clamp(FACTORY_UI.pinch.scale*dist/FACTORY_UI.pinch.dist,0.3,1.6);
+      var r=vp.getBoundingClientRect();
+      var cx=(a.x+bb.x)/2-r.left,cy=(a.y+bb.y)/2-r.top;
+      var pcx=FACTORY_UI.pinch.cx-r.left,pcy=FACTORY_UI.pinch.cy-r.top;
+      FACTORY_UI.view.scale=ns;
+      FACTORY_UI.view.x=cx-(pcx-FACTORY_UI.pinch.vx)*(ns/FACTORY_UI.pinch.scale);
+      FACTORY_UI.view.y=cy-(pcy-FACTORY_UI.pinch.vy)*(ns/FACTORY_UI.pinch.scale);
+      applyFactoryView();
+      return;
+    }
+    if(!pan||pan.id!==ev.pointerId)return;
+    if(Math.abs(ev.clientX-pan.sx)+Math.abs(ev.clientY-pan.sy)>10)pan.moved=true;
+    if(!pan.moved)return; /* 點按不動視角，超過門檻才平移 */
+    FACTORY_UI.view.x=pan.ox+(ev.clientX-pan.sx);
+    FACTORY_UI.view.y=pan.oy+(ev.clientY-pan.sy);
+    applyFactoryView();
+  });
+  function onEnd(ev,cancelled){
+    var wasTracked=!!FACTORY_UI.pointers[ev.pointerId];
+    delete FACTORY_UI.pointers[ev.pointerId];
+    var left=Object.keys(FACTORY_UI.pointers).length;
+    if(left<2)FACTORY_UI.pinch=null;
+    if(left===0)FACTORY_UI.dragging=false;
+    if(!wasTracked||!pan||pan.id!==ev.pointerId)return;
+    var wasPan=pan;pan=null;
+    if(cancelled||wasPan.moved)return;
+    /* 點空白：放節點 / 取消選取（不改變視角） */
+    var cityId=FACTORY_UI.city;if(!cityId)return;
+    if(FACTORY_UI.palette){
+      var pt=factoryWorldPoint(ev.clientX,ev.clientY);
+      var b=placeBlock(cityId,FACTORY_UI.palette,pt.x,pt.y,false);
+      if(b){
+        FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;FACTORY_UI.selectedLink=null;
+        if(blockDef(b.type).gather)guideAdvance(1);
+      }
+      renderFactory();renderAll();return;
+    }
+    if(FACTORY_UI.connectFrom){FACTORY_UI.connectFrom=null;renderFactory();return;}
+    FACTORY_UI.selectedUid=null;FACTORY_UI.selectedLink=null;renderFactory();
+  }
+  vp.addEventListener("pointerup",function(ev){onEnd(ev,false);});
+  vp.addEventListener("pointercancel",function(ev){onEnd(ev,true);});
   function zoomBy(factor){
     var r=vp.getBoundingClientRect(),v=FACTORY_UI.view;
+    if(!isFinite(v.scale)||v.scale<=0){fitFactoryView();return;}
     var ns=clamp(v.scale*factor,0.3,1.6);
     var cx=r.width/2,cy=r.height/2;
     v.x=cx-(cx-v.x)*(ns/v.scale);
