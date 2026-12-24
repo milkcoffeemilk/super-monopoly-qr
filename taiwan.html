@@ -97,6 +97,48 @@ body.embedded #backBtn{display:block}
 .modal-card h2{margin-top:0;font-size:28px}
 .modal-card li{margin:8px 0;line-height:1.6;font-weight:700}
 .modal-card .action{width:100%;margin-top:10px}
+
+.action.factory{background:linear-gradient(135deg,#b45309,#f59e0b)}
+.action.market{background:linear-gradient(135deg,#047857,#10b981)}
+.action.migrate{background:linear-gradient(135deg,#0e7490,#06b6d4)}
+.factory-modal{align-items:stretch;justify-content:center;padding:0}
+.factory-card{background:#fff7ed;color:#1e293b;width:100%;max-width:760px;height:100dvh;overflow:auto;padding:14px}
+.factory-card h2{margin:4px 0;font-size:24px}
+.factory-grid-wrap{position:relative;margin:10px auto;max-width:520px}
+#factoryGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+#factoryLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.fcell{position:relative;aspect-ratio:1;border:3px dashed #d6b48c;border-radius:14px;background:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;overflow:hidden}
+.fcell.has{border-style:solid;border-color:#b45309;background:linear-gradient(160deg,#fff,#fde68a);
+  box-shadow:0 4px 0 rgba(146,64,14,.45)}
+.fcell.sel{outline:4px solid #2563eb}
+.fcell.connect-src{outline:4px solid #dc2626}
+.ficon{font-size:clamp(20px,6vw,30px);line-height:1}
+.fname{font-size:10px;font-weight:900;line-height:1.1;text-align:center}
+.flv{font-size:9px;color:#b45309;line-height:1}
+.fbuf{font-size:10px;font-weight:900;background:#ecfeff;border-radius:999px;padding:0 5px}
+.fproc{font-size:9px;color:#7c3aed;font-weight:900}
+.fwarn{position:absolute;top:2px;right:4px;font-size:13px}
+.fempty{font-size:22px;color:#d6b48c;font-weight:900}
+#factoryEff{background:#ecfeff;border:2px solid #a5f3fc;border-radius:14px;padding:9px 12px;font-weight:800;line-height:1.6}
+#factoryPalette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pal-btn{border:2px solid #b45309;background:#fff;color:#713f12;border-radius:999px;padding:7px 10px;font-weight:900;font-size:13px}
+.pal-btn.sel{background:#facc15}
+.pal-btn.danger{border-color:#dc2626;color:#991b1b}
+#factoryInfo{background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:11px;line-height:1.6;font-weight:700}
+.factions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.factions button{border:none;background:#2563eb;color:#fff;border-radius:999px;padding:9px 13px;font-weight:900}
+.factions button:disabled{opacity:.45}
+.offer{display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#fef3c7;border:2px solid #f59e0b;
+  border-radius:14px;padding:9px 11px;margin:7px 0;font-weight:900}
+.offer span{flex:1;min-width:180px}
+.offer button,.mrow button{border:none;background:#047857;color:#fff;border-radius:999px;padding:7px 11px;font-weight:900}
+.offer button:disabled,.mrow button:disabled{opacity:.4}
+.mrow{display:grid;grid-template-columns:1fr auto auto auto auto auto;gap:5px;align-items:center;
+  padding:7px 2px;border-bottom:1px solid #e2e8f0;font-weight:800}
+.mname small{display:block;color:#64748b}
+.mprice{white-space:nowrap}
+@media(max-width:430px){.mrow{grid-template-columns:1fr auto auto auto}.mrow button{padding:6px 8px;font-size:12px}}
 @media(max-width:430px){
   .resources{grid-template-columns:repeat(5,1fr);gap:4px}
   .res{font-size:13px;padding:6px 1px}.res small{font-size:10px}
@@ -135,6 +177,7 @@ body.embedded #backBtn{display:block}
     <button type="button" id="speed1Btn" class="sel">▶️ 1x</button>
     <button type="button" id="speed2Btn">⏩ 2x</button>
     <button type="button" id="restartBtn">🔄 重開</button>
+    <button type="button" id="marketBtn">🏪 市場貿易</button>
     <span class="spacer"></span>
     <span id="clock">⏱️ 10:00</span>
   </div>
@@ -197,9 +240,41 @@ body.embedded #backBtn{display:block}
       <li><b>輸送線</b>：選自己的城市按「連輸送線」，再點另一座自己的城市。資源包沿線流動，目的地補兵更快、進攻更強、升級更便宜。</li>
       <li><b>進攻</b>：選自己的城市，再點相鄰的中立／敵方城市，按進攻。兵力、城防、等級與輸送支援決定勝負。</li>
       <li>佔領<b>整個區域</b>，該區所有城市產出 +20%，結算再 +10 🪙。</li>
+      <li><b>城市工廠</b>：點自己的城市按「進入城市工廠」，放採集方塊（每城在地原料不同）連到加工方塊，一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機）。缺料會顯示瓶頸，產量/分鐘看效率，佈局自動存檔。</li>
+      <li><b>買賣貿易</b>：產品入倉庫後到「市場貿易」賣錢、買缺的原料（倉庫料工廠會自動調貨）。紅/綠軍會高價收購，賣給敵人賺更多但對方也變強。</li>
+      <li><b>繁榮移民</b>：工廠產值、銷售、人口與等級決定繁榮度，繁榮城市人口成長、產出加成。人口 70 以上可移民到自己或相鄰中立城市，人數壓過門檻就能和平佔領。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
+  </div>
+</div>
+
+<div class="modal factory-modal" id="factoryModal" role="dialog" aria-label="城市工廠">
+  <div class="factory-card">
+    <div class="topbar">
+      <button type="button" class="icon-btn" id="factoryBackBtn" style="background:#b45309">← 回地圖</button>
+      <h2 id="factoryTitle" style="margin:2px auto 2px 4px">🏭 城市工廠</h2>
+      <button type="button" class="icon-btn" id="factoryMarketBtn" style="background:#047857">🏪 市場</button>
+    </div>
+    <div class="sub" id="factorySub" style="color:#475569;font-weight:800;line-height:1.6"></div>
+    <div class="factory-grid-wrap">
+      <div id="factoryGrid"></div>
+      <svg id="factoryLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    </div>
+    <div id="factoryEff"></div>
+    <div id="factoryPalette"></div>
+    <div id="factoryInfo"></div>
+    <button type="button" class="action link" id="factoryPauseBtn" style="width:100%;margin-top:10px">⏸️ 暫停戰局專心蓋工廠</button>
+  </div>
+</div>
+
+<div class="modal" id="marketModal" role="dialog" aria-label="市場貿易">
+  <div class="modal-card" style="max-width:680px">
+    <h2>🏪 市場貿易</h2>
+    <p id="marketSub" style="font-weight:800;line-height:1.65"></p>
+    <div id="marketOffers"></div>
+    <div id="marketList"></div>
+    <button type="button" class="action market" id="marketClose" style="width:100%;margin-top:12px">← 回地圖</button>
   </div>
 </div>
 
@@ -383,7 +458,8 @@ function initGame(diff){
     var capital=(def.id==="taipei"||def.id==="kaohsiung"||def.id==="hualien");
     var troops=owner==="neutral"?Math.round(34+def.rate*16):
       Math.round((capital?72:52)*(owner==="player"?1:DIFF[diff].startTroops));
-    cities[def.id]={id:def.id,owner:owner,level:capital?2:1,troops:troops,cooldown:0};
+    cities[def.id]={id:def.id,owner:owner,level:capital?2:1,troops:troops,cooldown:0,
+      pop:owner==='neutral'?Math.round(45+def.rate*12):(capital?130:92),prosperity:0,factoryScore:0,salesScore:0,migWeak:0};
   });
   S={
     difficulty:diff,speed:1,elapsed:0,timeLeft:GAME_SECONDS,ended:false,settled:false,
@@ -395,8 +471,11 @@ function initGame(diff){
       {a:"hualien",b:"taitung",owner:"green"}
     ],
     selected:"taipei",preferredSource:"taipei",linkMode:false,
-    rewardedRegions:[],aiTimer:0,aiAttackAt:{red:18,green:26},log:[],lastResult:null,coinAward:0
+    rewardedRegions:[],aiTimer:0,aiAttackAt:{red:18,green:26},aiMigAt:{red:90,green:110},
+    migrations:[],migrateMode:false,prices:{},offers:[],marketTimer:0,log:[],lastResult:null,coinAward:0
   };
+  initMarket();
+  CITY_DEFS.forEach(function(d){cities[d.id].prosperity=prosperityOf(d.id);});
   $("difficulty").value=diff;
   $("endModal").classList.remove("on");
   setBanner("👆 你從北台灣出發：點基隆或新竹看看特產，升級城市、拉輸送線，再進攻相鄰城市。紅軍在南部、綠軍在東部！");
@@ -420,7 +499,7 @@ function ownsRegion(owner,region){
 function productionRate(id){
   var c=city(id),d=def(id);
   if(c.owner==="neutral")return 0;
-  var rate=d.rate*(1+0.45*(c.level-1));
+  var rate=d.rate*(1+0.45*(c.level-1))*(1+prosperityBonus(c));
   if(ownsRegion(c.owner,d.region))rate*=1.20;
   if(c.owner!=="player")rate*=DIFF[S.difficulty].prod;
   return rate;
@@ -466,7 +545,7 @@ function pay(owner,cost){
 }
 function defensePower(id){
   var c=city(id);
-  return c.troops*(0.82+0.13*c.level)+c.level*7;
+  return (c.troops*(0.82+0.13*c.level)+c.level*7+(c.pop||0)*0.04)*(1-(c.migWeak||0));
 }
 function attackCost(sourceId,targetId){
   var t=city(targetId);
@@ -578,7 +657,7 @@ function attackCity(owner,sourceId,targetId,opts){
     tgt.owner=owner;
     tgt.level=Math.max(1,tgt.level-(oldOwner==="neutral"?0:1));
     tgt.troops=Math.min(troopCap(targetId),survivors);
-    tgt.cooldown=2;
+    tgt.cooldown=2;tgt.pop=Math.max(30,(tgt.pop||60)*0.7);tgt.migWeak=0;
     S.links=S.links.filter(function(l){
       return city(l.a).owner===city(l.b).owner;
     });
@@ -590,6 +669,7 @@ function attackCity(owner,sourceId,targetId,opts){
       S.selected=targetId;S.preferredSource=targetId;
     }else if(oldOwner==="player"){
       setBanner("🚨 "+def(targetId).n+" 被"+FACTIONS[owner].n+"攻下！快從相鄰城市反攻。");
+      if($("factoryModal").classList.contains("on"))addLog("🚨 警報："+def(targetId).n+" 被攻下（你在工廠裡，戰局仍在進行，可按暫停戰局）。");
       sfx("alarm");
     }
     checkRegionReward(owner,def(targetId).region);
@@ -653,6 +733,7 @@ function doAI(owner){
     S.aiAttackAt[owner]=S.elapsed+diff.attackEvery;
     attackCity(owner,candidates[0].source,candidates[0].target,{});
   }
+  aiProsperityMigration(owner);
 }
 function tick(dt){
   if(!S||S.ended||dt<=0)return;
@@ -677,6 +758,9 @@ function tick(dt){
     doAI("red");
     if(!S.ended)doAI("green");
   }
+  factoryTick(dt);
+  marketTick(dt);
+  migrationTick(dt);
   renderDynamic();
   checkEnd();
 }
@@ -757,6 +841,17 @@ function onCityClick(id){
   if(S.ended)return;
   sfx("click");
   var c=city(id);
+  if(S.migrateMode){
+    var fromId=S.selected;
+    S.migrateMode=false;
+    if(id!==fromId&&(c.owner==="player"||c.owner==="neutral")&&def(fromId).neighbors.indexOf(id)>=0){
+      doMigration("player",fromId,id);
+    }else{
+      setBanner("已取消移民（目標要是相鄰的自己或中立城市）。");
+    }
+    renderAll();
+    return;
+  }
   if(S.linkMode){
     if(c.owner==="player"&&id!==S.selected){
       var from=S.selected;
@@ -814,7 +909,7 @@ function renderDynamic(){
       (S.linkMode&&c.owner==="player"&&d.id!==S.selected?" linkable":"");
     el.querySelector(".troops").textContent=Math.floor(c.troops);
     el.querySelector(".stars").textContent="★".repeat(c.level);
-    var scale=0.92+c.level*0.07;
+    var scale=0.92+c.level*0.07+Math.min(0.22,(c.pop||0)/900);
     el.style.transform=(S.selected===d.id?"scale("+(scale*1.12)+")":"scale("+scale+")");
   });
   renderLines();
@@ -864,6 +959,17 @@ function renderLines(){
       fill:color,stroke:"#fff","stroke-width":1.5
     }));
   });
+  (S.migrations||[]).forEach(function(m){
+    var a=def(m.from),b=def(m.to),t=clamp(m.t/m.dur,0,1);
+    var x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t;
+    svg.appendChild(svgEl("line",{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:"#06b6d4",
+      "stroke-width":3,"stroke-dasharray":"6 5",opacity:.9}));
+    svg.appendChild(svgEl("circle",{cx:x,cy:y,r:13,fill:"#0891b2",stroke:"#fff","stroke-width":2.5}));
+    var txt=svgEl("text",{x:x,y:y+4,"text-anchor":"middle","font-size":12,
+      "font-weight":900,fill:"#fff"});
+    txt.textContent=m.amount;
+    svg.appendChild(txt);
+  });
 }
 function renderPanel(){
   var id=S.selected||"taipei",d=def(id),c=city(id);
@@ -876,6 +982,8 @@ function renderPanel(){
     "<div class=\"info\">兵力 / 上限<br><b>"+Math.floor(c.troops)+" / "+troopCap(id)+"</b></div>"+
     "<div class=\"info\">特產產出<br><b>"+RES[d.res].e+" "+RES[d.res].n+" "+
       (c.owner==="neutral"?"佔領後 "+d.rate.toFixed(2):rate.toFixed(2))+" /秒</b></div>"+
+    "<div class=\"info\">人口 / 繁榮度<br><b>"+Math.floor(c.pop||0)+" 人 / "+prosperityOf(id)+"</b>"+
+      ((c.prosperity||0)>80?"<br>🏙️ 繁榮城市產出加成":"")+"</div>"+
     "<div class=\"info\">城防估計<br><b>"+Math.round(defensePower(id))+"</b>"+
       (ownsRegion(c.owner,d.region)&&c.owner!=="neutral"?"<br>🎉 區域加成 +20%":"")+"</div>"+
     "</div>";
@@ -885,6 +993,9 @@ function renderPanel(){
       "<button type=\"button\" class=\"action upgrade\" id=\"upgradeBtn\" "+
         (!cost||!canAfford("player",cost)?"disabled":"")+">⬆️ 升級城市"+
         (cost?"（"+costText(cost)+"）":"（已滿級 Lv5）")+"</button>"+
+      "<button type=\"button\" class=\"action factory\" id=\"factoryBtn\">🏭 進入城市工廠（設計流水線）</button>"+
+      "<button type=\"button\" class=\"action migrate\" id=\"migrateBtn\">🚶 "+
+        (S.migrateMode?"點相鄰城市完成移民…":"移民到相鄰城市（人口 "+Math.floor(c.pop||0)+"，需 70+）")+"</button>"+
       "<button type=\"button\" class=\"action link\" id=\"linkBtn\">🚚 "+
         (S.linkMode?"點另一座自己的城市完成輸送線…":"連輸送線到另一座自己的城市（🪵10 💰10）")+"</button>"+
       "</div><div class=\"sub\" style=\"margin-top:10px\">相鄰城市："+
@@ -929,6 +1040,18 @@ function renderPanel(){
     setBanner(S.linkMode?"🚚 已選 "+d.n+" 為輸送起點，點另一座自己的城市完成連線。":"已取消連輸送線。");
     renderAll();
   };
+  var fac=$("factoryBtn");
+  if(fac)fac.onclick=function(){openFactory(id);};
+  var mig=$("migrateBtn");
+  if(mig)mig.onclick=function(){
+    if((city(id).pop||0)<70){
+      setBanner(def(id).n+" 人口 "+Math.floor(city(id).pop||0)+"，要 70 以上才能移民。先蓋工廠、賣產品繁榮城市。");
+      sfx("wrong");return;
+    }
+    S.migrateMode=!S.migrateMode;
+    setBanner(S.migrateMode?"🚶 已選 "+d.n+" 出發（移民 "+migrationAmount(id)+" 人），點相鄰的自己或中立城市。":"已取消移民。");
+    renderAll();
+  };
   var atk=$("attackBtn");
   if(atk)atk.onclick=function(){attackCity("player",S.preferredSource,id,{});};
   document.querySelectorAll("[data-remove-link]").forEach(function(btn){
@@ -954,6 +1077,619 @@ function setSpeed(v){
   renderDynamic();
 }
 
+
+/* ===== 城市工廠 / 貿易 / 繁榮移民 ===== */
+var GOODS={
+ ironOre:{n:"鐵礦",e:"⛏️",price:6,tier:0},coal:{n:"煤炭",e:"⚫",price:5,tier:0},
+ stone:{n:"石頭",e:"🪨",price:4,tier:0},marble:{n:"大理石",e:"🏛️",price:9,tier:0},
+ wood:{n:"木材",e:"🪵",price:5,tier:0},rice:{n:"稻米",e:"🍚",price:5,tier:0},
+ veg:{n:"蔬菜",e:"🥬",price:5,tier:0},fruit:{n:"水果",e:"🍍",price:7,tier:0},
+ sugar:{n:"糖",e:"🍬",price:6,tier:0},salt:{n:"鹽",e:"🧂",price:6,tier:0},
+ seafood:{n:"海產",e:"🐟",price:9,tier:0},tea:{n:"茶葉",e:"🍵",price:8,tier:0},
+ silicon:{n:"矽",e:"💎",price:12,tier:0},sand:{n:"矽砂",e:"🏖️",price:4,tier:0},
+ steel:{n:"鋼鐵",e:"🔩",price:22,tier:1},plank:{n:"木板",e:"🪚",price:14,tier:1},
+ glass:{n:"玻璃",e:"🪟",price:18,tier:1},cement:{n:"建材",e:"🧱",price:16,tier:1},
+ chip:{n:"晶片",e:"🔬",price:55,tier:1},
+ furniture:{n:"家具",e:"🪑",price:48,tier:2},bento:{n:"便當",e:"🍱",price:30,tier:2},
+ canned:{n:"海產罐頭",e:"🥫",price:34,tier:2},juice:{n:"果汁",e:"🧃",price:32,tier:2},
+ phone:{n:"手機",e:"📱",price:140,tier:2},building:{n:"建築構件",e:"🏗️",price:70,tier:2},
+ teaBox:{n:"茶葉禮盒",e:"🎁",price:42,tier:2},snack:{n:"古早味點心",e:"🍪",price:28,tier:2},
+ marbleArt:{n:"大理石工藝",e:"🗿",price:65,tier:2}
+};
+var CITY_RAW={
+ keelung:["seafood","ironOre","coal"],taipei:["silicon","ironOre","tea"],
+ newtaipei:["ironOre","coal","sand"],yilan:["rice","veg","seafood"],
+ taoyuan:["ironOre","sand","fruit"],hsinchu:["silicon","sand","tea"],
+ miaoli:["wood","fruit","tea"],taichung:["ironOre","wood","sugar"],
+ changhua:["rice","veg","fruit"],nantou:["tea","wood","fruit"],
+ yunlin:["rice","veg","sugar"],chiayi:["wood","tea","rice"],
+ tainan:["salt","stone","sugar"],penghu:["seafood","salt","sand"],
+ kaohsiung:["ironOre","coal","seafood"],pingtung:["wood","fruit","sugar"],
+ hualien:["marble","stone","wood"],taitung:["fruit","rice","tea"],
+ lanyu:["seafood","fruit","wood"]
+};
+var RECIPES={
+ smelter:{n:"冶煉廠",e:"🔥",ins:{ironOre:1,coal:1},out:"steel",cycle:6,cost:70},
+ sawmill:{n:"鋸木廠",e:"🪚",ins:{wood:1},out:"plank",cycle:4,cost:45},
+ furnitureF:{n:"家具廠",e:"🪑",ins:{plank:2},out:"furniture",cycle:10,cost:80},
+ foodF:{n:"食品廠",e:"🍱",ins:{rice:1,veg:1},out:"bento",cycle:7,cost:55},
+ canningF:{n:"罐頭廠",e:"🥫",ins:{seafood:1,veg:1},out:"canned",cycle:8,cost:60},
+ juiceF:{n:"果汁廠",e:"🧃",ins:{fruit:1,sugar:1},out:"juice",cycle:6,cost:55},
+ glassF:{n:"玻璃廠",e:"🪟",ins:{sand:1,coal:1},out:"glass",cycle:7,cost:60},
+ chipF:{n:"電子廠",e:"🔬",ins:{silicon:1,steel:1},out:"chip",cycle:12,cost:110},
+ phoneF:{n:"手機廠",e:"📱",ins:{chip:1,glass:1},out:"phone",cycle:14,cost:160},
+ stoneF:{n:"石材廠",e:"🧱",ins:{stone:2},out:"cement",cycle:7,cost:55},
+ buildF:{n:"建築廠",e:"🏗️",ins:{cement:1,steel:1},out:"building",cycle:12,cost:110},
+ teaF:{n:"茶禮盒廠",e:"🎁",ins:{tea:1,sugar:1},out:"teaBox",cycle:8,cost:60},
+ snackF:{n:"點心廠",e:"🍪",ins:{rice:1,sugar:1},out:"snack",cycle:6,cost:50},
+ marbleF:{n:"石雕廠",e:"🗿",ins:{marble:1,stone:1},out:"marbleArt",cycle:11,cost:95}
+};
+var FACTORY_KEY="taiwanFactoryV2";
+var FSAVE=null,FACTORY_UI={city:null,palette:null,selectedUid:null,connectFrom:null,deleteMode:false,pauseWar:false};
+var factoryEvents={}; /* cityId -> [{t,item}] 近一分鐘產出 */
+function factoryLoad(){
+  if(FSAVE)return FSAVE;
+  var raw=null;
+  try{raw=JSON.parse(localStorage.getItem(FACTORY_KEY)||"null");}catch(e){}
+  if(!raw||typeof raw!=="object")raw={cities:{},warehouse:{coal:6,steel:3,glass:2},milestones:{},lastSeen:Date.now()};
+  if(!raw.cities)raw.cities={};
+  if(!raw.warehouse)raw.warehouse={};
+  if(!raw.milestones)raw.milestones={};
+  FSAVE=raw;
+  return FSAVE;
+}
+function factorySave(){
+  var s=factoryLoad();s.lastSeen=Date.now();
+  try{localStorage.setItem(FACTORY_KEY,JSON.stringify(s));}catch(e){}
+}
+function warehouse(){return factoryLoad().warehouse;}
+function wareAdd(item,n){var w=warehouse();w[item]=Math.max(0,(w[item]||0)+n);if(w[item]===0)delete w[item];}
+function ensureFactory(cityId){
+  var s=factoryLoad();
+  if(!s.cities[cityId]){
+    s.cities[cityId]={blocks:[],links:[],uidSeq:1};
+    if(cityId==="taipei"){
+      /* 示範線：矽採集 -> 電子廠（鋼鐵先用倉庫調貨，教玩家貿易補料） */
+      var g=placeBlock(cityId,"gather:silicon",0,1,true);
+      var p=placeBlock(cityId,"chipF",2,1,true);
+      if(g&&p)connectBlocks(cityId,g.uid,p.uid,true);
+    }
+    factorySave();
+  }
+  return s.cities[cityId];
+}
+function blockDef(type){
+  if(type.indexOf("gather:")===0){
+    var item=type.slice(7);
+    return{n:GOODS[item].n+"採集",e:GOODS[item].e,gather:item,cost:30,cycle:5};
+  }
+  var r=RECIPES[type];
+  return{n:r.n,e:r.e,ins:r.ins,out:r.out,cost:r.cost,cycle:r.cycle};
+}
+function placeBlock(cityId,type,x,y,free){
+  var f=ensureFactory(cityId);
+  if(x<0||x>4||y<0||y>3)return null;
+  if(f.blocks.some(function(b){return b.x===x&&b.y===y;}))return null;
+  var d=blockDef(type);
+  if(!free){
+    if(!pay("player",{money:d.cost,wood:8})){
+      setBanner("建造 "+d.n+" 需要 💰"+d.cost+" 🪵8，資源不夠（可去市場賣產品換錢）。");sfx("wrong");return null;
+    }
+  }
+  var b={uid:f.uidSeq++,type:type,x:x,y:y,level:1,buffer:{},timer:0,processing:0,totalOut:0,waiting:""};
+  f.blocks.push(b);factorySave();
+  if(!free)sfx("link");
+  return b;
+}
+function findBlock(cityId,uid){
+  return ensureFactory(cityId).blocks.filter(function(b){return b.uid===uid;})[0]||null;
+}
+function connectBlocks(cityId,aUid,bUid,free){
+  var f=ensureFactory(cityId);
+  if(aUid===bUid)return false;
+  if(f.links.some(function(l){return l.a===aUid&&l.b===bUid;}))return false;
+  var A=findBlock(cityId,aUid),B=findBlock(cityId,bUid);
+  if(!A||!B)return false;
+  var outItem=blockDef(A.type).gather||blockDef(A.type).out;
+  var bDef=blockDef(B.type);
+  if(bDef.gather){setBanner("採集方塊不能收料，請連到加工方塊。");sfx("wrong");return false;}
+  if(!bDef.ins[outItem]){
+    setBanner("⚠️ "+bDef.n+" 不需要 "+GOODS[outItem].n+"，需要："+Object.keys(bDef.ins).map(function(k){return GOODS[k].e+GOODS[k].n;}).join("＋")+"。");
+    sfx("wrong");return false;
+  }
+  f.links.push({a:aUid,b:bUid,acc:0});factorySave();
+  if(!free)sfx("link");
+  return true;
+}
+function removeBlock(cityId,uid){
+  var f=ensureFactory(cityId),b=findBlock(cityId,uid);
+  if(!b)return false;
+  f.blocks=f.blocks.filter(function(x){return x.uid!==uid;});
+  f.links=f.links.filter(function(l){return l.a!==uid&&l.b!==uid;});
+  S.resources.player.money+=Math.floor(blockDef(b.type).cost*0.4);
+  factorySave();sfx("click");
+  return true;
+}
+function upgradeBlock(cityId,uid){
+  var b=findBlock(cityId,uid);
+  if(!b||b.level>=5)return false;
+  var cost=40*b.level;
+  if(!pay("player",{money:cost})){setBanner("升級方塊需要 💰"+cost+"。");sfx("wrong");return false;}
+  b.level++;factorySave();sfx("upgrade");
+  return true;
+}
+function milestoneAward(key,reason){
+  var s=factoryLoad();
+  if(s.milestones[key])return false;
+  s.milestones[key]=Date.now();factorySave();
+  if(EMBED.on)embedPost("taiwan-milestone",10,reason,null);
+  else coinEarn(10,reason);
+  addLog("🏅 里程碑："+reason+" +10 🪙");
+  setBanner("🏅 里程碑達成："+reason+"，+10 🪙！");
+  sfx("capture");
+  return true;
+}
+function factoryOutput(cityId,item,price){
+  wareAdd(item,1);
+  var now=S?S.elapsed:0;
+  if(!factoryEvents[cityId])factoryEvents[cityId]=[];
+  factoryEvents[cityId].push({t:now,item:item});
+  if(S&&city(cityId)){
+    var c=city(cityId);
+    c.factoryScore=(c.factoryScore||0)+price/8;
+  }
+  if(GOODS[item].tier===2&&price>=60)
+    milestoneAward("highProduct","首次生產高價產品 "+GOODS[item].n);
+}
+function factoryTickCity(cityId,dt){
+  var f=ensureFactory(cityId);
+  if(!f.blocks.length)return;
+  /* 輸送：沿線搬運下游需要的原料 */
+  f.links.forEach(function(l){
+    l.acc=(l.acc||0)+dt*2;
+    var A=findBlock(cityId,l.a),B=findBlock(cityId,l.b);
+    if(!A||!B)return;
+    while(l.acc>=1){
+      var outItem=blockDef(A.type).gather||blockDef(A.type).out;
+      if((A.buffer[outItem]||0)>0&&(B.buffer[outItem]||0)<20){
+        A.buffer[outItem]--;if(!A.buffer[outItem])delete A.buffer[outItem];
+        B.buffer[outItem]=(B.buffer[outItem]||0)+1;l.acc-=1;
+      }else{l.acc=Math.min(l.acc,1);break;}
+    }
+  });
+  f.blocks.forEach(function(b){
+    var d=blockDef(b.type);
+    var speed=1+0.45*(b.level-1);
+    b.waiting="";
+    if(d.gather){
+      var hasOut=f.links.some(function(l){return l.a===b.uid;});
+      if((b.buffer[d.gather]||0)>=20){b.waiting="料倉滿了（未連線或下游太慢）";return;}
+      b.timer+=dt*speed;
+      if(b.timer>=d.cycle){
+        b.timer-=d.cycle;
+        b.buffer[d.gather]=(b.buffer[d.gather]||0)+1;b.totalOut++;
+        if(!hasOut)b.waiting="未連線到加工廠";
+      }
+    }else{
+      if(b.processing>0){
+        b.processing-=dt*speed;
+        if(b.processing<=0){
+          b.processing=0;b.totalOut++;
+          var hasOut2=f.links.some(function(l){return l.a===b.uid;});
+          if(hasOut2){
+            b.buffer[d.out]=(b.buffer[d.out]||0)+1;
+          }else{
+            factoryOutput(cityId,d.out,GOODS[d.out].price);
+          }
+        }
+        return;
+      }
+      var missing=[];
+      Object.keys(d.ins).forEach(function(k){
+        var have=(b.buffer[k]||0)+(warehouse()[k]||0);
+        if(have<d.ins[k])missing.push(k);
+      });
+      if(missing.length){
+        b.waiting="缺"+missing.map(function(k){return GOODS[k].e+GOODS[k].n;}).join("、");
+        return;
+      }
+      Object.keys(d.ins).forEach(function(k){
+        var need=d.ins[k],fromBuf=Math.min(need,b.buffer[k]||0);
+        if(fromBuf){b.buffer[k]-=fromBuf;if(!b.buffer[k])delete b.buffer[k];need-=fromBuf;}
+        if(need)wareAdd(k,-need); /* 倉庫調貨（貿易買的原料這樣用） */
+      });
+      b.processing=d.cycle;
+    }
+  });
+}
+function factoryBottlenecks(cityId){
+  var f=ensureFactory(cityId),out=[];
+  f.blocks.forEach(function(b){
+    if(b.waiting)out.push("⚠️ "+blockDef(b.type).n+"（"+(b.x+1)+","+(b.y+1)+"）"+b.waiting);
+  });
+  return out;
+}
+function factoryPerMinute(cityId){
+  var now=S?S.elapsed:0,counts={};
+  (factoryEvents[cityId]||[]).forEach(function(ev){
+    if(now-ev.t<=60)counts[ev.item]=(counts[ev.item]||0)+1;
+  });
+  return counts;
+}
+function prosperityOf(id){
+  var c=city(id);
+  return Math.round(c.level*12+(c.pop||0)*0.35+(c.factoryScore||0)+(c.salesScore||0));
+}
+function prosperityBonus(c){
+  return Math.min(0.30,(c.prosperity||0)/600);
+}
+function factoryTick(dt){
+  CITY_DEFS.forEach(function(d){
+    if(city(d.id).owner==="player")factoryTickCity(d.id,dt);
+  });
+  /* 繁榮/人口 */
+  CITY_DEFS.forEach(function(d){
+    var c=city(d.id);
+    c.factoryScore=Math.max(0,(c.factoryScore||0)-dt*0.15);
+    c.prosperity=prosperityOf(d.id);
+    if(c.owner!=="neutral"){
+      var cap=140+c.level*45+(c.prosperity>120?60:0);
+      if(c.pop<cap)c.pop=Math.min(cap,c.pop+dt*(0.05+c.prosperity/2500));
+    }
+  });
+  if(FACTORY_UI.city&&$("factoryModal").classList.contains("on")){
+    FACTORY_UI._acc=(FACTORY_UI._acc||0)+dt;
+    if(FACTORY_UI._acc>0.6){FACTORY_UI._acc=0;renderFactory();}
+  }
+}
+/* ===== 市場貿易 ===== */
+function initMarket(){
+  S.prices={};
+  Object.keys(GOODS).forEach(function(k){
+    S.prices[k]={p:GOODS[k].price*(0.9+Math.random()*0.2),trend:0};
+  });
+  S.marketTimer=0;S.offers=[];
+  refreshOffers();
+}
+function refreshOffers(){
+  var items=Object.keys(GOODS).filter(function(k){return GOODS[k].tier>=1;});
+  S.offers=["red","green"].map(function(f){
+    var item=items[Math.floor(Math.random()*items.length)];
+    return{faction:f,item:item,mult:1.35+Math.random()*0.35};
+  });
+}
+function marketTick(dt){
+  S.marketTimer+=dt;
+  if(S.marketTimer<6)return;
+  S.marketTimer=0;
+  Object.keys(GOODS).forEach(function(k){
+    var pr=S.prices[k],chg=(Math.random()-0.48)*0.14;
+    pr.p=clamp(pr.p*(1+chg),GOODS[k].price*0.5,GOODS[k].price*2);
+    pr.trend=chg>0.01?1:(chg<-0.01?-1:0);
+  });
+  if(Math.random()<0.4)refreshOffers();
+  if($("marketModal").classList.contains("on"))renderMarket();
+}
+function tradeSell(item,qty,buyer){
+  qty=Math.max(1,Math.floor(qty));
+  if((warehouse()[item]||0)<qty)return null;
+  var mult=1;
+  if(buyer){
+    var offer=S.offers.filter(function(o){return o.faction===buyer&&o.item===item;})[0];
+    if(!offer)return null;
+    mult=offer.mult;
+  }
+  var gain=Math.round(S.prices[item].p*qty*mult);
+  wareAdd(item,-qty);
+  S.resources.player.money+=gain;
+  var capital=CITY_DEFS.filter(function(d){return city(d.id).owner==="player";})
+    .sort(function(a,b){return city(b.id).pop-city(a.id).pop;})[0];
+  if(capital)city(capital.id).salesScore=(city(capital.id).salesScore||0)+gain/25;
+  if(buyer){
+    /* 賣給敵人賺更多，但對方也變強一點 */
+    CITY_DEFS.forEach(function(d){
+      var c=city(d.id);
+      if(c.owner===buyer){c.troops=Math.min(troopCap(d.id),c.troops+qty*0.25);c.pop+=qty*0.3;}
+    });
+    milestoneAward("enemyTrade","首次跟敵對勢力貿易");
+    addLog("🤝 賣 "+GOODS[item].n+" x"+qty+" 給"+FACTIONS[buyer].n+"，賺 💰"+gain+"（對方也變強了一點）。");
+  }else{
+    addLog("🏪 賣出 "+GOODS[item].n+" x"+qty+"，賺 💰"+gain+"。");
+  }
+  factorySave();sfx("link");renderAll();
+  if($("marketModal").classList.contains("on"))renderMarket();
+  return gain;
+}
+function tradeBuy(item,qty){
+  qty=Math.max(1,Math.floor(qty));
+  var cost=Math.ceil(S.prices[item].p*1.15*qty);
+  if(S.resources.player.money<cost)return null;
+  S.resources.player.money-=cost;
+  wareAdd(item,qty);
+  addLog("🛒 買入 "+GOODS[item].n+" x"+qty+"，花 💰"+cost+"（已入倉庫，工廠可調貨）。");
+  factorySave();sfx("click");renderAll();
+  if($("marketModal").classList.contains("on"))renderMarket();
+  return cost;
+}
+/* ===== 移民 ===== */
+function migrationAmount(fromId){
+  return clamp(Math.floor((city(fromId).pop||0)*0.25),10,40);
+}
+function doMigration(owner,fromId,toId){
+  var from=city(fromId),to=city(toId);
+  if(!from||!to||from.owner!==owner)return null;
+  if(def(fromId).neighbors.indexOf(toId)<0)return null;
+  if(to.owner!==owner&&to.owner!=="neutral"){
+    if(owner==="player")setBanner("移民只能去自己的城市或相鄰中立城市，敵方城市要用進攻。");
+    return null;
+  }
+  var amount=migrationAmount(fromId);
+  if(from.pop<70){
+    if(owner==="player"){setBanner(def(fromId).n+" 人口 "+Math.floor(from.pop)+"，要 70 以上才能移民。先繁榮城市（工廠產值＋銷售＋升級）。");sfx("wrong");}
+    return null;
+  }
+  var cost={food:amount,money:20};
+  if(!pay(owner,cost)){
+    if(owner==="player"){setBanner("移民需要 🌾"+amount+" 💰20，資源不夠。");sfx("wrong");}
+    return null;
+  }
+  from.pop-=amount;
+  var a=def(fromId),b=def(toId);
+  var dist=Math.hypot(b.x-a.x,b.y-a.y);
+  S.migrations.push({owner:owner,from:fromId,to:toId,amount:amount,t:0,dur:Math.max(2,dist/55)});
+  if(owner==="player"){
+    sfx("link");
+    setBanner("🚶 "+def(fromId).n+" 的 "+amount+" 位移民出發前往 "+def(toId).n+"…");
+  }
+  renderAll();
+  return amount;
+}
+function migrationTick(dt){
+  if(!S.migrations||!S.migrations.length)return;
+  S.migrations=S.migrations.filter(function(m){
+    m.t+=dt;
+    if(m.t<m.dur)return true;
+    arriveMigration(m);
+    return false;
+  });
+}
+function arriveMigration(m){
+  var to=city(m.to),fromName=def(m.from).n,toName=def(m.to).n;
+  if(to.owner===m.owner){
+    to.pop+=m.amount;
+    to.salesScore=(to.salesScore||0)+4;
+    addLog("🚶 "+m.amount+" 位移民抵達 "+toName+"，人口繁榮上升。");
+    if(m.owner==="player")setBanner("🎉 移民抵達 "+toName+"！人口 "+Math.floor(to.pop)+"，繁榮度 "+prosperityOf(m.to)+"。");
+  }else if(to.owner==="neutral"){
+    var threshold=Math.ceil(to.pop*0.45);
+    if(m.amount>=threshold){
+      to.owner=m.owner;to.level=Math.max(1,to.level);
+      to.troops=Math.max(15,m.amount);to.pop=m.amount+25;to.migWeak=0;
+      S.links=S.links.filter(function(l){return city(l.a).owner===city(l.b).owner;});
+      addLog("🏳️ "+toName+" 被移民和平佔領！");
+      if(m.owner==="player"){
+        sfx("capture");S.selected=m.to;S.preferredSource=m.to;
+        setBanner("🏳️ 和平佔領 "+toName+"！移民人口壓過當地門檻（"+m.amount+" ≥ "+threshold+"），不用打仗。");
+        milestoneAward("migration","首次移民成功");
+        checkRegionReward("player",def(m.to).region);
+      }else{
+        setBanner("⚠️ "+FACTIONS[m.owner].n+"用移民和平佔領了 "+toName+"！");
+        sfx("alarm");
+      }
+      checkEnd();
+    }else{
+      to.pop+=m.amount*0.6;to.migWeak=0.25;
+      addLog("🚶 移民到 "+toName+" 人數不足（"+m.amount+" < 門檻 "+threshold+"），當地人心動搖，城防 -25%。");
+      if(m.owner==="player"){
+        setBanner("🚶 移民人數不足以和平佔領 "+toName+"（門檻 "+threshold+"），但城防已弱化 25%，現在進攻更容易。");
+        milestoneAward("migration","首次移民成功");
+      }
+    }
+  }
+  renderAll();
+}
+function aiProsperityMigration(owner){
+  if(S.elapsed<(S.aiMigAt[owner]||0))return;
+  S.aiMigAt[owner]=S.elapsed+45+Math.random()*30;
+  var own=CITY_DEFS.filter(function(d){return city(d.id).owner===owner&&city(d.id).pop>120;});
+  if(!own.length)return;
+  var src=own[Math.floor(Math.random()*own.length)];
+  var targets=src.neighbors.filter(function(n){return city(n).owner==="neutral";});
+  if(!targets.length)return;
+  doMigration(owner,src.id,targets[Math.floor(Math.random()*targets.length)]);
+}
+/* ===== 工廠 / 市場 UI ===== */
+function openFactory(cityId){
+  FACTORY_UI.city=cityId;FACTORY_UI.palette=null;FACTORY_UI.selectedUid=null;
+  FACTORY_UI.connectFrom=null;FACTORY_UI.deleteMode=false;
+  ensureFactory(cityId);
+  $("factoryModal").classList.add("on");
+  renderFactory();
+}
+function closeFactory(){$("factoryModal").classList.remove("on");renderAll();}
+function warehouseText(){
+  var w=warehouse(),keys=Object.keys(w).filter(function(k){return w[k]>0;});
+  if(!keys.length)return "倉庫是空的";
+  return keys.sort(function(a,b){return GOODS[b].tier-GOODS[a].tier;}).map(function(k){
+    return GOODS[k].e+GOODS[k].n+" x"+w[k];
+  }).join("　");
+}
+function renderFactory(){
+  var cityId=FACTORY_UI.city;if(!cityId)return;
+  var d=def(cityId),f=ensureFactory(cityId);
+  $("factoryTitle").textContent="🏭 "+d.n+"城市工廠";
+  $("factorySub").innerHTML="在地原料："+CITY_RAW[cityId].map(function(k){
+    return GOODS[k].e+GOODS[k].n;}).join("、")+
+    "｜繁榮度 <b>"+prosperityOf(cityId)+"</b>｜人口 <b>"+Math.floor(city(cityId).pop)+"</b>"+
+    "<br>📦 倉庫："+esc(warehouseText());
+  var perMin=factoryPerMinute(cityId);
+  var eff=Object.keys(perMin).length?
+    Object.keys(perMin).map(function(k){return GOODS[k].e+GOODS[k].n+" "+perMin[k]+"/分鐘";}).join("　"):
+    "尚無產品入庫（加工完成且未連到下一站的產品會自動入庫）";
+  var bottlenecks=factoryBottlenecks(cityId);
+  $("factoryEff").innerHTML="📈 效率："+esc(eff)+
+    (bottlenecks.length?"<br>"+bottlenecks.map(esc).join("<br>"):"<br>✅ 目前沒有瓶頸");
+  /* 格子 */
+  var grid=$("factoryGrid");grid.innerHTML="";
+  for(var y=0;y<4;y++)for(var x=0;x<5;x++){
+    (function(x,y){
+      var b=f.blocks.filter(function(bb){return bb.x===x&&bb.y===y;})[0];
+      var cell=document.createElement("button");
+      cell.type="button";cell.className="fcell"+(b?" has":"")+
+        (b&&FACTORY_UI.selectedUid===b.uid?" sel":"")+
+        (b&&FACTORY_UI.connectFrom===b.uid?" connect-src":"");
+      if(b){
+        var bd=blockDef(b.type);
+        var buf=Object.keys(b.buffer).filter(function(k){return b.buffer[k]>0;})
+          .map(function(k){return GOODS[k].e+b.buffer[k];}).join(" ");
+        cell.innerHTML="<span class=\"ficon\">"+bd.e+"</span><span class=\"fname\">"+bd.n+"</span>"+
+          "<span class=\"flv\">"+"★".repeat(b.level)+"</span>"+
+          (buf?"<span class=\"fbuf\">"+buf+"</span>":"")+
+          (b.processing>0?"<span class=\"fproc\">加工中…</span>":"")+
+          (b.waiting?"<span class=\"fwarn\">⚠️</span>":"");
+      }else{
+        cell.innerHTML="<span class=\"fempty\">＋</span>";
+      }
+      cell.onclick=function(){onFactoryCell(x,y,b?b.uid:null);};
+      grid.appendChild(cell);
+    })(x,y);
+  }
+  /* 連線 SVG */
+  var svg=$("factoryLines");
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var now=Date.now()/1000;
+  f.links.forEach(function(l,idx){
+    var A=findBlock(cityId,l.a),B=findBlock(cityId,l.b);
+    if(!A||!B)return;
+    var x1=(A.x+0.5)*20,y1=(A.y+0.5)*25,x2=(B.x+0.5)*20,y2=(B.y+0.5)*25;
+    svg.appendChild(svgEl("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"#facc15",
+      "stroke-width":1.2,"stroke-dasharray":"2 2",opacity:.95}));
+    var t=((now*0.5)+idx*0.37)%1;
+    svg.appendChild(svgEl("circle",{cx:x1+(x2-x1)*t,cy:y1+(y2-y1)*t,r:1.8,
+      fill:"#fff",stroke:"#b45309","stroke-width":.5}));
+  });
+  /* 工具列 */
+  var pal=$("factoryPalette");pal.innerHTML="";
+  function palBtn(label,type){
+    var btn=document.createElement("button");btn.type="button";
+    btn.className="pal-btn"+(FACTORY_UI.palette===type?" sel":"");
+    btn.innerHTML=label;
+    btn.onclick=function(){
+      FACTORY_UI.palette=FACTORY_UI.palette===type?null:type;
+      FACTORY_UI.deleteMode=false;sfx("click");renderFactory();
+    };
+    pal.appendChild(btn);
+  }
+  CITY_RAW[cityId].forEach(function(item){
+    palBtn(GOODS[item].e+" "+GOODS[item].n+"採集 💰30","gather:"+item);
+  });
+  Object.keys(RECIPES).forEach(function(k){
+    var r=RECIPES[k];
+    palBtn(r.e+" "+r.n+"（"+Object.keys(r.ins).map(function(i){
+      return GOODS[i].e+(r.ins[i]>1?"x"+r.ins[i]:"");}).join("+")+"→"+GOODS[r.out].e+"）💰"+r.cost,k);
+  });
+  var del=document.createElement("button");del.type="button";
+  del.className="pal-btn danger"+(FACTORY_UI.deleteMode?" sel":"");
+  del.textContent="🗑️ 拆除模式";
+  del.onclick=function(){FACTORY_UI.deleteMode=!FACTORY_UI.deleteMode;FACTORY_UI.palette=null;renderFactory();};
+  pal.appendChild(del);
+  /* 選取方塊面板 */
+  var info=$("factoryInfo"),sel=findBlock(cityId,FACTORY_UI.selectedUid);
+  if(sel){
+    var sd=blockDef(sel.type);
+    var recipe=sd.gather?("每 "+sd.cycle+" 秒採 1 "+GOODS[sd.gather].n+"，連到需要的加工廠"):
+      (Object.keys(sd.ins).map(function(k){return GOODS[k].e+GOODS[k].n+"x"+sd.ins[k];}).join("＋")+
+       " → "+GOODS[sd.out].e+GOODS[sd.out].n+"（"+sd.cycle+" 秒/件，售價約 💰"+GOODS[sd.out].price+"）");
+    info.innerHTML="<b>"+sd.e+" "+sd.n+" Lv"+sel.level+"</b>｜"+esc(recipe)+
+      "<br>累計產出 "+sel.totalOut+" 件"+(sel.waiting?"｜⚠️ "+esc(sel.waiting):"")+
+      "<div class=\"factions\">"+
+      "<button type=\"button\" id=\"fConnectBtn\">🔗 "+(FACTORY_UI.connectFrom===sel.uid?"點目標方塊完成連線…":"連線到加工方塊")+"</button>"+
+      "<button type=\"button\" id=\"fUpgradeBtn\" "+(sel.level>=5?"disabled":"")+">⬆️ 升級提速 💰"+(40*sel.level)+"</button>"+
+      "<button type=\"button\" id=\"fRemoveBtn\">🗑️ 拆除（退 40%）</button></div>";
+    $("fConnectBtn").onclick=function(){
+      FACTORY_UI.connectFrom=FACTORY_UI.connectFrom===sel.uid?null:sel.uid;renderFactory();
+    };
+    $("fUpgradeBtn").onclick=function(){upgradeBlock(cityId,sel.uid);renderFactory();renderAll();};
+    $("fRemoveBtn").onclick=function(){
+      removeBlock(cityId,sel.uid);FACTORY_UI.selectedUid=null;renderFactory();renderAll();
+    };
+  }else{
+    info.innerHTML="👆 先點下方方塊種類，再點空格放下；點已放的方塊可連線/升級。"+
+      "採集方塊要連到需要該原料的加工廠；加工缺料會顯示瓶頸，倉庫有料會自動調貨。";
+  }
+  $("factoryPauseBtn").textContent=FACTORY_UI.pauseWar?"▶️ 戰局已暫停（點此繼續）":"⏸️ 暫停戰局專心蓋工廠";
+}
+function onFactoryCell(x,y,uid){
+  var cityId=FACTORY_UI.city;
+  sfx("click");
+  if(FACTORY_UI.deleteMode&&uid){
+    removeBlock(cityId,uid);FACTORY_UI.selectedUid=null;renderFactory();renderAll();return;
+  }
+  if(FACTORY_UI.connectFrom&&uid&&uid!==FACTORY_UI.connectFrom){
+    if(connectBlocks(cityId,FACTORY_UI.connectFrom,uid,false))
+      setBanner("🔗 工廠連線完成，資源開始流動！");
+    FACTORY_UI.connectFrom=null;FACTORY_UI.selectedUid=uid;
+    renderFactory();return;
+  }
+  if(uid){FACTORY_UI.selectedUid=uid;renderFactory();return;}
+  if(FACTORY_UI.palette){
+    var b=placeBlock(cityId,FACTORY_UI.palette,x,y,false);
+    if(b){FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;}
+    renderFactory();renderAll();return;
+  }
+  FACTORY_UI.selectedUid=null;renderFactory();
+}
+function openMarket(){
+  $("marketModal").classList.add("on");renderMarket();
+}
+function renderMarket(){
+  $("marketSub").innerHTML="💰 你的金錢 <b>"+fmt(S.resources.player.money)+"</b>｜📦 倉庫："+esc(warehouseText())+
+    "<br>價格每 6 秒波動；買入價含 15% 手續費。賣給敵軍價格更好，但對方兵力/人口會小幅上升。";
+  $("marketOffers").innerHTML=S.offers.map(function(o){
+    var qty=warehouse()[o.item]||0;
+    var price=Math.round(S.prices[o.item].p*o.mult);
+    return "<div class=\"offer\"><span>"+(o.faction==="red"?"🔴 紅軍":"🟢 綠軍")+
+      " 高價收 "+GOODS[o.item].e+GOODS[o.item].n+"（💰"+price+"/件，你有 "+qty+"）</span>"+
+      "<button type=\"button\" data-enemy-sell=\""+o.faction+"|"+o.item+"\" "+(qty?"":"disabled")+">賣 1</button>"+
+      "<button type=\"button\" data-enemy-sell10=\""+o.faction+"|"+o.item+"\" "+(qty?"":"disabled")+">賣 10</button></div>";
+  }).join("");
+  var rows=Object.keys(GOODS).sort(function(a,b){
+    return GOODS[b].tier-GOODS[a].tier||GOODS[b].price-GOODS[a].price;
+  }).map(function(k){
+    var pr=S.prices[k],qty=warehouse()[k]||0;
+    var arrow=pr.trend>0?"<span style=\"color:#dc2626\">▲</span>":
+      pr.trend<0?"<span style=\"color:#16a34a\">▼</span>":"—";
+    return "<div class=\"mrow\"><span class=\"mname\">"+GOODS[k].e+" "+GOODS[k].n+
+      "<small>庫存 "+qty+"</small></span><span class=\"mprice\">💰"+pr.p.toFixed(1)+" "+arrow+"</span>"+
+      "<button type=\"button\" data-buy=\""+k+"\">買1</button>"+
+      "<button type=\"button\" data-buy10=\""+k+"\">買10</button>"+
+      "<button type=\"button\" data-sell=\""+k+"\" "+(qty?"":"disabled")+">賣1</button>"+
+      "<button type=\"button\" data-sell10=\""+k+"\" "+(qty?"":"disabled")+">賣10</button></div>";
+  }).join("");
+  $("marketList").innerHTML=rows;
+  document.querySelectorAll("[data-buy]").forEach(function(b){b.onclick=function(){tradeBuy(b.getAttribute("data-buy"),1);};});
+  document.querySelectorAll("[data-buy10]").forEach(function(b){b.onclick=function(){tradeBuy(b.getAttribute("data-buy10"),10);};});
+  document.querySelectorAll("[data-sell]").forEach(function(b){b.onclick=function(){tradeSell(b.getAttribute("data-sell"),1,null);};});
+  document.querySelectorAll("[data-sell10]").forEach(function(b){b.onclick=function(){tradeSell(b.getAttribute("data-sell10"),10,null);};});
+  document.querySelectorAll("[data-enemy-sell]").forEach(function(b){b.onclick=function(){
+    var p=b.getAttribute("data-enemy-sell").split("|");tradeSell(p[1],1,p[0]);};});
+  document.querySelectorAll("[data-enemy-sell10]").forEach(function(b){b.onclick=function(){
+    var p=b.getAttribute("data-enemy-sell10").split("|");tradeSell(p[1],10,p[0]);};});
+}
+function offlineFactoryCatchup(){
+  var s=factoryLoad(),now=Date.now();
+  var elapsed=Math.min(7200,Math.max(0,(now-(s.lastSeen||now))/1000));
+  if(elapsed<60||!Object.keys(s.cities).length){factorySave();return;}
+  var before=JSON.stringify(s.warehouse);
+  var steps=Math.floor(elapsed);
+  for(var i=0;i<steps;i++){
+    Object.keys(s.cities).forEach(function(id){factoryTickCity(id,1);});
+  }
+  factorySave();
+  if(JSON.stringify(s.warehouse)!==before)
+    setTimeout(function(){addLog("🌙 離線期間工廠持續生產（上限 2 小時），倉庫已更新。");},300);
+}
+
 /* ===== 事件 ===== */
 $("backBtn").textContent=BACK_LABEL;
 $("backBtn").onclick=function(){
@@ -969,6 +1705,15 @@ $("muteBtn").onclick=function(){
 };
 $("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
 $("helpClose").onclick=function(){sfx("click");$("helpModal").classList.remove("on");};
+$("marketBtn").onclick=function(){sfx("click");openMarket();};
+$("marketClose").onclick=function(){sfx("click");$("marketModal").classList.remove("on");renderAll();};
+$("factoryBackBtn").onclick=function(){sfx("click");closeFactory();};
+$("factoryMarketBtn").onclick=function(){sfx("click");openMarket();};
+$("factoryPauseBtn").onclick=function(){
+  FACTORY_UI.pauseWar=!FACTORY_UI.pauseWar;
+  setSpeed(FACTORY_UI.pauseWar?0:1);
+  renderFactory();
+};
 $("difficulty").onchange=function(){initGame(this.value);};
 $("restartBtn").onclick=function(){sfx("click");initGame($("difficulty").value);};
 $("pauseBtn").onclick=function(){setSpeed(S.speed===0?1:0);};
@@ -982,6 +1727,7 @@ $("endBackBtn").onclick=function(){
 if(EMBED.on)document.body.classList.add("embedded");
 
 initGame("normal");
+offlineFactoryCatchup();
 setInterval(function(){
   if(!S||S.ended)return;
   if(S.speed>0){
@@ -1001,7 +1747,14 @@ window.__taiwanTest={
   select:onCityClick,upgrade:upgradeCity,createLink:createLink,removeLink:removeLink,
   attack:attackCity,endGame:endGame,countCities:countCities,
   productionRate:productionRate,upgradeCost:upgradeCost,ownsRegion:ownsRegion,
-  setSpeed:setSpeed,cities:CITY_DEFS
+  setSpeed:setSpeed,cities:CITY_DEFS,
+  goods:GOODS,recipes:RECIPES,cityRaw:CITY_RAW,warehouse:warehouse,
+  ensureFactory:ensureFactory,placeBlock:placeBlock,connectBlocks:connectBlocks,
+  removeBlock:removeBlock,upgradeBlock:upgradeBlock,openFactory:openFactory,
+  factoryBottlenecks:factoryBottlenecks,factoryPerMinute:factoryPerMinute,
+  tradeSell:tradeSell,tradeBuy:tradeBuy,openMarket:openMarket,
+  doMigration:doMigration,prosperityOf:prosperityOf,migrationAmount:migrationAmount,
+  factorySaveData:factoryLoad
 };
 </script>
 </body>

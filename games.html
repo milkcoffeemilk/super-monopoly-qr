@@ -118,7 +118,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
     <button type="button" class="card taiwan" data-game="taiwan">
       <span class="icon">🗺️</span>
       <span class="name">台灣爭霸・流水線</span>
-      <span class="desc">台灣六大區即時爭奪戰！各縣市特產即時產資源，升級城市、拉輸送線集中兵力，進攻相鄰城市統一全台。</span>
+      <span class="desc">台灣六大區即時爭奪戰！進城市蓋工廠流水線、貿易、移民佔領！各縣市特產即時產資源，升級城市、拉輸送線集中兵力，進攻相鄰城市統一全台。</span>
       <span class="coins">🪙 勝 +40・佔領每區 +10・敗 +10</span>
     </button>
   </div>
@@ -287,6 +287,10 @@ window.addEventListener("message",function(e){
       closeGame();
       toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
     }
+  }else if(d.type==="taiwan-milestone"&&gameId==="taiwan"&&current===gameId){
+    var mGot=earnDailyCoins(Math.max(0,Math.min(10,coinNum(d.coins))),d.reason||"台灣爭霸里程碑");
+    refreshWallet();
+    if(mGot>0)toast("🏅 "+(d.reason||"台灣爭霸里程碑")+" +"+mGot+" 🪙");
   }else if(d.type===gameId+"-result"&&current===gameId){
     var amount,reason;
     if(gameId==="pinball"||gameId==="kitchen"||gameId==="flow"||gameId==="taiwan"){

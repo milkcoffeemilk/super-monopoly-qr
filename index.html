@@ -3863,7 +3863,7 @@ var SUBGAMES={
   taiwan:{id:"taiwan",icon:"🗺️",name:"台灣爭霸・流水線",file:"taiwan.html",allow:"autoplay; fullscreen",
     source:"monopoly-taiwan",battleParams:{},
     battleRule:"即時爭奪型小遊戲，不打同格速戰",
-    info:"台灣爭霸是即時爭奪型小遊戲，從首頁或大廳進入統一全台。"}
+    info:"台灣爭霸是即時爭奪型小遊戲：進城市蓋工廠流水線生產、貿易買賣、繁榮移民，和平或武力統一全台。"}
 };
 function subgameOverlayOpen(gameId,params){
   var g=SUBGAMES[gameId]; if(!g) return false;
@@ -3987,6 +3987,10 @@ window.addEventListener("message",function(e){
       subgameOverlayClose();
       coinToast("🪙 金幣餘額 "+coinBalance()+"，可以在商店花用！");
     }
+  }else if(d.type==="taiwan-milestone"&&gameId==="taiwan"&&currentSubgame===gameId){
+    var mGot2=earnSubgameDailyCoins(Math.max(0,Math.min(10,coinNum(d.coins))),d.reason||"台灣爭霸里程碑");
+    coinBalanceCache=null; updateCoinUI();
+    if(mGot2>0)coinToast("🏅 "+(d.reason||"台灣爭霸里程碑")+" +"+mGot2+" 🪙");
   }else if(d.type===gameId+"-result"){
     if(subgameSession&&subgameSession.gameId===gameId){
       if(d.battleId!==subgameSession.battleId) return; /* 過期訊息 */
