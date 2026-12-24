@@ -135,10 +135,34 @@ body.embedded #backBtn{display:block}
 .fhint{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,247,237,.94);border:2px solid #fed7aa;
   border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;color:#713f12;pointer-events:none;max-width:78%}
 #factoryEff{background:#ecfeff;border:2px solid #a5f3fc;border-radius:14px;padding:9px 12px;font-weight:800;line-height:1.6}
-#factoryPalette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+#factoryPalette{margin:10px 0}
 .pal-btn{border:2px solid #b45309;background:#fff;color:#713f12;border-radius:999px;padding:7px 10px;font-weight:900;font-size:13px}
 .pal-btn.sel{background:#facc15}
 .pal-btn.danger{border-color:#dc2626;color:#991b1b}
+.fnode.compat{outline:4px solid #16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.25),0 10px 18px rgba(0,0,0,.16)}
+.fnode.dim{opacity:.38;filter:saturate(.4)}
+.pal-head{font-weight:900;font-size:15px;color:#713f12;margin:2px 0 8px;line-height:1.5}
+.pal-guide{background:#fef9c3;border:2px solid #facc15;border-radius:14px;padding:8px 11px;
+  font-weight:900;line-height:1.55;margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.pal-guide span{flex:1}
+.pal-guide button{border:none;background:#b45309;color:#fff;border-radius:999px;padding:6px 11px;font-weight:900;white-space:nowrap}
+.pal-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:430px){.pal-cards{grid-template-columns:1fr 1fr}}
+.next-card{border:2px solid #b45309;background:#fff;border-radius:16px;padding:9px;
+  display:flex;flex-direction:column;gap:5px;text-align:left;color:#1e293b}
+.next-card .nc-main{border:none;background:none;padding:0;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.next-card .nc-title{font-size:16px;font-weight:900;line-height:1.3}
+.next-card .nc-sub{font-size:12px;font-weight:800;color:#475569;line-height:1.5}
+.next-card .nc-miss{font-size:12px;font-weight:900;color:#b91c1c;line-height:1.5}
+.next-card .nc-ok{font-size:12px;font-weight:900;color:#15803d;line-height:1.5}
+.next-card .nc-actions{display:flex;flex-wrap:wrap;gap:5px}
+.next-card .nc-actions button{border:none;background:#047857;color:#fff;border-radius:999px;
+  padding:6px 10px;font-weight:900;font-size:12px}
+.next-card .nc-actions button:disabled{opacity:.4}
+.next-card.sell{border-color:#047857;background:#ecfdf5}
+.pal-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px;align-items:center}
+.pal-foot .spacer{flex:1}
+.pal-all{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #factoryInfo{background:#fff;border:2px solid #fed7aa;border-radius:14px;padding:11px;line-height:1.6;font-weight:700}
 .factions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .factions button{border:none;background:#2563eb;color:#fff;border-radius:999px;padding:9px 13px;font-weight:900}
@@ -1173,7 +1197,7 @@ var RECIPES={
  marbleF:{n:"石雕廠",e:"🗿",ins:{marble:1,stone:1},out:"marbleArt",cycle:11,cost:95}
 };
 var FACTORY_KEY="taiwanFactoryV2";
-var FSAVE=null,FACTORY_UI={city:null,palette:null,selectedUid:null,connectFrom:null,deleteMode:false,pauseWar:false,selectedLink:null,view:{x:0,y:0,scale:0.62},dragging:false,pointers:{},pinch:null,tempLink:null,_canvasBound:false};
+var FSAVE=null,FACTORY_UI={city:null,palette:null,selectedUid:null,connectFrom:null,deleteMode:false,pauseWar:false,selectedLink:null,showAll:false,view:{x:0,y:0,scale:0.62},dragging:false,pointers:{},pinch:null,tempLink:null,_canvasBound:false};
 var factoryEvents={}; /* cityId -> [{t,item}] 近一分鐘產出 */
 function factoryLoad(){
   if(FSAVE)return FSAVE;
@@ -1183,6 +1207,7 @@ function factoryLoad(){
   if(!raw.cities)raw.cities={};
   if(!raw.warehouse)raw.warehouse={};
   if(!raw.milestones)raw.milestones={};
+  if(!raw.guide)raw.guide={step:0,done:false};
   FSAVE=raw;
   return FSAVE;
 }
@@ -1227,6 +1252,50 @@ function blockDef(type){
   }
   var r=RECIPES[type];
   return{n:r.n,e:r.e,ins:r.ins,out:r.out,cost:r.cost,cycle:r.cycle};
+}
+/* ===== 情境工具列輔助：下一步能接什麼 ===== */
+function blockOutputItem(type){
+  var d=blockDef(type);
+  return d.gather||d.out;
+}
+function downstreamRecipes(item){
+  return Object.keys(RECIPES).filter(function(k){return RECIPES[k].ins[item];});
+}
+function ingredientSource(cityId,item){
+  if(CITY_RAW[cityId].indexOf(item)>=0)return{kind:"local",label:"本城可採集"};
+  var qty=warehouse()[item]||0;
+  if(qty>0)return{kind:"warehouse",label:"倉庫有 "+qty+" 件，會自動調貨"};
+  return{kind:"market",label:"倉庫沒有，可去市場買"};
+}
+function guideAdvance(step){
+  var s=factoryLoad();
+  if(s.guide.done)return;
+  if(step>s.guide.step){s.guide.step=step;factorySave();}
+  if(step>=3){s.guide.done=true;factorySave();}
+}
+function placeNextBlock(cityId,fromUid,recipeKey){
+  var from=findBlock(cityId,fromUid);
+  if(!from)return null;
+  var f=ensureFactory(cityId);
+  var downCount=f.links.filter(function(l){return l.a===fromUid;}).length;
+  var b=placeBlock(cityId,recipeKey,from.x+245,from.y+downCount*105,false);
+  if(!b)return null;
+  connectBlocks(cityId,fromUid,b.uid,true);
+  /* 其他原料若已有現成節點產出，一併自動連上，少一步手動連線 */
+  var connected={};
+  connected[blockOutputItem(from.type)]=true;
+  Object.keys(RECIPES[recipeKey].ins).forEach(function(item){
+    if(connected[item])return;
+    var supplier=f.blocks.filter(function(o){
+      return o.uid!==b.uid&&blockOutputItem(o.type)===item;
+    })[0];
+    if(supplier&&connectBlocks(cityId,supplier.uid,b.uid,true))connected[item]=true;
+  });
+  FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;FACTORY_UI.palette=null;
+  guideAdvance(2);
+  sfx("link");
+  setBanner("🔗 已放好 "+RECIPES[recipeKey].n+" 並自動連線，下方接著看它的下一步。");
+  return b;
 }
 function placeBlock(cityId,type,x,y,free){
   var f=ensureFactory(cityId);
@@ -1468,6 +1537,7 @@ function tradeSell(item,qty,buyer){
   }else{
     addLog("🏪 賣出 "+GOODS[item].n+" x"+qty+"，賺 💰"+gain+"。");
   }
+  guideAdvance(3);
   factorySave();sfx("link");renderAll();
   if($("marketModal").classList.contains("on"))renderMarket();
   return gain;
@@ -1574,6 +1644,7 @@ function aiProsperityMigration(owner){
 function openFactory(cityId){
   FACTORY_UI.city=cityId;FACTORY_UI.palette=null;FACTORY_UI.selectedUid=null;
   FACTORY_UI.connectFrom=null;FACTORY_UI.deleteMode=false;FACTORY_UI.selectedLink=null;
+  FACTORY_UI.showAll=false;
   ensureFactory(cityId);
   $("factoryModal").classList.add("on");
   bindFactoryCanvas();
@@ -1672,9 +1743,10 @@ function renderFactory(){
   $("factoryEff").innerHTML="📈 效率："+esc(eff)+
     (bottlenecks.length?"<br>"+bottlenecks.map(esc).join("<br>"):"<br>✅ 目前沒有瓶頸");
   $("factoryHint").textContent=FACTORY_UI.palette?"👆 點畫布任意位置放下節點":
-    FACTORY_UI.connectFrom?"🔗 點目標節點完成連線":
+    FACTORY_UI.connectFrom?"🔗 點綠框目標節點完成連線":
     FACTORY_UI.deleteMode?"🗑️ 點節點拆除、點連線斷線":
-    "拖節點移動・拖紅點連線・拖空白平移・雙指縮放";
+    FACTORY_UI.selectedUid?"👇 下方只顯示下一步能接的物件":
+    "點節點看下一步・拖節點移動・拖空白平移";
   /* 流程圖連線（貝茲曲線箭頭 + 流動資源包） */
   var svg=$("factoryLines");
   while(svg.firstChild)svg.removeChild(svg.firstChild);
@@ -1721,11 +1793,18 @@ function renderFactory(){
   }
   /* 流程圖節點卡 */
   var nodes=$("factoryNodes");nodes.innerHTML="";
+  var compatSrcUid=FACTORY_UI.connectFrom||FACTORY_UI.selectedUid;
+  var compatSrc=compatSrcUid?findBlock(cityId,compatSrcUid):null;
+  var compatItem=compatSrc?blockOutputItem(compatSrc.type):null;
   f.blocks.forEach(function(b){
     var bd=blockDef(b.type);
     var el=document.createElement("div");
+    var compatCls="";
+    if(compatSrc&&b.uid!==compatSrc.uid){
+      compatCls=(!bd.gather&&bd.ins[compatItem])?" compat":" dim";
+    }
     el.className="fnode"+(FACTORY_UI.selectedUid===b.uid?" sel":"")+
-      (FACTORY_UI.connectFrom===b.uid?" connect-src":"");
+      (FACTORY_UI.connectFrom===b.uid?" connect-src":"")+compatCls;
     el.style.left=b.x+"px";el.style.top=b.y+"px";
     el.setAttribute("data-uid",b.uid);
     var buf=Object.keys(b.buffer).filter(function(k){return b.buffer[k]>0;})
@@ -1744,31 +1823,206 @@ function renderFactory(){
     nodes.appendChild(el);
   });
   applyFactoryView();
-  /* 工具列 */
+  /* 情境工具列：只顯示現在用得到的物件 */
   var pal=$("factoryPalette");pal.innerHTML="";
-  function palBtn(label,type){
-    var btn=document.createElement("button");btn.type="button";
-    btn.className="pal-btn"+(FACTORY_UI.palette===type?" sel":"");
-    btn.innerHTML=label;
-    btn.onclick=function(){
-      FACTORY_UI.palette=FACTORY_UI.palette===type?null:type;
-      FACTORY_UI.deleteMode=false;sfx("click");renderFactory();
-    };
-    pal.appendChild(btn);
+  var selBlock=findBlock(cityId,FACTORY_UI.selectedUid);
+  /* 新手引導三步 */
+  var guide=factoryLoad().guide;
+  if(!guide.done){
+    var guideTexts=[
+      "👋 第 1 步：點下方一種採集節點、再點畫布放下（或直接點畫布上已有的採集節點）。",
+      "👋 第 2 步：下方只會出現能接它的加工廠，點一張卡就會自動放好＋連線。",
+      "👋 第 3 步：產品完成會自動入庫，點「🏪 賣到市場」賣掉賺錢，城市就繁榮起來！"
+    ];
+    var gbar=document.createElement("div");gbar.className="pal-guide";
+    gbar.innerHTML="<span>"+guideTexts[Math.min(guide.step,2)]+"</span>";
+    var gskip=document.createElement("button");gskip.type="button";gskip.textContent="知道了";
+    gskip.onclick=function(){var s=factoryLoad();s.guide.done=true;factorySave();renderFactory();};
+    gbar.appendChild(gskip);pal.appendChild(gbar);
   }
-  CITY_RAW[cityId].forEach(function(item){
-    palBtn(GOODS[item].e+" "+GOODS[item].n+"採集 💰30","gather:"+item);
-  });
-  Object.keys(RECIPES).forEach(function(k){
-    var r=RECIPES[k];
-    palBtn(r.e+" "+r.n+"（"+Object.keys(r.ins).map(function(i){
-      return GOODS[i].e+(r.ins[i]>1?"x"+r.ins[i]:"");}).join("+")+"→"+GOODS[r.out].e+"）💰"+r.cost,k);
-  });
+  function palHead(text){
+    var h=document.createElement("div");h.className="pal-head";h.innerHTML=text;pal.appendChild(h);
+  }
+  function recipeCard(recipeKey,fromBlock){
+    var r=RECIPES[recipeKey];
+    var card=document.createElement("div");card.className="next-card";
+    card.setAttribute("data-next",recipeKey);
+    var insText=Object.keys(r.ins).map(function(i){
+      return GOODS[i].e+GOODS[i].n+(r.ins[i]>1?"x"+r.ins[i]:"");
+    }).join("＋");
+    var main=document.createElement("button");main.type="button";main.className="nc-main";
+    main.innerHTML="<div class=\"nc-title\">"+r.e+" "+r.n+" 💰"+r.cost+"</div>"+
+      "<div class=\"nc-sub\">"+insText+" → "+GOODS[r.out].e+GOODS[r.out].n+
+      "（售價約 💰"+GOODS[r.out].price+"・"+r.cycle+"秒/件）</div>"+
+      "<div class=\"nc-ok\">👆 點我放好並自動連線</div>";
+    main.onclick=function(){
+      if(placeNextBlock(cityId,fromBlock.uid,recipeKey)){renderFactory();renderAll();}
+      else renderFactory();
+    };
+    card.appendChild(main);
+    /* 還缺的另一種原料：直接給來源與快速動作 */
+    Object.keys(r.ins).forEach(function(item){
+      if(item===blockOutputItem(fromBlock.type))return;
+      var hasSupplier=f.blocks.some(function(o){
+        return o.uid!==fromBlock.uid&&blockOutputItem(o.type)===item;});
+      var src=ingredientSource(cityId,item);
+      var line=document.createElement("div");
+      if(hasSupplier){
+        line.className="nc-ok";
+        line.textContent="✅ "+GOODS[item].e+GOODS[item].n+"：已有節點在產，放下時自動連上";
+        card.appendChild(line);return;
+      }
+      line.className=src.kind==="warehouse"?"nc-ok":"nc-miss";
+      line.textContent=(src.kind==="warehouse"?"✅ ":"還缺 ")+GOODS[item].e+GOODS[item].n+"："+src.label;
+      card.appendChild(line);
+      var acts=document.createElement("div");acts.className="nc-actions";
+      if(src.kind==="local"){
+        var gb=document.createElement("button");gb.type="button";
+        gb.textContent="⛏️ 放"+GOODS[item].n+"採集 💰30";
+        gb.setAttribute("data-quick-gather",item);
+        gb.onclick=function(){
+          var nb=placeBlock(cityId,"gather:"+item,fromBlock.x,fromBlock.y+165,false);
+          if(nb)setBanner("⛏️ 已放 "+GOODS[item].n+"採集，再點上面的 "+r.n+" 卡，兩邊會自動連上。");
+          renderFactory();renderAll();
+        };
+        acts.appendChild(gb);
+      }
+      if(src.kind!=="warehouse"){
+        var buyCost=Math.ceil(S.prices[item].p*1.15*5);
+        var bb=document.createElement("button");bb.type="button";
+        bb.textContent="🛒 買 5 件 💰"+buyCost;
+        bb.setAttribute("data-quick-buy",item);
+        bb.disabled=S.resources.player.money<buyCost;
+        bb.onclick=function(){
+          if(tradeBuy(item,5))setBanner("🛒 已買入 "+GOODS[item].n+" x5 入倉庫，工廠會自動調貨。");
+          else setBanner("💰 錢不夠買 "+GOODS[item].n+"，先賣產品換錢。");
+          renderFactory();renderAll();
+        };
+        acts.appendChild(bb);
+      }
+      if(acts.children.length)card.appendChild(acts);
+    });
+    return card;
+  }
+  if(FACTORY_UI.showAll){
+    palHead("🧰 全部物件（熟手用）：點種類，再點畫布任意位置放下");
+    var allBox=document.createElement("div");allBox.className="pal-all";
+    function palBtn(label,type){
+      var btn=document.createElement("button");btn.type="button";
+      btn.className="pal-btn"+(FACTORY_UI.palette===type?" sel":"");
+      btn.innerHTML=label;
+      btn.onclick=function(){
+        FACTORY_UI.palette=FACTORY_UI.palette===type?null:type;
+        FACTORY_UI.deleteMode=false;sfx("click");renderFactory();
+      };
+      allBox.appendChild(btn);
+    }
+    CITY_RAW[cityId].forEach(function(item){
+      palBtn(GOODS[item].e+" "+GOODS[item].n+"採集 💰30","gather:"+item);
+    });
+    Object.keys(RECIPES).forEach(function(k){
+      var r=RECIPES[k];
+      palBtn(r.e+" "+r.n+"（"+Object.keys(r.ins).map(function(i){
+        return GOODS[i].e+(r.ins[i]>1?"x"+r.ins[i]:"");}).join("+")+"→"+GOODS[r.out].e+"）💰"+r.cost,k);
+    });
+    pal.appendChild(allBox);
+  }else if(selBlock){
+    var outItem=blockOutputItem(selBlock.type);
+    var downs=downstreamRecipes(outItem);
+    if(downs.length){
+      palHead("👉 "+blockDef(selBlock.type).e+" "+blockDef(selBlock.type).n+" 產出 "+
+        GOODS[outItem].e+GOODS[outItem].n+"，下一步可以接：");
+      var cards=document.createElement("div");cards.className="pal-cards";
+      downs.forEach(function(k){cards.appendChild(recipeCard(k,selBlock));});
+      pal.appendChild(cards);
+    }else{
+      /* 終端高價品：下一步是賣掉 */
+      palHead("🏆 "+GOODS[outItem].e+GOODS[outItem].n+" 是成品（售價約 💰"+GOODS[outItem].price+
+        "），完成會自動入庫，下一步賣掉賺錢：");
+      var qty=warehouse()[outItem]||0;
+      var offer=S.offers.filter(function(o){return o.item===outItem;})[0];
+      var sellCards=document.createElement("div");sellCards.className="pal-cards";
+      var sellCard=document.createElement("div");sellCard.className="next-card sell";
+      sellCard.setAttribute("data-sell-card",outItem);
+      sellCard.innerHTML="<div class=\"nc-title\">🏪 賣到市場</div>"+
+        "<div class=\"nc-sub\">倉庫有 "+qty+" 件，市價約 💰"+S.prices[outItem].p.toFixed(1)+"/件</div>";
+      var sellActs=document.createElement("div");sellActs.className="nc-actions";
+      var sell1=document.createElement("button");sell1.type="button";sell1.textContent="賣 1 件";
+      sell1.disabled=!qty;
+      sell1.onclick=function(){tradeSell(outItem,1,null);renderFactory();};
+      var sellAll=document.createElement("button");sellAll.type="button";sellAll.textContent="全部賣（"+qty+"）";
+      sellAll.disabled=!qty;
+      sellAll.onclick=function(){tradeSell(outItem,qty,null);renderFactory();};
+      var toMarket=document.createElement("button");toMarket.type="button";toMarket.textContent="🏪 開市場";
+      toMarket.onclick=function(){sfx("click");openMarket();};
+      sellActs.appendChild(sell1);sellActs.appendChild(sellAll);sellActs.appendChild(toMarket);
+      sellCard.appendChild(sellActs);sellCards.appendChild(sellCard);
+      var enemyCard=document.createElement("div");enemyCard.className="next-card sell";
+      enemyCard.innerHTML="<div class=\"nc-title\">🤝 跟敵軍貿易</div>"+
+        "<div class=\"nc-sub\">"+(offer?
+          (offer.faction==="red"?"🔴 紅軍":"🟢 綠軍")+" 正高價收 "+GOODS[outItem].n+
+          "（💰"+Math.round(S.prices[outItem].p*offer.mult)+"/件），賣給他們賺更多，但對方會變強一點":
+          "敵軍高價收購的品項會輪替，去市場看看現在誰在收什麼")+"</div>";
+      var enemyActs=document.createElement("div");enemyActs.className="nc-actions";
+      if(offer){
+        var esell=document.createElement("button");esell.type="button";
+        esell.textContent="賣 1 件給"+(offer.faction==="red"?"紅軍":"綠軍");
+        esell.disabled=!qty;
+        esell.onclick=function(){tradeSell(outItem,1,offer.faction);renderFactory();};
+        enemyActs.appendChild(esell);
+      }
+      var toMarket2=document.createElement("button");toMarket2.type="button";toMarket2.textContent="🤝 開市場看收購";
+      toMarket2.onclick=function(){sfx("click");openMarket();};
+      enemyActs.appendChild(toMarket2);
+      enemyCard.appendChild(enemyActs);sellCards.appendChild(enemyCard);
+      pal.appendChild(sellCards);
+    }
+  }else{
+    palHead("⛏️ 先放採集節點，再點它看下一步（"+d.n+"在地原料）：");
+    var gCards=document.createElement("div");gCards.className="pal-cards";
+    CITY_RAW[cityId].forEach(function(item){
+      var card=document.createElement("div");card.className="next-card";
+      card.setAttribute("data-gather-card",item);
+      var nextNames=downstreamRecipes(item).map(function(k){return RECIPES[k].e+RECIPES[k].n;}).join("、");
+      var main=document.createElement("button");main.type="button";main.className="nc-main";
+      main.innerHTML="<div class=\"nc-title\">"+GOODS[item].e+" "+GOODS[item].n+"採集 💰30</div>"+
+        "<div class=\"nc-sub\">下一步可接："+(nextNames||"直接賣市場")+"</div>"+
+        "<div class=\"nc-ok\">"+(FACTORY_UI.palette==="gather:"+item?"👆 已選好，點畫布任意位置放下":"👆 點我，再點畫布放下")+"</div>";
+      main.onclick=function(){
+        FACTORY_UI.palette=FACTORY_UI.palette==="gather:"+item?null:"gather:"+item;
+        FACTORY_UI.deleteMode=false;sfx("click");renderFactory();
+      };
+      card.appendChild(main);gCards.appendChild(card);
+    });
+    var marketCard=document.createElement("div");marketCard.className="next-card sell";
+    marketCard.innerHTML="<div class=\"nc-title\">🏪 賣到市場</div>"+
+      "<div class=\"nc-sub\">倉庫產品賣掉換錢，缺的原料也能買</div>";
+    var mActs=document.createElement("div");mActs.className="nc-actions";
+    var mBtn=document.createElement("button");mBtn.type="button";mBtn.textContent="🏪 開市場";
+    mBtn.onclick=function(){sfx("click");openMarket();};
+    mActs.appendChild(mBtn);marketCard.appendChild(mActs);gCards.appendChild(marketCard);
+    pal.appendChild(gCards);
+  }
+  /* 工具列尾：全部物件 / 取消選取 / 拆除 */
+  var foot=document.createElement("div");foot.className="pal-foot";
+  var allBtn=document.createElement("button");allBtn.type="button";allBtn.className="pal-btn";
+  allBtn.textContent=FACTORY_UI.showAll?"🧰 收起全部物件":"🧰 全部物件";
+  allBtn.setAttribute("data-show-all","1");
+  allBtn.onclick=function(){FACTORY_UI.showAll=!FACTORY_UI.showAll;sfx("click");renderFactory();};
+  foot.appendChild(allBtn);
+  if(selBlock&&!FACTORY_UI.showAll){
+    var desel=document.createElement("button");desel.type="button";desel.className="pal-btn";
+    desel.textContent="↩️ 取消選取（回採集）";
+    desel.onclick=function(){FACTORY_UI.selectedUid=null;FACTORY_UI.connectFrom=null;renderFactory();};
+    foot.appendChild(desel);
+  }
+  var spacer=document.createElement("span");spacer.className="spacer";foot.appendChild(spacer);
   var del=document.createElement("button");del.type="button";
   del.className="pal-btn danger"+(FACTORY_UI.deleteMode?" sel":"");
   del.textContent="🗑️ 拆除模式";
   del.onclick=function(){FACTORY_UI.deleteMode=!FACTORY_UI.deleteMode;FACTORY_UI.palette=null;renderFactory();};
-  pal.appendChild(del);
+  foot.appendChild(del);
+  pal.appendChild(foot);
   /* 選取面板：節點 / 連線 / 說明 */
   var info=$("factoryInfo"),sel=findBlock(cityId,FACTORY_UI.selectedUid);
   if(FACTORY_UI.selectedLink){
@@ -1816,9 +2070,8 @@ function renderFactory(){
       };
     });
   }else if(!FACTORY_UI.selectedLink){
-    info.innerHTML="👆 流程圖操作：點下方節點種類，再點畫布任意位置放下；節點可自由拖曳，"+
-      "拖節點右邊紅點到另一節點連線（或點節點按「連線」再點目標）。拖空白平移畫布，雙指或右下按鈕縮放。"+
-      "採集節點要連到需要該原料的加工節點；缺料會顯示瓶頸，倉庫有料會自動調貨。";
+    info.innerHTML="👆 不用記配方：點任何節點，下方只會出現它下一步能接的物件，點卡就自動放好＋連線。"+
+      "節點可自由拖曳，拖右邊紅點到綠框節點也能連線；拖空白平移畫布，雙指或右下按鈕縮放。";
   }
   $("factoryPauseBtn").textContent=FACTORY_UI.pauseWar?"▶️ 戰局已暫停（點此繼續）":"⏸️ 暫停戰局專心蓋工廠";
 }
@@ -1834,7 +2087,25 @@ function onFactoryNodeTap(uid){
     FACTORY_UI.connectFrom=null;FACTORY_UI.selectedUid=uid;FACTORY_UI.selectedLink=null;
     renderFactory();return;
   }
-  FACTORY_UI.selectedUid=uid;FACTORY_UI.selectedLink=null;renderFactory();
+  FACTORY_UI.selectedUid=uid;FACTORY_UI.selectedLink=null;
+  var tapped=findBlock(cityId,uid);
+  if(tapped&&blockDef(tapped.type).gather)guideAdvance(1);
+  renderFactory();
+}
+function applyCompatHighlight(srcUid){
+  var cityId=FACTORY_UI.city;
+  var src=srcUid?findBlock(cityId,srcUid):null;
+  var item=src?blockOutputItem(src.type):null;
+  document.querySelectorAll("#factoryNodes .fnode").forEach(function(nodeEl){
+    nodeEl.classList.remove("compat","dim");
+    if(!src)return;
+    var uid=+nodeEl.getAttribute("data-uid");
+    if(uid===srcUid)return;
+    var other=findBlock(cityId,uid);
+    if(!other)return;
+    var od=blockDef(other.type);
+    nodeEl.classList.add((!od.gather&&od.ins[item])?"compat":"dim");
+  });
 }
 function attachNodePointer(el,b){
   el.addEventListener("pointerdown",function(ev){
@@ -1852,6 +2123,7 @@ function attachNodePointer(el,b){
       if(isPort){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
         FACTORY_UI.tempLink={x1:b.x+80,y1:b.y,x2:pt.x,y2:pt.y,fromUid:b.uid};
+        applyCompatHighlight(b.uid);
         renderFactoryLinesOnly();
       }else{
         b.x=Math.round(clamp(origX+dx,85,1115));
@@ -1972,7 +2244,10 @@ function bindFactoryCanvas(){
       if(FACTORY_UI.palette){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
         var b=placeBlock(cityId,FACTORY_UI.palette,pt.x,pt.y,false);
-        if(b){FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;FACTORY_UI.selectedLink=null;}
+        if(b){
+          FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;FACTORY_UI.selectedLink=null;
+          if(blockDef(b.type).gather)guideAdvance(1);
+        }
         renderFactory();renderAll();return;
       }
       if(FACTORY_UI.connectFrom){FACTORY_UI.connectFrom=null;renderFactory();return;}
@@ -2111,6 +2386,8 @@ window.__taiwanTest={
   doMigration:doMigration,prosperityOf:prosperityOf,migrationAmount:migrationAmount,
   factorySaveData:factoryLoad,disconnectBlocks:disconnectBlocks,
   factoryUI:FACTORY_UI,migrateFactoryLayout:migrateFactoryLayout,
+  downstreamRecipes:downstreamRecipes,placeNextBlock:placeNextBlock,
+  blockOutputItem:blockOutputItem,renderFactory:renderFactory,
   factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView
 };
 </script>
