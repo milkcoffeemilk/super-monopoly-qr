@@ -275,6 +275,82 @@ button.stat-chip{cursor:pointer;font:inherit}
   .city .cname{top:41px;font-size:10px}
   .panel{padding:13px}.info-grid{grid-template-columns:1fr 1fr}
 }
+/* ===== 橫式螢幕優先 ===== */
+#rotateHint{position:fixed;inset:0;z-index:130;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;text-align:center;padding:24px;
+  background:linear-gradient(160deg,#082f49,#0c4a6e 55%,#14532d);color:#fff}
+#rotateHint .rotate-phone{font-size:88px;line-height:1;animation:rotPhone 1.7s ease-in-out infinite}
+@keyframes rotPhone{0%,18%{transform:rotate(0)}55%,100%{transform:rotate(-90deg)}}
+#rotateHint h2{margin:0;font-size:26px;font-weight:900}
+#rotateHint p{margin:0;font-weight:800;color:#bae6fd;line-height:1.6}
+#rotateHint .rotate-go{border:none;background:#facc15;color:#713f12;border-radius:999px;
+  padding:13px 26px;font-size:17px;font-weight:900;box-shadow:0 5px 0 #92400e}
+#rotateHint .portrait-ok{border:2px solid rgba(255,255,255,.5);background:none;color:#e0f2fe;
+  border-radius:999px;padding:8px 18px;font-weight:900;font-size:14px}
+@media(orientation:portrait) and (max-width:900px){
+  #rotateHint{display:flex}
+  body.portrait-ok #rotateHint{display:none}
+}
+@media(orientation:landscape){
+  .modal-card{max-height:94dvh}
+  /* 工廠：畫布左側橫向展開，情境工具列＋資訊在右欄 */
+  .factory-card{max-width:1180px;display:grid;gap:6px 12px;
+    grid-template-columns:minmax(0,1fr) 320px;
+    grid-template-rows:auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"ftop ftop" "fsub fsub" "fview feff" "fview fpal" "fview finfo"}
+  .factory-card>.topbar{grid-area:ftop}
+  #factorySub{grid-area:fsub}
+  #factoryViewport{grid-area:fview;height:auto;min-height:0;margin:0;max-width:none}
+  #factoryEff{grid-area:feff;margin:0;align-content:start}
+  #factoryPalette{grid-area:fpal;margin:0;overflow-y:auto;min-height:0;padding-right:2px}
+  #factoryInfo{grid-area:finfo;overflow-y:auto;max-height:38dvh}
+  .factory-more{position:fixed;top:10px;right:10px;z-index:70;max-width:min(560px,86vw);
+    box-shadow:0 16px 40px rgba(0,0,0,.4)}
+  #statusTip{position:fixed;left:12px;bottom:12px;z-index:65;max-width:min(560px,58vw);margin:0;
+    box-shadow:0 12px 30px rgba(0,0,0,.35)}
+}
+@media(orientation:landscape) and (min-width:900px){
+  #helpModal .modal-card{max-width:880px}
+  #helpModal ul{columns:2;column-gap:28px}
+  #helpModal li{break-inside:avoid}
+}
+/* 桌機/平板橫式：置中最大寬，地圖左、資訊右 */
+@media(orientation:landscape) and (min-height:601px){
+  .wrap{max-width:1240px}
+  .layout{grid-template-columns:auto minmax(0,1fr)}
+  .map-box{height:min(80dvh,780px);width:auto;margin:0}
+  .panel{max-height:80dvh;overflow-y:auto}
+}
+/* 手機橫式：地圖左欄全高完整顯示，右欄資源/資訊 */
+@media(orientation:landscape) and (max-height:600px){
+  .wrap{max-width:none;height:100dvh;padding:6px calc(8px + env(safe-area-inset-right)) 6px calc(8px + env(safe-area-inset-left));
+    display:grid;gap:5px 10px;grid-template-columns:auto minmax(0,1fr);
+    grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;
+    grid-template-areas:"map top" "map res" "map controls" "map terr" "map legend" "map banner" "map panel" "map log"}
+  .layout{display:contents}
+  .map-box{grid-area:map;height:100%;width:auto;margin:0;border-radius:18px}
+  .wrap>.topbar{grid-area:top}
+  .resources{grid-area:res;margin:0}
+  .controls{grid-area:controls;margin:0}
+  .territory{grid-area:terr;height:12px;margin:0}
+  .legend{grid-area:legend;margin:0;font-size:12px}
+  #banner{grid-area:banner;margin:0;padding:6px 11px;font-size:13px;line-height:1.4}
+  .panel{grid-area:panel;overflow-y:auto;min-height:0;padding:12px}
+  #log{grid-area:log;margin:0;max-height:58px;padding:7px 11px;font-size:13px}
+  .topbar h1{font-size:20px}
+  .icon-btn{padding:5px 11px;font-size:13px}
+  .help-fab{width:34px;height:34px;font-size:18px}
+  .res{padding:4px 2px;font-size:14px}
+  .res small{display:inline;margin-left:4px}
+  .controls button,.controls select{padding:5px 11px;font-size:13px}
+  #clock{padding:5px 11px}
+  .more-menu{position:fixed;top:8px;right:8px;z-index:60;max-width:min(540px,72vw);
+    box-shadow:0 16px 40px rgba(0,0,0,.45)}
+  .city{font-size:30px}
+  .factory-card{grid-template-columns:minmax(0,1fr) 300px;padding:8px 12px}
+  .factory-card h2{font-size:20px}
+  #factorySub{font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -387,6 +463,7 @@ button.stat-chip{cursor:pointer;font:inherit}
       <li><b>圖示紅點徽章</b>：城市圖示上出現紅點就代表現在可以動作，點徽章直接執行——⬆️資源夠可升級、🚶人口達標可移民、⭐繁榮城市、⚔️相鄰可進攻（點一次先確認、再點一次出兵）。工廠節點上也有徽章：⬆️可升級、💰有產品可賣。其他功能收在「⋯ 更多」裡。</li>
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
+      <li><b>橫式螢幕</b>：本遊戲以橫式設計，手機橫著拿地圖在左、資訊在右，工廠畫布橫向展開。直式會出現旋轉提示，也可以按「直式繼續玩」。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
   </div>
@@ -444,6 +521,14 @@ button.stat-chip{cursor:pointer;font:inherit}
 </div>
 
 <div id="radialMenu" aria-hidden="true"><div class="rback"></div></div>
+
+<div id="rotateHint" role="dialog" aria-label="請轉成橫式螢幕">
+  <div class="rotate-phone">📱</div>
+  <h2>🔄 請把手機轉成橫式</h2>
+  <p>台灣爭霸是橫式遊戲，橫著拿地圖和工廠都看得更清楚。</p>
+  <button type="button" class="rotate-go" id="rotateGoBtn">🔄 轉成橫式開始</button>
+  <button type="button" class="portrait-ok" id="portraitOkBtn">直式繼續玩</button>
+</div>
 
 <script>
 "use strict";
@@ -2241,7 +2326,7 @@ function renderFactory(){
   $("factoryHint").textContent=FACTORY_UI.palette?"👆 點畫布任意位置放下節點":
     FACTORY_UI.connectFrom?"🔗 點綠框目標節點完成連線":
     FACTORY_UI.deleteMode?"🗑️ 點節點拆除、點連線斷線":
-    FACTORY_UI.selectedUid?"👇 下方只顯示下一步能接的物件":
+    FACTORY_UI.selectedUid?"👉 只顯示下一步能接的物件":
     "按住節點拖曳出選單・拖節點移動・拖紅點連線";
   /* 流程圖連線（貝茲曲線箭頭 + 流動資源包） */
   var svg=$("factoryLines");
@@ -2348,8 +2433,8 @@ function renderFactory(){
   var guide=factoryLoad().guide;
   if(!guide.done){
     var guideTexts=[
-      "👋 第 1 步：點下方一種採集節點、再點畫布放下（或直接點畫布上已有的採集節點）。",
-      "👋 第 2 步：下方只會出現能接它的加工廠，點一張卡就會自動放好＋連線。",
+      "👋 第 1 步：點右邊一種採集節點、再點畫布放下（或直接點畫布上已有的採集節點）。",
+      "👋 第 2 步：旁邊只會出現能接它的加工廠，點一張卡就會自動放好＋連線。",
       "👋 第 3 步：產品完成會自動入庫，點「🏪 賣到市場」賣掉賺錢，城市就繁榮起來！"
     ];
     var gbar=document.createElement("div");gbar.className="pal-guide";
@@ -2602,7 +2687,7 @@ function renderFactory(){
       };
     });
   }else if(!FACTORY_UI.selectedLink){
-    info.innerHTML="👆 不用記配方：點任何節點，下方只會出現它下一步能接的物件，點卡就自動放好＋連線。"+
+    info.innerHTML="👆 不用記配方：點任何節點，旁邊只會出現它下一步能接的物件，點卡就自動放好＋連線。"+
       "節點可自由拖曳，拖右邊紅點到綠框節點也能連線；拖空白平移畫布，雙指或右下按鈕縮放。";
   }
   $("factoryPauseBtn").textContent=FACTORY_UI.pauseWar?"▶️ 戰局已暫停（點此繼續）":"⏸️ 暫停戰局專心蓋工廠";
@@ -2659,7 +2744,7 @@ function showStatusTip(cityId,b){
         disabled:S.resources.player.money<bc});
     });
   }else if(st.kind==="unlinked"){
-    text="💤 "+bd.n+"還沒連線，拖紅點到加工節點，或點下方下一步卡自動連線。";
+    text="💤 "+bd.n+"還沒連線，拖紅點到加工節點，或點下一步卡自動連線。";
     actions.push({key:"next",label:"🔗 看下一步"});
   }else if(st.kind==="working"){
     text="⚙️ "+bd.n+"生產中，每 "+bd.cycle+" 秒 1 件。";
@@ -2994,7 +3079,37 @@ $("muteBtn").onclick=function(){
   if(!muted)sfx("click");
 };
 $("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
-$("helpClose").onclick=function(){sfx("click");$("helpModal").classList.remove("on");};
+/* 橫式優先：嘗試全螢幕＋鎖定橫式，失敗（桌機/iframe 無權限）就靜默忽略 */
+function tryLandscape(){
+  try{
+    var lock=function(){
+      try{
+        if(screen.orientation&&screen.orientation.lock){
+          var p=screen.orientation.lock("landscape");
+          if(p&&p.catch)p.catch(function(){});
+        }
+      }catch(e){}
+    };
+    if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
+      var fp=document.documentElement.requestFullscreen();
+      if(fp&&fp.then)fp.then(lock).catch(lock);else lock();
+    }else lock();
+  }catch(e){}
+}
+$("helpClose").onclick=function(){
+  sfx("click");$("helpModal").classList.remove("on");
+  if(window.matchMedia&&matchMedia("(orientation:portrait)").matches&&"ontouchstart" in window)tryLandscape();
+};
+$("rotateGoBtn").onclick=function(){sfx("click");tryLandscape();};
+$("portraitOkBtn").onclick=function(){sfx("click");document.body.classList.add("portrait-ok");};
+/* 旋轉/縮放後版面即時更新，工廠畫布重新 fit */
+var _resizeTimer=null;
+window.addEventListener("resize",function(){
+  clearTimeout(_resizeTimer);
+  _resizeTimer=setTimeout(function(){
+    if($("factoryModal").classList.contains("on"))fitFactoryView();
+  },180);
+});
 $("marketBtn").onclick=function(){sfx("click");openMarket();};
 $("moreBtn").onclick=function(){sfx("click");$("moreMenu").classList.toggle("on");};
 $("factoryMoreBtn").onclick=function(){sfx("click");$("factoryMoreMenu").classList.toggle("on");};
