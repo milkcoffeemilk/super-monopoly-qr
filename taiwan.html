@@ -18,22 +18,33 @@ button{font-family:inherit;cursor:pointer}
 .icon-btn{border:2px solid rgba(255,255,255,.45);background:rgba(8,42,56,.75);color:#fff;
   border-radius:999px;padding:8px 13px;font-weight:900;font-size:14px}
 #backBtn{display:none}
-/* 浮動環狀按鈕組：右上圓鈕、背景半透明 50% 不擋畫面，按下變不透明；
+/* 浮動圓鈕：平常只有一顆、背景透明度 25% 不擋畫面，點它展開
+   全螢幕/關閉兩顆（展開約 50% 好辨識），動作後或點空白自動收合；
    可拖曳移動並記住位置。z-index 高於地圖/面板/modal/旋轉遮罩 */
 #floatBtns{position:fixed;top:calc(8px + env(safe-area-inset-top));
   right:calc(8px + env(safe-area-inset-right));z-index:140;
-  display:flex;flex-direction:column;gap:8px;touch-action:none}
-.float-btn{width:52px;height:52px;border-radius:50%;padding:0;
+  width:52px;height:52px;touch-action:none}
+.float-btn{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;padding:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
   background:rgba(15,23,42,.5);border:2px solid rgba(255,255,255,.85);color:#fff;
   box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;
   -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
   font-weight:900;line-height:1.05;user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none}
+  -webkit-touch-callout:none;text-shadow:0 1px 3px rgba(0,0,0,.8);
+  transition:transform .22s ease,opacity .22s ease,background .15s ease}
 .float-btn .fb-icon{font-size:20px;line-height:1}
 .float-btn .fb-label{font-size:9px;letter-spacing:.05em}
+#floatMainBtn{background:rgba(15,23,42,.25);border-color:rgba(255,255,255,.6);
+  box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#floatBtns.expanded #floatMainBtn{background:rgba(15,23,42,.5)}
+.float-sub{opacity:0;pointer-events:none;transform:scale(.5)}
+#floatBtns.expanded .float-sub{opacity:1;pointer-events:auto;transform:scale(1)}
+#floatBtns.exp-down #floatFsBtn{transform:translateY(60px)}
+#floatBtns.exp-down #floatCloseBtn{transform:translateY(120px)}
+#floatBtns.exp-up #floatFsBtn{transform:translateY(-60px)}
+#floatBtns.exp-up #floatCloseBtn{transform:translateY(-120px)}
 .float-btn:active,#floatBtns.dragging .float-btn{background:rgba(15,23,42,.95)}
-.float-btn:active{transform:scale(.94)}
+#floatMainBtn:active{transform:scale(.94)}
 .topbar{padding-right:68px} /* 預留浮動圓鈕空間，標題不被蓋住 */
 :fullscreen body,.wrap{max-height:100dvh}
 html:fullscreen{background:#0f172a}
@@ -489,7 +500,7 @@ button.stat-chip{cursor:pointer;font:inherit}
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
       <li><b>橫式螢幕</b>：本遊戲以橫式設計，手機橫著拿地圖在左、資訊在右，工廠畫布橫向展開。直式會出現旋轉提示，也可以按「直式繼續玩」。</li>
-      <li><b>浮動圓鈕</b>：右上角半透明圓鈕，🔲 是全螢幕開關（藏起網址列、畫面用滿；再點一次退出），✕ 是關閉遊戲回大廳。按住圓鈕可以拖到順手的位置，會記住。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 🔲。</li>
+      <li><b>浮動圓鈕</b>：右上角一顆淡淡的圓鈕，點它展開 🔲 全螢幕開關（藏起網址列、畫面用滿）與 ✕ 關閉遊戲回大廳，按完自動縮回一顆。按住圓鈕可以拖到順手的位置，會記住。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 🔲。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
   </div>
@@ -549,11 +560,14 @@ button.stat-chip{cursor:pointer;font:inherit}
 <div id="radialMenu" aria-hidden="true"><div class="rback"></div></div>
 
 <div id="floatBtns" aria-label="浮動按鈕（可拖曳移動）">
-  <button type="button" class="float-btn" id="floatFsBtn" aria-label="全螢幕" title="全螢幕">
+  <button type="button" class="float-btn float-sub" id="floatFsBtn" aria-label="全螢幕" title="全螢幕">
     <span class="fb-icon" id="floatFsIcon">🔲</span><span class="fb-label" id="floatFsLabel">全螢幕</span>
   </button>
-  <button type="button" class="float-btn" id="floatCloseBtn" aria-label="關閉遊戲" title="關閉遊戲">
+  <button type="button" class="float-btn float-sub" id="floatCloseBtn" aria-label="關閉遊戲" title="關閉遊戲">
     <span class="fb-icon">✕</span><span class="fb-label">關閉</span>
+  </button>
+  <button type="button" class="float-btn" id="floatMainBtn" aria-label="展開全螢幕與關閉按鈕" aria-expanded="false" title="全螢幕／關閉">
+    <span class="fb-icon" id="floatMainIcon">☰</span><span class="fb-label">選單</span>
   </button>
 </div>
 
@@ -3184,8 +3198,40 @@ function toggleFullscreen(){
   }catch(e){}
   setTimeout(syncFsBtns,350);
 }
-$("floatFsBtn").onclick=toggleFullscreen;
+/* 浮動圓鈕收合：平常一顆，點開展開兩顆；動作後/點空白/4 秒沒按自動收合。
+   展開方向依位置避開邊緣（下方空間不足就往上展開） */
+var floatCollapseTimer=null;
+function collapseFloatBtns(){
+  var box=$("floatBtns");if(!box)return;
+  box.classList.remove("expanded");
+  $("floatMainBtn").setAttribute("aria-expanded","false");
+  $("floatMainIcon").textContent="☰";
+  if(floatCollapseTimer){clearTimeout(floatCollapseTimer);floatCollapseTimer=null;}
+}
+function expandFloatBtns(){
+  var box=$("floatBtns"),r=box.getBoundingClientRect();
+  var need=52+60+60; /* 主鈕＋兩顆子鈕 */
+  var up=(r.top+need>innerHeight-4)&&r.top>need-52;
+  box.classList.toggle("exp-up",up);
+  box.classList.toggle("exp-down",!up);
+  box.classList.add("expanded");
+  $("floatMainBtn").setAttribute("aria-expanded","true");
+  $("floatMainIcon").textContent="✕";
+  if(floatCollapseTimer)clearTimeout(floatCollapseTimer);
+  floatCollapseTimer=setTimeout(collapseFloatBtns,4000);
+}
+$("floatMainBtn").onclick=function(){
+  try{sfx("click");}catch(e){}
+  if($("floatBtns").classList.contains("expanded"))collapseFloatBtns();
+  else expandFloatBtns();
+};
+document.addEventListener("pointerdown",function(e){
+  var box=$("floatBtns");
+  if(box.classList.contains("expanded")&&!box.contains(e.target))collapseFloatBtns();
+},true);
+$("floatFsBtn").onclick=function(){collapseFloatBtns();toggleFullscreen();};
 $("floatCloseBtn").onclick=function(){
+  collapseFloatBtns();
   try{sfx("click");}catch(e){}
   try{factorySave();}catch(e){} /* 關閉前先存工廠佈局/倉庫 */
   if(EMBED.on)embedPost("taiwan-close",0,"",null);
@@ -3195,7 +3241,7 @@ $("floatCloseBtn").onclick=function(){
 (function(){
   var box=$("floatBtns"),KEY="taiwanFloatBtnPosV1";
   function clampPos(x,y){
-    var w=box.offsetWidth||52,h=box.offsetHeight||112;
+    var w=box.offsetWidth||52,h=box.offsetHeight||52;
     return{x:clamp(x,0,Math.max(0,innerWidth-w)),
            y:clamp(y,0,Math.max(0,innerHeight-h))};
   }
@@ -3220,6 +3266,7 @@ $("floatCloseBtn").onclick=function(){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
     if(!drag.moved&&Math.hypot(dx,dy)<8)return;
+    if(!drag.moved)collapseFloatBtns(); /* 拖曳時收合，不誤觸展開/子鈕 */
     drag.moved=true;box.classList.add("dragging");
     place(drag.ox+dx,drag.oy+dy);
     e.preventDefault();
