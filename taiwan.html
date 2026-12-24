@@ -18,6 +18,10 @@ button{font-family:inherit;cursor:pointer}
 .icon-btn{border:2px solid rgba(255,255,255,.45);background:rgba(8,42,56,.75);color:#fff;
   border-radius:999px;padding:8px 13px;font-weight:900;font-size:14px}
 #backBtn{display:none}
+.fs-btn{font-size:15px;font-weight:900;white-space:nowrap}
+:fullscreen body,.wrap{max-height:100dvh}
+html:fullscreen{background:#0f172a}
+html:fullscreen .wrap{height:100dvh;overflow:auto}
 body.embedded #backBtn{display:block}
 .help-fab{width:42px;height:42px;border-radius:50%;border:3px solid #b45309;background:#facc15;
   color:#713f12;font-size:22px;font-weight:900;box-shadow:0 4px 0 #92400e}
@@ -363,6 +367,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   <div class="topbar">
     <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
     <h1>🗺️ 台灣爭霸・流水線</h1>
+    <button type="button" class="icon-btn fs-btn" id="fsBtn" aria-label="全螢幕">⛶ 全螢幕</button>
     <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
     <button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明">?</button>
   </div>
@@ -469,6 +474,7 @@ button.stat-chip{cursor:pointer;font:inherit}
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
       <li><b>橫式螢幕</b>：本遊戲以橫式設計，手機橫著拿地圖在左、資訊在右，工廠畫布橫向展開。直式會出現旋轉提示，也可以按「直式繼續玩」。</li>
+      <li><b>全螢幕</b>：點上方 ⛶ 全螢幕可以藏起瀏覽器網址列、畫面用滿整個螢幕，再點一次退出。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 ⛶。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
   </div>
@@ -479,6 +485,7 @@ button.stat-chip{cursor:pointer;font:inherit}
     <div class="topbar">
       <button type="button" class="icon-btn" id="factoryBackBtn" style="background:#b45309">← 回地圖</button>
       <h2 id="factoryTitle" style="margin:2px auto 2px 4px">🏭 城市工廠</h2>
+      <button type="button" class="icon-btn fs-btn" id="factoryFsBtn" style="background:#b45309" aria-label="全螢幕">⛶</button>
       <button type="button" class="icon-btn" id="factoryMoreBtn" style="background:#b45309">⋯ 更多</button>
     </div>
     <div class="sub" id="factorySub" style="color:#475569;font-weight:800;line-height:1.6"></div>
@@ -3107,24 +3114,56 @@ function settleWithin(p,ms){
 function tryLandscape(){
   dismissRotateHint();
   try{
-    /* 空間 iframe 內不做 fullscreen/lock：權限不足會失敗，
-       部分 Android WebView 還會讓畫面凍結；只留小提示請使用者轉手機 */
-    var inFrame=false;
-    try{inFrame=(window.self!==window.top);}catch(e){inFrame=true;}
-    if(inFrame)return;
+    /* iframe 內也嘗試（大廳/大富翁 iframe 已 allow fullscreen）；
+       遮罩已先移除，失敗只是沒進全螢幕，絕不擋遊戲 */
     var lock=function(){
       try{
         if(screen.orientation&&screen.orientation.lock)
           settleWithin(screen.orientation.lock("landscape"),1200);
       }catch(e){}
     };
-    if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
+    var el=document.documentElement;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(req&&!document.fullscreenElement&&!document.webkitFullscreenElement){
       var fp=null;
-      try{fp=document.documentElement.requestFullscreen();}catch(e){}
+      try{fp=req.call(el);}catch(e){}
       settleWithin(fp,1200).then(lock,lock);
     }else lock();
   }catch(e){}
 }
+function syncFsBtns(){
+  var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  var a=$("fsBtn"),b=$("factoryFsBtn");
+  if(a){a.textContent=on?"⛶ 退出":"⛶ 全螢幕";a.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
+  if(b){b.textContent=on?"⛶ 退出":"⛶";b.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");}
+}
+function toggleFullscreen(){
+  try{sfx("click");}catch(e){}
+  try{
+    if(document.fullscreenElement||document.webkitFullscreenElement){
+      var ex=document.exitFullscreen||document.webkitExitFullscreen;
+      if(ex)settleWithin(ex.call(document),1200);
+    }else{
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(!req)return;
+      var fp=null;
+      try{fp=req.call(el);}catch(e){}
+      settleWithin(fp,1200).then(function(){
+        try{
+          if(screen.orientation&&screen.orientation.lock)
+            settleWithin(screen.orientation.lock("landscape"),1200);
+        }catch(e){}
+      });
+    }
+  }catch(e){}
+  setTimeout(syncFsBtns,350);
+}
+$("fsBtn").onclick=toggleFullscreen;
+$("factoryFsBtn").onclick=toggleFullscreen;
+document.addEventListener("fullscreenchange",syncFsBtns);
+document.addEventListener("webkitfullscreenchange",syncFsBtns);
+syncFsBtns();
 $("helpClose").onclick=function(){
   try{sfx("click");}catch(e){}
   $("helpModal").classList.remove("on");
