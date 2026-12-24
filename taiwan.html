@@ -287,9 +287,14 @@ button.stat-chip{cursor:pointer;font:inherit}
   padding:13px 26px;font-size:17px;font-weight:900;box-shadow:0 5px 0 #92400e}
 #rotateHint .portrait-ok{border:2px solid rgba(255,255,255,.5);background:none;color:#e0f2fe;
   border-radius:999px;padding:8px 18px;font-weight:900;font-size:14px}
+#rotatePill{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);
+  z-index:129;display:none;pointer-events:none;background:rgba(8,47,73,.88);color:#e0f2fe;
+  border-radius:999px;padding:6px 14px;font-size:13px;font-weight:900;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(0,0,0,.35)}
 @media(orientation:portrait) and (max-width:900px){
   #rotateHint{display:flex}
-  body.portrait-ok #rotateHint{display:none}
+  body.portrait-ok #rotateHint,body.rotate-dismissed #rotateHint{display:none}
+  body.rotate-dismissed #rotatePill{display:block}
 }
 @media(orientation:landscape){
   .modal-card{max-height:94dvh}
@@ -529,6 +534,7 @@ button.stat-chip{cursor:pointer;font:inherit}
   <button type="button" class="rotate-go" id="rotateGoBtn">🔄 轉成橫式開始</button>
   <button type="button" class="portrait-ok" id="portraitOkBtn">直式繼續玩</button>
 </div>
+<div id="rotatePill" aria-hidden="true">🔄 把手機轉橫式，地圖看更清楚</div>
 
 <script>
 "use strict";
@@ -3079,37 +3085,76 @@ $("muteBtn").onclick=function(){
   if(!muted)sfx("click");
 };
 $("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
-/* 橫式優先：嘗試全螢幕＋鎖定橫式，失敗（桌機/iframe 無權限）就靜默忽略 */
-function tryLandscape(){
+/* 橫式優先：先移除提示遮罩再嘗試全螢幕＋鎖定橫式。
+   舊版按鈕只呼叫 fullscreen/lock、從不移除遮罩：iframe 內 lock 失敗時
+   畫面停在直式且遮罩蓋滿全屏，看起來像當掉。現在任何失敗都只是
+   換成不擋觸控的小提示，讓使用者自己轉手機，遊戲照常跑。 */
+function dismissRotateHint(){
+  document.body.classList.add("rotate-dismissed");
   try{
+    if(typeof S!=="undefined"&&S&&!S.ended&&S.speed===0)setSpeed(1);
+  }catch(e){}
+}
+function settleWithin(p,ms){
+  try{
+    if(!p||typeof p.then!=="function")return Promise.resolve();
+    return Promise.race([
+      Promise.resolve(p).then(function(){},function(){}),
+      new Promise(function(res){setTimeout(res,ms);})
+    ]);
+  }catch(e){return Promise.resolve();}
+}
+function tryLandscape(){
+  dismissRotateHint();
+  try{
+    /* 空間 iframe 內不做 fullscreen/lock：權限不足會失敗，
+       部分 Android WebView 還會讓畫面凍結；只留小提示請使用者轉手機 */
+    var inFrame=false;
+    try{inFrame=(window.self!==window.top);}catch(e){inFrame=true;}
+    if(inFrame)return;
     var lock=function(){
       try{
-        if(screen.orientation&&screen.orientation.lock){
-          var p=screen.orientation.lock("landscape");
-          if(p&&p.catch)p.catch(function(){});
-        }
+        if(screen.orientation&&screen.orientation.lock)
+          settleWithin(screen.orientation.lock("landscape"),1200);
       }catch(e){}
     };
     if(document.documentElement.requestFullscreen&&!document.fullscreenElement){
-      var fp=document.documentElement.requestFullscreen();
-      if(fp&&fp.then)fp.then(lock).catch(lock);else lock();
+      var fp=null;
+      try{fp=document.documentElement.requestFullscreen();}catch(e){}
+      settleWithin(fp,1200).then(lock,lock);
     }else lock();
   }catch(e){}
 }
 $("helpClose").onclick=function(){
-  sfx("click");$("helpModal").classList.remove("on");
+  try{sfx("click");}catch(e){}
+  $("helpModal").classList.remove("on");
   if(window.matchMedia&&matchMedia("(orientation:portrait)").matches&&"ontouchstart" in window)tryLandscape();
 };
-$("rotateGoBtn").onclick=function(){sfx("click");tryLandscape();};
-$("portraitOkBtn").onclick=function(){sfx("click");document.body.classList.add("portrait-ok");};
-/* 旋轉/縮放後版面即時更新，工廠畫布重新 fit */
-var _resizeTimer=null;
-window.addEventListener("resize",function(){
+$("rotateGoBtn").onclick=function(){
+  dismissRotateHint(); /* 立刻移除遮罩，不等 fullscreen/lock 結果 */
+  try{sfx("click");}catch(e){}
+  tryLandscape();
+};
+$("portraitOkBtn").onclick=function(){
+  try{sfx("click");}catch(e){}
+  document.body.classList.add("portrait-ok");
+};
+/* 旋轉/縮放後版面即時更新，工廠畫布重新 fit；防抖＋不重入，避免 resize 連發迴圈 */
+var _resizeTimer=null,_resizeBusy=false;
+function scheduleResizeFit(){
   clearTimeout(_resizeTimer);
   _resizeTimer=setTimeout(function(){
-    if($("factoryModal").classList.contains("on"))fitFactoryView();
+    if(_resizeBusy)return;
+    _resizeBusy=true;
+    try{
+      if($("factoryModal").classList.contains("on"))fitFactoryView();
+    }catch(e){}
+    _resizeBusy=false;
   },180);
-});
+}
+window.addEventListener("resize",scheduleResizeFit);
+window.addEventListener("orientationchange",scheduleResizeFit);
+document.addEventListener("fullscreenchange",scheduleResizeFit);
 $("marketBtn").onclick=function(){sfx("click");openMarket();};
 $("moreBtn").onclick=function(){sfx("click");$("moreMenu").classList.toggle("on");};
 $("factoryMoreBtn").onclick=function(){sfx("click");$("factoryMoreMenu").classList.toggle("on");};
@@ -3172,7 +3217,7 @@ window.__taiwanTest={
   radialState:function(){return RADIAL;},showRadial:showRadial,updateRadial:updateRadial,finishRadial:finishRadial,
   closeRadial:closeRadial,cityRadialItems:cityRadialItems,nodeRadialItems:nodeRadialItems,
   mapView:function(){return MAP_VIEW;},zoomMapBy:zoomMapBy,resetMapView:resetMapView,
-  applyMapView:applyMapView
+  applyMapView:applyMapView,tryLandscape:tryLandscape,dismissRotateHint:dismissRotateHint
 };
 </script>
 </body>
