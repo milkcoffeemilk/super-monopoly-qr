@@ -47,24 +47,32 @@ body.embedded #backBtn{display:block}
 .region-label{position:absolute;z-index:2;transform:translate(-50%,-50%);font-weight:900;
   font-size:clamp(12px,3.4vw,17px);color:rgba(255,255,255,.95);text-shadow:0 2px 5px rgba(0,0,0,.65);
   pointer-events:none;white-space:nowrap}
-.city{position:absolute;z-index:5;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
-  border:3px solid #fff;color:#fff;font-size:18px;line-height:1;padding:0;
-  box-shadow:0 5px 12px rgba(0,0,0,.45);transition:transform .18s,box-shadow .18s;
-  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
-.city .cname{position:absolute;left:50%;top:36px;transform:translateX(-50%);font-size:11px;font-weight:900;
+.city{position:absolute;z-index:5;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;
+  border:none;background:none;color:#fff;font-size:31px;line-height:1;padding:0;cursor:pointer;
+  filter:drop-shadow(0 4px 4px rgba(0,0,0,.55)) drop-shadow(0 0 7px var(--owner,rgba(255,255,255,.6)));
+  transition:transform .18s;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.city::before{content:"";position:absolute;left:50%;bottom:1px;transform:translateX(-50%);
+  width:34px;height:11px;border-radius:50%;background:radial-gradient(ellipse,var(--owner,rgba(255,255,255,.7)),transparent 72%);
+  opacity:.85;pointer-events:none}
+.city>span:first-child{position:relative;z-index:1}
+.city .cname{position:absolute;left:50%;top:44px;transform:translateX(-50%);font-size:11px;font-weight:900;
   color:#fff;background:rgba(2,6,23,.55);border-radius:999px;padding:1px 5px;text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none;z-index:2}
-.city .troops{position:absolute;right:-13px;bottom:-9px;background:#111827;color:#fff;border:2px solid #fff;
+.city .troops{position:absolute;right:-9px;bottom:-7px;background:#111827;color:#fff;border:2px solid #fff;
   border-radius:999px;font-size:10px;font-weight:900;padding:1px 5px;pointer-events:none}
-.city .stars{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font-size:8px;color:#fde68a;
+.city .stars{position:absolute;left:50%;bottom:-19px;transform:translateX(-50%);font-size:8px;color:#fde68a;
   text-shadow:0 1px 3px #000;white-space:nowrap;pointer-events:none}
-.city.owner-player{background:linear-gradient(145deg,#60a5fa,#1d4ed8)}
-.city.owner-red{background:linear-gradient(145deg,#f87171,#b91c1c)}
-.city.owner-green{background:linear-gradient(145deg,#4ade80,#15803d)}
-.city.owner-neutral{background:linear-gradient(145deg,#cbd5e1,#64748b)}
-.city.selected{transform:scale(1.22);box-shadow:0 0 0 5px #facc15,0 8px 18px rgba(0,0,0,.5);z-index:8}
-.city.targetable{animation:pulse 1s infinite alternate}
-.city.linkable{box-shadow:0 0 0 5px #22d3ee,0 5px 12px rgba(0,0,0,.45)}
-@keyframes pulse{from{box-shadow:0 0 0 2px rgba(250,204,21,.4)}to{box-shadow:0 0 0 8px rgba(250,204,21,.95)}}
+.city.owner-player{--owner:rgba(59,130,246,.95)}
+.city.owner-red{--owner:rgba(239,68,68,.95)}
+.city.owner-green{--owner:rgba(34,197,94,.95)}
+.city.owner-neutral{--owner:rgba(203,213,225,.8)}
+.city.selected{z-index:8}
+.city.selected::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;
+  transform:translate(-50%,-50%);border-radius:50%;border:3px solid #facc15;
+  box-shadow:0 0 16px 5px rgba(250,204,21,.75),inset 0 0 14px rgba(250,204,21,.45);pointer-events:none}
+.city.targetable{animation:cityPulse 1s infinite alternate}
+.city.linkable{filter:drop-shadow(0 4px 4px rgba(0,0,0,.55)) drop-shadow(0 0 12px #22d3ee)}
+@keyframes cityPulse{from{filter:drop-shadow(0 4px 4px rgba(0,0,0,.55)) drop-shadow(0 0 3px rgba(250,204,21,.4))}
+  to{filter:drop-shadow(0 4px 4px rgba(0,0,0,.55)) drop-shadow(0 0 15px rgba(250,204,21,.95))}}
 /* 圖示徽章：可動作時出現在城市/節點圖示上，點了直接動作 */
 .cbadge,.fbadge{position:absolute;width:27px;height:27px;border-radius:50%;background:#dc2626;
   border:2.5px solid #fff;color:#fff;font-size:13px;line-height:1;display:flex;align-items:center;
@@ -76,6 +84,29 @@ body.embedded #backBtn{display:block}
 .fbadge{top:-15px;width:30px;height:30px;font-size:15px;z-index:6}
 .fbadge.warn{background:#d97706}
 .fbadge.sell{background:#047857}
+.fbadge.full{background:#dc2626}
+.fbadge.idle{background:#64748b;animation:none}
+.fstatus{position:absolute;left:50%;bottom:-17px;transform:translateX(-50%);display:flex;gap:3px;z-index:7}
+.fstatus .st{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.96);border:2px solid #e2e8f0;
+  display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;cursor:pointer;
+  box-shadow:0 3px 7px rgba(0,0,0,.28);white-space:nowrap}
+.fstatus .st.bad{border-color:#dc2626;background:#fef2f2;animation:badgePulse 1.5s ease-in-out infinite}
+.fstatus .st .mini{font-size:12px;margin-left:-3px}
+.spin{display:inline-block;animation:gearSpin 1.6s linear infinite}
+@keyframes gearSpin{to{transform:rotate(360deg)}}
+.icon-row{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:5px 0}
+.stat-chip{display:inline-flex;align-items:center;gap:2px;background:rgba(255,255,255,.92);
+  border:2px solid #e2e8f0;border-radius:999px;padding:3px 9px;font-weight:900;font-size:14px;color:#1e293b}
+.stat-chip.full{border-color:#dc2626;background:#fef2f2;animation:badgePulse 1.5s ease-in-out infinite}
+button.stat-chip{cursor:pointer;font:inherit}
+#statusTip{display:none;background:#fffbeb;border:2px solid #f59e0b;border-radius:14px;
+  padding:9px 12px;margin:8px 0;font-weight:900;line-height:1.55;color:#713f12}
+#statusTip.on{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#statusTip .tip-text{flex:1;min-width:170px}
+#statusTip button{border:none;background:#047857;color:#fff;border-radius:999px;
+  padding:7px 12px;font-weight:900;font-size:13px}
+#statusTip button:disabled{opacity:.45}
+#statusTip .tip-close{background:#e2e8f0;color:#475569}
 @keyframes badgePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
 .more-menu{display:none;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0;
   background:rgba(2,6,23,.45);border:2px solid rgba(255,255,255,.3);border-radius:16px;padding:9px}
@@ -142,31 +173,42 @@ body.embedded #backBtn{display:block}
 #factoryLines{position:absolute;inset:0;width:1200px;height:800px;overflow:visible}
 #factoryLines .flink-hit{pointer-events:stroke;cursor:pointer}
 #factoryNodes{position:absolute;inset:0}
-.fnode{position:absolute;width:154px;min-height:86px;transform:translate(-50%,-50%);border:3px solid #b45309;
-  border-radius:16px;background:linear-gradient(160deg,#fff,#fde68a);box-shadow:0 5px 0 rgba(146,64,14,.4),0 10px 18px rgba(0,0,0,.14);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px;
-  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center;color:#1e293b;font:inherit}
-.fnode.sel{outline:4px solid #2563eb}
-.fnode.connect-src{outline:4px solid #dc2626}
-.fnode .ficon{font-size:27px;line-height:1}
-.fnode .fname{font-size:13px;font-weight:900;line-height:1.15}
-.fnode .fsub{font-size:10px;font-weight:800;color:#713f12;line-height:1.25}
-.fport{position:absolute;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:3px solid #fff;
-  box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2;touch-action:none}
-.fport.in{left:-13px;background:#94a3b8}
-.fport.out{right:-13px;background:#dc2626;cursor:crosshair}
+.fnode{position:absolute;width:128px;min-height:122px;transform:translate(-50%,-50%);border:none;
+  background:none;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:1px;padding:4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;
+  text-align:center;color:#1e293b;font:inherit}
+.fnode::before{content:"";position:absolute;left:50%;bottom:8px;transform:translateX(-50%);
+  width:62px;height:17px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(ellipse,rgba(180,83,9,.5),transparent 72%)}
+.fnode.sel::after,.fnode.connect-src::after,.fnode.compat::after{content:"";position:absolute;left:50%;top:42%;
+  width:84px;height:84px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  border:3px solid #2563eb;box-shadow:0 0 18px 5px rgba(37,99,235,.5),inset 0 0 16px rgba(37,99,235,.3)}
+.fnode.connect-src::after{border-color:#dc2626;box-shadow:0 0 18px 5px rgba(220,38,38,.55),inset 0 0 16px rgba(220,38,38,.3)}
+.fnode .ficon{position:relative;z-index:1;font-size:54px;line-height:1.05;
+  filter:drop-shadow(0 6px 5px rgba(0,0,0,.4))}
+.fnode .fname{position:relative;z-index:1;font-size:12px;font-weight:900;line-height:1.2;color:#713f12;
+  background:rgba(255,251,235,.94);border-radius:999px;padding:1px 8px;box-shadow:0 2px 5px rgba(0,0,0,.18)}
+.fnode .fsub{position:relative;z-index:1;font-size:12px;font-weight:900;color:#92400e;line-height:1.25;
+  background:rgba(255,255,255,.85);border-radius:999px;padding:0 7px;white-space:nowrap}
+.fnode .flv{position:relative;z-index:1;font-size:10px;color:#f59e0b;text-shadow:0 1px 2px rgba(0,0,0,.35);line-height:1}
+.fnode .fbuf{position:absolute;left:0;top:0;z-index:4;font-size:12px;font-weight:900;background:#ecfeff;
+  border:2px solid #a5f3fc;border-radius:999px;padding:0 7px;color:#155e75}
+.fport{position:absolute;top:42%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:3;touch-action:none}
+.fport.in{left:14px;background:#94a3b8}
+.fport.out{right:14px;background:#dc2626;cursor:crosshair}
 .fzoom{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
 .fzoom button{width:42px;height:42px;border:none;border-radius:50%;background:#b45309;color:#fff;
   font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .fhint{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,247,237,.94);border:2px solid #fed7aa;
   border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;color:#713f12;pointer-events:none;max-width:78%}
-#factoryEff{background:#ecfeff;border:2px solid #a5f3fc;border-radius:14px;padding:9px 12px;font-weight:800;line-height:1.6}
+#factoryEff{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:6px 0}
 #factoryPalette{margin:10px 0}
 .pal-btn{border:2px solid #b45309;background:#fff;color:#713f12;border-radius:999px;padding:7px 10px;font-weight:900;font-size:13px}
 .pal-btn.sel{background:#facc15}
 .pal-btn.danger{border-color:#dc2626;color:#991b1b}
-.fnode.compat{outline:4px solid #16a34a;box-shadow:0 0 0 6px rgba(22,163,74,.25),0 10px 18px rgba(0,0,0,.16)}
-.fnode.dim{opacity:.38;filter:saturate(.4)}
+.fnode.compat::after{border-color:#16a34a;box-shadow:0 0 18px 6px rgba(22,163,74,.55),inset 0 0 16px rgba(22,163,74,.3)}
+.fnode.dim{opacity:.58;filter:saturate(.55)}
 .pal-head{font-weight:900;font-size:15px;color:#713f12;margin:2px 0 8px;line-height:1.5}
 .pal-guide{background:#fef9c3;border:2px solid #facc15;border-radius:14px;padding:8px 11px;
   font-weight:900;line-height:1.55;margin-bottom:8px;display:flex;gap:8px;align-items:center}
@@ -206,8 +248,8 @@ body.embedded #backBtn{display:block}
 @media(max-width:430px){
   .resources{grid-template-columns:repeat(5,1fr);gap:4px}
   .res{font-size:13px;padding:6px 1px}.res small{font-size:10px}
-  .city{width:34px;height:34px;margin:-17px 0 0 -17px;font-size:16px}
-  .city .cname{top:32px;font-size:10px}
+  .city{width:48px;height:48px;margin:-24px 0 0 -24px;font-size:28px}
+  .city .cname{top:41px;font-size:10px}
   .panel{padding:13px}.info-grid{grid-template-columns:1fr 1fr}
 }
 </style>
@@ -310,7 +352,8 @@ body.embedded #backBtn{display:block}
       <li><b>城市工廠</b>：點自己的城市直接進工廠。工廠是流程圖畫布：選下方節點再點畫布任意位置放下，節點可自由拖曳，拖紅色輸出埠到另一節點（或點節點按連線再點目標）拉曲線箭頭連線；拖空白平移、雙指或按鈕縮放。一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機），缺料顯示瓶頸，佈局自動存檔。升級／移民點城市圖示上的紅點徽章，輸送線在城市資訊下方小按鈕。</li>
       <li><b>買賣貿易</b>：產品入倉庫後到「市場貿易」賣錢、買缺的原料（倉庫料工廠會自動調貨）。紅/綠軍會高價收購，賣給敵人賺更多但對方也變強。</li>
       <li><b>繁榮移民</b>：工廠產值、銷售、人口與等級決定繁榮度，繁榮城市人口成長、產出加成。人口 70 以上可移民到自己或相鄰中立城市，人數壓過門檻就能和平佔領。</li>
-      <li><b>圖示紅點徽章</b>：城市圖示上出現紅點就代表現在可以動作，點徽章直接執行——⬆️資源夠可升級、🚶人口達標可移民、⭐繁榮城市、⚔️相鄰可進攻（點一次先確認、再點一次出兵）。工廠節點上也有徽章：⬆️可升級、⚠️缺料、💰有產品可賣。其他功能收在「⋯ 更多」裡。</li>
+      <li><b>圖示紅點徽章</b>：城市圖示上出現紅點就代表現在可以動作，點徽章直接執行——⬆️資源夠可升級、🚶人口達標可移民、⭐繁榮城市、⚔️相鄰可進攻（點一次先確認、再點一次出兵）。工廠節點上也有徽章：⬆️可升級、💰有產品可賣。其他功能收在「⋯ 更多」裡。</li>
+      <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
@@ -342,6 +385,7 @@ body.embedded #backBtn{display:block}
         <button type="button" id="fZoomIn" aria-label="放大">＋</button>
       </div>
     </div>
+    <div id="statusTip" role="status"></div>
     <div id="factoryEff"></div>
     <div id="factoryPalette"></div>
     <div id="factoryInfo"></div>
@@ -914,6 +958,8 @@ function attackSourceFor(targetId){
 function cityBadges(id){
   var c=city(id),out=[];
   if(!S||S.ended)return out;
+  if(c.battleUntil&&c.battleUntil>Date.now())
+    out.push({key:"battle",icon:"🔥",label:def(id).n+"交戰中"});
   if(c.owner==="player"){
     var cost=upgradeCost(id);
     if(cost&&canAfford("player",cost))
@@ -942,6 +988,7 @@ function onCityBadge(id,key){
     setBanner("🚶 已選 "+def(id).n+" 出發（移民 "+migrationAmount(id)+" 人），點相鄰的自己或中立城市。");
     renderAll();return;
   }
+  if(key==="battle"){S.selected=id;renderAll();return;}
   if(key==="prosper"){S.selected=id;S.preferredSource=id;renderAll();openFactory(id);return;}
   if(key==="attack"){
     var src=attackSourceFor(id);if(!src)return;
@@ -1047,6 +1094,7 @@ function onCityClick(id){
   renderAll();
 }
 function animateBattle(id){
+  city(id).battleUntil=Date.now()+1400;
   var el=$("city-"+id);
   if(!el)return;
   el.classList.remove("battle");
@@ -1074,7 +1122,7 @@ function renderDynamic(){
       (S.selected===d.id?" selected":"")+
       (isTargetable(d.id)?" targetable":"")+
       (S.linkMode&&c.owner==="player"&&d.id!==S.selected?" linkable":"");
-    el.querySelector(".troops").textContent=Math.floor(c.troops);
+    el.querySelector(".troops").textContent="⚔️"+Math.floor(c.troops);
     var badges=cityBadges(d.id);
     var sig=badges.map(function(b){return b.key+(b.armed?"!":"");}).join(",");
     if(el._badgeSig!==sig){
@@ -1160,34 +1208,36 @@ function renderPanel(){
   var owner=FACTIONS[c.owner];
   var rate=productionRate(id);
   var html="<h2>"+d.icon+" "+d.n+" <small style=\"font-size:15px;color:"+owner.color+"\">● "+owner.n+"</small></h2>"+
-    "<div class=\"sub\">"+REGIONS[d.region].n+"・"+esc(d.special)+"<br>🏛️ "+esc(d.landmark)+"</div>"+
-    "<div class=\"info-grid\">"+
-    "<div class=\"info\">等級<br><b>Lv"+c.level+" "+"★".repeat(c.level)+"</b></div>"+
-    "<div class=\"info\">兵力 / 上限<br><b>"+Math.floor(c.troops)+" / "+troopCap(id)+"</b></div>"+
-    "<div class=\"info\">特產產出<br><b>"+RES[d.res].e+" "+RES[d.res].n+" "+
-      (c.owner==="neutral"?"佔領後 "+d.rate.toFixed(2):rate.toFixed(2))+" /秒</b></div>"+
-    "<div class=\"info\">人口 / 繁榮度<br><b>"+Math.floor(c.pop||0)+" 人 / "+prosperityOf(id)+"</b>"+
-      ((c.prosperity||0)>80?"<br>🏙️ 繁榮城市產出加成":"")+"</div>"+
-    "<div class=\"info\">城防估計<br><b>"+Math.round(defensePower(id))+"</b>"+
-      (ownsRegion(c.owner,d.region)&&c.owner!=="neutral"?"<br>🎉 區域加成 +20%":"")+"</div>"+
+    "<div class=\"sub\">"+REGIONS[d.region].n+"・"+esc(d.special)+" 🏛️"+esc(d.landmark)+"</div>"+
+    "<div class=\"icon-row\">"+
+    '<span class="stat-chip" title="等級">⭐Lv'+c.level+" "+"★".repeat(c.level)+"</span>"+
+    '<span class="stat-chip" title="兵力／上限">⚔️'+Math.floor(c.troops)+"/"+troopCap(id)+"</span>"+
+    '<span class="stat-chip" title="'+RES[d.res].n+'產出／秒">'+RES[d.res].e+
+      (c.owner==="neutral"?d.rate.toFixed(2):rate.toFixed(2))+"/秒</span>"+
+    '<span class="stat-chip" title="人口">👥'+Math.floor(c.pop||0)+"</span>"+
+    '<span class="stat-chip" title="繁榮度">⭐'+prosperityOf(id)+
+      ((c.prosperity||0)>80?"🏙️":"")+"</span>"+
+    '<span class="stat-chip" title="城防">🛡️'+Math.round(defensePower(id))+"</span>"+
+    (ownsRegion(c.owner,d.region)&&c.owner!=="neutral"?
+      '<span class="stat-chip" title="區域加成">✨+20%</span>':"")+
     "</div>";
   if(c.owner==="player"){
     var cost=upgradeCost(id);
     var badges=cityBadges(id);
     var hint=badges.length?
-      "🔴 圖示紅點可以直接動作："+badges.map(function(b){return b.icon;}).join(" ")+
-      "（點城市圖示上的徽章）":
-      "升級需要 "+(cost?costText(cost):"已滿級")+"；人口 70+ 會出現 🚶 移民徽章，繁榮 100+ 出現 ⭐。";
+      "🔴 "+badges.map(function(b){return b.icon;}).join(" "):
+      "⬆️ "+(cost?costText(cost):"Lv5⭐")+"　🚶👥70　⭐100";
     html+="<div class=\"badge-hint\">"+hint+"</div>"+
       "<div class=\"chip-row\">"+
       "<button type=\"button\" class=\"chip\" id=\"factoryBtn\">🏭 進工廠</button>"+
       "<button type=\"button\" class=\"chip"+(S.linkMode?" sel":"")+"\" id=\"linkBtn\">🚚 "+
         (S.linkMode?"點另一座自己的城市…":"連輸送線 🪵10💰10")+"</button>"+
       (S.migrateMode?"<span class=\"chip sel\">🚶 移民中：點相鄰城市</span>":"")+
-      "</div><div class=\"sub\" style=\"margin-top:10px\">相鄰城市："+
+      "</div><div class=\"icon-row\" title=\"相鄰城市\">"+
       d.neighbors.map(function(n){
-        return def(n).icon+def(n).n+"（"+FACTIONS[city(n).owner].n+"）";
-      }).join("、")+"。相鄰中立／敵方城市圖示上的 ⚔️ 徽章點兩下就進攻。</div>";
+        return '<span class="stat-chip" style="border-color:'+FACTIONS[city(n).owner].color+
+          '" title="'+def(n).n+"・"+FACTIONS[city(n).owner].n+'">'+def(n).icon+def(n).n+"</span>";
+      }).join("")+"</div>";
     var myLinks=linksFor(id).filter(function(l){return l.owner==="player";});
     if(myLinks.length){
       html+="<div class=\"link-list\">"+myLinks.map(function(l){
@@ -1208,14 +1258,14 @@ function renderPanel(){
       var aCost=attackCost(srcId,id);
       var can=force>=12&&canAfford("player",aCost)&&src.cooldown<=0;
       html+="<div class=\"badge-hint\">"+(can?
-        "⚔️ 點這座城市圖示上的 ⚔️ 紅點徽章進攻（從"+def(srcId).n+"出兵 "+force+"，"+costText(aCost)+"，再點一次 ❗ 確認）":
-        "還不能進攻："+(src.cooldown>0?"出發城市整補中 "+Math.ceil(src.cooldown)+" 秒":
-        force<12?"出發城市兵力不足":"資源不足，需要 "+costText(aCost))+"，條件夠了圖示上會出現 ⚔️ 徽章")+"</div>"+
-        "<div class=\"sub\" style=\"margin-top:10px\">我方攻擊估計 <b>"+
-        Math.round(attackPower(srcId,force))+"</b> vs 城防 <b>"+Math.round(defensePower(id))+
-        "</b>。勝負還有一點隨機，兵力越懸殊越穩。</div>";
+        "⚔️"+def(srcId).icon+"👥"+force+" "+costText(aCost)+" → ❗":
+        (src.cooldown>0?"⏳"+Math.ceil(src.cooldown)+"秒":
+        force<12?"⚔️👥不足":"💰"+costText(aCost)))+"</div>"+
+        "<div class=\"icon-row\"><span class=\"stat-chip\" title=\"攻擊\">⚔️"+
+        Math.round(attackPower(srcId,force))+"</span><span>vs</span>"+
+        "<span class=\"stat-chip\" title=\"城防\">🛡️"+Math.round(defensePower(id))+"</span></div>";
     }else{
-      html+="<div class=\"sub\">這座城市不與你的領土相鄰，先攻下旁邊的城市再推進。</div>";
+      html+="<div class=\"badge-hint\">🚫⚔️ 🗺️先攻相鄰城市</div>";
     }
   }
   $("cityPanel").innerHTML=html;
@@ -1502,11 +1552,15 @@ function factoryTickCity(cityId,dt){
   f.blocks.forEach(function(b){
     var d=blockDef(b.type);
     var speed=1+0.45*(b.level-1);
-    b.waiting="";
+    b.waiting="";b.status=null;
     if(d.gather){
       var hasOut=f.links.some(function(l){return l.a===b.uid;});
-      if((b.buffer[d.gather]||0)>=20){b.waiting="料倉滿了（未連線或下游太慢）";return;}
+      if((b.buffer[d.gather]||0)>=20){
+        b.waiting="料倉滿了（未連線或下游太慢）";
+        b.status={kind:"full",items:[d.gather]};return;
+      }
       b.timer+=dt*speed;
+      b.status=hasOut?{kind:"working",items:[d.gather]}:{kind:"unlinked",items:[d.gather]};
       if(b.timer>=d.cycle){
         b.timer-=d.cycle;
         b.buffer[d.gather]=(b.buffer[d.gather]||0)+1;b.totalOut++;
@@ -1514,6 +1568,7 @@ function factoryTickCity(cityId,dt){
       }
     }else{
       if(b.processing>0){
+        b.status={kind:"working",items:[d.out]};
         b.processing-=dt*speed;
         if(b.processing<=0){
           b.processing=0;b.totalOut++;
@@ -1533,6 +1588,7 @@ function factoryTickCity(cityId,dt){
       });
       if(missing.length){
         b.waiting="缺"+missing.map(function(k){return GOODS[k].e+GOODS[k].n;}).join("、");
+        b.status={kind:"missing",items:missing.slice()};
         return;
       }
       Object.keys(d.ins).forEach(function(k){
@@ -1547,9 +1603,51 @@ function factoryTickCity(cityId,dt){
 function factoryBottlenecks(cityId){
   var f=ensureFactory(cityId),out=[];
   f.blocks.forEach(function(b){
-    if(b.waiting)out.push("⚠️ "+blockDef(b.type).n+b.waiting);
+    var st=blockStatus(cityId,b);
+    if(st.kind==="full"||st.kind==="missing")out.push({uid:b.uid,status:st});
   });
   return out;
+}
+function blockStatus(cityId,b){
+  if(b.status&&b.status.kind)return b.status;
+  var d=blockDef(b.type),f=ensureFactory(cityId);
+  var outItem=d.gather||d.out;
+  if((b.buffer[outItem]||0)>=20)return{kind:"full",items:[outItem]};
+  if(d.gather){
+    var hasOut=f.links.some(function(l){return l.a===b.uid;});
+    return hasOut?{kind:"working",items:[d.gather]}:{kind:"unlinked",items:[d.gather]};
+  }
+  if(b.processing>0)return{kind:"working",items:[d.out]};
+  var missing=Object.keys(d.ins).filter(function(k){
+    return (b.buffer[k]||0)+(warehouse()[k]||0)<d.ins[k];});
+  if(missing.length)return{kind:"missing",items:missing};
+  return{kind:"idle",items:[d.out]};
+}
+var WAREHOUSE_FULL_QTY=50;
+function warehouseChipsHTML(){
+  var w=warehouse(),keys=Object.keys(w).filter(function(k){return w[k]>0;});
+  if(!keys.length)return '<span class="stat-chip" title="倉庫是空的">📦 0</span>';
+  return keys.sort(function(a,b){return GOODS[b].tier-GOODS[a].tier;}).map(function(k){
+    var full=w[k]>=WAREHOUSE_FULL_QTY;
+    return '<button type="button" class="stat-chip'+(full?" full":"")+'" data-ware-item="'+k+
+      '" aria-label="'+GOODS[k].n+" x"+w[k]+(full?"，倉庫快滿了":"")+'" title="'+
+      GOODS[k].n+" x"+w[k]+'">'+(full?"📦🚫":"📦")+GOODS[k].e+w[k]+"</button>";
+  }).join("");
+}
+function statusIconHTML(st){
+  if(st.kind==="full")return "📦🚫";
+  if(st.kind==="missing")return "⚠️"+st.items.map(function(k){
+    return '<span class="mini">'+GOODS[k].e+"</span>";}).join("");
+  if(st.kind==="working")return '<span class="spin">⚙️</span>';
+  return "💤";
+}
+function statusLabel(b,st){
+  var bd=blockDef(b.type);
+  if(st.kind==="full")return bd.n+"料倉滿了，點我看怎麼辦";
+  if(st.kind==="missing")return bd.n+"缺"+st.items.map(function(k){return GOODS[k].n;}).join("、")+"，點我補料";
+  if(st.kind==="working")return bd.n+"生產中";
+  if(st.kind==="unlinked")return bd.n+"還沒連線，點我連到加工節點";
+  return bd.n+"閒置中";
 }
 function factoryPerMinute(cityId){
   var now=S?S.elapsed:0,counts={};
@@ -1788,7 +1886,7 @@ function bezierPoint(p0,p1,p2,p3,t){
          y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y};
 }
 function linkCurve(A,B){
-  var x1=A.x+80,y1=A.y,x2=B.x-80,y2=B.y;
+  var x1=A.x+42,y1=A.y-8,x2=B.x-42,y2=B.y-8;
   var bend=Math.max(55,Math.abs(x2-x1)*0.45);
   return{p0:{x:x1,y:y1},p1:{x:x1+bend,y:y1},p2:{x:x2-bend,y:y2},p3:{x:x2,y:y2}};
 }
@@ -1831,18 +1929,38 @@ function renderFactory(){
   var cityId=FACTORY_UI.city;if(!cityId)return;
   var d=def(cityId),f=ensureFactory(cityId);
   $("factoryTitle").textContent="🏭 "+d.n+"城市工廠";
-  $("factorySub").innerHTML="在地原料："+CITY_RAW[cityId].map(function(k){
-    return GOODS[k].e+GOODS[k].n;}).join("、")+
-    "｜繁榮度 <b>"+prosperityOf(cityId)+"</b>｜人口 <b>"+Math.floor(city(cityId).pop)+"</b>"+
-    "<br>📦 倉庫："+esc(warehouseText());
+  $("factorySub").innerHTML='<div class="icon-row">'+
+    CITY_RAW[cityId].map(function(k){
+      return '<span class="stat-chip" title="在地原料：'+GOODS[k].n+'">'+GOODS[k].e+"</span>";
+    }).join("")+
+    '<span class="stat-chip" title="繁榮度">⭐'+prosperityOf(cityId)+"</span>"+
+    '<span class="stat-chip" title="人口">👥'+Math.floor(city(cityId).pop)+"</span></div>"+
+    '<div class="icon-row" title="倉庫">'+warehouseChipsHTML()+"</div>";
+  $("factorySub").querySelectorAll("[data-ware-item]").forEach(function(chip){
+    chip.onclick=function(){showWarehouseTip(chip.getAttribute("data-ware-item"));};
+  });
+  renderStatusTip();
   renderFactoryCityBar(cityId);
   var perMin=factoryPerMinute(cityId);
-  var eff=Object.keys(perMin).length?
-    Object.keys(perMin).map(function(k){return GOODS[k].e+GOODS[k].n+" "+perMin[k]+"/分鐘";}).join("　"):
-    "尚無產品入庫（加工完成且未連到下一站的產品會自動入庫）";
+  var effChips=Object.keys(perMin).map(function(k){
+    return '<span class="stat-chip" title="'+GOODS[k].n+'產量"><span class="spin">⚙️</span>'+
+      GOODS[k].e+perMin[k]+"/分</span>";
+  }).join("");
   var bottlenecks=factoryBottlenecks(cityId);
-  $("factoryEff").innerHTML="📈 效率："+esc(eff)+
-    (bottlenecks.length?"<br>"+bottlenecks.map(esc).join("<br>"):"<br>✅ 目前沒有瓶頸");
+  var bnChips=bottlenecks.map(function(x){
+    var bb=findBlock(cityId,x.uid);
+    return '<button type="button" class="stat-chip full" data-bottleneck="'+x.uid+
+      '" aria-label="'+esc(statusLabel(bb,x.status))+'" title="'+esc(statusLabel(bb,x.status))+'">'+
+      blockDef(bb.type).e+statusIconHTML(x.status)+"</button>";
+  }).join("");
+  $("factoryEff").innerHTML=(effChips||'<span class="stat-chip" title="尚無產品入庫">⚙️0/分</span>')+
+    (bnChips||'<span class="stat-chip" title="沒有瓶頸">✅</span>');
+  $("factoryEff").querySelectorAll("[data-bottleneck]").forEach(function(chip){
+    chip.onclick=function(){
+      var bb=findBlock(cityId,+chip.getAttribute("data-bottleneck"));
+      if(bb)showStatusTip(cityId,bb);
+    };
+  });
   $("factoryHint").textContent=FACTORY_UI.palette?"👆 點畫布任意位置放下節點":
     FACTORY_UI.connectFrom?"🔗 點綠框目標節點完成連線":
     FACTORY_UI.deleteMode?"🗑️ 點節點拆除、點連線斷線":
@@ -1889,7 +2007,7 @@ function renderFactory(){
   });
   if(FACTORY_UI.tempLink){
     var tl=FACTORY_UI.tempLink;
-    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-80,y:tl.y1},{x:tl.x2+80,y:tl.y2})),
+    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-42,y:tl.y1},{x:tl.x2+42,y:tl.y2})),
       fill:"none",stroke:"#dc2626","stroke-width":4,"stroke-dasharray":"8 6","marker-end":"url(#fArrow)"}));
   }
   /* 流程圖節點卡 */
@@ -1910,22 +2028,24 @@ function renderFactory(){
     el.setAttribute("data-uid",b.uid);
     var buf=Object.keys(b.buffer).filter(function(k){return b.buffer[k]>0;})
       .map(function(k){return GOODS[k].e+b.buffer[k];}).join(" ");
-    var sub=bd.gather?("採 "+GOODS[bd.gather].e+GOODS[bd.gather].n+"・"+bd.cycle+"秒/件"):
+    var sub=bd.gather?("⏱️"+bd.cycle+"秒"):
       (Object.keys(bd.ins).map(function(k){return GOODS[k].e+(bd.ins[k]>1?"x"+bd.ins[k]:"");}).join("+")+
-       " → "+GOODS[bd.out].e+GOODS[bd.out].n+"・"+bd.cycle+"秒/件");
+       "→"+GOODS[bd.out].e+" ⏱️"+bd.cycle+"秒");
+    var st=blockStatus(cityId,b);
     el.innerHTML="<span class=\"fport in\"></span><span class=\"fport out\" title=\"拖我連線\"></span>"+
       "<span class=\"ficon\">"+bd.e+"</span><span class=\"fname\">"+bd.n+" Lv"+b.level+"</span>"+
       "<span class=\"fsub\">"+esc(sub)+"</span>"+
       "<span class=\"flv\">"+"★".repeat(b.level)+"</span>"+
       (buf?"<span class=\"fbuf\">"+buf+"</span>":"")+
-      (b.processing>0?"<span class=\"fproc\">加工中…</span>":"")+
-      (b.waiting?"<span class=\"fwarn\">⚠️ "+esc(b.waiting)+"</span>":"");
+      '<span class="fstatus"><span class="st'+
+      ((st.kind==="full"||st.kind==="missing")?" bad":"")+
+      '" data-fbadge="status" role="button" aria-label="'+esc(statusLabel(b,st))+
+      '" title="'+esc(statusLabel(b,st))+'">'+statusIconHTML(st)+"</span></span>";
     /* 節點徽章：可升級/缺料/可賣才出現，點了直接動作 */
     var fbadges=[];
     if(b.level<5&&S.resources.player.money>=40*b.level)
       fbadges.push({key:"upgrade",icon:"⬆️",label:bd.n+"可升級，點我升級提速（💰"+(40*b.level)+"）"});
-    if(b.waiting)
-      fbadges.push({key:"warn",icon:"⚠️",cls:" warn",label:bd.n+b.waiting+"，點我看缺什麼"});
+    /* 缺料/滿倉改由節點下方狀態圖示表示，不再疊 ⚠️ 徽章 */
     if(bd.out&&(warehouse()[bd.out]||0)>0)
       fbadges.push({key:"sell",icon:"💰",cls:" sell",
         label:"倉庫有"+GOODS[bd.out].n+" x"+warehouse()[bd.out]+"，點我全部賣到市場"});
@@ -2168,7 +2288,7 @@ function renderFactory(){
     var missingItems=sd.gather?[]:Object.keys(sd.ins).filter(function(k){
       return (sel.buffer[k]||0)+(warehouse()[k]||0)<sd.ins[k];});
     info.innerHTML="<b>"+sd.e+" "+sd.n+" Lv"+sel.level+"</b>｜"+esc(recipe)+
-      "<br>累計產出 "+sel.totalOut+" 件"+(sel.waiting?"｜⚠️ "+esc(sel.waiting):"")+
+      "<br>📦"+sel.totalOut+" "+statusIconHTML(blockStatus(cityId,sel))+
       "<div class=\"factions\">"+
       "<button type=\"button\" id=\"fConnectBtn\">🔗 "+(FACTORY_UI.connectFrom===sel.uid?"點目標節點完成連線…":"連線到加工節點")+"</button>"+
       "<button type=\"button\" id=\"fUpgradeBtn\" "+(sel.level>=5?"disabled":"")+">⬆️ 升級提速 💰"+(40*sel.level)+"</button>"+
@@ -2242,15 +2362,83 @@ function applyCompatHighlight(srcUid){
     nodeEl.classList.add((!od.gather&&od.ins[item])?"compat":"dim");
   });
 }
+function showStatusTip(cityId,b){
+  var st=blockStatus(cityId,b),bd=blockDef(b.type);
+  FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;
+  var text,actions=[];
+  if(st.kind==="full"){
+    text="📦🚫 "+bd.n+"料倉滿了，賣掉產品或接下游加工，生產才會繼續。";
+    var outItem=bd.gather||bd.out;
+    if((warehouse()[outItem]||0)>0)actions.push({key:"sell",label:"💰 賣"+GOODS[outItem].e+"x"+warehouse()[outItem]});
+    actions.push({key:"next",label:"🔗 看下一步"});
+    actions.push({key:"market",label:"🏪 市場"});
+  }else if(st.kind==="missing"){
+    text="⚠️ "+bd.n+"缺"+st.items.map(function(k){return GOODS[k].e+GOODS[k].n;}).join("、")+
+      "，補齊原料就會自動開工。";
+    st.items.forEach(function(k){
+      var bc=Math.ceil(S.prices[k].p*1.15*5);
+      actions.push({key:"buy:"+k,label:"🛒 買"+GOODS[k].e+"x5 💰"+bc,
+        disabled:S.resources.player.money<bc});
+    });
+  }else if(st.kind==="unlinked"){
+    text="💤 "+bd.n+"還沒連線，拖紅點到加工節點，或點下方下一步卡自動連線。";
+    actions.push({key:"next",label:"🔗 看下一步"});
+  }else if(st.kind==="working"){
+    text="⚙️ "+bd.n+"生產中，每 "+bd.cycle+" 秒 1 件。";
+  }else{
+    text="💤 "+bd.n+"閒置中，原料齊了會自動開工。";
+  }
+  FACTORY_UI.statusTip={uid:b.uid,text:text,actions:actions};
+  sfx(st.kind==="full"||st.kind==="missing"?"wrong":"click");
+  renderFactory();
+}
+function showWarehouseTip(item){
+  var qty=warehouse()[item]||0,full=qty>=WAREHOUSE_FULL_QTY;
+  FACTORY_UI.statusTip={uid:null,
+    text:(full?"📦🚫 ":"📦 ")+GOODS[item].e+GOODS[item].n+" x"+qty+
+      (full?"，倉庫快滿了，賣掉換錢或拿去加工。":"，點賣出換錢，或留著當加工原料。"),
+    actions:[{key:"waresell:"+item,label:"💰 全部賣出"},{key:"market",label:"🏪 市場"}]};
+  sfx("click");renderFactory();
+}
+function renderStatusTip(){
+  var tip=$("statusTip");if(!tip)return;
+  var t=FACTORY_UI.statusTip;
+  if(!t){tip.className="";tip.innerHTML="";return;}
+  tip.className="on";
+  tip.innerHTML='<span class="tip-text">'+esc(t.text)+"</span>"+
+    t.actions.map(function(a,i){
+      return '<button type="button" data-tip-action="'+i+'"'+(a.disabled?" disabled":"")+">"+
+        esc(a.label)+"</button>";
+    }).join("")+'<button type="button" class="tip-close" data-tip-close="1" aria-label="關閉說明">✕</button>';
+  tip.querySelector("[data-tip-close]").onclick=function(){
+    FACTORY_UI.statusTip=null;renderStatusTip();};
+  tip.querySelectorAll("[data-tip-action]").forEach(function(btn){
+    btn.onclick=function(){
+      var a=t.actions[+btn.getAttribute("data-tip-action")];
+      var cityId=FACTORY_UI.city,b=t.uid?findBlock(cityId,t.uid):null;
+      if(a.key==="market"){openMarket();return;}
+      if(a.key==="next"){FACTORY_UI.statusTip=null;renderFactory();return;}
+      if(a.key==="sell"&&b){
+        var outItem=blockDef(b.type).gather||blockDef(b.type).out;
+        var qty=warehouse()[outItem]||0;
+        if(qty>0)tradeSell(outItem,qty,null);
+      }else if(a.key.indexOf("waresell:")===0){
+        var item=a.key.slice(9),q=warehouse()[item]||0;
+        if(q>0)tradeSell(item,q,null);
+      }else if(a.key.indexOf("buy:")===0){
+        tradeBuy(a.key.slice(4),5);
+      }
+      FACTORY_UI.statusTip=null;renderFactory();renderAll();
+    };
+  });
+}
 function onFactoryBadge(cityId,b,key){
   var bd=blockDef(b.type);
   if(key==="upgrade"){
     if(upgradeBlock(cityId,b.uid))setBanner("⬆️ "+bd.n+" 升級到 Lv"+b.level+"，生產更快了！");
     FACTORY_UI.selectedUid=b.uid;
-  }else if(key==="warn"){
-    FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;
-    setBanner("⚠️ "+bd.n+b.waiting+"。下方資訊有快速買入，或點節點看下一步補料。");
-    sfx("wrong");
+  }else if(key==="status"||key==="warn"){
+    showStatusTip(cityId,b);return;
   }else if(key==="sell"&&bd.out){
     var qty=warehouse()[bd.out]||0;
     if(qty>0){
@@ -2277,7 +2465,7 @@ function attachNodePointer(el,b){
       if(!moved)return;
       if(isPort){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
-        FACTORY_UI.tempLink={x1:b.x+80,y1:b.y,x2:pt.x,y2:pt.y,fromUid:b.uid};
+        FACTORY_UI.tempLink={x1:b.x+42,y1:b.y-8,x2:pt.x,y2:pt.y,fromUid:b.uid};
         applyCompatHighlight(b.uid);
         renderFactoryLinesOnly();
       }else{
@@ -2340,7 +2528,7 @@ function renderFactoryLinesOnly(){
   });
   if(FACTORY_UI.tempLink){
     var tl=FACTORY_UI.tempLink;
-    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-80,y:tl.y1},{x:tl.x2+80,y:tl.y2})),
+    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-42,y:tl.y1},{x:tl.x2+42,y:tl.y2})),
       fill:"none",stroke:"#dc2626","stroke-width":4,"stroke-dasharray":"8 6","marker-end":"url(#fArrow)"}));
   }
 }
@@ -2429,8 +2617,9 @@ function openMarket(){
   $("marketModal").classList.add("on");renderMarket();
 }
 function renderMarket(){
-  $("marketSub").innerHTML="💰 你的金錢 <b>"+fmt(S.resources.player.money)+"</b>｜📦 倉庫："+esc(warehouseText())+
-    "<br>價格每 6 秒波動；買入價含 15% 手續費。賣給敵軍價格更好，但對方兵力/人口會小幅上升。";
+  $("marketSub").innerHTML='<span class="stat-chip">💰'+fmt(S.resources.player.money)+"</span> "+
+    warehouseChipsHTML()+
+    "<br>📈6秒波動・🛒+15%・🤝敵軍高價但變強";
   $("marketOffers").innerHTML=S.offers.map(function(o){
     var qty=warehouse()[o.item]||0;
     var price=Math.round(S.prices[o.item].p*o.mult);
@@ -2545,7 +2734,7 @@ window.__taiwanTest={
   factorySaveData:factoryLoad,disconnectBlocks:disconnectBlocks,
   factoryUI:FACTORY_UI,migrateFactoryLayout:migrateFactoryLayout,
   downstreamRecipes:downstreamRecipes,placeNextBlock:placeNextBlock,
-  blockOutputItem:blockOutputItem,renderFactory:renderFactory,
+  blockOutputItem:blockOutputItem,renderFactory:renderFactory,blockStatus:blockStatus,showStatusTip:showStatusTip,
   cityBadges:cityBadges,onCityBadge:onCityBadge,attackSourceFor:attackSourceFor,
   onFactoryBadge:onFactoryBadge,renderAll:renderAll,renderDynamic:renderDynamic,
   factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView
