@@ -104,22 +104,35 @@ body.embedded #backBtn{display:block}
 .factory-modal{align-items:stretch;justify-content:center;padding:0}
 .factory-card{background:#fff7ed;color:#1e293b;width:100%;max-width:760px;height:100dvh;overflow:auto;padding:14px}
 .factory-card h2{margin:4px 0;font-size:24px}
-.factory-grid-wrap{position:relative;margin:10px auto;max-width:520px}
-#factoryGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-#factoryLines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.fcell{position:relative;aspect-ratio:1;border:3px dashed #d6b48c;border-radius:14px;background:#fff;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:2px;overflow:hidden}
-.fcell.has{border-style:solid;border-color:#b45309;background:linear-gradient(160deg,#fff,#fde68a);
-  box-shadow:0 4px 0 rgba(146,64,14,.45)}
-.fcell.sel{outline:4px solid #2563eb}
-.fcell.connect-src{outline:4px solid #dc2626}
-.ficon{font-size:clamp(20px,6vw,30px);line-height:1}
-.fname{font-size:10px;font-weight:900;line-height:1.1;text-align:center}
-.flv{font-size:9px;color:#b45309;line-height:1}
-.fbuf{font-size:10px;font-weight:900;background:#ecfeff;border-radius:999px;padding:0 5px}
-.fproc{font-size:9px;color:#7c3aed;font-weight:900}
-.fwarn{position:absolute;top:2px;right:4px;font-size:13px}
-.fempty{font-size:22px;color:#d6b48c;font-weight:900}
+.factory-citybar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.factory-citybar button{border:none;color:#fff;border-radius:999px;padding:9px 13px;font-weight:900;font-size:13px}
+.factory-citybar button:disabled{opacity:.45}
+#factoryViewport{position:relative;height:min(54dvh,540px);min-height:340px;margin:10px auto;max-width:720px;
+  overflow:hidden;border:3px solid #d6b48c;border-radius:18px;touch-action:none;cursor:grab;
+  background:#fffdf7 radial-gradient(circle,#e7cfa5 1.6px,transparent 1.7px);background-size:26px 26px}
+#factoryViewport:active{cursor:grabbing}
+#factoryWorld{position:absolute;left:0;top:0;width:1200px;height:800px;transform-origin:0 0}
+#factoryLines{position:absolute;inset:0;width:1200px;height:800px;overflow:visible}
+#factoryLines .flink-hit{pointer-events:stroke;cursor:pointer}
+#factoryNodes{position:absolute;inset:0}
+.fnode{position:absolute;width:154px;min-height:86px;transform:translate(-50%,-50%);border:3px solid #b45309;
+  border-radius:16px;background:linear-gradient(160deg,#fff,#fde68a);box-shadow:0 5px 0 rgba(146,64,14,.4),0 10px 18px rgba(0,0,0,.14);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:8px 10px;
+  touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;text-align:center;color:#1e293b;font:inherit}
+.fnode.sel{outline:4px solid #2563eb}
+.fnode.connect-src{outline:4px solid #dc2626}
+.fnode .ficon{font-size:27px;line-height:1}
+.fnode .fname{font-size:13px;font-weight:900;line-height:1.15}
+.fnode .fsub{font-size:10px;font-weight:800;color:#713f12;line-height:1.25}
+.fport{position:absolute;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:50%;border:3px solid #fff;
+  box-shadow:0 2px 6px rgba(0,0,0,.3);z-index:2;touch-action:none}
+.fport.in{left:-13px;background:#94a3b8}
+.fport.out{right:-13px;background:#dc2626;cursor:crosshair}
+.fzoom{position:absolute;right:10px;bottom:10px;z-index:5;display:flex;gap:6px}
+.fzoom button{width:42px;height:42px;border:none;border-radius:50%;background:#b45309;color:#fff;
+  font-size:19px;font-weight:900;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.fhint{position:absolute;left:10px;top:10px;z-index:5;background:rgba(255,247,237,.94);border:2px solid #fed7aa;
+  border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;color:#713f12;pointer-events:none;max-width:78%}
 #factoryEff{background:#ecfeff;border:2px solid #a5f3fc;border-radius:14px;padding:9px 12px;font-weight:800;line-height:1.6}
 #factoryPalette{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
 .pal-btn{border:2px solid #b45309;background:#fff;color:#713f12;border-radius:999px;padding:7px 10px;font-weight:900;font-size:13px}
@@ -192,7 +205,7 @@ body.embedded #backBtn{display:block}
     <span><i class="dot" style="background:#94a3b8"></i>中立 <b id="countNeutral">0</b> 城</span>
   </div>
 
-  <div id="banner">👆 先點自己的城市看特產：升級城市、拉輸送線集中兵力，再進攻相鄰城市。佔領整個區域，產出 +20%！</div>
+  <div id="banner">👆 點自己的城市直接進工廠設計流水線；點相鄰的中立／敵方城市進攻。佔領整個區域，產出 +20%！</div>
 
   <div class="layout">
     <div class="map-box" id="mapBox" aria-label="台灣六大區地圖">
@@ -240,7 +253,7 @@ body.embedded #backBtn{display:block}
       <li><b>輸送線</b>：選自己的城市按「連輸送線」，再點另一座自己的城市。資源包沿線流動，目的地補兵更快、進攻更強、升級更便宜。</li>
       <li><b>進攻</b>：選自己的城市，再點相鄰的中立／敵方城市，按進攻。兵力、城防、等級與輸送支援決定勝負。</li>
       <li>佔領<b>整個區域</b>，該區所有城市產出 +20%，結算再 +10 🪙。</li>
-      <li><b>城市工廠</b>：點自己的城市按「進入城市工廠」，放採集方塊（每城在地原料不同）連到加工方塊，一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機）。缺料會顯示瓶頸，產量/分鐘看效率，佈局自動存檔。</li>
+      <li><b>城市工廠</b>：點自己的城市直接進工廠。工廠是流程圖畫布：選下方節點再點畫布任意位置放下，節點可自由拖曳，拖紅色輸出埠到另一節點（或點節點按連線再點目標）拉曲線箭頭連線；拖空白平移、雙指或按鈕縮放。一步步做產品（鐵礦＋煤炭→鋼鐵、矽＋鋼鐵→晶片→手機），缺料顯示瓶頸，佈局自動存檔。升級／移民／輸送線在工廠上方按鈕。</li>
       <li><b>買賣貿易</b>：產品入倉庫後到「市場貿易」賣錢、買缺的原料（倉庫料工廠會自動調貨）。紅/綠軍會高價收購，賣給敵人賺更多但對方也變強。</li>
       <li><b>繁榮移民</b>：工廠產值、銷售、人口與等級決定繁榮度，繁榮城市人口成長、產出加成。人口 70 以上可移民到自己或相鄰中立城市，人數壓過門檻就能和平佔領。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
@@ -257,9 +270,18 @@ body.embedded #backBtn{display:block}
       <button type="button" class="icon-btn" id="factoryMarketBtn" style="background:#047857">🏪 市場</button>
     </div>
     <div class="sub" id="factorySub" style="color:#475569;font-weight:800;line-height:1.6"></div>
-    <div class="factory-grid-wrap">
-      <div id="factoryGrid"></div>
-      <svg id="factoryLines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="factory-citybar" id="factoryCityBar"></div>
+    <div id="factoryViewport" aria-label="工廠流程圖畫布">
+      <div id="factoryWorld">
+        <svg id="factoryLines" viewBox="0 0 1200 800" aria-hidden="true"></svg>
+        <div id="factoryNodes"></div>
+      </div>
+      <div class="fhint" id="factoryHint">拖節點移動・拖紅點連線・拖空白平移</div>
+      <div class="fzoom">
+        <button type="button" id="fZoomOut" aria-label="縮小">－</button>
+        <button type="button" id="fZoomFit" aria-label="回到示範位置">⌂</button>
+        <button type="button" id="fZoomIn" aria-label="放大">＋</button>
+      </div>
     </div>
     <div id="factoryEff"></div>
     <div id="factoryPalette"></div>
@@ -866,6 +888,9 @@ function onCityClick(id){
   }
   if(c.owner==="player"){
     S.selected=id;S.preferredSource=id;
+    renderAll();
+    openFactory(id);
+    return;
   }else{
     var prev=S.selected;
     if(prev&&city(prev).owner==="player"&&def(prev).neighbors.indexOf(id)>=0){
@@ -993,7 +1018,7 @@ function renderPanel(){
       "<button type=\"button\" class=\"action upgrade\" id=\"upgradeBtn\" "+
         (!cost||!canAfford("player",cost)?"disabled":"")+">⬆️ 升級城市"+
         (cost?"（"+costText(cost)+"）":"（已滿級 Lv5）")+"</button>"+
-      "<button type=\"button\" class=\"action factory\" id=\"factoryBtn\">🏭 進入城市工廠（設計流水線）</button>"+
+      "<button type=\"button\" class=\"action factory\" id=\"factoryBtn\">🏭 城市工廠流程圖（點城市也可直接進）</button>"+
       "<button type=\"button\" class=\"action migrate\" id=\"migrateBtn\">🚶 "+
         (S.migrateMode?"點相鄰城市完成移民…":"移民到相鄰城市（人口 "+Math.floor(c.pop||0)+"，需 70+）")+"</button>"+
       "<button type=\"button\" class=\"action link\" id=\"linkBtn\">🚚 "+
@@ -1125,7 +1150,7 @@ var RECIPES={
  marbleF:{n:"石雕廠",e:"🗿",ins:{marble:1,stone:1},out:"marbleArt",cycle:11,cost:95}
 };
 var FACTORY_KEY="taiwanFactoryV2";
-var FSAVE=null,FACTORY_UI={city:null,palette:null,selectedUid:null,connectFrom:null,deleteMode:false,pauseWar:false};
+var FSAVE=null,FACTORY_UI={city:null,palette:null,selectedUid:null,connectFrom:null,deleteMode:false,pauseWar:false,selectedLink:null,view:{x:0,y:0,scale:0.62},dragging:false,pointers:{},pinch:null,tempLink:null,_canvasBound:false};
 var factoryEvents={}; /* cityId -> [{t,item}] 近一分鐘產出 */
 function factoryLoad(){
   if(FSAVE)return FSAVE;
@@ -1144,16 +1169,30 @@ function factorySave(){
 }
 function warehouse(){return factoryLoad().warehouse;}
 function wareAdd(item,n){var w=warehouse();w[item]=Math.max(0,(w[item]||0)+n);if(w[item]===0)delete w[item];}
+function migrateFactoryLayout(f){
+  /* 舊棋盤存檔（x 0-4、y 0-3 格子座標）轉自由座標，不遺失佈局 */
+  if(!f||f.layout==="flow")return f;
+  (f.blocks||[]).forEach(function(b){
+    if(b.x<=4&&b.y<=3&&Number.isInteger(b.x)&&Number.isInteger(b.y)){
+      b.x=110+b.x*200;b.y=100+b.y*170;
+    }
+  });
+  f.layout="flow";
+  return f;
+}
 function ensureFactory(cityId){
   var s=factoryLoad();
   if(!s.cities[cityId]){
-    s.cities[cityId]={blocks:[],links:[],uidSeq:1};
+    s.cities[cityId]={blocks:[],links:[],uidSeq:1,layout:"flow"};
     if(cityId==="taipei"){
       /* 示範線：矽採集 -> 電子廠（鋼鐵先用倉庫調貨，教玩家貿易補料） */
-      var g=placeBlock(cityId,"gather:silicon",0,1,true);
-      var p=placeBlock(cityId,"chipF",2,1,true);
+      var g=placeBlock(cityId,"gather:silicon",130,200,true);
+      var p=placeBlock(cityId,"chipF",390,200,true);
       if(g&&p)connectBlocks(cityId,g.uid,p.uid,true);
     }
+    factorySave();
+  }else if(s.cities[cityId].layout!=="flow"){
+    migrateFactoryLayout(s.cities[cityId]);
     factorySave();
   }
   return s.cities[cityId];
@@ -1168,8 +1207,12 @@ function blockDef(type){
 }
 function placeBlock(cityId,type,x,y,free){
   var f=ensureFactory(cityId);
-  if(x<0||x>4||y<0||y>3)return null;
-  if(f.blocks.some(function(b){return b.x===x&&b.y===y;}))return null;
+  x=Math.round(clamp(x,85,1115));y=Math.round(clamp(y,55,745));
+  /* 太靠近既有節點就稍微錯開，避免完全重疊點不到 */
+  var guard=0;
+  while(f.blocks.some(function(b){return Math.abs(b.x-x)<70&&Math.abs(b.y-y)<55;})&&guard++<12){
+    x=Math.round(clamp(x+55,85,1115));y=Math.round(clamp(y+38,55,745));
+  }
   var d=blockDef(type);
   if(!free){
     if(!pay("player",{money:d.cost,wood:8})){
@@ -1200,6 +1243,12 @@ function connectBlocks(cityId,aUid,bUid,free){
   f.links.push({a:aUid,b:bUid,acc:0});factorySave();
   if(!free)sfx("link");
   return true;
+}
+function disconnectBlocks(cityId,aUid,bUid){
+  var f=ensureFactory(cityId),before=f.links.length;
+  f.links=f.links.filter(function(l){return !(l.a===aUid&&l.b===bUid);});
+  if(f.links.length!==before){factorySave();sfx("click");return true;}
+  return false;
 }
 function removeBlock(cityId,uid){
   var f=ensureFactory(cityId),b=findBlock(cityId,uid);
@@ -1305,7 +1354,7 @@ function factoryTickCity(cityId,dt){
 function factoryBottlenecks(cityId){
   var f=ensureFactory(cityId),out=[];
   f.blocks.forEach(function(b){
-    if(b.waiting)out.push("⚠️ "+blockDef(b.type).n+"（"+(b.x+1)+","+(b.y+1)+"）"+b.waiting);
+    if(b.waiting)out.push("⚠️ "+blockDef(b.type).n+b.waiting);
   });
   return out;
 }
@@ -1337,7 +1386,7 @@ function factoryTick(dt){
       if(c.pop<cap)c.pop=Math.min(cap,c.pop+dt*(0.05+c.prosperity/2500));
     }
   });
-  if(FACTORY_UI.city&&$("factoryModal").classList.contains("on")){
+  if(FACTORY_UI.city&&$("factoryModal").classList.contains("on")&&!FACTORY_UI.dragging){
     FACTORY_UI._acc=(FACTORY_UI._acc||0)+dt;
     if(FACTORY_UI._acc>0.6){FACTORY_UI._acc=0;renderFactory();}
   }
@@ -1501,9 +1550,11 @@ function aiProsperityMigration(owner){
 /* ===== 工廠 / 市場 UI ===== */
 function openFactory(cityId){
   FACTORY_UI.city=cityId;FACTORY_UI.palette=null;FACTORY_UI.selectedUid=null;
-  FACTORY_UI.connectFrom=null;FACTORY_UI.deleteMode=false;
+  FACTORY_UI.connectFrom=null;FACTORY_UI.deleteMode=false;FACTORY_UI.selectedLink=null;
   ensureFactory(cityId);
   $("factoryModal").classList.add("on");
+  bindFactoryCanvas();
+  fitFactoryView();
   renderFactory();
 }
 function closeFactory(){$("factoryModal").classList.remove("on");renderAll();}
@@ -1514,6 +1565,73 @@ function warehouseText(){
     return GOODS[k].e+GOODS[k].n+" x"+w[k];
   }).join("　");
 }
+function fitFactoryView(){
+  var vp=$("factoryViewport"),f=FACTORY_UI.city?ensureFactory(FACTORY_UI.city):null;
+  if(!vp||!f||!f.blocks.length){FACTORY_UI.view={x:6,y:6,scale:0.62};applyFactoryView();return;}
+  var xs=f.blocks.map(function(b){return b.x;}),ys=f.blocks.map(function(b){return b.y;});
+  var minX=Math.min.apply(null,xs),maxX=Math.max.apply(null,xs);
+  var minY=Math.min.apply(null,ys),maxY=Math.max.apply(null,ys);
+  var vw=vp.clientWidth||360,vh=vp.clientHeight||400;
+  var scale=clamp(Math.min((vw-36)/Math.max(240,(maxX-minX)+190),
+                           (vh-36)/Math.max(200,(maxY-minY)+170)),0.3,0.85);
+  FACTORY_UI.view={scale:scale,
+    x:vw/2-((minX+maxX)/2)*scale,
+    y:vh/2-((minY+maxY)/2)*scale};
+  applyFactoryView();
+}
+function applyFactoryView(){
+  var v=FACTORY_UI.view,w=$("factoryWorld");
+  if(w)w.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.scale+")";
+}
+function factoryWorldPoint(clientX,clientY){
+  var r=$("factoryViewport").getBoundingClientRect(),v=FACTORY_UI.view;
+  return{x:(clientX-r.left-v.x)/v.scale,y:(clientY-r.top-v.y)/v.scale};
+}
+function bezierPoint(p0,p1,p2,p3,t){
+  var u=1-t;
+  return{x:u*u*u*p0.x+3*u*u*t*p1.x+3*u*t*t*p2.x+t*t*t*p3.x,
+         y:u*u*u*p0.y+3*u*u*t*p1.y+3*u*t*t*p2.y+t*t*t*p3.y};
+}
+function linkCurve(A,B){
+  var x1=A.x+80,y1=A.y,x2=B.x-80,y2=B.y;
+  var bend=Math.max(55,Math.abs(x2-x1)*0.45);
+  return{p0:{x:x1,y:y1},p1:{x:x1+bend,y:y1},p2:{x:x2-bend,y:y2},p3:{x:x2,y:y2}};
+}
+function curvePath(c){
+  return "M"+c.p0.x+","+c.p0.y+" C"+c.p1.x+","+c.p1.y+" "+c.p2.x+","+c.p2.y+" "+c.p3.x+","+c.p3.y;
+}
+function renderFactoryCityBar(cityId){
+  var bar=$("factoryCityBar");if(!bar)return;
+  var c=city(cityId),cost=upgradeCost(cityId);
+  bar.innerHTML=
+    "<button type=\"button\" id=\"fCityUpgrade\" style=\"background:linear-gradient(135deg,#7c3aed,#db2777)\" "+
+      (!cost||!canAfford("player",cost)?"disabled":"")+">⬆️ 升級城市 Lv"+c.level+
+      (cost?"（"+costText(cost)+"）":"（滿級）")+"</button>"+
+    "<button type=\"button\" id=\"fCityMigrate\" style=\"background:linear-gradient(135deg,#0e7490,#06b6d4)\">🚶 移民（人口 "+
+      Math.floor(c.pop||0)+"）</button>"+
+    "<button type=\"button\" id=\"fCityLink\" style=\"background:linear-gradient(135deg,#0891b2,#2563eb)\">🚚 連輸送線</button>"+
+    "<button type=\"button\" id=\"fCityAttack\" style=\"background:linear-gradient(135deg,#dc2626,#f97316)\">⚔️ 回地圖進攻</button>";
+  $("fCityUpgrade").onclick=function(){upgradeCity("player",cityId,false);renderFactory();};
+  $("fCityMigrate").onclick=function(){
+    if((city(cityId).pop||0)<70){
+      setBanner(def(cityId).n+" 人口 "+Math.floor(city(cityId).pop||0)+"，要 70 以上才能移民。先蓋工廠、賣產品繁榮城市。");
+      sfx("wrong");closeFactory();return;
+    }
+    S.selected=cityId;S.migrateMode=true;
+    setBanner("🚶 已選 "+def(cityId).n+" 出發（移民 "+migrationAmount(cityId)+" 人），點相鄰的自己或中立城市。");
+    closeFactory();
+  };
+  $("fCityLink").onclick=function(){
+    S.selected=cityId;S.linkMode=true;
+    setBanner("🚚 已選 "+def(cityId).n+" 為輸送起點，點另一座自己的城市完成連線。");
+    closeFactory();
+  };
+  $("fCityAttack").onclick=function(){
+    S.selected=cityId;S.preferredSource=cityId;
+    setBanner("⚔️ 已選 "+def(cityId).n+" 出兵，點相鄰的中立／敵方城市進攻。");
+    closeFactory();
+  };
+}
 function renderFactory(){
   var cityId=FACTORY_UI.city;if(!cityId)return;
   var d=def(cityId),f=ensureFactory(cityId);
@@ -1522,6 +1640,7 @@ function renderFactory(){
     return GOODS[k].e+GOODS[k].n;}).join("、")+
     "｜繁榮度 <b>"+prosperityOf(cityId)+"</b>｜人口 <b>"+Math.floor(city(cityId).pop)+"</b>"+
     "<br>📦 倉庫："+esc(warehouseText());
+  renderFactoryCityBar(cityId);
   var perMin=factoryPerMinute(cityId);
   var eff=Object.keys(perMin).length?
     Object.keys(perMin).map(function(k){return GOODS[k].e+GOODS[k].n+" "+perMin[k]+"/分鐘";}).join("　"):
@@ -1529,45 +1648,79 @@ function renderFactory(){
   var bottlenecks=factoryBottlenecks(cityId);
   $("factoryEff").innerHTML="📈 效率："+esc(eff)+
     (bottlenecks.length?"<br>"+bottlenecks.map(esc).join("<br>"):"<br>✅ 目前沒有瓶頸");
-  /* 格子 */
-  var grid=$("factoryGrid");grid.innerHTML="";
-  for(var y=0;y<4;y++)for(var x=0;x<5;x++){
-    (function(x,y){
-      var b=f.blocks.filter(function(bb){return bb.x===x&&bb.y===y;})[0];
-      var cell=document.createElement("button");
-      cell.type="button";cell.className="fcell"+(b?" has":"")+
-        (b&&FACTORY_UI.selectedUid===b.uid?" sel":"")+
-        (b&&FACTORY_UI.connectFrom===b.uid?" connect-src":"");
-      if(b){
-        var bd=blockDef(b.type);
-        var buf=Object.keys(b.buffer).filter(function(k){return b.buffer[k]>0;})
-          .map(function(k){return GOODS[k].e+b.buffer[k];}).join(" ");
-        cell.innerHTML="<span class=\"ficon\">"+bd.e+"</span><span class=\"fname\">"+bd.n+"</span>"+
-          "<span class=\"flv\">"+"★".repeat(b.level)+"</span>"+
-          (buf?"<span class=\"fbuf\">"+buf+"</span>":"")+
-          (b.processing>0?"<span class=\"fproc\">加工中…</span>":"")+
-          (b.waiting?"<span class=\"fwarn\">⚠️</span>":"");
-      }else{
-        cell.innerHTML="<span class=\"fempty\">＋</span>";
-      }
-      cell.onclick=function(){onFactoryCell(x,y,b?b.uid:null);};
-      grid.appendChild(cell);
-    })(x,y);
-  }
-  /* 連線 SVG */
+  $("factoryHint").textContent=FACTORY_UI.palette?"👆 點畫布任意位置放下節點":
+    FACTORY_UI.connectFrom?"🔗 點目標節點完成連線":
+    FACTORY_UI.deleteMode?"🗑️ 點節點拆除、點連線斷線":
+    "拖節點移動・拖紅點連線・拖空白平移・雙指縮放";
+  /* 流程圖連線（貝茲曲線箭頭 + 流動資源包） */
   var svg=$("factoryLines");
   while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var defs=svgEl("defs",{});
+  var marker=svgEl("marker",{id:"fArrow",viewBox:"0 0 10 10",refX:8,refY:5,
+    markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});
+  marker.appendChild(svgEl("path",{d:"M0,0 L10,5 L0,10 z",fill:"#b45309"}));
+  defs.appendChild(marker);svg.appendChild(defs);
   var now=Date.now()/1000;
   f.links.forEach(function(l,idx){
     var A=findBlock(cityId,l.a),B=findBlock(cityId,l.b);
     if(!A||!B)return;
-    var x1=(A.x+0.5)*20,y1=(A.y+0.5)*25,x2=(B.x+0.5)*20,y2=(B.y+0.5)*25;
-    svg.appendChild(svgEl("line",{x1:x1,y1:y1,x2:x2,y2:y2,stroke:"#facc15",
-      "stroke-width":1.2,"stroke-dasharray":"2 2",opacity:.95}));
-    var t=((now*0.5)+idx*0.37)%1;
-    svg.appendChild(svgEl("circle",{cx:x1+(x2-x1)*t,cy:y1+(y2-y1)*t,r:1.8,
-      fill:"#fff",stroke:"#b45309","stroke-width":.5}));
+    var curve=linkCurve(A,B),pathD=curvePath(curve);
+    var isSel=FACTORY_UI.selectedLink&&FACTORY_UI.selectedLink.a===l.a&&FACTORY_UI.selectedLink.b===l.b;
+    var hit=svgEl("path",{d:pathD,fill:"none",stroke:"rgba(0,0,0,0)","stroke-width":26,
+      "class":"flink-hit","data-link":l.a+"|"+l.b});
+    hit.addEventListener("pointerdown",function(ev){
+      ev.stopPropagation();
+      if(FACTORY_UI.deleteMode){
+        disconnectBlocks(cityId,l.a,l.b);FACTORY_UI.selectedLink=null;
+      }else{
+        FACTORY_UI.selectedLink={a:l.a,b:l.b};FACTORY_UI.selectedUid=null;sfx("click");
+      }
+      renderFactory();renderAll();
+    });
+    svg.appendChild(hit);
+    svg.appendChild(svgEl("path",{d:pathD,fill:"none",
+      stroke:isSel?"#2563eb":"#b45309","stroke-width":isSel?6:4,
+      "stroke-dasharray":"10 7","stroke-linecap":"round","marker-end":"url(#fArrow)",opacity:.95}));
+    var outItem=blockDef(A.type).gather||blockDef(A.type).out;
+    for(var i=0;i<2;i++){
+      var t=((now*0.32)+(idx*0.37)+(i*0.5))%1;
+      var pt=bezierPoint(curve.p0,curve.p1,curve.p2,curve.p3,t);
+      svg.appendChild(svgEl("circle",{cx:pt.x,cy:pt.y,r:9,fill:"#facc15",
+        stroke:"#fff","stroke-width":2.5}));
+      var tx=svgEl("text",{x:pt.x,y:pt.y+4,"text-anchor":"middle","font-size":10});
+      tx.textContent=GOODS[outItem].e;svg.appendChild(tx);
+    }
   });
+  if(FACTORY_UI.tempLink){
+    var tl=FACTORY_UI.tempLink;
+    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-80,y:tl.y1},{x:tl.x2+80,y:tl.y2})),
+      fill:"none",stroke:"#dc2626","stroke-width":4,"stroke-dasharray":"8 6","marker-end":"url(#fArrow)"}));
+  }
+  /* 流程圖節點卡 */
+  var nodes=$("factoryNodes");nodes.innerHTML="";
+  f.blocks.forEach(function(b){
+    var bd=blockDef(b.type);
+    var el=document.createElement("div");
+    el.className="fnode"+(FACTORY_UI.selectedUid===b.uid?" sel":"")+
+      (FACTORY_UI.connectFrom===b.uid?" connect-src":"");
+    el.style.left=b.x+"px";el.style.top=b.y+"px";
+    el.setAttribute("data-uid",b.uid);
+    var buf=Object.keys(b.buffer).filter(function(k){return b.buffer[k]>0;})
+      .map(function(k){return GOODS[k].e+b.buffer[k];}).join(" ");
+    var sub=bd.gather?("採 "+GOODS[bd.gather].e+GOODS[bd.gather].n+"・"+bd.cycle+"秒/件"):
+      (Object.keys(bd.ins).map(function(k){return GOODS[k].e+(bd.ins[k]>1?"x"+bd.ins[k]:"");}).join("+")+
+       " → "+GOODS[bd.out].e+GOODS[bd.out].n+"・"+bd.cycle+"秒/件");
+    el.innerHTML="<span class=\"fport in\"></span><span class=\"fport out\" title=\"拖我連線\"></span>"+
+      "<span class=\"ficon\">"+bd.e+"</span><span class=\"fname\">"+bd.n+" Lv"+b.level+"</span>"+
+      "<span class=\"fsub\">"+esc(sub)+"</span>"+
+      "<span class=\"flv\">"+"★".repeat(b.level)+"</span>"+
+      (buf?"<span class=\"fbuf\">"+buf+"</span>":"")+
+      (b.processing>0?"<span class=\"fproc\">加工中…</span>":"")+
+      (b.waiting?"<span class=\"fwarn\">⚠️ "+esc(b.waiting)+"</span>":"");
+    attachNodePointer(el,b);
+    nodes.appendChild(el);
+  });
+  applyFactoryView();
   /* 工具列 */
   var pal=$("factoryPalette");pal.innerHTML="";
   function palBtn(label,type){
@@ -1593,19 +1746,39 @@ function renderFactory(){
   del.textContent="🗑️ 拆除模式";
   del.onclick=function(){FACTORY_UI.deleteMode=!FACTORY_UI.deleteMode;FACTORY_UI.palette=null;renderFactory();};
   pal.appendChild(del);
-  /* 選取方塊面板 */
+  /* 選取面板：節點 / 連線 / 說明 */
   var info=$("factoryInfo"),sel=findBlock(cityId,FACTORY_UI.selectedUid);
+  if(FACTORY_UI.selectedLink){
+    var la=findBlock(cityId,FACTORY_UI.selectedLink.a),lb=findBlock(cityId,FACTORY_UI.selectedLink.b);
+    if(la&&lb){
+      var lItem=blockDef(la.type).gather||blockDef(la.type).out;
+      info.innerHTML="<b>🔗 "+blockDef(la.type).n+" → "+blockDef(lb.type).n+"</b>｜輸送 "+
+        GOODS[lItem].e+GOODS[lItem].n+
+        "<div class=\"factions\"><button type=\"button\" id=\"fUnlinkBtn\">✂️ 斷開這條連線</button></div>";
+      $("fUnlinkBtn").onclick=function(){
+        disconnectBlocks(cityId,la.uid,lb.uid);FACTORY_UI.selectedLink=null;
+        renderFactory();renderAll();
+      };
+    }else FACTORY_UI.selectedLink=null;
+  }
   if(sel){
     var sd=blockDef(sel.type);
-    var recipe=sd.gather?("每 "+sd.cycle+" 秒採 1 "+GOODS[sd.gather].n+"，連到需要的加工廠"):
+    var recipe=sd.gather?("每 "+sd.cycle+" 秒採 1 "+GOODS[sd.gather].n+"，拖紅點連到需要的加工廠"):
       (Object.keys(sd.ins).map(function(k){return GOODS[k].e+GOODS[k].n+"x"+sd.ins[k];}).join("＋")+
        " → "+GOODS[sd.out].e+GOODS[sd.out].n+"（"+sd.cycle+" 秒/件，售價約 💰"+GOODS[sd.out].price+"）");
+    var myLinks=f.links.filter(function(l){return l.a===sel.uid||l.b===sel.uid;});
     info.innerHTML="<b>"+sd.e+" "+sd.n+" Lv"+sel.level+"</b>｜"+esc(recipe)+
       "<br>累計產出 "+sel.totalOut+" 件"+(sel.waiting?"｜⚠️ "+esc(sel.waiting):"")+
       "<div class=\"factions\">"+
-      "<button type=\"button\" id=\"fConnectBtn\">🔗 "+(FACTORY_UI.connectFrom===sel.uid?"點目標方塊完成連線…":"連線到加工方塊")+"</button>"+
+      "<button type=\"button\" id=\"fConnectBtn\">🔗 "+(FACTORY_UI.connectFrom===sel.uid?"點目標節點完成連線…":"連線到加工節點")+"</button>"+
       "<button type=\"button\" id=\"fUpgradeBtn\" "+(sel.level>=5?"disabled":"")+">⬆️ 升級提速 💰"+(40*sel.level)+"</button>"+
-      "<button type=\"button\" id=\"fRemoveBtn\">🗑️ 拆除（退 40%）</button></div>";
+      "<button type=\"button\" id=\"fRemoveBtn\">🗑️ 拆除（退 40%）</button></div>"+
+      (myLinks.length?"<div class=\"link-list\">"+myLinks.map(function(l){
+        var other=findBlock(cityId,l.a===sel.uid?l.b:l.a);
+        return "<div class=\"link-item\"><span>🔗 "+blockDef(findBlock(cityId,l.a).type).n+
+          " → "+blockDef(findBlock(cityId,l.b).type).n+"</span>"+
+          "<button type=\"button\" data-unlink=\""+l.a+"|"+l.b+"\">斷線</button></div>";
+      }).join("")+"</div>":"");
     $("fConnectBtn").onclick=function(){
       FACTORY_UI.connectFrom=FACTORY_UI.connectFrom===sel.uid?null:sel.uid;renderFactory();
     };
@@ -1613,31 +1786,190 @@ function renderFactory(){
     $("fRemoveBtn").onclick=function(){
       removeBlock(cityId,sel.uid);FACTORY_UI.selectedUid=null;renderFactory();renderAll();
     };
-  }else{
-    info.innerHTML="👆 先點下方方塊種類，再點空格放下；點已放的方塊可連線/升級。"+
-      "採集方塊要連到需要該原料的加工廠；加工缺料會顯示瓶頸，倉庫有料會自動調貨。";
+    info.querySelectorAll("[data-unlink]").forEach(function(btn){
+      btn.onclick=function(){
+        var parts=btn.getAttribute("data-unlink").split("|");
+        disconnectBlocks(cityId,+parts[0],+parts[1]);renderFactory();renderAll();
+      };
+    });
+  }else if(!FACTORY_UI.selectedLink){
+    info.innerHTML="👆 流程圖操作：點下方節點種類，再點畫布任意位置放下；節點可自由拖曳，"+
+      "拖節點右邊紅點到另一節點連線（或點節點按「連線」再點目標）。拖空白平移畫布，雙指或右下按鈕縮放。"+
+      "採集節點要連到需要該原料的加工節點；缺料會顯示瓶頸，倉庫有料會自動調貨。";
   }
   $("factoryPauseBtn").textContent=FACTORY_UI.pauseWar?"▶️ 戰局已暫停（點此繼續）":"⏸️ 暫停戰局專心蓋工廠";
 }
-function onFactoryCell(x,y,uid){
+function onFactoryNodeTap(uid){
   var cityId=FACTORY_UI.city;
   sfx("click");
-  if(FACTORY_UI.deleteMode&&uid){
+  if(FACTORY_UI.deleteMode){
     removeBlock(cityId,uid);FACTORY_UI.selectedUid=null;renderFactory();renderAll();return;
   }
-  if(FACTORY_UI.connectFrom&&uid&&uid!==FACTORY_UI.connectFrom){
+  if(FACTORY_UI.connectFrom&&uid!==FACTORY_UI.connectFrom){
     if(connectBlocks(cityId,FACTORY_UI.connectFrom,uid,false))
       setBanner("🔗 工廠連線完成，資源開始流動！");
-    FACTORY_UI.connectFrom=null;FACTORY_UI.selectedUid=uid;
+    FACTORY_UI.connectFrom=null;FACTORY_UI.selectedUid=uid;FACTORY_UI.selectedLink=null;
     renderFactory();return;
   }
-  if(uid){FACTORY_UI.selectedUid=uid;renderFactory();return;}
-  if(FACTORY_UI.palette){
-    var b=placeBlock(cityId,FACTORY_UI.palette,x,y,false);
-    if(b){FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;}
-    renderFactory();renderAll();return;
+  FACTORY_UI.selectedUid=uid;FACTORY_UI.selectedLink=null;renderFactory();
+}
+function attachNodePointer(el,b){
+  el.addEventListener("pointerdown",function(ev){
+    ev.stopPropagation();ev.preventDefault();
+    var cityId=FACTORY_UI.city;
+    var isPort=ev.target.classList&&ev.target.classList.contains("out");
+    var startX=ev.clientX,startY=ev.clientY,origX=b.x,origY=b.y,moved=false;
+    FACTORY_UI.dragging=true;
+    try{el.setPointerCapture(ev.pointerId);}catch(e){}
+    function onMove(e2){
+      var dx=(e2.clientX-startX)/FACTORY_UI.view.scale;
+      var dy=(e2.clientY-startY)/FACTORY_UI.view.scale;
+      if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7)moved=true;
+      if(!moved)return;
+      if(isPort){
+        var pt=factoryWorldPoint(e2.clientX,e2.clientY);
+        FACTORY_UI.tempLink={x1:b.x+80,y1:b.y,x2:pt.x,y2:pt.y,fromUid:b.uid};
+        renderFactoryLinesOnly();
+      }else{
+        b.x=Math.round(clamp(origX+dx,85,1115));
+        b.y=Math.round(clamp(origY+dy,55,745));
+        el.style.left=b.x+"px";el.style.top=b.y+"px";
+        renderFactoryLinesOnly();
+      }
+    }
+    function onUp(e2){
+      el.removeEventListener("pointermove",onMove);
+      el.removeEventListener("pointerup",onUp);
+      el.removeEventListener("pointercancel",onUp);
+      FACTORY_UI.dragging=false;
+      if(isPort&&moved){
+        var pt=factoryWorldPoint(e2.clientX,e2.clientY);
+        var f=ensureFactory(cityId);
+        var target=f.blocks.filter(function(x){
+          return x.uid!==b.uid&&Math.abs(x.x-pt.x)<95&&Math.abs(x.y-pt.y)<70;
+        })[0];
+        FACTORY_UI.tempLink=null;
+        if(target){
+          if(connectBlocks(cityId,b.uid,target.uid,false))
+            setBanner("🔗 工廠連線完成，資源開始流動！");
+          FACTORY_UI.selectedUid=target.uid;FACTORY_UI.selectedLink=null;
+        }else{
+          setBanner("🔗 把紅點拖到目標節點上放開，就能連線。");
+        }
+        renderFactory();renderAll();return;
+      }
+      FACTORY_UI.tempLink=null;
+      if(moved&&!isPort){
+        factorySave();sfx("click");
+        FACTORY_UI.selectedUid=b.uid;FACTORY_UI.selectedLink=null;
+        renderFactory();return;
+      }
+      onFactoryNodeTap(b.uid);
+    }
+    el.addEventListener("pointermove",onMove);
+    el.addEventListener("pointerup",onUp);
+    el.addEventListener("pointercancel",onUp);
+  });
+}
+function renderFactoryLinesOnly(){
+  /* 拖曳中只重畫連線，不重建節點（跟手不閃爍） */
+  var cityId=FACTORY_UI.city;if(!cityId)return;
+  var f=ensureFactory(cityId),svg=$("factoryLines");
+  while(svg.firstChild)svg.removeChild(svg.firstChild);
+  var defs=svgEl("defs",{});
+  var marker=svgEl("marker",{id:"fArrow",viewBox:"0 0 10 10",refX:8,refY:5,
+    markerWidth:7,markerHeight:7,orient:"auto-start-reverse"});
+  marker.appendChild(svgEl("path",{d:"M0,0 L10,5 L0,10 z",fill:"#b45309"}));
+  defs.appendChild(marker);svg.appendChild(defs);
+  f.links.forEach(function(l){
+    var A=findBlock(cityId,l.a),B=findBlock(cityId,l.b);
+    if(!A||!B)return;
+    svg.appendChild(svgEl("path",{d:curvePath(linkCurve(A,B)),fill:"none",stroke:"#b45309",
+      "stroke-width":4,"stroke-dasharray":"10 7","stroke-linecap":"round","marker-end":"url(#fArrow)"}));
+  });
+  if(FACTORY_UI.tempLink){
+    var tl=FACTORY_UI.tempLink;
+    svg.appendChild(svgEl("path",{d:curvePath(linkCurve({x:tl.x1-80,y:tl.y1},{x:tl.x2+80,y:tl.y2})),
+      fill:"none",stroke:"#dc2626","stroke-width":4,"stroke-dasharray":"8 6","marker-end":"url(#fArrow)"}));
   }
-  FACTORY_UI.selectedUid=null;renderFactory();
+}
+function bindFactoryCanvas(){
+  if(FACTORY_UI._canvasBound)return;
+  FACTORY_UI._canvasBound=true;
+  var vp=$("factoryViewport");
+  vp.addEventListener("pointerdown",function(ev){
+    if(ev.target.closest(".fzoom"))return;
+    FACTORY_UI.pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
+    var ids=Object.keys(FACTORY_UI.pointers);
+    if(ids.length===2){
+      var p1=FACTORY_UI.pointers[ids[0]],p2=FACTORY_UI.pointers[ids[1]];
+      FACTORY_UI.pinch={dist:Math.hypot(p1.x-p2.x,p1.y-p2.y),
+        scale:FACTORY_UI.view.scale,
+        cx:(p1.x+p2.x)/2,cy:(p1.y+p2.y)/2,
+        vx:FACTORY_UI.view.x,vy:FACTORY_UI.view.y};
+      FACTORY_UI.dragging=true;
+      return;
+    }
+    var startX=ev.clientX,startY=ev.clientY;
+    var origX=FACTORY_UI.view.x,origY=FACTORY_UI.view.y,moved=false;
+    FACTORY_UI.dragging=true;
+    try{vp.setPointerCapture(ev.pointerId);}catch(e){}
+    function onMove(e2){
+      if(FACTORY_UI.pointers[e2.pointerId])
+        FACTORY_UI.pointers[e2.pointerId]={x:e2.clientX,y:e2.clientY};
+      var pids=Object.keys(FACTORY_UI.pointers);
+      if(FACTORY_UI.pinch&&pids.length>=2){
+        var a=FACTORY_UI.pointers[pids[0]],bb=FACTORY_UI.pointers[pids[1]];
+        var dist=Math.hypot(a.x-bb.x,a.y-bb.y);
+        var ns=clamp(FACTORY_UI.pinch.scale*dist/Math.max(1,FACTORY_UI.pinch.dist),0.3,1.6);
+        var r=vp.getBoundingClientRect();
+        var cx=(a.x+bb.x)/2-r.left,cy=(a.y+bb.y)/2-r.top;
+        var pcx=FACTORY_UI.pinch.cx-r.left,pcy=FACTORY_UI.pinch.cy-r.top;
+        FACTORY_UI.view.scale=ns;
+        FACTORY_UI.view.x=cx-(pcx-FACTORY_UI.pinch.vx)*(ns/FACTORY_UI.pinch.scale);
+        FACTORY_UI.view.y=cy-(pcy-FACTORY_UI.pinch.vy)*(ns/FACTORY_UI.pinch.scale);
+        applyFactoryView();moved=true;return;
+      }
+      if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7)moved=true;
+      if(!moved)return;
+      FACTORY_UI.view.x=origX+(e2.clientX-startX);
+      FACTORY_UI.view.y=origY+(e2.clientY-startY);
+      applyFactoryView();
+    }
+    function onUp(e2){
+      vp.removeEventListener("pointermove",onMove);
+      vp.removeEventListener("pointerup",onUp);
+      vp.removeEventListener("pointercancel",onUp);
+      delete FACTORY_UI.pointers[e2.pointerId];
+      if(Object.keys(FACTORY_UI.pointers).length<2)FACTORY_UI.pinch=null;
+      FACTORY_UI.dragging=false;
+      if(moved)return;
+      /* 點空白：放節點 / 取消選取 */
+      var cityId=FACTORY_UI.city;if(!cityId)return;
+      if(FACTORY_UI.palette){
+        var pt=factoryWorldPoint(e2.clientX,e2.clientY);
+        var b=placeBlock(cityId,FACTORY_UI.palette,pt.x,pt.y,false);
+        if(b){FACTORY_UI.selectedUid=b.uid;FACTORY_UI.palette=null;FACTORY_UI.selectedLink=null;}
+        renderFactory();renderAll();return;
+      }
+      if(FACTORY_UI.connectFrom){FACTORY_UI.connectFrom=null;renderFactory();return;}
+      FACTORY_UI.selectedUid=null;FACTORY_UI.selectedLink=null;renderFactory();
+    }
+    vp.addEventListener("pointermove",onMove);
+    vp.addEventListener("pointerup",onUp);
+    vp.addEventListener("pointercancel",onUp);
+  });
+  function zoomBy(factor){
+    var r=vp.getBoundingClientRect(),v=FACTORY_UI.view;
+    var ns=clamp(v.scale*factor,0.3,1.6);
+    var cx=r.width/2,cy=r.height/2;
+    v.x=cx-(cx-v.x)*(ns/v.scale);
+    v.y=cy-(cy-v.y)*(ns/v.scale);
+    v.scale=ns;applyFactoryView();sfx("click");
+  }
+  $("fZoomIn").onclick=function(){zoomBy(1.25);};
+  $("fZoomOut").onclick=function(){zoomBy(0.8);};
+  $("fZoomFit").onclick=function(){fitFactoryView();sfx("click");};
 }
 function openMarket(){
   $("marketModal").classList.add("on");renderMarket();
@@ -1754,7 +2086,9 @@ window.__taiwanTest={
   factoryBottlenecks:factoryBottlenecks,factoryPerMinute:factoryPerMinute,
   tradeSell:tradeSell,tradeBuy:tradeBuy,openMarket:openMarket,
   doMigration:doMigration,prosperityOf:prosperityOf,migrationAmount:migrationAmount,
-  factorySaveData:factoryLoad
+  factorySaveData:factoryLoad,disconnectBlocks:disconnectBlocks,
+  factoryUI:FACTORY_UI,migrateFactoryLayout:migrateFactoryLayout,
+  factoryWorldPoint:factoryWorldPoint,applyFactoryView:applyFactoryView
 };
 </script>
 </body>
