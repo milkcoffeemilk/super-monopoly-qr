@@ -1,0 +1,430 @@
+/* =====================================================================
+ * milk-net.js — 五個掃碼多人遊戲共用連線模組（單一真相來源）
+ * 版本：改版時同步 bump MILK_NET_VERSION 與各遊戲 <script src="...?v=">
+ *
+ * 前提：PeerJS 與 QRCode 函式庫維持各遊戲檔內嵌（CDN 曾在使用者裝置
+ * 失敗），本模組只抽我們自己的連線邏輯，假設全域 Peer / QRCode 已存在。
+ * 載入順序：內嵌 PeerJS、QRCode 之後，本模組，之後才是遊戲本體。
+ *
+ * API 一覽（window.MilkNet）：
+ *   VERSION / MILK_NET_VERSION   版本字串
+ *   ICE_SERVERS / PEER_OPTS      ICE/TURN 設定（OpenRelay＋PeerJS TURN
+ *                                備援＋STUN）與 Peer 建構選項
+ *   makeRoomCode(len)            房間碼（預設 6 碼，去易混淆字元）
+ *   inviteUrl(publicUrl, code)   公開網址 + ?room=房間碼（QR/邀請共用）
+ *   renderQR(el, url, size)      畫 QR；失敗回 false 並把網址寫進 el
+ *   shareInvite(url,title,btn)   分享邀請連結（share→clipboard→prompt）
+ *   connType(conn, cb)           直連/中繼偵測，cb("⚡ 直連"|"🔁 中繼…")
+ *   showConnBadge(conn)          左下角直連/中繼徽章
+ *   watchPeerReconnect(peer,fn)  broker 斷線自動 peer.reconnect()
+ *   send(conn,msg)               安全送訊息（conn 未 open 就略過）
+ *   stagedError(stage)           分級錯誤 {stage,title,message}
+ *                                stage: broker|direct|room|unknown
+ *   createHost(opts)             開房（見下）→ handle
+ *   joinRoom(opts)               加入房間（見下）→ handle
+ *
+ * createHost({
+ *   prefix,                 // Peer id 前綴，如 "super-monopoly-"
+ *   code, codeLength,       // 指定房間碼，或自動產生 codeLength 碼
+ *   openTimeoutMs=12000,    // 註冊逾時（broker 沒回應）
+ *   brokerRetries=3,        // broker 失敗自動重試（保留房間碼、退避）
+ *   maxCodeRetries=6,       // 房間碼撞號（unavailable-id）換碼上限
+ *   onCode(code),           // 房間碼確定/更換時（更新 QR 與畫面）
+ *   onBuild(peer),          // 每次（重）建 Peer 時（同步遊戲舊變數）
+ *   onOpen(code, peer),     // 房間註冊成功
+ *   onConnection(conn),     // 手機連進來（座位邏輯由遊戲處理）
+ *   onRetry({stage,attempt,max,code}),   // 自動重試中（更新狀態列）
+ *   onStagedError({stage,title,message,error}),
+ *   onDisconnected()        // broker 瞬斷（模組已自動 reconnect）
+ * }) → { get peer(), get code(), get open(), restart(keepCode), destroy() }
+ *
+ * joinRoom({
+ *   prefix, room,           // 房間碼（大小寫不拘）
+ *   timeoutMs=10000,        // 單次加入逾時
+ *   maxTimeoutRetries=3,    // 逾時自動重試次數（銷毀舊 Peer 重建）
+ *   unavailableRetries=3,   // 房間還沒註冊好（peer-unavailable）重試
+ *   unavailableDelayMs=2500,
+ *   brokerRetries=0,        // broker 錯誤立即重試（不等逾時）；0=交給逾時
+ *   directRetries=0,        // conn 協商錯誤立即重試；0=交給逾時
+ *   reconnectRetries=8,     // 連上後斷線自動重連原座位；0=不自動
+ *   reconnectDelayMs=1800,  // 數字或 function(attempt)->ms
+ *   requireJoinedMessage,   // true：conn open 不算成功，等 handle.markJoined()
+ *   onBuild(peer), onPeerOpen(peer), onOpen(conn,peer), onData(data),
+ *   onClose(info),
+ *   onRetry({stage,attempt,max,delayMs}),  // stage: timeout|room|broker|
+ *                                          //        direct|disconnect
+ *   onStagedError({stage,title,message,error}),
+ *   onDisconnected()        // broker 瞬斷（模組已自動 reconnect）
+ * }) → { get peer(), get conn(), get connected(), markJoined(),
+ *        retryNow(), destroy() }
+ *   onClose(info) 回傳 false 可阻止自動重連（手動離開/房間已滿）。
+ *   身分 token 由遊戲自己保管（localStorage/hash），重連時原樣送出
+ *   即可回原座位；token 衝突處理也在遊戲訊息層。
+ * ===================================================================== */
+(function (global) {
+  "use strict";
+  var MILK_NET_VERSION = "1.0.0";
+
+  /* ICE：STUN 幫忙穿透 NAT 直連；直連失敗（對稱 NAT／行動網路 CGNAT／
+     WiFi 裝置隔離）時改走 TURN 中繼。OpenRelay 免費公開服務額度有限，
+     PeerJS 官方 TURN 作備援。改中繼設定只改這裡，五個遊戲一起生效。 */
+  var ICE_SERVERS = [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" },
+    { urls: "stun:stun.cloudflare.com:3478" },
+    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443",
+             "turns:openrelay.metered.ca:443?transport=tcp"],
+      username: "openrelayproject", credential: "openrelayproject" },
+    { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"],
+      username: "peerjs", credential: "peerjsp" }
+  ];
+  var PEER_OPTS = {
+    host: "0.peerjs.com", port: 443, path: "/", secure: true,
+    config: { iceServers: ICE_SERVERS, sdpSemantics: "unified-plan" }
+  };
+  var BROKER_ERRORS = { network: 1, "server-error": 1, "socket-error": 1, "socket-closed": 1 };
+
+  function makeRoomCode(len) {
+    var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "";
+    len = len || 6;
+    for (var i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+    return out;
+  }
+  function inviteUrl(publicUrl, code) {
+    return publicUrl + "?room=" + encodeURIComponent(code);
+  }
+  function renderQR(el, url, size) {
+    if (!el) return false;
+    el.innerHTML = "";
+    try {
+      if (!global.QRCode) throw new Error("QRCode missing");
+      new global.QRCode(el, { text: url, width: size || 260, height: size || 260,
+        correctLevel: global.QRCode.CorrectLevel.M });
+      return true;
+    } catch (e) {
+      el.textContent = url;
+      return false;
+    }
+  }
+  function shareInvite(url, title, btn) {
+    var done = function (msg) {
+      if (!btn) return;
+      var old = btn.textContent; btn.textContent = msg;
+      setTimeout(function () { btn.textContent = old; }, 2200);
+    };
+    var copy = function () {
+      if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(
+          function () { done("✅ 邀請連結已複製！"); },
+          function () { global.prompt("複製這個邀請連結傳給朋友：", url); });
+      } else global.prompt("複製這個邀請連結傳給朋友：", url);
+    };
+    if (global.navigator && navigator.share) {
+      navigator.share({ title: title || "一起玩",
+        text: "不在同一 WiFi 也能玩，點連結直接加入房間：", url: url })
+        .then(function () { done("✅ 已分享邀請連結！"); })
+        .catch(function (e) { if (!e || e.name !== "AbortError") copy(); });
+    } else copy();
+  }
+  function connType(conn, cb, tries) {
+    tries = tries || 0;
+    try {
+      var pc = conn && conn.peerConnection;
+      if (!pc || !pc.getStats) {
+        if (tries < 5) setTimeout(function () { connType(conn, cb, tries + 1); }, 1200);
+        return;
+      }
+      pc.getStats().then(function (stats) {
+        var pair = null, cands = {};
+        stats.forEach(function (r) {
+          if (r.type === "local-candidate" || r.type === "remote-candidate") cands[r.id] = r;
+          if (r.type === "candidate-pair" && (r.selected || r.nominated) && r.state === "succeeded") pair = r;
+        });
+        if (!pair) stats.forEach(function (r) {
+          if (r.type === "candidate-pair" && r.state === "succeeded" && r.bytesReceived > 0) pair = r;
+        });
+        var local = pair && cands[pair.localCandidateId];
+        var remote = pair && cands[pair.remoteCandidateId];
+        var type = (local && local.candidateType) || (remote && remote.candidateType) || "";
+        if (type) cb(type === "relay" ? "🔁 中繼連線（跨網路）" : "⚡ 直連");
+        else if (tries < 5) setTimeout(function () { connType(conn, cb, tries + 1); }, 1500);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  function showConnBadge(conn) {
+    connType(conn, function (label) {
+      var el = document.getElementById("connTypeBadge");
+      if (!el) {
+        el = document.createElement("div"); el.id = "connTypeBadge";
+        el.style.cssText = "position:fixed;left:10px;bottom:10px;z-index:9999;background:rgba(20,16,48,.82);color:#fff;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;pointer-events:none";
+        document.body.appendChild(el);
+      }
+      el.textContent = label;
+    });
+  }
+  function watchPeerReconnect(peer, onStatus) {
+    if (!peer || peer._milkNetWatch) return;
+    peer._milkNetWatch = true;
+    peer.on("disconnected", function () {
+      if (onStatus) onStatus("⚠️ 與連線伺服器斷線，正在自動重連…");
+      var n = 0, t = setInterval(function () {
+        n++;
+        try { if (peer.destroyed || peer.open) { clearInterval(t); return; } peer.reconnect(); } catch (e) {}
+        if (n > 10) clearInterval(t);
+      }, 2500);
+      try { peer.reconnect(); } catch (e) {}
+    });
+  }
+  function send(conn, msg) {
+    try { if (conn && conn.open) conn.send(msg); } catch (e) {}
+  }
+
+  /* 分級錯誤：分清「連不上連線伺服器」與「伺服器通、和平板直連失敗」，
+     不然玩家會去修錯的網路（2026-12-24 戰鬥陀螺實測教訓）。 */
+  function stagedError(stage, error) {
+    var map = {
+      broker: { title: "連不上連線伺服器",
+        message: "手機還沒連到連線伺服器（WiFi 擋住、VPN 或私人 DNS 常見）。關 VPN／私人 DNS，或把手機 WiFi 關掉改用行動數據再加入。" },
+      direct: { title: "和平板連不上（直連失敗）",
+        message: "連線伺服器是通的，是手機和平板之間通不了（同 WiFi 裝置隔離或頻段不同常見）。把手機 WiFi 關掉改用行動數據再加入，或切到跟平板同頻段、關 VPN。" },
+      room: { title: "找不到這個房間",
+        message: "代碼可能打錯，或平板還沒開房間。確認平板已開房間、房間碼正確後再按重新連線。" },
+      unknown: { title: "連線失敗",
+        message: "請確認網路後再試一次，或換 Chrome／Safari 開連結。" }
+    };
+    var m = map[stage] || map.unknown;
+    return { stage: stage, title: m.title, message: m.message, error: error || null };
+  }
+
+  function createHost(opts) {
+    opts = opts || {};
+    var prefix = opts.prefix || "";
+    var codeLength = opts.codeLength || 6;
+    var openTimeoutMs = opts.openTimeoutMs || 12000;
+    var brokerRetries = opts.brokerRetries == null ? 3 : opts.brokerRetries;
+    var maxCodeRetries = opts.maxCodeRetries == null ? 6 : opts.maxCodeRetries;
+    var code = opts.code || makeRoomCode(codeLength);
+    var peer = null, open = false, destroyed = false;
+    var brokerAttempts = 0, codeAttempts = 0, timer = null, retryTimer = null;
+
+    function clearTimers() { clearTimeout(timer); clearTimeout(retryTimer); timer = retryTimer = null; }
+    function failBroker(err) {
+      if (destroyed || open) return;
+      clearTimeout(timer);
+      if (brokerAttempts < brokerRetries) {
+        brokerAttempts++;
+        if (opts.onRetry) opts.onRetry({ stage: "broker", attempt: brokerAttempts,
+          max: brokerRetries, code: code });
+        retryTimer = setTimeout(function () { if (!destroyed) build(); },
+          2000 * brokerAttempts);
+        return;
+      }
+      if (opts.onStagedError) opts.onStagedError(stagedError("broker", err));
+    }
+    function build() {
+      if (destroyed) return;
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      open = false;
+      if (opts.onCode) opts.onCode(code);
+      var p = new global.Peer(prefix + code.toLowerCase(), PEER_OPTS);
+      peer = p;
+      if (opts.onBuild) opts.onBuild(p);
+      watchPeerReconnect(p, opts.onDisconnected &&
+        function () { opts.onDisconnected(); });
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!destroyed && peer === p && !open) failBroker(null);
+      }, openTimeoutMs);
+      p.on("open", function () {
+        if (peer !== p) return;
+        open = true; brokerAttempts = 0; clearTimeout(timer);
+        if (opts.onOpen) opts.onOpen(code, p);
+      });
+      p.on("connection", function (conn) {
+        if (peer === p && opts.onConnection) opts.onConnection(conn);
+      });
+      p.on("error", function (err) {
+        if (peer !== p || destroyed) return;
+        if (err && err.type === "unavailable-id") {
+          if (codeAttempts < maxCodeRetries) {
+            codeAttempts++;
+            code = makeRoomCode(codeLength);
+            build();
+          } else if (opts.onStagedError) opts.onStagedError(stagedError("unknown", err));
+          return;
+        }
+        if (err && BROKER_ERRORS[err.type]) {
+          if (open) return; /* 已註冊後的瞬斷交給 watchPeerReconnect */
+          failBroker(err);
+          return;
+        }
+        if (!open && opts.onStagedError) opts.onStagedError(stagedError("unknown", err));
+      });
+    }
+    build();
+    return {
+      get peer() { return peer; },
+      get code() { return code; },
+      get open() { return open; },
+      restart: function (keepCode) {
+        destroyed = false; brokerAttempts = 0; codeAttempts = 0;
+        if (!keepCode) code = makeRoomCode(codeLength);
+        clearTimers(); build();
+      },
+      destroy: function () {
+        destroyed = true; clearTimers();
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        open = false;
+      }
+    };
+  }
+
+  function joinRoom(opts) {
+    opts = opts || {};
+    var prefix = opts.prefix || "";
+    var room = String(opts.room || "").trim().toUpperCase();
+    var timeoutMs = opts.timeoutMs || 10000;
+    var maxTimeoutRetries = opts.maxTimeoutRetries == null ? 3 : opts.maxTimeoutRetries;
+    var unavailableRetries = opts.unavailableRetries == null ? 3 : opts.unavailableRetries;
+    var unavailableDelayMs = opts.unavailableDelayMs || 2500;
+    var brokerRetries = opts.brokerRetries || 0;
+    var directRetries = opts.directRetries || 0;
+    var reconnectRetries = opts.reconnectRetries == null ? 8 : opts.reconnectRetries;
+    var peer = null, conn = null, destroyed = false;
+    var peerOpened = false, connOpened = false, joined = false;
+    var counts = { timeout: 0, room: 0, broker: 0, direct: 0, disconnect: 0 };
+    var timer = null, retryTimer = null;
+
+    function clearTimers() { clearTimeout(timer); clearTimeout(retryTimer); timer = retryTimer = null; }
+    function schedule(stage, attempt, max, delay) {
+      clearTimers();
+      if (opts.onRetry) opts.onRetry({ stage: stage, attempt: attempt, max: max, delayMs: delay });
+      retryTimer = setTimeout(function () { if (!destroyed) build(); }, delay);
+    }
+    function fail(stage, err) {
+      clearTimers();
+      if (opts.onStagedError) opts.onStagedError(stagedError(stage, err));
+    }
+    function onTimeout() {
+      if (destroyed || joined) return;
+      var stage = peerOpened ? "direct" : "broker";
+      if (counts.timeout < maxTimeoutRetries) {
+        counts.timeout++;
+        schedule("timeout", counts.timeout, maxTimeoutRetries, 0);
+      } else fail(stage, null);
+    }
+    function build() {
+      if (destroyed) return;
+      clearTimers();
+      if (peer) { try { peer.destroy(); } catch (e) {} }
+      peerOpened = false; connOpened = false; joined = false; conn = null;
+      var p = new global.Peer(undefined, PEER_OPTS);
+      peer = p;
+      if (opts.onBuild) opts.onBuild(p);
+      watchPeerReconnect(p, opts.onDisconnected &&
+        function () { opts.onDisconnected(); });
+      timer = setTimeout(onTimeout, timeoutMs);
+      p.on("open", function () {
+        if (peer !== p || destroyed) return;
+        peerOpened = true;
+        if (opts.onPeerOpen) opts.onPeerOpen(p);
+        var c = p.connect(prefix + room.toLowerCase(), { reliable: true });
+        conn = c;
+        c.on("open", function () {
+          if (conn !== c || destroyed) return;
+          connOpened = true;
+          counts.disconnect = 0;
+          if (!opts.requireJoinedMessage) { joined = true; clearTimeout(timer); }
+          if (opts.onOpen) opts.onOpen(c, p);
+        });
+        c.on("data", function (data) {
+          if (conn === c && opts.onData) opts.onData(data);
+        });
+        c.on("close", function () {
+          if (conn !== c || destroyed) return;
+          var wasJoined = joined || connOpened;
+          connOpened = false; joined = false;
+          if (!wasJoined) return; /* 還沒連上就關：交給逾時/錯誤處理 */
+          var info = { attempt: counts.disconnect + 1, max: reconnectRetries };
+          var verdict = opts.onClose ? opts.onClose(info) : undefined;
+          if (verdict === false) { clearTimers(); return; }
+          if (counts.disconnect < reconnectRetries) {
+            counts.disconnect++;
+            var delay = typeof opts.reconnectDelayMs === "function"
+              ? opts.reconnectDelayMs(counts.disconnect)
+              : (opts.reconnectDelayMs || 1800);
+            schedule("disconnect", counts.disconnect, reconnectRetries, delay);
+          } else fail("direct", null);
+        });
+        c.on("error", function (err) {
+          if (conn !== c || destroyed || connOpened) return;
+          if (counts.direct < directRetries) {
+            counts.direct++;
+            schedule("direct", counts.direct, directRetries, 1500);
+          }
+          /* directRetries=0：不搶先報錯，等逾時分級（舊行為） */
+        });
+      });
+      p.on("error", function (err) {
+        if (peer !== p || destroyed || joined) return;
+        if (err && err.type === "peer-unavailable") {
+          if (counts.room < unavailableRetries) {
+            counts.room++;
+            schedule("room", counts.room, unavailableRetries, unavailableDelayMs);
+          } else fail("room", err);
+          return;
+        }
+        if (err && BROKER_ERRORS[err.type]) {
+          if (peerOpened) return; /* 已連上伺服器後的瞬斷交給 reconnect */
+          if (counts.broker < brokerRetries) {
+            counts.broker++;
+            schedule("broker", counts.broker, brokerRetries,
+              2000 * counts.broker);
+          }
+          /* brokerRetries=0：等逾時分級（舊行為） */
+          return;
+        }
+        fail("unknown", err);
+      });
+    }
+    build();
+    return {
+      get peer() { return peer; },
+      get conn() { return conn; },
+      get connected() { return connOpened; },
+      markJoined: function () {
+        joined = true; counts.timeout = 0; counts.room = 0;
+        counts.broker = 0; counts.direct = 0;
+        clearTimeout(timer);
+      },
+      retryNow: function () {
+        destroyed = false;
+        counts = { timeout: 0, room: 0, broker: 0, direct: 0, disconnect: 0 };
+        build();
+      },
+      destroy: function () {
+        destroyed = true; clearTimers();
+        if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+        conn = null; connOpened = false; joined = false;
+      }
+    };
+  }
+
+  global.MilkNet = {
+    VERSION: MILK_NET_VERSION,
+    MILK_NET_VERSION: MILK_NET_VERSION,
+    ICE_SERVERS: ICE_SERVERS,
+    PEER_OPTS: PEER_OPTS,
+    makeRoomCode: makeRoomCode,
+    inviteUrl: inviteUrl,
+    renderQR: renderQR,
+    shareInvite: shareInvite,
+    connType: connType,
+    showConnBadge: showConnBadge,
+    watchPeerReconnect: watchPeerReconnect,
+    send: send,
+    stagedError: stagedError,
+    createHost: createHost,
+    joinRoom: joinRoom
+  };
+})(window);
