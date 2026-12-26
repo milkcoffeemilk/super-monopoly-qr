@@ -1077,7 +1077,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤⚽🏒🕹️🍳🧊🗺️ 七合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -1086,7 +1086,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
     </div>
 
     <button type="button" class="hall-entry" id="hallEntryBtn" onclick="location.href='games.html'">🎮 小遊戲大廳
-      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸單獨開打</small></button>
+      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥單獨開打</small></button>
     <div class="subgame-entries">
       <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
         <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
@@ -1102,6 +1102,8 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
         <small>立體方塊串流程圖！礦場伐木水源發送資源、加工賣商店、送越多升級越快；完成任務里程碑 +10～30 🪙（每日上限與其他小遊戲共用 500）</small></button>
       <button type="button" class="magic-entry taiwan-entry" id="taiwanEntryBtn">🗺️ 台灣爭霸・流水線
         <small>台灣六大區即時爭奪！縣市特產產資源、升級城市、拉輸送線、進攻相鄰城市；勝 +40 🪙、佔領每區 +10、敗 +10（每日上限共用 500）</small></button>
+      <button type="button" class="magic-entry smash-entry" id="smashEntryBtn">⭐ 明星格鬥大亂鬥
+        <small>全部明星任選、搜尋或自創角色，掃碼雙手機平台大亂鬥！勝 +30 🪙、敗 +10（每日上限與其他小遊戲共用 500）</small></button>
     </div>
 
     <div class="card host-panel hidden" id="hostPanel">
@@ -3740,7 +3742,11 @@ var SUBGAMES={
   taiwan:{id:"taiwan",icon:"🗺️",name:"台灣爭霸・流水線",file:"taiwan.html",allow:"autoplay; fullscreen",
     source:"monopoly-taiwan",battleParams:{},
     battleRule:"即時爭奪型小遊戲，不打同格速戰",
-    info:"台灣爭霸是即時爭奪型小遊戲：進城市蓋工廠流水線生產、貿易買賣、繁榮移民，和平或武力統一全台。"}
+    info:"台灣爭霸是即時爭奪型小遊戲：進城市蓋工廠流水線生產、貿易買賣、繁榮移民，和平或武力統一全台。"},
+  smash:{id:"smash",icon:"⭐",name:"明星格鬥大亂鬥",file:"smash.html",allow:"microphone; autoplay; fullscreen",
+    source:"monopoly-smash",battleParams:{},
+    battleRule:"平台格鬥大亂鬥，從首頁或大廳進入掃碼雙手機對戰",
+    info:"明星格鬥大亂鬥：選明星或自創角色，掃碼雙手機平台對戰，蓄滿大絕招把對手打飛出舞台，先贏 2 局獲勝。"}
 };
 function subgameOverlayOpen(gameId,params){
   var g=SUBGAMES[gameId]; if(!g) return false;
@@ -3833,7 +3839,8 @@ window.addEventListener("message",function(e){
              d.source==="monopoly-pinball"?"pinball":
              d.source==="monopoly-kitchen"?"kitchen":
              d.source==="monopoly-flow"?"flow":
-             d.source==="monopoly-taiwan"?"taiwan":null;
+             d.source==="monopoly-taiwan"?"taiwan":
+             d.source==="monopoly-smash"?"smash":null;
   if(!gameId) return;
   var g=SUBGAMES[gameId];
   if(d.type===gameId+"-close"){
@@ -3910,6 +3917,9 @@ $("flowEntryBtn").onclick=function(){
 };
 $("taiwanEntryBtn").onclick=function(){
   sfx("click"); openSubgame("taiwan");
+};
+$("smashEntryBtn").onclick=function(){
+  sfx("click"); openSubgame("smash");
 };
 $("magicCloseBtn").onclick=function(){
   sfx("click");

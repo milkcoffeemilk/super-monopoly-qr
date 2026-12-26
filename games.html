@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、戰鬥陀螺、放置戰鬥。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、明星格鬥大亂鬥、戰鬥陀螺、放置戰鬥。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -40,7 +40,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.kitchen{background:linear-gradient(150deg,#f97316,#dc2626 65%,#facc15);grid-column:span 2}
 .card.flow{background:linear-gradient(150deg,#0369a1,#0d9488 65%,#f59e0b);grid-column:span 2}
 .card.taiwan{background:linear-gradient(150deg,#14532d,#2563eb 55%,#dc2626);grid-column:span 2}
-@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan{grid-column:auto}}
+.card.smash{background:linear-gradient(150deg,#7c1d4e,#db2777 55%,#f59e0b);grid-column:span 2}
+@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash{grid-column:auto}}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.cards.more{grid-template-columns:1fr}}
@@ -121,6 +122,12 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
       <span class="desc">台灣六大區即時爭奪戰！進城市蓋工廠流水線、貿易、移民佔領！各縣市特產即時產資源，升級城市、拉輸送線集中兵力，進攻相鄰城市統一全台。</span>
       <span class="coins">🪙 勝 +40・佔領每區 +10・敗 +10</span>
     </button>
+    <button type="button" class="card smash" data-game="smash">
+      <span class="icon">⭐</span>
+      <span class="name">明星格鬥大亂鬥</span>
+      <span class="desc">全部明星一開始就能選，搜尋或創造自己的角色！掃碼雙手機平台大亂鬥，血量、蓄力大絕招、滾動衝撞殘影，把對手打飛出舞台。</span>
+      <span class="coins">🪙 勝 +30・敗 +10・先贏 2 局</span>
+    </button>
   </div>
 
   <h2 class="more-title">其他掃碼遊戲</h2>
@@ -170,6 +177,7 @@ var GAMES={
   kitchen:{name:"開心廚房",icon:"🍳",file:"kitchen.html",allow:"autoplay; fullscreen"},
   flow:{name:"方塊流水線",icon:"🧊",file:"flow.html",allow:"autoplay; fullscreen"},
   taiwan:{name:"台灣爭霸・流水線",icon:"🗺️",file:"taiwan.html",allow:"autoplay; fullscreen"},
+  smash:{name:"明星格鬥大亂鬥",icon:"⭐",file:"smash.html",allow:"microphone; autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -243,7 +251,8 @@ window.addEventListener("message",function(e){
              d.source==="monopoly-pinball"?"pinball":
              d.source==="monopoly-kitchen"?"kitchen":
              d.source==="monopoly-flow"?"flow":
-             d.source==="monopoly-taiwan"?"taiwan":null;
+             d.source==="monopoly-taiwan"?"taiwan":
+             d.source==="monopoly-smash"?"smash":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
