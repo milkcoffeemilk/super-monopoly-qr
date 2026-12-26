@@ -788,9 +788,19 @@ function updateHudLight(){
 }
 function fitCanvas(){
   var dpr=Math.min(2,window.devicePixelRatio||1);
-  cv.width=Math.round(innerWidth*dpr);cv.height=Math.round(innerHeight*dpr);
+  var w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+  if(w<2||h<2)return; /* 全螢幕過渡中尺寸可能暫時為 0，不要把畫布弄壞 */
+  if(cv.width===w&&cv.height===h)return;
+  cv.width=w;cv.height=h;
 }
-addEventListener("resize",fitCanvas);fitCanvas();
+/* 全螢幕/轉向過渡會連發 resize，debounce 避免反覆重配大畫布卡住畫面 */
+var fitTimer=null;
+function scheduleFit(){clearTimeout(fitTimer);fitTimer=setTimeout(fitCanvas,120)}
+addEventListener("resize",scheduleFit);
+addEventListener("orientationchange",scheduleFit);
+document.addEventListener("fullscreenchange",scheduleFit);
+document.addEventListener("webkitfullscreenchange",scheduleFit);
+fitCanvas();
 (function loop(){stepGame();requestAnimationFrame(loop)})();
 /* ===== 畫面切換 / 模式 ===== */
 function showScreen(name){
@@ -1044,15 +1054,57 @@ document.querySelectorAll(".pbtn").forEach(function(b){
   });
   document.addEventListener("pointerdown",function(e){
     if(!wrap.contains(e.target))collapse()});
+  /* 全螢幕（比照台灣爭霸修法）：巢狀 iframe（空間→大廳→本頁）內
+     requestFullscreen/orientation.lock 可能被擋、永遠 pending 或卡在
+     轉向過渡，看起來像當掉。全部 try/catch＋逾時競態，lock 只在
+     全螢幕真的生效後才試，失敗只跳提示、遊戲照常跑，絕不凍結。 */
+  function settleWithin(p,ms){
+    try{
+      if(!p||typeof p.then!=="function")return Promise.resolve();
+      return Promise.race([
+        Promise.resolve(p).then(function(){},function(){}),
+        new Promise(function(res){setTimeout(res,ms)})
+      ]);
+    }catch(e){return Promise.resolve()}
+  }
+  function fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+  function syncFsBtn(){
+    var b=$("fabFs");if(!b)return;
+    b.innerHTML=fsOn()?"🔳<br>退出":"🔲<br>全螢幕";
+  }
+  document.addEventListener("fullscreenchange",syncFsBtn);
+  document.addEventListener("webkitfullscreenchange",syncFsBtn);
+  syncFsBtn();
+  var fsBusy=false;
   $("fabFs").onclick=function(){
     collapse();
+    if(fsBusy)return; /* 連點不重入，避免過渡中再送一次請求 */
+    fsBusy=true;
+    setTimeout(function(){fsBusy=false},1500);
     try{
-      if(document.fullscreenElement)document.exitFullscreen();
-      else{var p=document.documentElement.requestFullscreen();
-        if(p&&p.catch)p.catch(function(){});
-        if(screen.orientation&&screen.orientation.lock)
-          screen.orientation.lock("landscape").catch(function(){});}
-    }catch(e){}
+      if(fsOn()){
+        var ex=document.exitFullscreen||document.webkitExitFullscreen;
+        if(ex)settleWithin(ex.call(document),1200).then(syncFsBtn,syncFsBtn);
+        return;
+      }
+      var el=document.documentElement;
+      var req=el.requestFullscreen||el.webkitRequestFullscreen;
+      if(!req){toast("這個瀏覽器不支援全螢幕，改用瀏覽器開啟大廳再按");return}
+      var fp=null;
+      try{fp=req.call(el)}catch(e){}
+      settleWithin(fp,1200).then(function(){
+        syncFsBtn();
+        if(!fsOn()){
+          /* iframe 權限鏈被擋（空間未委派 fullscreen）等情況：優雅降級 */
+          toast("全螢幕被擋住了：把手機轉橫式一樣能玩，或複製大廳網址到瀏覽器開啟");
+          return;
+        }
+        try{
+          if(screen.orientation&&screen.orientation.lock)
+            settleWithin(screen.orientation.lock("landscape"),1200);
+        }catch(e){}
+      });
+    }catch(e){syncFsBtn()}
   };
   $("fabClose").onclick=function(){
     collapse();
