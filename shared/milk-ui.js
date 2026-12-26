@@ -1,0 +1,264 @@
+/* ============================================================
+   milk-ui.js v1.0.0（2026-12-26）— 共用系統設定浮動按鈕
+   所有系統面功能（回大廳/全螢幕/橫式/音效/說明/關閉）整合到
+   一顆小設定圓鈕，展開選單，各遊戲同一份版式（規格書 §1.4）。
+   主鈕 40px、背景 25% 透明；展開選項約 50% 透明；可拖曳記位置。
+   全螢幕防凍結與強制橫式邏輯搬自 smash.html 已驗證寫法：
+   requestFullscreen/orientation.lock 全部 try/catch＋逾時競態，
+   lock 只在全螢幕生效後試，被擋只跳提示/強制橫式，絕不凍結。
+
+   API（window.MilkUI）：
+   - VERSION / MILK_UI_VERSION
+   - settings(opts) → handle
+       opts:
+         mount      掛載元素（預設 document.body；強制橫式舞台內要傳舞台元素）
+         posKey     localStorage 位置 key（省略不記位置）
+         defaultPos {x,y} 預設位置（預設左上 10,10）
+         viewSize   function 回 {w,h}（強制橫式時寬高互換，預設 innerWidth/Height）
+         isRotated  function 回 bool（舞台被 CSS 旋轉時拖曳座標軸互換）
+         back       {label, onClick} 或 null（回小遊戲大廳/回大富翁）
+         fullscreen true 或 {onForcedChange(on), toast(msg)}；含全螢幕防凍結邏輯，
+                    被擋且直式手機自動強制橫式（body.force-land class，
+                    舞台旋轉 CSS 由遊戲提供，onForcedChange 通知遊戲重排）
+         orientation true 時多一顆「🔄 橫式/直式」手動切換（需 fullscreen 設定）
+         sound      {isOn(), onToggle()} 或 null（標籤自動 🔊音效開/🔇音效關）
+         help       onClick 或 null（❓ 說明）
+         close      {label, onClick} 或 null（✕ 關閉遊戲）
+         extra      [{id,icon,label,onClick,visible}] 遊戲專屬系統項
+       handle: {open(), close(), toggle(), refresh(), setVisible(bool),
+                isForceLand(), setForceLand(on), destroy(), el}
+   - toggleFullscreen(opts) / isFullscreen() / settleWithin(p,ms)
+   ============================================================ */
+(function(){
+"use strict";
+var MILK_UI_VERSION="1.0.0";
+
+function settleWithin(p,ms){
+  try{
+    if(!p||typeof p.then!=="function")return Promise.resolve();
+    return Promise.race([
+      Promise.resolve(p).then(function(){},function(){}),
+      new Promise(function(res){setTimeout(res,ms)})
+    ]);
+  }catch(e){return Promise.resolve()}
+}
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
+function forceLandOn(){return document.body.classList.contains("force-land")}
+
+var cssDone=false;
+function injectCSS(){
+  if(cssDone)return;cssDone=true;
+  var s=document.createElement("style");
+  s.textContent=
+  ".mui-wrap{position:fixed;z-index:200;left:0;top:0}"+
+  ".mui-main{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);"+
+  "background:rgba(15,23,42,.25);color:#fff;font-size:19px;line-height:1;"+
+  "display:flex;align-items:center;justify-content:center;cursor:pointer;"+
+  "text-shadow:0 1px 4px #000;touch-action:none;user-select:none;-webkit-user-select:none;"+
+  "-webkit-touch-callout:none;padding:0}"+
+  ".mui-main:active{background:rgba(15,23,42,.6)}"+
+  ".mui-item{position:absolute;left:0;height:36px;min-width:118px;padding:0 14px;border-radius:999px;"+
+  "border:1.5px solid rgba(255,255,255,.65);background:rgba(15,23,42,.5);color:#fff;"+
+  "font-size:14px;font-weight:800;white-space:nowrap;cursor:pointer;text-shadow:0 1px 3px #000;"+
+  "display:flex;align-items:center;gap:6px;opacity:0;pointer-events:none;transform:scale(.7);"+
+  "transition:opacity .16s,transform .16s}"+
+  ".mui-wrap.open .mui-item{opacity:1;pointer-events:auto;transform:scale(1)}"+
+  ".mui-item:active{background:rgba(15,23,42,.85)}"+
+  ".mui-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));"+
+  "transform:translateX(-50%);z-index:210;background:rgba(20,12,45,.95);color:#ffe9a8;"+
+  "font-weight:900;padding:10px 18px;border-radius:999px;border:2px solid rgba(255,207,63,.6);"+
+  "display:none;max-width:92vw;text-align:center;font-size:14px}";
+  document.head.appendChild(s);
+}
+var toastEl=null,toastTimer=null;
+function toast(msg){
+  if(!toastEl){toastEl=document.createElement("div");toastEl.className="mui-toast";
+    document.body.appendChild(toastEl)}
+  toastEl.textContent=msg;toastEl.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){toastEl.style.display="none"},2600);
+}
+
+/* 全螢幕切換（防凍結）：cfg {onForcedChange, toast}。
+   退出：解除強制橫式＋exitFullscreen。進入：requestFullscreen（逾時競態）
+   → 生效後才試 orientation.lock → 仍直式手機就強制橫式保證橫式可玩。 */
+var fsBusy=false;
+function setForceLand(on,cfg,silent){
+  cfg=cfg||{};
+  if(forceLandOn()===on)return;
+  document.body.classList.toggle("force-land",on);
+  if(cfg.onForcedChange)try{cfg.onForcedChange(on)}catch(e){}
+  if(on&&!silent)(cfg.toast||toast)("已強制橫式：把手機打橫拿，畫面就是橫的");
+}
+function toggleFullscreen(cfg){
+  cfg=cfg||{};
+  if(fsBusy)return;
+  fsBusy=true;setTimeout(function(){fsBusy=false},1500);
+  try{
+    if(isFullscreen()||forceLandOn()){
+      setForceLand(false,cfg,true);
+      if(isFullscreen()){
+        var ex=document.exitFullscreen||document.webkitExitFullscreen;
+        if(ex)settleWithin(ex.call(document),1200);
+      }
+      return;
+    }
+    var el=document.documentElement;
+    var req=el.requestFullscreen||el.webkitRequestFullscreen;
+    if(!req){setForceLand(true,cfg);return}
+    var fp=null;
+    try{fp=req.call(el)}catch(e){}
+    settleWithin(fp,1200).then(function(){
+      var lockP=null;
+      if(isFullscreen()){
+        try{
+          if(screen.orientation&&screen.orientation.lock)
+            lockP=screen.orientation.lock("landscape");
+        }catch(e){}
+      }
+      settleWithin(lockP,900).then(function(){
+        setTimeout(function(){
+          if(innerHeight>innerWidth&&Math.min(innerWidth,innerHeight)<=900)
+            setForceLand(true,cfg);
+        },250);
+      });
+    });
+  }catch(e){}
+}
+
+function settings(opts){
+  opts=opts||{};
+  injectCSS();
+  var fsCfg=(opts.fullscreen&&typeof opts.fullscreen==="object")?opts.fullscreen:{};
+  var wrap=document.createElement("div");wrap.className="mui-wrap";
+  var main=document.createElement("button");
+  main.type="button";main.className="mui-main";main.textContent="⚙️";
+  main.setAttribute("aria-label","設定");
+  wrap.appendChild(main);
+  (opts.mount||document.body).appendChild(wrap);
+
+  var items=[]; /* {id,btn,labelFn,visibleFn} */
+  function addItem(id,icon,labelFn,onClick,visibleFn){
+    var b=document.createElement("button");
+    b.type="button";b.className="mui-item";b.dataset.mui=id;
+    b.onclick=function(){close();if(onClick)onClick();refresh()};
+    wrap.appendChild(b);
+    items.push({id:id,btn:b,icon:icon,labelFn:labelFn,visibleFn:visibleFn});
+    return b;
+  }
+  if(opts.back)addItem("back","🏠",function(){return opts.back.label||"回小遊戲大廳"},
+    opts.back.onClick);
+  if(opts.fullscreen)addItem("fullscreen","🔲",
+    function(){return isFullscreen()||forceLandOn()?"退出全螢幕":"全螢幕"},
+    function(){toggleFullscreen(fsCfg)});
+  if(opts.orientation)addItem("orientation","🔄",
+    function(){return forceLandOn()?"直式":"橫式"},
+    function(){setForceLand(!forceLandOn(),fsCfg)});
+  if(opts.sound)addItem("sound","",
+    function(){return opts.sound.isOn()?"🔊 音效開":"🔇 音效關"},
+    opts.sound.onToggle);
+  if(opts.help)addItem("help","❓",function(){return "說明"},opts.help);
+  (opts.extra||[]).forEach(function(x){
+    addItem(x.id,x.icon||"",function(){return x.label},x.onClick,
+      x.visible?function(){return x.visible}:null);
+  });
+  if(opts.close)addItem("close","✕",
+    function(){return opts.close.label||"關閉遊戲"},opts.close.onClick);
+
+  function viewSize(){
+    if(opts.viewSize)return opts.viewSize();
+    return {w:innerWidth,h:innerHeight};
+  }
+  var pos=opts.defaultPos?{x:opts.defaultPos.x,y:opts.defaultPos.y}:{x:10,y:10};
+  if(opts.posKey){
+    try{var saved=JSON.parse(localStorage.getItem(opts.posKey)||"null");
+      if(saved&&isFinite(saved.x)&&isFinite(saved.y))pos=saved}catch(e){}
+  }
+  function place(){
+    var vs=viewSize();
+    pos.x=Math.max(4,Math.min(vs.w-46,pos.x));
+    pos.y=Math.max(4,Math.min(vs.h-46,pos.y));
+    wrap.style.transform="translate("+pos.x+"px,"+pos.y+"px)";
+    var vis=items.filter(function(it){return it.btn.style.display!=="none"});
+    var need=vis.length*42+46;
+    var up=pos.y>vs.h-need;
+    var right=pos.x>vs.w-170;
+    vis.forEach(function(it,i){
+      it.btn.style.top=(up?-(42*(i+1)):42*(i+1))+"px";
+      it.btn.style.left=right?"auto":"0";
+      it.btn.style.right=right?"0":"auto";
+    });
+  }
+  function refresh(){
+    items.forEach(function(it){
+      var label=it.labelFn();
+      it.btn.textContent=(it.icon?it.icon+" ":"")+label;
+      if(it.visibleFn)it.btn.style.display=it.visibleFn()?"":"none";
+    });
+    place();
+  }
+  var closeTimer=null;
+  function open(){
+    refresh();wrap.classList.add("open");main.textContent="✕";
+    clearTimeout(closeTimer);closeTimer=setTimeout(close,5000);
+  }
+  function close(){wrap.classList.remove("open");main.textContent="⚙️";
+    clearTimeout(closeTimer)}
+  function toggle(){wrap.classList.contains("open")?close():open()}
+
+  var drag=null;
+  main.addEventListener("pointerdown",function(e){
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    try{main.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  main.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(opts.isRotated&&opts.isRotated()){var t=dx;dx=dy;dy=-t}
+    if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
+    if(drag.moved){close();pos.x+=dx;pos.y+=dy;
+      drag.x=e.clientX;drag.y=e.clientY;place()}
+  });
+  main.addEventListener("pointerup",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var moved=drag.moved;drag=null;
+    if(opts.posKey)try{localStorage.setItem(opts.posKey,JSON.stringify(pos))}catch(err){}
+    if(!moved)toggle();
+  });
+  main.addEventListener("pointercancel",function(){drag=null});
+  document.addEventListener("pointerdown",function(e){
+    if(!wrap.contains(e.target))close()});
+  function onFsChange(){
+    refresh();
+    if(!isFullscreen()&&forceLandOn())setForceLand(false,fsCfg,true);
+  }
+  document.addEventListener("fullscreenchange",onFsChange);
+  document.addEventListener("webkitfullscreenchange",onFsChange);
+  function checkRealLandscape(){
+    if(forceLandOn()&&innerWidth>innerHeight)setForceLand(false,fsCfg,true);
+    place();
+  }
+  addEventListener("resize",checkRealLandscape);
+  addEventListener("orientationchange",function(){setTimeout(checkRealLandscape,300)});
+  refresh();
+
+  return {
+    el:wrap,open:open,close:close,toggle:toggle,refresh:refresh,
+    setVisible:function(v){wrap.style.display=v?"":"none";if(!v)close()},
+    isForceLand:forceLandOn,
+    setForceLand:function(on){setForceLand(on,fsCfg);refresh()},
+    destroy:function(){wrap.remove()}
+  };
+}
+
+window.MilkUI={
+  VERSION:MILK_UI_VERSION,
+  settings:settings,
+  toggleFullscreen:toggleFullscreen,
+  isFullscreen:isFullscreen,
+  isForceLand:forceLandOn,
+  settleWithin:settleWithin,
+  toast:toast
+};
+window.MILK_UI_VERSION=MILK_UI_VERSION;
+})();
