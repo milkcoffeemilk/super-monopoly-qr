@@ -1,5 +1,5 @@
 /* ============================================================
-   milk-ui.js v1.0.0（2026-12-26）— 共用系統設定浮動按鈕
+   milk-ui.js v1.1.0（2026-12-26）— 共用系統設定浮動按鈕
    所有系統面功能（回大廳/全螢幕/橫式/音效/說明/關閉）整合到
    一顆小設定圓鈕，展開選單，各遊戲同一份版式（規格書 §1.4）。
    主鈕 40px、背景 25% 透明；展開選項約 50% 透明；可拖曳記位置。
@@ -20,6 +20,10 @@
          fullscreen true 或 {onForcedChange(on), toast(msg)}；含全螢幕防凍結邏輯，
                     被擋且直式手機自動強制橫式（body.force-land class，
                     舞台旋轉 CSS 由遊戲提供，onForcedChange 通知遊戲重排）
+         stage      true=模組把 body 內容包進 .mui-stage 舞台（之後 append 到
+                    body 的元素也自動搬入）；字串/元素=用遊戲既有容器當舞台。
+                    強制橫式時模組 CSS 把舞台 rotate(90deg) 寬高互換填滿，
+                    八遊戲全適用（直式設計遊戲在橫式尺寸下由遊戲 CSS 重排）
          orientation true 時多一顆「🔄 橫式/直式」手動切換（需 fullscreen 設定）
          sound      {isOn(), onToggle()} 或 null（標籤自動 🔊音效開/🔇音效關）
          help       onClick 或 null（❓ 說明）
@@ -28,10 +32,12 @@
        handle: {open(), close(), toggle(), refresh(), setVisible(bool),
                 isForceLand(), setForceLand(on), destroy(), el}
    - toggleFullscreen(opts) / isFullscreen() / settleWithin(p,ms)
+   - rotDelta(dx,dy) 螢幕位移→舞台座標位移（強制橫式軸向換算）
+   - localPoint(el,clientX,clientY) → {x,y,w,h,fx,fy} 元素內座標（旋轉時已換算）
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.0.0";
+var MILK_UI_VERSION="1.1.0";
 
 function settleWithin(p,ms){
   try{
@@ -44,6 +50,17 @@ function settleWithin(p,ms){
 }
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
 function forceLandOn(){return document.body.classList.contains("force-land")}
+function rotDelta(dx,dy){
+  return forceLandOn()?{x:dy,y:-dx}:{x:dx,y:dy};
+}
+function localPoint(el,cx,cy){
+  var r=el.getBoundingClientRect();
+  if(!forceLandOn())
+    return {x:cx-r.left,y:cy-r.top,w:r.width,h:r.height,
+      fx:r.width?(cx-r.left)/r.width:0,fy:r.height?(cy-r.top)/r.height:0};
+  var x=cy-r.top,y=r.right-cx,w=r.height,h=r.width;
+  return {x:x,y:y,w:w,h:h,fx:w?x/w:0,fy:h?y/h:0};
+}
 
 var cssDone=false;
 function injectCSS(){
@@ -64,6 +81,11 @@ function injectCSS(){
   "transition:opacity .16s,transform .16s}"+
   ".mui-wrap.open .mui-item{opacity:1;pointer-events:auto;transform:scale(1)}"+
   ".mui-item:active{background:rgba(15,23,42,.85)}"+
+  ".mui-stage{width:100%;min-height:100dvh;flex:1 1 auto;align-self:stretch}"+
+  "body.force-land{overflow:hidden}"+
+  "body.force-land .mui-stage{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;"+
+  "min-height:0;transform:translate(-50%,-50%) rotate(90deg);overflow:auto;"+
+  "overscroll-behavior:contain}"+
   ".mui-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));"+
   "transform:translateX(-50%);z-index:210;background:rgba(20,12,45,.95);color:#ffe9a8;"+
   "font-weight:900;padding:10px 18px;border-radius:999px;border:2px solid rgba(255,207,63,.6);"+
@@ -73,7 +95,7 @@ function injectCSS(){
 var toastEl=null,toastTimer=null;
 function toast(msg){
   if(!toastEl){toastEl=document.createElement("div");toastEl.className="mui-toast";
-    document.body.appendChild(toastEl)}
+    (document.querySelector(".mui-stage")||document.body).appendChild(toastEl)}
   toastEl.textContent=msg;toastEl.style.display="block";
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){toastEl.style.display="none"},2600);
@@ -88,6 +110,7 @@ function setForceLand(on,cfg,silent){
   if(forceLandOn()===on)return;
   document.body.classList.toggle("force-land",on);
   if(cfg.onForcedChange)try{cfg.onForcedChange(on)}catch(e){}
+  setTimeout(function(){try{dispatchEvent(new Event("resize"))}catch(e){}},60);
   if(on&&!silent)(cfg.toast||toast)("已強制橫式：把手機打橫拿，畫面就是橫的");
 }
 function toggleFullscreen(cfg){
@@ -130,12 +153,39 @@ function settings(opts){
   opts=opts||{};
   injectCSS();
   var fsCfg=(opts.fullscreen&&typeof opts.fullscreen==="object")?opts.fullscreen:{};
+  var stageEl=null;
+  if(opts.stage===true){
+    stageEl=document.createElement("div");stageEl.className="mui-stage";
+    var movable=function(n){
+      return n.nodeType===1&&n!==stageEl&&
+        !/^(SCRIPT|STYLE|LINK)$/.test(n.tagName);
+    };
+    Array.prototype.slice.call(document.body.childNodes).forEach(function(n){
+      if(movable(n))stageEl.appendChild(n);
+    });
+    document.body.appendChild(stageEl);
+    if(window.MutationObserver){
+      var moving=false;
+      new MutationObserver(function(muts){
+        if(moving)return;moving=true;
+        muts.forEach(function(m){
+          Array.prototype.slice.call(m.addedNodes).forEach(function(n){
+            if(n.parentNode===document.body&&movable(n))stageEl.appendChild(n);
+          });
+        });
+        moving=false;
+      }).observe(document.body,{childList:true});
+    }
+  }else if(opts.stage){
+    stageEl=typeof opts.stage==="string"?document.querySelector(opts.stage):opts.stage;
+    if(stageEl)stageEl.classList.add("mui-stage");
+  }
   var wrap=document.createElement("div");wrap.className="mui-wrap";
   var main=document.createElement("button");
   main.type="button";main.className="mui-main";main.textContent="⚙️";
   main.setAttribute("aria-label","設定");
   wrap.appendChild(main);
-  (opts.mount||document.body).appendChild(wrap);
+  (opts.mount||stageEl||document.body).appendChild(wrap);
 
   var items=[]; /* {id,btn,labelFn,visibleFn} */
   function addItem(id,icon,labelFn,onClick,visibleFn){
@@ -153,7 +203,10 @@ function settings(opts){
     function(){toggleFullscreen(fsCfg)});
   if(opts.orientation)addItem("orientation","🔄",
     function(){return forceLandOn()?"直式":"橫式"},
-    function(){setForceLand(!forceLandOn(),fsCfg)});
+    function(){
+      if(!forceLandOn()&&innerWidth>=innerHeight){toast("已經是橫式畫面");return}
+      setForceLand(!forceLandOn(),fsCfg);
+    });
   if(opts.sound)addItem("sound","",
     function(){return opts.sound.isOn()?"🔊 音效開":"🔇 音效關"},
     opts.sound.onToggle);
@@ -167,7 +220,11 @@ function settings(opts){
 
   function viewSize(){
     if(opts.viewSize)return opts.viewSize();
-    return {w:innerWidth,h:innerHeight};
+    return forceLandOn()?{w:innerHeight,h:innerWidth}
+                        :{w:innerWidth,h:innerHeight};
+  }
+  function isRotated(){
+    return opts.isRotated?opts.isRotated():forceLandOn();
   }
   var pos=opts.defaultPos?{x:opts.defaultPos.x,y:opts.defaultPos.y}:{x:10,y:10};
   if(opts.posKey){
@@ -214,7 +271,7 @@ function settings(opts){
   main.addEventListener("pointermove",function(e){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(opts.isRotated&&opts.isRotated()){var t=dx;dx=dy;dy=-t}
+    if(isRotated()){var t=dx;dx=dy;dy=-t}
     if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
     if(drag.moved){close();pos.x+=dx;pos.y+=dy;
       drag.x=e.clientX;drag.y=e.clientY;place()}
@@ -258,6 +315,8 @@ window.MilkUI={
   isFullscreen:isFullscreen,
   isForceLand:forceLandOn,
   settleWithin:settleWithin,
+  rotDelta:rotDelta,
+  localPoint:localPoint,
   toast:toast
 };
 window.MILK_UI_VERSION=MILK_UI_VERSION;

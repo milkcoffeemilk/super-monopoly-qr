@@ -1,6 +1,6 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.0.0（2026-12-26）
+   版本 1.1.0（2026-12-26）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
    版式、QR、房間碼、邀請連結、玩家列表、狀態/錯誤、開始/加入/
@@ -19,7 +19,16 @@
        handle: {root, qrEl, startBtn, inviteBtn, extraEl,
                 setRoom(code,url), setStatus(text,kind), setError(e),
                 clearError(), updatePlayers(list), setCanStart(bool),
-                setStartLabel(text), setConn(text), setNote(text), destroy()}
+                setStartLabel(text), setConn(text), setNote(text), destroy(),
+                addRoomOption(opt), setRoomOptions(list),
+                openRoomMenu(), closeRoomMenu()}
+       房間設定環狀選單：卡片右上紅點「⚙️ 房間設定」鈕，點開或按住拖曳
+       展開環狀選單（多選項成環、單選項單獨在上方、滑向高亮放開執行、
+       滑回中心 ✕ 取消；點按開啟時點選項執行、點中心/外面取消）。
+       開始遊戲/複製邀請連結/關閉房間(離開) 內建收進選單，不再散落按鈕；
+       遊戲專屬房間選項（AI 補位/人數/難度/模式）用 addRoomOption 註冊：
+       opt {id,icon,label,onPick,enabled:bool|fn,visible:bool|fn,
+            disabledHint,danger}。setCanStart 同步開始選項可用狀態與紅點脈動。
        players 項目: {icon, name, state, ready, connected, color, empty}
                     icon 可為 emoji 文字或 HTML 字串（頭像 SVG）
      renderGuest(el, opts) -> handle
@@ -29,13 +38,16 @@
        handle: {root, input, joinBtn, retryBtn, extraEl,
                 setStatus(text,kind), setError(e), clearError(),
                 showRetry(bool), setCode(code), getCode(),
-                setJoining(bool), setWaiting(text), destroy()}
+                setJoining(bool), setWaiting(text), destroy(),
+                addRoomOption(opt), setRoomOptions(list),
+                openRoomMenu(), closeRoomMenu()}
+       guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.0.0";
+var MILK_LOBBY_VERSION="1.1.0";
 var CSS=[
-".ml-card{--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
+".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
 "box-shadow:0 14px 36px rgba(0,0,0,.38);max-width:560px;margin:0 auto;box-sizing:border-box;",
 "font-family:inherit}",
@@ -94,6 +106,33 @@ var CSS=[
 ".ml-card.compact .ml-qr img,.ml-card.compact .ml-qr canvas{width:min(168px,52vw)}",
 ".ml-card.compact .ml-code{font-size:26px}.ml-card.compact .ml-sub{font-size:13px}",
 ".ml-card.compact .ml-seat{min-width:82px}.ml-card.compact .ml-seat .ml-ava{font-size:30px;height:40px}",
+".ml-roomset{position:absolute;top:10px;right:10px;z-index:5;border:2px solid rgba(255,255,255,.35);",
+"background:rgba(15,23,42,.55);color:#fff;font-family:inherit;font-weight:900;font-size:13.5px;",
+"border-radius:999px;padding:8px 12px 8px 10px;cursor:pointer;touch-action:none;user-select:none;",
+"-webkit-user-select:none;-webkit-touch-callout:none;display:flex;align-items:center;gap:6px}",
+".ml-roomset .ml-dot{width:11px;height:11px;border-radius:50%;background:#ff3b30;",
+"box-shadow:0 0 0 2px rgba(255,255,255,.85);flex:none}",
+".ml-roomset.pulse .ml-dot{animation:ml-pulse .8s ease-in-out infinite alternate}",
+"@keyframes ml-pulse{from{transform:scale(1)}to{transform:scale(1.45)}}",
+".ml-radial{position:fixed;inset:0;z-index:300;background:rgba(6,10,24,.55);touch-action:none}",
+".ml-radial-center{position:absolute;width:58px;height:58px;border-radius:50%;",
+"transform:translate(-50%,-50%);background:rgba(15,23,42,.92);color:#fff;",
+"border:2.5px solid rgba(255,255,255,.6);font-size:22px;font-weight:900;",
+"display:flex;align-items:center;justify-content:center;cursor:pointer;user-select:none}",
+".ml-radial-opt{position:absolute;width:74px;min-height:74px;border-radius:50%;",
+"transform:translate(-50%,-50%);background:rgba(27,39,66,.96);color:#f4f7ff;",
+"border:2.5px solid rgba(255,255,255,.4);cursor:pointer;font-family:inherit;",
+"display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;",
+"padding:6px 4px;text-align:center;user-select:none;-webkit-user-select:none;",
+"transition:transform .12s,border-color .12s,background .12s}",
+".ml-radial-opt .ml-ro-icon{font-size:24px;line-height:1.1}",
+".ml-radial-opt .ml-ro-label{font-size:12px;font-weight:900;line-height:1.25}",
+".ml-radial-opt.hot{transform:translate(-50%,-50%) scale(1.18);border-color:#ffd76a;",
+"background:rgba(120,84,0,.97);z-index:2}",
+".ml-radial-opt.off{opacity:.42;filter:grayscale(.8)}",
+".ml-radial-opt.danger{border-color:rgba(255,120,95,.7)}",
+".ml-radial-hint{position:absolute;transform:translate(-50%,0);color:#ffe9a8;",
+"font-weight:900;font-size:14px;text-shadow:0 2px 6px #000;white-space:nowrap}",
 "@media (max-width:480px){.ml-card{padding:16px 12px 14px;border-radius:20px}",
 ".ml-title{font-size:21px}.ml-code{font-size:29px}.ml-seat{min-width:88px}",
 ".ml-btn.primary{font-size:17px;padding:14px 24px}}"
@@ -123,6 +162,128 @@ function makeStatus(){
       er.textContent=t;er.className="ml-error"+(t?" show":"");},
     clearError:function(){er.textContent="";er.className="ml-error";}};
 }
+
+/* 房間設定環狀選單引擎：getOptions() 回目前選項陣列（已含內建項），
+   每項 {id,icon,label,onPick,enabled,visible,disabledHint,danger}，
+   enabled/visible 可為 bool 或 function。 */
+function attachRoomMenu(root,btn,getOptions){
+  var overlay=null,optEls=[],centerEl=null,hintEl=null,sticky=false;
+  function val(v){return typeof v==="function"?v():v;}
+  function options(){
+    return getOptions().filter(function(o){return val(o.visible)!==false;});
+  }
+  function close(){
+    if(overlay){overlay.remove();overlay=null;optEls=[];sticky=false;}
+  }
+  function pick(o){
+    if(val(o.enabled)===false){
+      if(hintEl)hintEl.textContent=o.disabledHint||"現在還不能用這個選項";
+      return false;
+    }
+    close();
+    if(o.onPick)o.onPick();
+    return true;
+  }
+  function open(){
+    close();
+    var opts=options();
+    overlay=el("div","ml-radial");
+    overlay.setAttribute("role","menu");
+    overlay.setAttribute("aria-label","房間設定");
+    /* 中心點：按鈕中心換算到 overlay（舞台）座標，夾在畫面內 */
+    var br=btn.getBoundingClientRect();
+    var cx,cy,W,H;
+    if(window.MilkUI&&MilkUI.localPoint){
+      var lp=MilkUI.localPoint(document.body,br.left+br.width/2,br.top+br.height/2);
+      /* body 非舞台時 localPoint 以 body bbox 換算；改用 overlay 掛上後再校正 */
+      cx=lp.x;cy=lp.y;W=lp.w;H=lp.h;
+    }else{
+      cx=br.left+br.width/2;cy=br.top+br.height/2;
+      W=innerWidth;H=innerHeight;
+    }
+    root.appendChild(overlay);
+    /* overlay 已在舞台內：以其 bbox 重新換算，旋轉時也正確 */
+    if(window.MilkUI&&MilkUI.localPoint){
+      var p2=MilkUI.localPoint(overlay,br.left+br.width/2,br.top+br.height/2);
+      cx=p2.x;cy=p2.y;W=p2.w;H=p2.h;
+    }
+    var R=opts.length<=1?104:Math.min(128,Math.max(96,Math.min(W,H)*0.3));
+    cx=Math.max(R+44,Math.min(W-R-44,cx));
+    cy=Math.max(R+52,Math.min(H-R-44,cy));
+    if(W<R*2+88)cx=W/2;
+    if(H<R*2+96)cy=H/2;
+    centerEl=el("button","ml-radial-center","✕");
+    centerEl.type="button";centerEl.setAttribute("aria-label","取消");
+    centerEl.style.left=cx+"px";centerEl.style.top=cy+"px";
+    overlay.appendChild(centerEl);
+    hintEl=el("div","ml-radial-hint","滑向選項放開執行・滑回中心取消");
+    hintEl.style.left=cx+"px";hintEl.style.top=(cy+R+52)+"px";
+    overlay.appendChild(hintEl);
+    optEls=opts.map(function(o,i){
+      var ang=opts.length<=1?-Math.PI/2:(-Math.PI/2+i*2*Math.PI/opts.length);
+      var x=cx+Math.cos(ang)*R,y=cy+Math.sin(ang)*R;
+      var b=el("button","ml-radial-opt"+(val(o.enabled)===false?" off":"")+(o.danger?" danger":""));
+      b.type="button";b.dataset.roomOpt=o.id||"";
+      b.innerHTML='<span class="ml-ro-icon">'+esc(o.icon||"•")+'</span>'+
+        '<span class="ml-ro-label">'+esc(o.label||"")+'</span>';
+      b.style.left=x+"px";b.style.top=y+"px";
+      b._opt=o;b._x=x;b._y=y;
+      b.addEventListener("click",function(ev){ev.stopPropagation();pick(o);});
+      overlay.appendChild(b);
+      return b;
+    });
+    centerEl.addEventListener("click",function(ev){ev.stopPropagation();close();});
+    overlay.addEventListener("pointerdown",function(ev){
+      if(ev.target===overlay)close();
+    });
+    return {cx:cx,cy:cy,R:R};
+  }
+  function hotAt(clientX,clientY){
+    if(!overlay)return null;
+    var px=clientX,py=clientY;
+    if(window.MilkUI&&MilkUI.localPoint){
+      var lp=MilkUI.localPoint(overlay,clientX,clientY);px=lp.x;py=lp.y;
+    }
+    var best=null,bestD=1e9;
+    optEls.forEach(function(b){
+      var d=Math.hypot(px-b._x,py-b._y);
+      if(d<bestD){bestD=d;best=b;}
+    });
+    optEls.forEach(function(b){b.classList.toggle("hot",b===best&&bestD<86);});
+    return bestD<86?best:null;
+  }
+  var drag=null;
+  btn.addEventListener("pointerdown",function(e){
+    e.preventDefault();
+    var geo=open();sticky=false;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,t:Date.now(),moved:false,geo:geo};
+    try{btn.setPointerCapture(e.pointerId)}catch(err){}
+  });
+  btn.addEventListener("pointermove",function(e){
+    if(!drag||e.pointerId!==drag.id||!overlay)return;
+    if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>12)drag.moved=true;
+    if(drag.moved)hotAt(e.clientX,e.clientY);
+  });
+  btn.addEventListener("pointerup",function(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    var d=drag;drag=null;
+    if(!overlay)return;
+    if(!d.moved&&Date.now()-d.t<600){sticky=true;return;} /* 點按：保持開啟 */
+    var hot=hotAt(e.clientX,e.clientY);
+    if(hot){if(!pick(hot._opt))sticky=true;}
+    else close();
+  });
+  btn.addEventListener("pointercancel",function(){drag=null;if(!sticky)close();});
+  btn.addEventListener("click",function(e){e.preventDefault();});
+  return {open:function(){open();sticky=true;},close:close,
+    isOpen:function(){return !!overlay;}};
+}
+function roomSetButton(){
+  var b=el("button","ml-roomset",
+    '<span class="ml-dot"></span><span>⚙️ 房間設定</span>');
+  b.type="button";b.setAttribute("aria-label","房間設定");
+  return b;
+}
 function renderHost(container,opts){
   injectCSS();opts=opts||{};
   container.innerHTML="";
@@ -138,13 +299,13 @@ function renderHost(container,opts){
   var connEl=el("div","ml-conn");root.appendChild(connEl);
   var ss=makeStatus();root.appendChild(ss.status);root.appendChild(ss.error);
   var inviteBtn=el("button","ml-btn invite","🔗 複製邀請連結（不在同一 WiFi 也能加入）");
-  inviteBtn.type="button";root.appendChild(inviteBtn);
+  inviteBtn.type="button";inviteBtn.style.display="none";root.appendChild(inviteBtn);
   var playersEl=el("div","ml-players");root.appendChild(playersEl);
   var extraEl=el("div","ml-extra");root.appendChild(extraEl);
   var startBtn=null;
   if(opts.startLabel!==null){
     startBtn=el("button","ml-btn primary",esc(opts.startLabel||"開始遊戲"));
-    startBtn.type="button";startBtn.disabled=true;
+    startBtn.type="button";startBtn.disabled=true;startBtn.style.display="none";
     if(opts.onStart)startBtn.onclick=function(){opts.onStart();};
     root.appendChild(startBtn);
   }
@@ -152,11 +313,29 @@ function renderHost(container,opts){
   var backBtn=null;
   if(opts.onBack){
     backBtn=el("button","ml-btn ghost",esc(opts.backLabel||"← 返回"));
-    backBtn.type="button";backBtn.onclick=function(){opts.onBack();};
+    backBtn.type="button";backBtn.style.display="none";
+    backBtn.onclick=function(){opts.onBack();};
     root.appendChild(el("div",null)).appendChild(backBtn);
   }
   container.appendChild(root);
-  var roomCode="",roomUrl="";
+  var roomCode="",roomUrl="",canStart=false;
+  var startLabelText=opts.startLabel||"開始遊戲";
+  var customOpts=(opts.roomOptions||[]).slice();
+  var roomBtn=roomSetButton();root.appendChild(roomBtn);
+  var roomMenu=attachRoomMenu(root,roomBtn,function(){
+    var list=[];
+    if(opts.startLabel!==null)list.push({id:"start",icon:"▶️",
+      label:startLabelText,enabled:function(){return canStart;},
+      disabledHint:"人還沒齊，還不能開始",
+      onPick:function(){if(opts.onStart)opts.onStart();}});
+    list.push({id:"invite",icon:"🔗",label:"複製邀請連結",
+      onPick:function(){inviteBtn.onclick();}});
+    customOpts.forEach(function(o){list.push(o);});
+    if(opts.onBack)list.push({id:"close",icon:"✕",danger:true,
+      label:opts.closeLabel||opts.backLabel||"關閉房間",
+      onPick:function(){opts.onBack();}});
+    return list;
+  });
   inviteBtn.onclick=function(){
     if(opts.onInvite){opts.onInvite(inviteBtn,roomUrl,roomCode);return;}
     if(window.MilkNet&&roomUrl)MilkNet.shareInvite(roomUrl,(opts.title||"遊戲")+"邀請",inviteBtn);
@@ -190,9 +369,15 @@ function renderHost(container,opts){
         playersEl.appendChild(seat);
       });
     },
-    setCanStart:function(ok){if(startBtn)startBtn.disabled=!ok;},
-    setStartLabel:function(t){if(startBtn)startBtn.textContent=t;},
-    destroy:function(){container.innerHTML="";}
+    setCanStart:function(ok){canStart=!!ok;if(startBtn)startBtn.disabled=!ok;
+      roomBtn.classList.toggle("pulse",canStart);},
+    setStartLabel:function(t){startLabelText=t;if(startBtn)startBtn.textContent=t;},
+    addRoomOption:function(o){customOpts.push(o);return handle;},
+    setRoomOptions:function(list){customOpts=(list||[]).slice();return handle;},
+    openRoomMenu:function(){roomMenu.open();},
+    closeRoomMenu:function(){roomMenu.close();},
+    roomBtn:roomBtn,
+    destroy:function(){roomMenu.close();container.innerHTML="";}
   };
   if(opts.players)handle.updatePlayers(opts.players);
   if(opts.status)handle.setStatus(opts.status,opts.statusKind);
@@ -224,20 +409,36 @@ function renderGuest(container,opts){
   root.appendChild(waitAnim);
   var ss=makeStatus();root.appendChild(ss.status);root.appendChild(ss.error);
   var retryBtn=el("button","ml-btn primary","🔁 重新連線加入");
-  retryBtn.type="button";retryBtn.style.display="none";
+  retryBtn.type="button";retryBtn.style.display="none";retryBtn.dataset.hidden="1";
   if(opts.onRetry)retryBtn.onclick=function(){opts.onRetry();};
   root.appendChild(retryBtn);
   var extraEl=el("div","ml-extra");root.appendChild(extraEl);
   var backBtn=null;
   if(opts.onBack){
     backBtn=el("button","ml-btn ghost",esc(opts.backLabel||"← 返回"));
-    backBtn.type="button";backBtn.onclick=function(){opts.onBack();};
+    backBtn.type="button";backBtn.style.display="none";
+    backBtn.onclick=function(){opts.onBack();};
     root.appendChild(el("div",null)).appendChild(backBtn);
   }
   container.appendChild(root);
+  var retryShown=false;
+  var customOpts=(opts.roomOptions||[]).slice();
+  var roomBtn=roomSetButton();root.appendChild(roomBtn);
+  var roomMenu=attachRoomMenu(root,roomBtn,function(){
+    var list=[];
+    if(opts.onRetry)list.push({id:"retry",icon:"🔁",label:"重新連線加入",
+      visible:function(){return retryShown;},
+      onPick:function(){opts.onRetry();}});
+    customOpts.forEach(function(o){list.push(o);});
+    if(opts.onBack)list.push({id:"leave",icon:"✕",danger:true,
+      label:opts.closeLabel||opts.backLabel||"離開房間",
+      onPick:function(){opts.onBack();}});
+    return list;
+  });
   var handle={root:root,input:input,joinBtn:joinBtn,retryBtn:retryBtn,backBtn:backBtn,extraEl:extraEl,
     setStatus:ss.setStatus,setError:ss.setError,clearError:ss.clearError,
-    showRetry:function(show){retryBtn.style.display=show?"":"none";},
+    showRetry:function(show){retryShown=!!show;
+      roomBtn.classList.toggle("pulse",retryShown);},
     setCode:function(c){if(input)input.value=c||"";},
     getCode:function(){return input?input.value.trim().toUpperCase():"";},
     setJoining:function(joining){
@@ -246,7 +447,12 @@ function renderGuest(container,opts){
       waitAnim.style.display=joining?"":"none";
     },
     setWaiting:function(t){waitAnim.style.display="";ss.setStatus(t||"等待房主開始…","wait");},
-    destroy:function(){container.innerHTML="";}
+    addRoomOption:function(o){customOpts.push(o);return handle;},
+    setRoomOptions:function(list){customOpts=(list||[]).slice();return handle;},
+    openRoomMenu:function(){roomMenu.open();},
+    closeRoomMenu:function(){roomMenu.close();},
+    roomBtn:roomBtn,
+    destroy:function(){roomMenu.close();container.innerHTML="";}
   };
   if(opts.status)handle.setStatus(opts.status,opts.statusKind);
   return handle;
