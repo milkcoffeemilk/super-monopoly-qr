@@ -147,6 +147,18 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;
  background:rgba(20,12,45,.95);color:#ffe9a8;font-weight:900;padding:12px 20px;border-radius:999px;
  border:2px solid rgba(255,207,63,.6);display:none;max-width:92vw;text-align:center}
+/* 強制橫式：巢狀 iframe（空間→大廳→本頁）orientation.lock 常被擋、
+   App 也可能鎖直式，手機打橫畫面不跟著轉。把整個舞台旋轉 90 度
+   填滿螢幕，內容看到的是橫式尺寸；觸控命中瀏覽器自動對應。 */
+#stage{min-height:100dvh}
+body.force-land #stage{position:fixed;left:50%;top:50%;min-height:0;
+ width:100vh;height:100vw;width:100dvh;height:100dvw;
+ transform:translate(-50%,-50%) rotate(90deg);transform-origin:center;
+ overflow-y:auto;overflow-x:hidden;background:linear-gradient(180deg,#160b33 0%,#3b1470 52%,#7c1d4e 100%)}
+body.force-land.in-game #stage{overflow:hidden}
+body.force-land .slots{grid-template-columns:1fr auto 1fr}
+body.force-land .vs{display:block}
+body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 @media (max-width:640px){
  .slots{grid-template-columns:1fr 1fr}.vs{display:none}
  .slot .ic{font-size:40px}.slot .nm{font-size:18px}
@@ -157,6 +169,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 </style>
 </head>
 <body>
+<div id="stage">
 <button type="button" class="helpfab" id="helpBtn" aria-label="玩法說明">?</button>
 
 <section id="scr-select" class="wrap">
@@ -261,11 +274,12 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
     <li><b>大絕招</b>：打人、被打都會蓄力，畫面下方與手機按鈕的蓄力條滿了會發光，按下去放全屏大絕招。</li>
     <li><b>特色普攻</b>：每位明星招式不同——滾動衝撞快到留殘影、武器揮砍、投射物、肩撞、拳腳連段都有。</li>
     <li><b>同裝置</b>：P1 A/D+W+F/G/H，P2 方向鍵＋, . /；打電腦模式有觸控按鈕。</li>
-    <li>左上角半透明圓鈕點開可全螢幕／關閉遊戲，可拖曳換位置。</li>
+    <li>左上角半透明圓鈕點開可全螢幕／強制橫式／關閉遊戲，可拖曳換位置。按全螢幕後若畫面沒變橫式，會自動強制橫式，把手機打橫拿就對了。</li>
   </ul>
   <button type="button" class="pill" id="helpClose">知道了，開始大亂鬥！</button>
 </div></div>
 <div class="toast" id="toast"></div>
+</div><!-- /stage -->
 
 <!-- PeerJS 1.5.4 (MIT) — 內嵌，免外部 CDN -->
 <script>
@@ -786,9 +800,15 @@ function updateHudLight(){
   $("timer").textContent=Math.max(0,Math.ceil(game.timer/60));
   if(++hudTick%12===0)updateHud();
 }
+/* 目前舞台看到的尺寸：強制橫式時寬高互換（innerWidth 仍是直式） */
+function viewSize(){
+  return document.body.classList.contains("force-land")
+    ? {w:innerHeight,h:innerWidth} : {w:innerWidth,h:innerHeight};
+}
 function fitCanvas(){
   var dpr=Math.min(2,window.devicePixelRatio||1);
-  var w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);
+  var vs=viewSize();
+  var w=Math.round(vs.w*dpr),h=Math.round(vs.h*dpr);
   if(w<2||h<2)return; /* 全螢幕過渡中尺寸可能暫時為 0，不要把畫布弄壞 */
   if(cv.width===w&&cv.height===h)return;
   cv.width=w;cv.height=h;
@@ -809,7 +829,15 @@ function showScreen(name){
   $("scr-pad").classList.toggle("hidden",name!=="pad");
   $("scr-game").classList.toggle("on",name==="game");
   $("helpBtn").style.display=name==="pad"?"none":"";
-  if(name==="game")fitCanvas();
+  document.body.classList.toggle("in-game",name==="game");
+  if(name==="game"){
+    var st=$("stage");if(st)st.scrollTop=0;
+    fitCanvas();
+    if(innerHeight>innerWidth&&!document.body.classList.contains("force-land")&&!showScreen.hinted){
+      showScreen.hinted=true;
+      toast("直式畫面比較小：點左上圓鈕→全螢幕，會自動變橫式");
+    }
+  }
 }
 $("modeLocal").onclick=function(){startMatch("local")};
 $("modeAi").onclick=function(){startMatch("ai")};
@@ -999,7 +1027,9 @@ document.querySelectorAll(".pbtn").forEach(function(b){
   function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
   function handle(e){
     var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    var dx=e.clientX-cx,dy=e.clientY-cy,d=Math.hypot(dx,dy),max=52;
+    var dx=e.clientX-cx,dy=e.clientY-cy;
+    if(document.body.classList.contains("force-land")){var t=dx;dx=dy;dy=-t}
+    var d=Math.hypot(dx,dy),max=52;
     if(d>max){dx=dx/d*max;dy=dy/d*max}
     setKnob(dx,dy);
     padKeys.left=dx<-16;padKeys.right=dx>16;
@@ -1017,17 +1047,19 @@ document.querySelectorAll(".pbtn").forEach(function(b){
 (function fab(){
   var wrap=document.createElement("div");wrap.className="fabwrap";
   wrap.innerHTML='<button type="button" class="fab sub" id="fabFs" style="top:62px">🔲<br>全螢幕</button>'+
-    '<button type="button" class="fab sub" id="fabClose" style="top:124px">✕<br>關閉</button>'+
+    '<button type="button" class="fab sub" id="fabLand" style="top:124px">🔄<br>橫式</button>'+
+    '<button type="button" class="fab sub" id="fabClose" style="top:186px">✕<br>關閉</button>'+
     '<button type="button" class="fab" id="fabMain" aria-label="選單">☰</button>';
-  document.body.appendChild(wrap);
+  ($("stage")||document.body).appendChild(wrap);
   var pos={x:14,y:14};
   try{var saved=JSON.parse(localStorage.getItem(FAB_KEY)||"null");
     if(saved&&isFinite(saved.x)&&isFinite(saved.y))pos=saved}catch(e){}
   function place(){
-    pos.x=Math.max(4,Math.min(innerWidth-60,pos.x));
-    pos.y=Math.max(4,Math.min(innerHeight-60,pos.y));
+    var vs=viewSize();
+    pos.x=Math.max(4,Math.min(vs.w-60,pos.x));
+    pos.y=Math.max(4,Math.min(vs.h-60,pos.y));
     wrap.style.transform="translate("+pos.x+"px,"+pos.y+"px)";
-    var up=pos.y>innerHeight-220;
+    var up=pos.y>vs.h-290;
     wrap.querySelectorAll(".fab.sub").forEach(function(b,i){
       b.style.top=(up?-(62*(i+1)):62*(i+1))+"px"});
   }
@@ -1040,6 +1072,7 @@ document.querySelectorAll(".pbtn").forEach(function(b){
   main.addEventListener("pointermove",function(e){
     if(!drag||e.pointerId!==drag.id)return;
     var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(document.body.classList.contains("force-land")){var t=dx;dx=dy;dy=-t}
     if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
     if(drag.moved){pos.x+=dx;pos.y+=dy;drag.x=e.clientX;drag.y=e.clientY;place()}});
   main.addEventListener("pointerup",function(e){
@@ -1072,9 +1105,31 @@ document.querySelectorAll(".pbtn").forEach(function(b){
     var b=$("fabFs");if(!b)return;
     b.innerHTML=fsOn()?"🔳<br>退出":"🔲<br>全螢幕";
   }
-  document.addEventListener("fullscreenchange",syncFsBtn);
+  /* 強制橫式：lock 被擋/App 鎖直式時，CSS 旋轉舞台保證橫式可玩 */
+  function forceLandOn(){return document.body.classList.contains("force-land")}
+  function syncLandBtn(){
+    var b=$("fabLand");if(!b)return;
+    b.innerHTML=forceLandOn()?"🔄<br>直式":"🔄<br>橫式";
+  }
+  function setForceLand(on,silent){
+    if(forceLandOn()===on){syncLandBtn();return}
+    document.body.classList.toggle("force-land",on);
+    syncLandBtn();place();scheduleFit();
+    if(on&&!silent)toast("已強制橫式：把手機打橫拿，畫面就是橫的");
+  }
+  $("fabLand").onclick=function(){collapse();setForceLand(!forceLandOn())};
+  /* 裝置真的轉成橫式了就解除強制旋轉，用原生橫式 */
+  function checkRealLandscape(){
+    if(forceLandOn()&&innerWidth>innerHeight)setForceLand(false,true);
+  }
+  addEventListener("resize",checkRealLandscape);
+  addEventListener("orientationchange",function(){setTimeout(checkRealLandscape,300)});
+  document.addEventListener("fullscreenchange",function(){
+    syncFsBtn();
+    if(!fsOn()&&forceLandOn())setForceLand(false,true);
+  });
   document.addEventListener("webkitfullscreenchange",syncFsBtn);
-  syncFsBtn();
+  syncFsBtn();syncLandBtn();
   var fsBusy=false;
   $("fabFs").onclick=function(){
     collapse();
@@ -1082,27 +1137,37 @@ document.querySelectorAll(".pbtn").forEach(function(b){
     fsBusy=true;
     setTimeout(function(){fsBusy=false},1500);
     try{
-      if(fsOn()){
-        var ex=document.exitFullscreen||document.webkitExitFullscreen;
-        if(ex)settleWithin(ex.call(document),1200).then(syncFsBtn,syncFsBtn);
+      if(fsOn()||forceLandOn()){
+        setForceLand(false,true);
+        if(fsOn()){
+          var ex=document.exitFullscreen||document.webkitExitFullscreen;
+          if(ex)settleWithin(ex.call(document),1200).then(syncFsBtn,syncFsBtn);
+        }
+        syncFsBtn();
         return;
       }
       var el=document.documentElement;
       var req=el.requestFullscreen||el.webkitRequestFullscreen;
-      if(!req){toast("這個瀏覽器不支援全螢幕，改用瀏覽器開啟大廳再按");return}
+      if(!req){setForceLand(true);return}
       var fp=null;
       try{fp=req.call(el)}catch(e){}
       settleWithin(fp,1200).then(function(){
         syncFsBtn();
-        if(!fsOn()){
-          /* iframe 權限鏈被擋（空間未委派 fullscreen）等情況：優雅降級 */
-          toast("全螢幕被擋住了：把手機轉橫式一樣能玩，或複製大廳網址到瀏覽器開啟");
-          return;
+        var lockP=null;
+        if(fsOn()){
+          try{
+            if(screen.orientation&&screen.orientation.lock)
+              lockP=screen.orientation.lock("landscape");
+          }catch(e){}
         }
-        try{
-          if(screen.orientation&&screen.orientation.lock)
-            settleWithin(screen.orientation.lock("landscape"),1200);
-        }catch(e){}
+        /* 給 lock 一點時間真的轉向；之後仍是直式就強制橫式，
+           不管全螢幕/lock 哪一層被擋，使用者都拿到橫式畫面 */
+        settleWithin(lockP,900).then(function(){
+          setTimeout(function(){
+            if(innerHeight>innerWidth&&Math.min(innerWidth,innerHeight)<=900)
+              setForceLand(true);
+          },250);
+        });
       });
     }catch(e){syncFsBtn()}
   };
