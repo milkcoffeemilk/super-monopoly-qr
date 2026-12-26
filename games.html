@@ -149,6 +149,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 </div>
 <div id="toast" role="status"></div>
 
+<script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script>
 "use strict";
 /* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
@@ -156,9 +157,11 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
    回程按鈕顯示「← 回小遊戲大廳」並 postMessage 通知本頁關閉。
    發幣比照大富翁母頁：文字魔法自己發；足球/曲棍球由母頁（本頁）發，
    每日上限與文字魔法共用 textMagicCoinDailyV1（500）。 */
-var COIN_WALLET_KEY="milkGamesCoinWalletV1";
-var DAILY_KEY="textMagicCoinDailyV1", DAILY_CAP=500;
-var MAGIC_LEVELS=[0,100,250,500,900,1500,2400,3600,5200,7500];
+/* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §2） =====
+   本地只留薄封裝保留舊函式名；模組載入失敗時回預設值/no-op，不凍結遊戲。 */
+var MW=window.MilkWallet||null;
+var COIN_WALLET_KEY=MW?MW.WALLET_KEY:"milkGamesCoinWalletV1";
+var DAILY_KEY=MW?MW.DAILY_KEY:"textMagicCoinDailyV1", DAILY_CAP=MW?MW.DAILY_CAP:500;
 var GAMES={
   magic:{name:"文字魔法對戰",icon:"🎤",file:"magic.html",allow:"microphone; autoplay; fullscreen"},
   football:{name:"足球大賽",icon:"⚽",file:"football.html",allow:"autoplay; fullscreen"},
@@ -172,32 +175,10 @@ var GAMES={
 };
 var current=null;
 function $(id){return document.getElementById(id);}
-function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
-function walletLoad(){
-  var w=null;
-  try{w=JSON.parse(localStorage.getItem(COIN_WALLET_KEY)||"null");}catch(e){}
-  if(!w||typeof w!=="object")w={};
-  var ledger=Array.isArray(w.ledger)?w.ledger.filter(function(e){
-    return e&&isFinite(Number(e.t))&&isFinite(Number(e.delta));
-  }).map(function(e){
-    return {t:Number(e.t),delta:Math.floor(Number(e.delta)),
-      game:(e.game==="text-magic"?"text-magic":"monopoly"),
-      reason:String(e.reason||"")};
-  }).slice(-50):[];
-  return {balance:coinNum(w.balance),lifetimeEarned:coinNum(w.lifetimeEarned),
-    lifetimeSpent:coinNum(w.lifetimeSpent),ledger:ledger};
-}
-function walletSave(w){
-  try{localStorage.setItem(COIN_WALLET_KEY,JSON.stringify(w));}catch(e){}
-  refreshWallet();
-}
-function levelInfo(earned){
-  var lv=1;
-  for(var i=0;i<MAGIC_LEVELS.length;i++)if(earned>=MAGIC_LEVELS[i])lv=i+1;
-  var cur=MAGIC_LEVELS[lv-1],next=lv<MAGIC_LEVELS.length?MAGIC_LEVELS[lv]:null;
-  return {level:lv,next:next,toNext:next==null?0:next-earned,
-    progress:next==null?1:Math.max(0,Math.min(1,(earned-cur)/(next-cur)))};
-}
+function coinNum(v){return MW?MW.num(v):(v=Math.floor(Number(v)),isFinite(v)&&v>0?v:0);}
+function walletLoad(){return MW?MW.load():{balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};}
+function walletSave(w){if(MW)MW.save(w);refreshWallet();}
+function levelInfo(earned){return MW?MW.levelInfo(earned):{level:1,next:100,toNext:100,progress:0};}
 function refreshWallet(){
   var w=walletLoad(),info=levelInfo(w.lifetimeEarned);
   $("coinChip").textContent="🪙 "+w.balance;
@@ -213,29 +194,12 @@ function toast(text){
   clearTimeout(toastTimer);
   toastTimer=setTimeout(function(){t.style.display="none";},3200);
 }
-function todayStr(){
-  var d=new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-}
 function earnDailyCoins(amount,reason){
-  amount=coinNum(amount);if(!amount)return 0;
-  var today=todayStr(),daily=null;
-  try{daily=JSON.parse(localStorage.getItem(DAILY_KEY)||"null");}catch(e){}
-  if(!daily||daily.date!==today)daily={date:today,earned:0};
-  daily.earned=Math.min(DAILY_CAP,coinNum(daily.earned));
-  var actual=Math.min(amount,Math.max(0,DAILY_CAP-daily.earned));
-  if(!actual)return 0;
-  daily.earned+=actual;
-  try{localStorage.setItem(DAILY_KEY,JSON.stringify(daily));}catch(e){}
-  var before=levelInfo(walletLoad().lifetimeEarned).level;
-  var w=walletLoad();
-  w.balance+=actual;w.lifetimeEarned+=actual;
-  w.ledger.push({t:Date.now(),delta:actual,game:"monopoly",reason:String(reason||"小遊戲獎勵")});
-  w.ledger=w.ledger.slice(-50);
-  walletSave(w);
-  var after=levelInfo(w.lifetimeEarned).level;
-  if(after>before)toast("🔮 魔力等級提升到 Lv"+after+"！魔法威力與每圈獎金都變強了");
-  return actual;
+  if(!MW)return 0;
+  var res=MW.earn(amount,{game:"monopoly",reason:reason,defaultReason:"小遊戲獎勵"});
+  refreshWallet();
+  if(res.levelAfter>res.levelBefore)toast("🔮 魔力等級提升到 Lv"+res.levelAfter+"！魔法威力與每圈獎金都變強了");
+  return res.awarded;
 }
 function openGame(id){
   var g=GAMES[id];if(!g)return false;

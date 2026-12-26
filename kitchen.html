@@ -165,6 +165,7 @@ body.embedded #backBtn{display:block}
   </div>
 </div>
 
+<script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -192,56 +193,20 @@ try{
 }catch(e){}
 var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
 
-var COIN_KEY="milkGamesCoinWalletV1",COIN_DAILY_KEY="textMagicCoinDailyV1",COIN_DAILY_CAP=500;
-function coinNum(v){v=Math.floor(Number(v));return isFinite(v)&&v>0?v:0;}
-function coinLoad(){
-  var raw=null;
-  try{raw=JSON.parse(localStorage.getItem(COIN_KEY)||"null");}catch(e){raw=null;}
-  if(!raw||typeof raw!=="object"||Array.isArray(raw)){
-    var empty={balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};
-    try{localStorage.setItem(COIN_KEY,JSON.stringify(empty));}catch(e){}
-    return empty;
-  }
-  raw.balance=coinNum(raw.balance);raw.lifetimeEarned=coinNum(raw.lifetimeEarned);
-  raw.lifetimeSpent=coinNum(raw.lifetimeSpent);
-  if(!Array.isArray(raw.ledger))raw.ledger=[];
-  raw.ledger=raw.ledger.filter(function(e){
-    return e&&typeof e==="object"&&isFinite(Number(e.t))&&isFinite(Number(e.delta))&&
-      Number(e.delta)!==0&&(e.game==="text-magic"||e.game==="monopoly");
-  }).map(function(e){return{t:Number(e.t),delta:Math.trunc(Number(e.delta)),game:e.game,
-    reason:String(e.reason||"").slice(0,120)};}).slice(-50);
-  return raw;
-}
-function coinSave(w){
-  w.balance=coinNum(w.balance);w.lifetimeEarned=coinNum(w.lifetimeEarned);
-  w.lifetimeSpent=coinNum(w.lifetimeSpent);
-  if(!Array.isArray(w.ledger))w.ledger=[];w.ledger=w.ledger.slice(-50);
-  try{localStorage.setItem(COIN_KEY,JSON.stringify(w));}catch(e){}
-  return w;
-}
-function coinToday(){var d=new Date();
-  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+
-    String(d.getDate()).padStart(2,"0");}
-function coinDailyLoad(){
-  var today=coinToday(),raw=null;
-  try{raw=JSON.parse(localStorage.getItem(COIN_DAILY_KEY)||"null");}catch(e){}
-  if(!raw||typeof raw!=="object"||raw.date!==today)return{date:today,earned:0};
-  return{date:today,earned:Math.min(COIN_DAILY_CAP,coinNum(raw.earned))};
-}
+/* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §2） =====
+   本地只留薄封裝保留舊函式名；模組載入失敗時回預設值/no-op，不凍結遊戲。 */
+var MW=window.MilkWallet||null;
+var COIN_KEY=MW?MW.WALLET_KEY:"milkGamesCoinWalletV1";
+var COIN_DAILY_KEY=MW?MW.DAILY_KEY:"textMagicCoinDailyV1";
+var COIN_DAILY_CAP=MW?MW.DAILY_CAP:500;
+function coinNum(v){return MW?MW.num(v):(v=Math.floor(Number(v)),isFinite(v)&&v>0?v:0);}
+function coinLoad(){return MW?MW.load():{balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};}
+function coinSave(w){return MW?MW.save(w):w;}
+function coinToday(){return MW?MW.today():"";}
+function coinDailyLoad(){return MW?MW.dailyLoad():{date:"",earned:0};}
 function coinEarn(amount,reason){
-  amount=coinNum(amount);
-  var daily=coinDailyLoad();
-  var awarded=Math.min(amount,Math.max(0,COIN_DAILY_CAP-daily.earned));
-  var w=coinLoad();
-  if(awarded>0){
-    w.balance+=awarded;w.lifetimeEarned+=awarded;
-    w.ledger.push({t:Date.now(),delta:awarded,game:"monopoly",
-      reason:String(reason||"開心廚房獎勵").slice(0,120)});
-    coinSave(w);daily.earned+=awarded;
-    try{localStorage.setItem(COIN_DAILY_KEY,JSON.stringify(daily));}catch(e){}
-  }
-  return{requested:amount,awarded:awarded,capped:awarded<amount,balance:w.balance,
-    dailyEarned:daily.earned,dailyRemaining:Math.max(0,COIN_DAILY_CAP-daily.earned)};
+  if(!MW)return{requested:coinNum(amount),awarded:0,capped:true,balance:0,dailyEarned:0,dailyRemaining:0};
+  return MW.earn(amount,{game:"monopoly",reason:reason,defaultReason:"開心廚房獎勵"});
 }
 /* 分數門檻金幣：10000+30、6000+20、3000+10、未達參加獎+5 */
 function coinsForScore(score){
