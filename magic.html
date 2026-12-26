@@ -183,15 +183,12 @@ body.vs-playing .lane-tag.air{top:112px}
 /* ================= 對戰模式 ================= */
 :root{--team0:#e8433f;--team1:#2470c9}
 #modeBar{position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:8px;
-  padding:8px 12px;background:color-mix(in srgb,var(--panel) 88%,transparent);
+  padding:8px 60px 8px 12px;background:color-mix(in srgb,var(--panel) 88%,transparent);
   backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 #modeBar .brand{font-weight:900;font-size:18px;margin-right:auto;white-space:nowrap}
 .mode-tab{min-height:40px;padding:6px 16px;border-radius:999px;background:var(--chip);
   font-weight:900;font-size:15px;border:2px solid transparent}
 .mode-tab.on{background:linear-gradient(135deg,var(--accent),#9b5cf6);color:#fff}
-#helpBtn{width:40px;height:40px;flex:none;border-radius:50%;background:#ffc93c;color:#6b4e00;
-  font-weight:900;font-size:20px;box-shadow:0 3px 0 #d99a00,0 6px 14px rgba(0,0,0,.18)}
-#helpBtn:active{transform:translateY(2px);box-shadow:0 1px 0 #d99a00}
 #coinBtn{min-height:40px;padding:6px 13px;border-radius:999px;flex:none;
   background:linear-gradient(135deg,#ffe27a,#ffb52e);color:#6b4300;font-weight:900;
   font-size:15px;border:2px solid #e69a00;box-shadow:0 3px 0 #c47f00,0 6px 14px rgba(0,0,0,.14);
@@ -425,7 +422,6 @@ body.vs-local #scene{height:calc(100dvh - 430px);min-height:330px}
   body:not(.guest) #modeBar .brand{display:none}
   .mode-tab{padding:6px 10px;font-size:13.5px;white-space:nowrap;min-height:38px}
   #coinBtn{min-height:38px;padding:5px 9px;font-size:13.5px}
-  #helpBtn{width:36px;height:36px;font-size:18px}
   .mic-btn{width:92px;height:92px;font-size:40px}
   .local-side .mic-btn{width:64px;height:64px;font-size:29px}
   .res-chip{font-size:11px;padding:0 5px 0 2px;gap:2px}
@@ -535,13 +531,11 @@ body.vs-local #scene{height:calc(100dvh - 508px);min-height:300px}
 </head>
 <body>
 <div id="modeBar">
-  <button class="mode-tab" id="backMonopolyBtn" type="button" style="display:none;background:linear-gradient(135deg,#f59e0b,#e8433f);color:#fff">← 回大富翁</button>
   <span class="brand">🎤 文字魔法</span>
   <button class="mode-tab on" id="tabVersus" type="button">⚔️ 對戰</button>
   <button class="mode-tab" id="tabSolo" type="button">✨ 單人練習</button>
   <button class="mode-tab" id="dexBtn" type="button">📖 圖鑑</button>
   <button id="coinBtn" type="button" aria-label="共用金幣錢包">🪙 <span id="coinBalance">0</span></button>
-  <button id="helpBtn" type="button" aria-label="玩法說明">?</button>
 </div>
 
 <section id="vsLobby" class="vs-screen">
@@ -662,7 +656,6 @@ body.vs-local #scene{height:calc(100dvh - 508px);min-height:300px}
     <div class="scene-bar">
       <div id="selInfo">把兩個物件拖到靠在一起就會自動互動：火點燃衣服、風吹飛紙、狗吃骨頭…動物和元素也會自己移動去碰別的東西。</div>
       <button class="tool-btn" id="clearBtn">🧹 清空</button>
-      <button class="tool-btn" id="soundBtn">🔊 音效</button>
     </div>
   </div>
 
@@ -700,6 +693,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-net.js?v=1.0.0"></script>
 <script src="shared/milk-lobby.js?v=1.0.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 /* ================= 詞庫：分類 + 預設屬性 =================
@@ -2588,11 +2582,6 @@ document.getElementById("clearBtn").onclick=function(){
   objects.slice().forEach(function(o){removeObj(o,true);});
   select(null);say("🧹 場景清空了，重新召喚吧！");
 };
-document.getElementById("soundBtn").onclick=function(){
-  soundOn=!soundOn;
-  this.textContent=soundOn?"🔊 音效":"🔇 靜音";
-  if(soundOn)tone(880,0.15,"sine",0.09);
-};
 
 /* 雲朵與開場物件 */
 (function(){
@@ -3354,6 +3343,23 @@ function embedPost(msg){
   msg.source="monopoly-magic"; msg.battleId=EMBED.battleId;
   try{ parent.postMessage(msg,"*"); }catch(e){}
 }
+/* ===== 系統設定鈕：shared/milk-ui.js（回大廳/全螢幕/音效/說明整合一顆） =====
+   手機控制器（body.guest）隱藏；模組載入失敗只少設定鈕，遊戲不凍結。 */
+var magicSettings=null;
+function magicSettingsSync(){
+  if(magicSettings)magicSettings.setVisible(!document.body.classList.contains("guest"));
+}
+function magicBack(){
+  if(!EMBED.on){ location.href="games.html"; return; }
+  if(EMBED.battle&&VS.phase==="playing"){
+    if(!confirm("文字魔法對戰還沒打完，現在離開算挑戰者（紅隊 "+VS.names[0]+"）放棄、由 "+VS.names[1]+" 獲勝，確定嗎？"))return;
+    EMBED.reported=true;
+    embedPost({type:"magic-result",winner:1,forfeit:true,names:VS.names.slice(),
+      hp:VS.hp.slice(),coins:0,balance:coinBalance()});
+  }else{
+    embedPost({type:"magic-close",balance:coinBalance()});
+  }
+}
 function $(id){ return document.getElementById(id); }
 function escHtml(s){ return String(s).replace(/[&<>"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
@@ -4080,7 +4086,7 @@ function vsJoinGuest(code){
     return;
   }
   VS.mode="guest"; VS.code=code;
-  document.body.classList.add("guest");
+  document.body.classList.add("guest"); magicSettingsSync();
   $("vsLobby").style.display="none";
   vsGuestStatus("正在連線到房間 "+code+"…","wait");
   if(vsGuestLobby){ vsGuestLobby.clearError(); vsGuestLobby.showRetry(false); vsGuestLobby.setJoining(true); }
@@ -4151,6 +4157,7 @@ function vsJoinGuest(code){
 function vsToLobby(){
   VS.mode="lobby"; VS.phase="lobby";
   document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
+  magicSettingsSync();
   $("gameLayout").style.display="none";
   $("vsLobby").style.display="";
   $("tabVersus").classList.add("on"); $("tabSolo").classList.remove("on");
@@ -4160,6 +4167,7 @@ function vsToLobby(){
 function vsToSolo(){
   VS.mode="solo"; VS.phase="lobby";
   document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
+  magicSettingsSync();
   $("vsLobby").style.display="none";
   $("gameLayout").style.display="";
   $("tabSolo").classList.add("on"); $("tabVersus").classList.remove("on");
@@ -4248,20 +4256,27 @@ function vsInit(){
     if(EMBED.on){ embedPost({type:"magic-close"}); }
     else vsToLobby();
   };
-  if(EMBED.on){
-    var bb=$("backMonopolyBtn"); bb.style.display=""; bb.textContent=EMBED.backLabel;
-    if(EMBED.battle)$("backLobbyBtn").textContent=EMBED.backLabel;
-    bb.onclick=function(){
-      if(EMBED.battle&&VS.phase==="playing"){
-        if(!confirm("文字魔法對戰還沒打完，現在離開算挑戰者（紅隊 "+VS.names[0]+"）放棄、由 "+VS.names[1]+" 獲勝，確定嗎？"))return;
-        EMBED.reported=true;
-        embedPost({type:"magic-result",winner:1,forfeit:true,names:VS.names.slice(),
-          hp:VS.hp.slice(),coins:0,balance:coinBalance()});
-      }else{
-        embedPost({type:"magic-close",balance:coinBalance()});
-      }
-    };
+  if(EMBED.on&&EMBED.battle)$("backLobbyBtn").textContent=EMBED.backLabel;
+  if(window.MilkUI){
+    try{
+      magicSettings=MilkUI.settings({
+        posKey:"magicSettingsPosV1",
+        /* 手機頂欄已滿（分頁+金幣），設定鈕預設右下、選單向上展開；平板/桌機右上 */
+        defaultPos:innerWidth<=700?{x:Math.max(10,innerWidth-50),y:Math.max(10,innerHeight-54)}
+          :{x:Math.max(10,innerWidth-50),y:8},
+        back:{label:EMBED.on?EMBED.backLabel.replace(/^←\s*/,""):"回小遊戲大廳",
+          onClick:magicBack},
+        fullscreen:{ /* 無舞台旋轉 CSS：不強制橫式，改提示打橫 */
+          onForcedChange:function(on){ if(on)document.body.classList.remove("force-land"); },
+          toast:function(){ if(window.MilkUI&&MilkUI.toast)MilkUI.toast("請把手機打橫，畫面會更大"); } },
+        sound:{isOn:function(){return soundOn;},
+          onToggle:function(){ soundOn=!soundOn;
+            if(soundOn)tone(880,0.15,"sine",0.09); }},
+        help:function(){ $("helpOverlay").classList.add("on"); }
+      });
+    }catch(e){ magicSettings=null; }
   }
+  magicSettingsSync();
   $("hostBtn").onclick=function(){ tone(660,0.12,"sine",0.08); vsOpenHost(); };
   $("localBtn").onclick=function(){ vsStart("local"); };
   $("aiBtn").onclick=function(){ vsStart("ai"); };
@@ -4276,7 +4291,6 @@ function vsInit(){
     vsToLobby();
   };
   $("tabSolo").onclick=function(){ vsToSolo(); };
-  $("helpBtn").onclick=function(){ $("helpOverlay").classList.add("on"); };
   $("helpClose").onclick=function(){ $("helpOverlay").classList.remove("on"); };
   $("helpOverlay").addEventListener("click",function(e){
     if(e.target===this)this.classList.remove("on");
@@ -4333,7 +4347,7 @@ function vsInit(){
     VS.hp=[82,64]; vsUpdateHud();
     vsLog("✨ 小明召喚了「開花巨樹」（水＋樹）！");
   }else if(demo==="guest"){
-    document.body.classList.add("guest");
+    document.body.classList.add("guest"); magicSettingsSync();
     $("vsLobby").style.display="none";
     VS.guestTeam=0;
     vsGuestApplyState({phase:"playing",hp:[82,64],res:[[3,1,4,2,1,0,2,1],[1,3,2,4,2,1,0,2]],cd:[0,0],

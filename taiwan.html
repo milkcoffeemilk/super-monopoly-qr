@@ -17,41 +17,11 @@ button{font-family:inherit;cursor:pointer}
 .topbar h1{font-size:clamp(22px,6vw,34px);margin:2px auto 2px 0;font-weight:900;letter-spacing:.02em}
 .icon-btn{border:2px solid rgba(255,255,255,.45);background:rgba(8,42,56,.75);color:#fff;
   border-radius:999px;padding:8px 13px;font-weight:900;font-size:14px}
-#backBtn{display:none}
-/* 浮動圓鈕：平常只有一顆、背景透明度 25% 不擋畫面，點它展開
-   全螢幕/關閉兩顆（展開約 50% 好辨識），動作後或點空白自動收合；
-   可拖曳移動並記住位置。z-index 高於地圖/面板/modal/旋轉遮罩 */
-#floatBtns{position:fixed;top:calc(8px + env(safe-area-inset-top));
-  right:calc(8px + env(safe-area-inset-right));z-index:140;
-  width:52px;height:52px;touch-action:none}
-.float-btn{position:absolute;left:0;top:0;width:52px;height:52px;border-radius:50%;padding:0;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
-  background:rgba(15,23,42,.5);border:2px solid rgba(255,255,255,.85);color:#fff;
-  box-shadow:0 4px 14px rgba(0,0,0,.35);touch-action:none;
-  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
-  font-weight:900;line-height:1.05;user-select:none;-webkit-user-select:none;
-  -webkit-touch-callout:none;text-shadow:0 1px 3px rgba(0,0,0,.8);
-  transition:transform .22s ease,opacity .22s ease,background .15s ease}
-.float-btn .fb-icon{font-size:20px;line-height:1}
-.float-btn .fb-label{font-size:9px;letter-spacing:.05em}
-#floatMainBtn{background:rgba(15,23,42,.25);border-color:rgba(255,255,255,.6);
-  box-shadow:0 2px 8px rgba(0,0,0,.25)}
-#floatBtns.expanded #floatMainBtn{background:rgba(15,23,42,.5)}
-.float-sub{opacity:0;pointer-events:none;transform:scale(.5)}
-#floatBtns.expanded .float-sub{opacity:1;pointer-events:auto;transform:scale(1)}
-#floatBtns.exp-down #floatFsBtn{transform:translateY(60px)}
-#floatBtns.exp-down #floatCloseBtn{transform:translateY(120px)}
-#floatBtns.exp-up #floatFsBtn{transform:translateY(-60px)}
-#floatBtns.exp-up #floatCloseBtn{transform:translateY(-120px)}
-.float-btn:active,#floatBtns.dragging .float-btn{background:rgba(15,23,42,.95)}
-#floatMainBtn:active{transform:scale(.94)}
-.topbar{padding-right:68px} /* 預留浮動圓鈕空間，標題不被蓋住 */
+/* 系統設定鈕走 shared/milk-ui.js（⚙️ 40px、25% 透明、可拖曳記位置） */
+.topbar{padding-right:52px} /* 預留設定鈕空間，標題不被蓋住 */
 :fullscreen body,.wrap{max-height:100dvh}
 html:fullscreen{background:#0f172a}
 html:fullscreen .wrap{height:100dvh;overflow:auto}
-body.embedded #backBtn{display:block}
-.help-fab{width:42px;height:42px;border-radius:50%;border:3px solid #b45309;background:#facc15;
-  color:#713f12;font-size:22px;font-weight:900;box-shadow:0 4px 0 #92400e}
 .resources{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:10px 0 8px}
 .res{background:rgba(255,255,255,.13);border:2px solid rgba(255,255,255,.28);border-radius:14px;
   padding:7px 4px;text-align:center;font-weight:900;font-size:15px;min-width:0}
@@ -391,7 +361,6 @@ button.stat-chip{cursor:pointer;font:inherit}
   #log{grid-area:log;margin:0;max-height:58px;padding:7px 11px;font-size:13px}
   .topbar h1{font-size:20px}
   .icon-btn{padding:5px 11px;font-size:13px}
-  .help-fab{width:34px;height:34px;font-size:18px}
   .res{padding:4px 2px;font-size:14px}
   .res small{display:inline;margin-left:4px}
   .controls button,.controls select{padding:5px 11px;font-size:13px}
@@ -408,10 +377,7 @@ button.stat-chip{cursor:pointer;font:inherit}
 <body>
 <div class="wrap">
   <div class="topbar">
-    <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
     <h1>🗺️ 台灣爭霸・流水線</h1>
-    <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
-    <button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明">?</button>
   </div>
 
   <div class="resources" aria-label="資源">
@@ -576,18 +542,6 @@ button.stat-chip{cursor:pointer;font:inherit}
 
 <div id="radialMenu" aria-hidden="true"><div class="rback"></div></div>
 
-<div id="floatBtns" aria-label="浮動按鈕（可拖曳移動）">
-  <button type="button" class="float-btn float-sub" id="floatFsBtn" aria-label="全螢幕" title="全螢幕">
-    <span class="fb-icon" id="floatFsIcon">🔲</span><span class="fb-label" id="floatFsLabel">全螢幕</span>
-  </button>
-  <button type="button" class="float-btn float-sub" id="floatCloseBtn" aria-label="關閉遊戲" title="關閉遊戲">
-    <span class="fb-icon">✕</span><span class="fb-label">關閉</span>
-  </button>
-  <button type="button" class="float-btn" id="floatMainBtn" aria-label="展開全螢幕與關閉按鈕" aria-expanded="false" title="全螢幕／關閉">
-    <span class="fb-icon" id="floatMainIcon">☰</span><span class="fb-label">選單</span>
-  </button>
-</div>
-
 <div id="rotateHint" role="dialog" aria-label="請轉成橫式螢幕">
   <div class="rotate-phone">📱</div>
   <h2>🔄 請把手機轉成橫式</h2>
@@ -598,6 +552,7 @@ button.stat-chip{cursor:pointer;font:inherit}
 <div id="rotatePill" aria-hidden="true">🔄 把手機轉橫式，地圖看更清楚</div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -3232,19 +3187,43 @@ function offlineFactoryCatchup(){
 }
 
 /* ===== 事件 ===== */
-$("backBtn").textContent=BACK_LABEL;
-$("backBtn").onclick=function(){
-  sfx("click");
+/* 系統設定（shared/milk-ui.js）：回大廳/全螢幕/音效/說明/關閉收進一顆 ⚙️，
+   地圖與工廠畫面都顯示（模組 z-index 高於 modal/旋轉遮罩，比照舊浮動鈕）。
+   模組載入失敗時只是沒設定鈕，遊戲照常、不凍結。 */
+var settingsUi=null;
+function closeTaiwanGame(){
+  try{sfx("click");}catch(e){}
+  try{factorySave();}catch(e){} /* 離開前先存工廠佈局/倉庫（比照舊浮動鈕關閉） */
   if(EMBED.on)embedPost("taiwan-close",0,"",null);
-};
-$("muteBtn").textContent=muted?"🔇":"🔊";
-$("muteBtn").onclick=function(){
-  muted=!muted;
-  try{localStorage.setItem("taiwanMutedV1",muted?"1":"0");}catch(e){}
-  $("muteBtn").textContent=muted?"🔇":"🔊";
-  if(!muted)sfx("click");
-};
-$("helpBtn").onclick=function(){sfx("click");$("helpModal").classList.add("on");};
+  else location.href="games.html";
+}
+if(window.MilkUI){
+  settingsUi=MilkUI.settings({
+    posKey:"taiwanFloatBtnPosV1",
+    defaultPos:{x:Math.max(10,innerWidth-50),y:8}, /* 比照舊浮動鈕右上角 */
+    back:EMBED.on?{label:BACK_LABEL.replace(/^← /,""),onClick:closeTaiwanGame}:null,
+    fullscreen:{
+      /* 台灣爭霸沒有強制橫式舞台 CSS（地圖/工廠/環狀選單座標未旋轉），
+         全螢幕後仍直式時不接受模組的 force-land，改提示打橫，避免假橫式 */
+      onForcedChange:function(on){
+        if(on)document.body.classList.remove("force-land");
+        scheduleResizeFit();
+        if(settingsUi)settingsUi.refresh();
+      },
+      toast:function(){if(window.MilkUI)MilkUI.toast("請把手機打橫，畫面就會變橫式")}
+    },
+    sound:{
+      isOn:function(){return !muted},
+      onToggle:function(){
+        muted=!muted;
+        try{localStorage.setItem("taiwanMutedV1",muted?"1":"0");}catch(e){}
+        if(!muted)sfx("click");
+      }
+    },
+    help:function(){sfx("click");$("helpModal").classList.add("on")},
+    close:{label:"關閉遊戲",onClick:closeTaiwanGame}
+  });
+}
 /* 橫式優先：先移除提示遮罩再嘗試全螢幕＋鎖定橫式。
    舊版按鈕只呼叫 fullscreen/lock、從不移除遮罩：iframe 內 lock 失敗時
    畫面停在直式且遮罩蓋滿全屏，看起來像當掉。現在任何失敗都只是
@@ -3284,130 +3263,6 @@ function tryLandscape(){
     }else lock();
   }catch(e){}
 }
-function syncFsBtns(){
-  var on=!!(document.fullscreenElement||document.webkitFullscreenElement);
-  var b=$("floatFsBtn");if(!b)return;
-  $("floatFsIcon").textContent=on?"🔳":"🔲";
-  $("floatFsLabel").textContent=on?"退出":"全螢幕";
-  b.setAttribute("aria-label",on?"退出全螢幕":"全螢幕");
-  b.setAttribute("title",on?"退出全螢幕":"全螢幕");
-}
-function toggleFullscreen(){
-  try{sfx("click");}catch(e){}
-  try{
-    if(document.fullscreenElement||document.webkitFullscreenElement){
-      var ex=document.exitFullscreen||document.webkitExitFullscreen;
-      if(ex)settleWithin(ex.call(document),1200);
-    }else{
-      var el=document.documentElement;
-      var req=el.requestFullscreen||el.webkitRequestFullscreen;
-      if(!req)return;
-      var fp=null;
-      try{fp=req.call(el);}catch(e){}
-      settleWithin(fp,1200).then(function(){
-        try{
-          if(screen.orientation&&screen.orientation.lock)
-            settleWithin(screen.orientation.lock("landscape"),1200);
-        }catch(e){}
-      });
-    }
-  }catch(e){}
-  setTimeout(syncFsBtns,350);
-}
-/* 浮動圓鈕收合：平常一顆，點開展開兩顆；動作後/點空白/4 秒沒按自動收合。
-   展開方向依位置避開邊緣（下方空間不足就往上展開） */
-var floatCollapseTimer=null;
-function collapseFloatBtns(){
-  var box=$("floatBtns");if(!box)return;
-  box.classList.remove("expanded");
-  $("floatMainBtn").setAttribute("aria-expanded","false");
-  $("floatMainIcon").textContent="☰";
-  if(floatCollapseTimer){clearTimeout(floatCollapseTimer);floatCollapseTimer=null;}
-}
-function expandFloatBtns(){
-  var box=$("floatBtns"),r=box.getBoundingClientRect();
-  var need=52+60+60; /* 主鈕＋兩顆子鈕 */
-  var up=(r.top+need>innerHeight-4)&&r.top>need-52;
-  box.classList.toggle("exp-up",up);
-  box.classList.toggle("exp-down",!up);
-  box.classList.add("expanded");
-  $("floatMainBtn").setAttribute("aria-expanded","true");
-  $("floatMainIcon").textContent="✕";
-  if(floatCollapseTimer)clearTimeout(floatCollapseTimer);
-  floatCollapseTimer=setTimeout(collapseFloatBtns,4000);
-}
-$("floatMainBtn").onclick=function(){
-  try{sfx("click");}catch(e){}
-  if($("floatBtns").classList.contains("expanded"))collapseFloatBtns();
-  else expandFloatBtns();
-};
-document.addEventListener("pointerdown",function(e){
-  var box=$("floatBtns");
-  if(box.classList.contains("expanded")&&!box.contains(e.target))collapseFloatBtns();
-},true);
-$("floatFsBtn").onclick=function(){collapseFloatBtns();toggleFullscreen();};
-$("floatCloseBtn").onclick=function(){
-  collapseFloatBtns();
-  try{sfx("click");}catch(e){}
-  try{factorySave();}catch(e){} /* 關閉前先存工廠佈局/倉庫 */
-  if(EMBED.on)embedPost("taiwan-close",0,"",null);
-  else location.href="games.html";
-};
-/* 浮動圓鈕可拖曳：位移小=點擊（不攔截），拖動後停在該處並記住 */
-(function(){
-  var box=$("floatBtns"),KEY="taiwanFloatBtnPosV1";
-  function clampPos(x,y){
-    var w=box.offsetWidth||52,h=box.offsetHeight||52;
-    return{x:clamp(x,0,Math.max(0,innerWidth-w)),
-           y:clamp(y,0,Math.max(0,innerHeight-h))};
-  }
-  function place(x,y){
-    var p=clampPos(x,y);
-    box.style.left=p.x+"px";box.style.top=p.y+"px";box.style.right="auto";
-    return p;
-  }
-  try{
-    var saved=JSON.parse(localStorage.getItem(KEY)||"null");
-    if(saved&&isFinite(saved.x)&&isFinite(saved.y))place(saved.x,saved.y);
-  }catch(e){}
-  window.addEventListener("resize",function(){
-    if(box.style.left)place(parseFloat(box.style.left),parseFloat(box.style.top));
-  });
-  var drag=null,suppressClick=false;
-  box.addEventListener("pointerdown",function(e){
-    var r=box.getBoundingClientRect();
-    drag={id:e.pointerId,sx:e.clientX,sy:e.clientY,ox:r.left,oy:r.top,moved:false};
-  });
-  box.addEventListener("pointermove",function(e){
-    if(!drag||e.pointerId!==drag.id)return;
-    var dx=e.clientX-drag.sx,dy=e.clientY-drag.sy;
-    if(!drag.moved&&Math.hypot(dx,dy)<8)return;
-    if(!drag.moved)collapseFloatBtns(); /* 拖曳時收合，不誤觸展開/子鈕 */
-    drag.moved=true;box.classList.add("dragging");
-    place(drag.ox+dx,drag.oy+dy);
-    e.preventDefault();
-  });
-  function endDrag(e){
-    if(!drag||e.pointerId!==drag.id)return;
-    if(drag.moved){
-      suppressClick=true;
-      setTimeout(function(){suppressClick=false;},350);
-      try{
-        var r=box.getBoundingClientRect();
-        localStorage.setItem(KEY,JSON.stringify({x:r.left,y:r.top}));
-      }catch(err){}
-    }
-    drag=null;box.classList.remove("dragging");
-  }
-  box.addEventListener("pointerup",endDrag);
-  box.addEventListener("pointercancel",endDrag);
-  box.addEventListener("click",function(e){
-    if(suppressClick){e.stopPropagation();e.preventDefault();suppressClick=false;}
-  },true);
-})();
-document.addEventListener("fullscreenchange",syncFsBtns);
-document.addEventListener("webkitfullscreenchange",syncFsBtns);
-syncFsBtns();
 $("helpClose").onclick=function(){
   try{sfx("click");}catch(e){}
   $("helpModal").classList.remove("on");

@@ -123,23 +123,13 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .pbtn.ult{grid-column:1/-1;height:64px;border-radius:999px;background:rgba(255,255,255,.18);color:#cfc6ff}
 .pbtn.ult.ready{background:linear-gradient(90deg,#ff8a3d,#ff40a0);color:#fff;box-shadow:0 0 24px 7px rgba(255,207,63,.85);animation:pulse .5s infinite alternate}
 .pbtn:active{filter:brightness(1.3)}
-/* help + fab */
-.helpfab{position:fixed;top:calc(10px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));z-index:80;
- width:48px;height:48px;border-radius:50%;border:3px solid #fff;background:#ffcf3f;color:#5b3a00;
- font-size:26px;font-weight:1000;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+/* 說明 modal（系統設定鈕走 shared/milk-ui.js） */
 .modal{position:fixed;inset:0;z-index:90;background:rgba(5,2,18,.72);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
 .modal .box{background:#241254;border:3px solid #ffcf3f;border-radius:24px;max-width:560px;width:100%;
  max-height:86dvh;overflow:auto;padding:22px 24px;line-height:1.75;font-weight:700}
 .modal h2{margin:0 0 8px}
 .modal li{margin:5px 0}
-.fabwrap{position:fixed;z-index:85;left:0;top:0}
-.fab{width:54px;height:54px;border-radius:50%;border:2px solid rgba(255,255,255,.75);
- background:rgba(15,23,42,.25);color:#fff;font-size:22px;font-weight:1000;text-shadow:0 1px 4px #000;
- display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
-.fab.sub{position:absolute;left:0;width:54px;height:54px;font-size:12px;background:rgba(15,23,42,.5);
- opacity:0;pointer-events:none;transform:scale(.6);transition:all .18s}
-.fabwrap.open .fab.sub{opacity:1;pointer-events:auto;transform:scale(1)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;
  background:rgba(20,12,45,.95);color:#ffe9a8;font-weight:900;padding:12px 20px;border-radius:999px;
  border:2px solid rgba(255,207,63,.6);display:none;max-width:92vw;text-align:center}
@@ -166,7 +156,6 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 </head>
 <body>
 <div id="stage">
-<button type="button" class="helpfab" id="helpBtn" aria-label="玩法說明">?</button>
 
 <section id="scr-select" class="wrap">
   <h1>⭐ 明星格鬥大亂鬥</h1>
@@ -276,12 +265,14 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-net.js?v=1.0.0"></script>
 <script src="shared/milk-lobby.js?v=1.0.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var PUBLIC_URL="https://milkcoffeemilk.github.io/super-monopoly-qr/smash.html";
 var PEER_PREFIX="monopoly-smash-";
-var CUSTOM_KEY="smashCustomCharsV1", TOKEN_KEY="smashPadToken", FAB_KEY="smashFloatBtnPosV1";
+var CUSTOM_KEY="smashCustomCharsV1", TOKEN_KEY="smashPadToken", SETTINGS_POS_KEY="smashFloatBtnPosV1";
+var settingsUi=null; /* shared/milk-ui.js 設定鈕 handle（模組缺失時為 null） */
 var Q=new URLSearchParams(location.search);
 var EMBED={on:Q.get("embedded")==="monopoly",from:Q.get("from")||"",reported:false};
 function postParent(type,extra){
@@ -807,14 +798,14 @@ function showScreen(name){
   $("scr-lobby").classList.toggle("hidden",name!=="lobby");
   $("scr-pad").classList.toggle("hidden",name!=="pad");
   $("scr-game").classList.toggle("on",name==="game");
-  $("helpBtn").style.display=name==="pad"?"none":"";
+  if(settingsUi)settingsUi.setVisible(name!=="pad"); /* pad 手機控制器不顯示設定鈕（比照舊 helpBtn） */
   document.body.classList.toggle("in-game",name==="game");
   if(name==="game"){
     var st=$("stage");if(st)st.scrollTop=0;
     fitCanvas();
     if(innerHeight>innerWidth&&!document.body.classList.contains("force-land")&&!showScreen.hinted){
       showScreen.hinted=true;
-      toast("直式畫面比較小：點左上圓鈕→全螢幕，會自動變橫式");
+      toast("直式畫面比較小：點 ⚙️ 設定→全螢幕，會自動變橫式");
     }
   }
 }
@@ -1097,142 +1088,33 @@ document.querySelectorAll(".pbtn").forEach(function(b){
     padKeys.left=padKeys.right=padKeys.jump=false;padSendInput()}
   joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
 })();
-/* ===== 浮動圓鈕（規格書 §3.5：25% 透明、收合單顆、可拖曳） ===== */
-(function fab(){
-  var wrap=document.createElement("div");wrap.className="fabwrap";
-  wrap.innerHTML='<button type="button" class="fab sub" id="fabFs" style="top:62px">🔲<br>全螢幕</button>'+
-    '<button type="button" class="fab sub" id="fabLand" style="top:124px">🔄<br>橫式</button>'+
-    '<button type="button" class="fab sub" id="fabClose" style="top:186px">✕<br>關閉</button>'+
-    '<button type="button" class="fab" id="fabMain" aria-label="選單">☰</button>';
-  ($("stage")||document.body).appendChild(wrap);
-  var pos={x:14,y:14};
-  try{var saved=JSON.parse(localStorage.getItem(FAB_KEY)||"null");
-    if(saved&&isFinite(saved.x)&&isFinite(saved.y))pos=saved}catch(e){}
-  function place(){
-    var vs=viewSize();
-    pos.x=Math.max(4,Math.min(vs.w-60,pos.x));
-    pos.y=Math.max(4,Math.min(vs.h-60,pos.y));
-    wrap.style.transform="translate("+pos.x+"px,"+pos.y+"px)";
-    var up=pos.y>vs.h-290;
-    wrap.querySelectorAll(".fab.sub").forEach(function(b,i){
-      b.style.top=(up?-(62*(i+1)):62*(i+1))+"px"});
-  }
-  place();addEventListener("resize",place);
-  var main=$("fabMain"),drag=null,closeTimer=null;
-  function collapse(){wrap.classList.remove("open");main.textContent="☰"}
-  main.addEventListener("pointerdown",function(e){
-    drag={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
-    main.setPointerCapture(e.pointerId)});
-  main.addEventListener("pointermove",function(e){
-    if(!drag||e.pointerId!==drag.id)return;
-    var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-    if(document.body.classList.contains("force-land")){var t=dx;dx=dy;dy=-t}
-    if(Math.abs(dx)+Math.abs(dy)>8)drag.moved=true;
-    if(drag.moved){pos.x+=dx;pos.y+=dy;drag.x=e.clientX;drag.y=e.clientY;place()}});
-  main.addEventListener("pointerup",function(e){
-    if(!drag||e.pointerId!==drag.id)return;
-    var moved=drag.moved;drag=null;
-    try{localStorage.setItem(FAB_KEY,JSON.stringify(pos))}catch(err){}
-    if(moved)return;
-    var open=wrap.classList.toggle("open");
-    main.textContent=open?"✕":"☰";
-    clearTimeout(closeTimer);
-    if(open)closeTimer=setTimeout(collapse,4000);
-  });
-  document.addEventListener("pointerdown",function(e){
-    if(!wrap.contains(e.target))collapse()});
-  /* 全螢幕（比照台灣爭霸修法）：巢狀 iframe（空間→大廳→本頁）內
-     requestFullscreen/orientation.lock 可能被擋、永遠 pending 或卡在
-     轉向過渡，看起來像當掉。全部 try/catch＋逾時競態，lock 只在
-     全螢幕真的生效後才試，失敗只跳提示、遊戲照常跑，絕不凍結。 */
-  function settleWithin(p,ms){
-    try{
-      if(!p||typeof p.then!=="function")return Promise.resolve();
-      return Promise.race([
-        Promise.resolve(p).then(function(){},function(){}),
-        new Promise(function(res){setTimeout(res,ms)})
-      ]);
-    }catch(e){return Promise.resolve()}
-  }
-  function fsOn(){return !!(document.fullscreenElement||document.webkitFullscreenElement)}
-  function syncFsBtn(){
-    var b=$("fabFs");if(!b)return;
-    b.innerHTML=fsOn()?"🔳<br>退出":"🔲<br>全螢幕";
-  }
-  /* 強制橫式：lock 被擋/App 鎖直式時，CSS 旋轉舞台保證橫式可玩 */
-  function forceLandOn(){return document.body.classList.contains("force-land")}
-  function syncLandBtn(){
-    var b=$("fabLand");if(!b)return;
-    b.innerHTML=forceLandOn()?"🔄<br>直式":"🔄<br>橫式";
-  }
-  function setForceLand(on,silent){
-    if(forceLandOn()===on){syncLandBtn();return}
-    document.body.classList.toggle("force-land",on);
-    syncLandBtn();place();scheduleFit();
-    if(on&&!silent)toast("已強制橫式：把手機打橫拿，畫面就是橫的");
-  }
-  $("fabLand").onclick=function(){collapse();setForceLand(!forceLandOn())};
-  /* 裝置真的轉成橫式了就解除強制旋轉，用原生橫式 */
-  function checkRealLandscape(){
-    if(forceLandOn()&&innerWidth>innerHeight)setForceLand(false,true);
-  }
-  addEventListener("resize",checkRealLandscape);
-  addEventListener("orientationchange",function(){setTimeout(checkRealLandscape,300)});
-  document.addEventListener("fullscreenchange",function(){
-    syncFsBtn();
-    if(!fsOn()&&forceLandOn())setForceLand(false,true);
-  });
-  document.addEventListener("webkitfullscreenchange",syncFsBtn);
-  syncFsBtn();syncLandBtn();
-  var fsBusy=false;
-  $("fabFs").onclick=function(){
-    collapse();
-    if(fsBusy)return; /* 連點不重入，避免過渡中再送一次請求 */
-    fsBusy=true;
-    setTimeout(function(){fsBusy=false},1500);
-    try{
-      if(fsOn()||forceLandOn()){
-        setForceLand(false,true);
-        if(fsOn()){
-          var ex=document.exitFullscreen||document.webkitExitFullscreen;
-          if(ex)settleWithin(ex.call(document),1200).then(syncFsBtn,syncFsBtn);
-        }
-        syncFsBtn();
-        return;
+/* ===== 系統設定（shared/milk-ui.js）：回大廳/全螢幕/橫式/說明收進一顆 ⚙️，
+   全螢幕防凍結與強制橫式邏輯在模組內；舞台旋轉 CSS（body.force-land #stage）
+   與 viewSize() 寬高互換留本檔。模組載入失敗時只是沒設定鈕，遊戲照常。 */
+if(window.MilkUI){
+  settingsUi=MilkUI.settings({
+    mount:$("stage")||document.body,
+    posKey:SETTINGS_POS_KEY,
+    defaultPos:{x:14,y:14},
+    viewSize:viewSize,
+    isRotated:function(){return document.body.classList.contains("force-land")},
+    back:{
+      label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        if(EMBED.on)postParent("smash-close",{});
+        else location.href="games.html";
       }
-      var el=document.documentElement;
-      var req=el.requestFullscreen||el.webkitRequestFullscreen;
-      if(!req){setForceLand(true);return}
-      var fp=null;
-      try{fp=req.call(el)}catch(e){}
-      settleWithin(fp,1200).then(function(){
-        syncFsBtn();
-        var lockP=null;
-        if(fsOn()){
-          try{
-            if(screen.orientation&&screen.orientation.lock)
-              lockP=screen.orientation.lock("landscape");
-          }catch(e){}
-        }
-        /* 給 lock 一點時間真的轉向；之後仍是直式就強制橫式，
-           不管全螢幕/lock 哪一層被擋，使用者都拿到橫式畫面 */
-        settleWithin(lockP,900).then(function(){
-          setTimeout(function(){
-            if(innerHeight>innerWidth&&Math.min(innerWidth,innerHeight)<=900)
-              setForceLand(true);
-          },250);
-        });
-      });
-    }catch(e){syncFsBtn()}
-  };
-  $("fabClose").onclick=function(){
-    collapse();
-    if(EMBED.on)postParent("smash-close",{});
-    else location.href="games.html";
-  };
-})();
+    },
+    fullscreen:{
+      onForcedChange:function(){scheduleFit();if(settingsUi)settingsUi.refresh()},
+      toast:toast
+    },
+    orientation:true,
+    help:function(){$("helpModal").classList.add("on")}
+  });
+  if(!$("scr-pad").classList.contains("hidden"))settingsUi.setVisible(false);
+}
 /* ===== 說明 / 金幣 / 啟動 ===== */
-$("helpBtn").onclick=function(){$("helpModal").classList.add("on")};
 $("helpClose").onclick=function(){$("helpModal").classList.remove("on")};
 $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("on")});
 function refreshCoinLine(){

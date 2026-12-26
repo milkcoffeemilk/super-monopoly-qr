@@ -18,11 +18,6 @@ h1{font-size:19px;margin:0;font-weight:900;letter-spacing:.02em;white-space:nowr
 .icon-btn{border:2px solid rgba(255,255,255,.4);background:rgba(8,42,56,.75);color:#fff;
   border-radius:999px;padding:7px 13px;font-family:inherit;font-weight:900;font-size:14px;cursor:pointer}
 .icon-btn:active{transform:translateY(2px)}
-#backBtn{display:none}
-body.embedded #backBtn{display:block}
-#helpBtn{margin-left:auto;width:40px;height:40px;border-radius:50%;border:3px solid #b45309;
-  background:#facc15;color:#713f12;font-size:22px;font-weight:900;cursor:pointer;font-family:inherit;
-  box-shadow:0 4px 0 #b45309}
 #hint{padding:0 12px 4px;font-size:13.5px;font-weight:700;color:#cdeffd;min-height:20px}
 #boardWrap{flex:1;position:relative;min-height:0}
 #board{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
@@ -71,14 +66,6 @@ body.embedded #backBtn{display:block}
 .sheet .close{margin-top:16px;width:100%}
 .ms{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dashed #d6c9a8;
   font-weight:800;font-size:15px;line-height:1.45}
-#floatBtn{position:fixed;right:12px;top:calc(64px + env(safe-area-inset-top));z-index:65;
-  display:flex;flex-direction:column;gap:8px;align-items:center}
-#floatBtn button{width:46px;height:46px;border-radius:50%;border:2px solid rgba(255,255,255,.65);
-  background:rgba(8,32,48,.25);color:#fff;font-size:20px;font-family:inherit;font-weight:900;
-  cursor:pointer;opacity:.25;backdrop-filter:blur(2px)}
-#floatBtn.open button{opacity:.92;background:rgba(8,32,48,.78)}
-#floatBtn .sub{display:none}
-#floatBtn.open .sub{display:block}
 .pal .next{color:#fde68a}
 .ms.done{color:#15803d}
 .ms .rw{white-space:nowrap;color:#b45309}
@@ -86,14 +73,11 @@ body.embedded #backBtn{display:block}
 </head>
 <body>
 <header>
-  <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
   <h1>🧊 方塊流水線</h1>
   <span class="chip" id="moneyChip">💰 0</span>
   <span class="chip" id="soldChip">🏪 送達 0</span>
   <span class="chip" id="coinChip">🪙 0</span>
   <button type="button" class="icon-btn" id="msBtn">🎯 任務</button>
-  <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
-  <button type="button" id="helpBtn" aria-label="玩法說明" title="玩法說明">?</button>
 </header>
 <div id="hint">點一個方塊，下方只出現它能接的下一步；左邊原料圖示灰了點它補料。</div>
 <div id="boardWrap">
@@ -102,12 +86,6 @@ body.embedded #backBtn{display:block}
 <div id="panel" role="dialog" aria-label="方塊資訊"></div>
 <div id="palette" aria-label="建造方塊"></div>
 <div id="toast" role="status"></div>
-<div id="floatBtn">
-  <button type="button" id="floatMain" aria-label="更多">•••</button>
-  <button type="button" class="sub" id="floatFs" aria-label="全螢幕">⛶</button>
-  <button type="button" class="sub" id="floatClose" aria-label="關閉遊戲">✕</button>
-</div>
-
 <div class="modal" id="helpModal"><div class="sheet">
   <h2>🧊 方塊流水線怎麼玩</h2>
   <ul>
@@ -133,6 +111,7 @@ body.embedded #backBtn{display:block}
 </div></div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -950,7 +929,6 @@ canvas.addEventListener("pointerdown",function(e){
   if(buildType){place(buildType,gx,gy);return;}
   selectedId=null;refreshAll();
 });
-$("helpBtn").addEventListener("click",function(){sfx("click");$("helpModal").classList.add("on");});
 $("msBtn").addEventListener("click",function(){
   sfx("click");renderMilestones();$("msModal").classList.add("on");});
 document.querySelectorAll("[data-close]").forEach(function(el){
@@ -966,41 +944,28 @@ $("resetBtn").addEventListener("click",function(){
   toast("🔄 新工廠蓋好了，示範流水線開始運轉！");
   refreshAll();save();
 });
-$("muteBtn").textContent=muted?"🔇":"🔊";
-$("muteBtn").addEventListener("click",function(){
-  muted=!muted;
-  try{localStorage.setItem("flowMutedV1",muted?"1":"0");}catch(e){}
-  $("muteBtn").textContent=muted?"🔇":"🔊";
-  if(!muted)sfx("click");
-});
-if(EMBED.on){
-  document.body.classList.add("embedded");
-  $("backBtn").textContent=BACK_LABEL;
-  $("backBtn").addEventListener("click",function(){
-    save();sfx("click");embedPost("flow-close",0,"");
+if(EMBED.on)document.body.classList.add("embedded");
+/* 系統設定鈕：共用模組 shared/milk-ui.js（回大廳/全螢幕/音效/說明）；
+   模組載入失敗只少這顆鈕，遊戲照常運作不凍結。 */
+try{
+  if(window.MilkUI)MilkUI.settings({
+    posKey:"flowSettingsPosV1",
+    defaultPos:{x:9999,y:140},
+    back:{label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        save();sfx("click");
+        if(EMBED.on)embedPost("flow-close",0,"");
+        else location.href="games.html";
+      }},
+    fullscreen:true,
+    sound:{isOn:function(){return !muted;},onToggle:function(){
+      muted=!muted;
+      try{localStorage.setItem("flowMutedV1",muted?"1":"0");}catch(e){}
+      if(!muted)sfx("click");
+    }},
+    help:function(){sfx("click");$("helpModal").classList.add("on");}
   });
-}
-/* 浮動圓鈕：平常一顆 25% 透明，點開展開全螢幕/關閉，按完縮回 */
-(function(){
-  var box=$("floatBtn");
-  function collapse(){box.classList.remove("open");}
-  $("floatMain").addEventListener("click",function(){
-    box.classList.toggle("open");sfx("click");
-  });
-  $("floatFs").addEventListener("click",function(){
-    collapse();sfx("click");
-    try{
-      if(document.fullscreenElement)document.exitFullscreen();
-      else if(document.documentElement.requestFullscreen)
-        document.documentElement.requestFullscreen();
-    }catch(e){}
-  });
-  $("floatClose").addEventListener("click",function(){
-    collapse();save();sfx("click");
-    if(EMBED.on)embedPost("flow-close",0,"");
-    else location.href="games.html";
-  });
-})();
+}catch(e){}
 window.addEventListener("beforeunload",save);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)save();});

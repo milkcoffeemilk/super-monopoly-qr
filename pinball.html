@@ -13,13 +13,11 @@ body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif
   min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 #wrap{max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
 #topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-#backBtn{display:none;border:2px solid rgba(255,248,234,.55);background:rgba(8,42,56,.85);color:#fff;
-  font-family:inherit;font-weight:900;font-size:14.5px;border-radius:999px;padding:9px 15px;cursor:pointer}
-body.embedded #backBtn{display:block}
 h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,6vw,27px);font-weight:900;letter-spacing:.03em;
   text-shadow:0 0 14px rgba(255,80,180,.75),0 2px 0 rgba(0,0,0,.35)}
-#muteBtn{border:2px solid rgba(255,248,234,.4);background:rgba(255,255,255,.1);color:#fff;
-  font-size:17px;border-radius:999px;width:42px;height:42px;cursor:pointer}
+#helpModal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
+  background:rgba(8,4,28,.72);padding:18px}
+#helpModal.on{display:flex}
 #hud{display:flex;gap:8px;margin-bottom:8px}
 .hud-chip{flex:1;background:rgba(10,6,35,.72);border:2px solid rgba(255,207,63,.5);border-radius:14px;
   padding:6px 4px;text-align:center;box-shadow:inset 0 0 18px rgba(255,80,180,.18)}
@@ -66,9 +64,7 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;
 <body>
 <div id="wrap">
   <div id="topbar">
-    <button type="button" id="backBtn">← 回大富翁</button>
     <h1>🕹️ 夜市彈珠台</h1>
-    <button type="button" id="muteBtn" aria-label="音效開關">🔊</button>
   </div>
   <div id="hud">
     <div class="hud-chip"><div class="lab">分數</div><div class="val" id="hudScore">0</div></div>
@@ -102,7 +98,19 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;
   </div>
 </div>
 
+<div id="helpModal" role="dialog" aria-label="彈珠台說明">
+  <div class="panel-card">
+    <h2>🕹️ 夜市彈珠台怎麼玩</h2>
+    <p>觸控：點畫面左／右半邊或下方按鈕打擋板；鍵盤 Z／← 左擋板、/／→ 右擋板、空白鍵蓄力發射。</p>
+    <p>撞彈跳器與目標靶連擊加分，集滿三靶或三滾道升倍率；3 顆球結算依分數賺金幣（1 萬 +10、3 萬 +20、6 萬 +30 🪙）。</p>
+    <div class="panel-btns">
+      <button type="button" id="helpClose">懂了，開始打彈珠！</button>
+    </div>
+  </div>
+</div>
+
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -190,13 +198,6 @@ function sfx(name){
     setTimeout(function(){beep(f,0.18,"triangle",0.09);},i*130);});}
   else if(name==="wall")beep(180,0.04,"square",0.025);
 }
-$("muteBtn").textContent=muted?"🔇":"🔊";
-$("muteBtn").addEventListener("click",function(){
-  muted=!muted;
-  try{localStorage.setItem("pinballMutedV1",muted?"1":"0");}catch(e){}
-  $("muteBtn").textContent=muted?"🔇":"🔊";
-  if(!muted)sfx("roll");
-});
 
 /* ===== 彈珠台物理（邏輯座標 420×740） ===== */
 var W=420,H=740,BALL_R=11,GRAV=1500;
@@ -686,16 +687,34 @@ window.addEventListener("keyup",function(e){
     if(G&&G.charging)launch(G.charge);
   }
 });
-if(EMBED.on){
-  document.body.classList.add("embedded");
-  $("backBtn").textContent=BACK_LABEL;
-  $("backBtn").addEventListener("click",function(){
-    if(EMBED.battle&&!EMBED.reported){
-      if(!confirm("彈珠台速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
-    }
-    closeEmbedded();
+if(EMBED.on)document.body.classList.add("embedded");
+$("helpClose").addEventListener("click",function(){
+  $("helpModal").classList.remove("on");sfx("roll");
+});
+/* 系統設定鈕：共用模組 shared/milk-ui.js（回大廳/全螢幕/音效/說明）；
+   模組載入失敗只少這顆鈕，遊戲照常運作不凍結。 */
+try{
+  if(window.MilkUI)MilkUI.settings({
+    posKey:"pinballSettingsPosV1",
+    defaultPos:{x:9999,y:10},
+    back:{label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        if(EMBED.on){
+          if(EMBED.battle&&!EMBED.reported){
+            if(!confirm("彈珠台速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
+          }
+          closeEmbedded();
+        }else location.href="games.html";
+      }},
+    fullscreen:true,
+    sound:{isOn:function(){return !muted;},onToggle:function(){
+      muted=!muted;
+      try{localStorage.setItem("pinballMutedV1",muted?"1":"0");}catch(e){}
+      if(!muted)sfx("roll");
+    }},
+    help:function(){sfx("roll");$("helpModal").classList.add("on");}
   });
-}
+}catch(e){}
 
 /* ===== 繪圖 ===== */
 function roundRect(x,y,w,h,r){

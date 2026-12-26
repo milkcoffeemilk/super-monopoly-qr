@@ -87,10 +87,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 @media (max-width:520px){.joy{width:96px;height:96px}.act{width:54px;height:54px;font-size:13px}.act.shoot{width:66px;height:66px;font-size:15px}.actbtns{gap:6px}#powerWrap{width:150px;bottom:124px}.barlabel{white-space:nowrap;overflow:hidden}}
 @media (max-height:520px){#minimap{min-height:70px}.joy{width:108px;height:108px}.act{width:66px;height:66px}.act.shoot{width:78px;height:78px}}
 /* ---------- help ---------- */
-#helpBtn{position:fixed;right:14px;top:calc(14px + env(safe-area-inset-top,0px));width:52px;height:52px;border-radius:50%;background:#ffd83d;color:#5b4300;font-size:28px;font-weight:900;z-index:50;box-shadow:0 4px 14px rgba(0,0,0,.45);border:3px solid #fff3b0}
-#helpBtn.bounce{animation:hb 1s ease-in-out 3}
-@keyframes hb{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@media (prefers-reduced-motion:reduce){#helpBtn.bounce{animation:none}#banner{transition:none}}
+@media (prefers-reduced-motion:reduce){#banner{transition:none}}
 #helpModal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
 #helpModal.show{display:flex}
 .helpCard{background:#fff;color:#17301f;border-radius:18px;max-width:560px;width:100%;max-height:88dvh;overflow-y:auto;padding:18px 20px}
@@ -99,7 +96,6 @@ button{font-family:inherit;cursor:pointer;border:none}
 .helpCard button{width:100%;min-height:50px;margin-top:14px;border-radius:12px;background:#0d6e3f;color:#fff;font-size:17px;font-weight:900}
 .ver{text-align:center;color:#7fb89a;font-size:12px;margin-top:12px}
 /* 大富翁嵌入 */
-#embedBackBtn{position:fixed;left:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:70;min-height:44px;padding:8px 16px;border-radius:999px;background:#ffd83d;color:#173b12;font-size:16px;font-weight:900;border:3px solid #fff3b0;box-shadow:0 4px 14px rgba(0,0,0,.45)}
 body.embedded #scr-home,body.embedded #scr-lobby{padding-top:70px}
 body.embedded #scr-pad{padding-top:64px}
 .ovcoin{color:#ffd83d;font-weight:800}
@@ -250,7 +246,6 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
   </div>
 </section>
 
-<button id="helpBtn" aria-label="怎麼玩">?</button>
 <div id="helpModal"><div class="helpCard">
   <h2>⚽ 怎麼玩</h2>
   <ul>
@@ -288,6 +283,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-net.js?v=1.0.0"></script>
 <script src="shared/milk-lobby.js?v=1.0.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -371,6 +367,12 @@ function embedClose(){
   var forfeit=EMBED.battle&&typeof G!=="undefined"&&!!G&&G.phase!=="end";
   embedPost("football-close",null,null,forfeit);
 }
+/* ===== 系統設定鈕：shared/milk-ui.js（回大廳/全螢幕/說明整合一顆；本遊戲無音效開關） =====
+   手機控制器（scr-pad）隱藏；模組載入失敗只少設定鈕，遊戲不凍結。 */
+var footballSettings=null;
+function footballBack(){
+  if(EMBED.on)embedClose(); else location.href="games.html";
+}
 function footballHumanWon(winner){
   if(winner===null||typeof G==="undefined"||!G)return null;
   var humans=G.players.filter(function(p){return !!p.human;});
@@ -395,12 +397,7 @@ function footballSettle(){
   EMBED.lastSettlement={winner:winner,humanWon:humanWon,coinText:coinText};
   return EMBED.lastSettlement;
 }
-if(EMBED.on){
-  document.body.classList.add("embedded");
-  var _back=document.createElement("button");
-  _back.id="embedBackBtn";_back.type="button";_back.textContent=EMBED.backLabel;
-  _back.onclick=embedClose;document.body.appendChild(_back);
-}
+if(EMBED.on)document.body.classList.add("embedded");
 
 /* ================= 國家（64 國） ================= */
 var COUNTRIES=[
@@ -452,12 +449,25 @@ $("countrySearch").addEventListener("input",function(){renderCountries(this.valu
 function show(id){
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
   $(id).classList.add("active");
+  if(footballSettings)footballSettings.setVisible(id!=="scr-pad");
 }
-/* ================= 說明 ================= */
-$("helpBtn").onclick=function(){$("helpModal").classList.add("show")};
+/* ================= 系統設定鈕 + 說明 ================= */
+if(window.MilkUI){
+  try{
+    footballSettings=MilkUI.settings({
+      posKey:"footballSettingsPosV1",
+      defaultPos:{x:Math.max(10,innerWidth-50),y:10},
+      back:{label:EMBED.on?EMBED.backLabel.replace(/^←\s*/,""):"回小遊戲大廳",
+        onClick:footballBack},
+      fullscreen:{ /* 無舞台旋轉 CSS：不強制橫式，改提示打橫 */
+        onForcedChange:function(on){ if(on)document.body.classList.remove("force-land"); },
+        toast:function(){ if(window.MilkUI&&MilkUI.toast)MilkUI.toast("請把手機打橫，畫面會更大"); } },
+      help:function(){$("helpModal").classList.add("show");}
+    });
+  }catch(e){ footballSettings=null; }
+}
 $("helpClose").onclick=function(){$("helpModal").classList.remove("show")};
 $("helpModal").addEventListener("click",function(e){if(e.target===this)this.classList.remove("show")});
-setTimeout(function(){$("helpBtn").classList.add("bounce")},600);
 </script>
 <script>
 "use strict";
@@ -1331,7 +1341,6 @@ function enterGameScreen(hasLocal){
     $("pad1Label").textContent="🔴 "+EMBED.names[0]+"（左下搖桿）";
     $("pad2Label").textContent="🔵 "+EMBED.names[1]+"（右下搖桿）";
   }
-  $("helpBtn").style.display="none";
 }
 </script>
 <script>
@@ -1537,7 +1546,7 @@ function sendProfile(){
 }
 function padSend(m){if(padConn&&padConn.open){try{padConn.send(m)}catch(e){}}}
 function enterPad(){
-  show("scr-pad");$("helpBtn").style.display="none";
+  show("scr-pad");
   $("padMe").textContent=COUNTRIES[SET.country][1]+" "+COUNTRIES[SET.country][0]+"・"+(SET.team===0?"左隊":"右隊");
   document.querySelectorAll("#roleRow button").forEach(function(b){
     b.classList.toggle("on",b.dataset.role===SET.role)});

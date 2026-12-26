@@ -15,8 +15,9 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 h1{margin:2px auto 2px 0;font-size:clamp(24px,6vw,34px);font-weight:900}
 .icon-btn{border:2px solid rgba(122,63,0,.35);background:rgba(255,255,255,.75);cursor:pointer;
   border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:15px;color:#5b3400}
-#backBtn{display:none}
-body.embedded #backBtn{display:block}
+#helpModal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
+  background:rgba(58,30,0,.55);padding:16px}
+#helpModal.on{display:flex}
 .hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 .hud .box{background:rgba(255,255,255,.82);border:2px solid rgba(122,63,0,.22);border-radius:16px;
   padding:7px 4px;text-align:center;box-shadow:0 4px 0 rgba(122,63,0,.18)}
@@ -113,8 +114,6 @@ body.embedded #backBtn{display:block}
 <main>
   <header>
     <h1>🍳 開心廚房</h1>
-    <button type="button" class="icon-btn" id="muteBtn" aria-label="音效開關">🔊</button>
-    <button type="button" class="icon-btn" id="backBtn">← 回大富翁</button>
   </header>
 
   <div class="hud">
@@ -165,7 +164,17 @@ body.embedded #backBtn{display:block}
   </div>
 </div>
 
+<div id="helpModal" role="dialog" aria-label="開心廚房說明">
+  <div class="panel-card">
+    <h2>🍳 開心廚房怎麼玩</h2>
+    <p>客人點餐後，點訂單上的食材下鍋（不用背配方，照圖示點），食材齊了按<b>開火</b>，火候指針到<b>✨完美區</b>按起鍋出餐，分數 1.5 倍！</p>
+    <p>90 秒盡量出餐，客人耐心耗盡會跑掉扣分。3,000 分 +10 🪙、6,000 +20、10,000 +30。</p>
+    <button type="button" class="panel-btn" id="helpClose">懂了，開始下廚！</button>
+  </div>
+</div>
+
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -257,13 +266,6 @@ function sfx(name){
   else if(name==="win"){[523,659,784,1047].forEach(function(f,i){
     setTimeout(function(){beep(f,0.18,"triangle",0.09);},i*130);});}
 }
-$("muteBtn").textContent=muted?"🔇":"🔊";
-$("muteBtn").addEventListener("click",function(){
-  muted=!muted;
-  try{localStorage.setItem("kitchenMutedV1",muted?"1":"0");}catch(e){}
-  $("muteBtn").textContent=muted?"🔇":"🔊";
-  if(!muted)sfx("bell");
-});
 
 /* ===== 食材與料理（台灣/家常風，配方直接顯示不用背） ===== */
 var INGREDIENTS=[
@@ -697,16 +699,34 @@ $("serveBtn").addEventListener("click",function(){audio();serve();});
 $("trashBtn").addEventListener("click",function(){audio();trashPot();});
 $("panelMain").onclick=panelMainDefault;
 $("panelBack").onclick=function(){closeEmbedded();};
-if(EMBED.on){
-  document.body.classList.add("embedded");
-  $("backBtn").textContent=BACK_LABEL;
-  $("backBtn").addEventListener("click",function(){
-    if(EMBED.battle&&!EMBED.reported&&G.phase==="playing"){
-      if(!confirm("開心廚房速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
-    }
-    closeEmbedded();
+if(EMBED.on)document.body.classList.add("embedded");
+$("helpClose").addEventListener("click",function(){
+  $("helpModal").classList.remove("on");sfx("bell");
+});
+/* 系統設定鈕：共用模組 shared/milk-ui.js（回大廳/全螢幕/音效/說明）；
+   模組載入失敗只少這顆鈕，遊戲照常運作不凍結。 */
+try{
+  if(window.MilkUI)MilkUI.settings({
+    posKey:"kitchenSettingsPosV1",
+    defaultPos:{x:9999,y:10},
+    back:{label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        if(EMBED.on){
+          if(EMBED.battle&&!EMBED.reported&&G.phase==="playing"){
+            if(!confirm("開心廚房速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
+          }
+          closeEmbedded();
+        }else location.href="games.html";
+      }},
+    fullscreen:true,
+    sound:{isOn:function(){return !muted;},onToggle:function(){
+      muted=!muted;
+      try{localStorage.setItem("kitchenMutedV1",muted?"1":"0");}catch(e){}
+      if(!muted)sfx("bell");
+    }},
+    help:function(){sfx("bell");$("helpModal").classList.add("on");}
   });
-}
+}catch(e){}
 render();
 rafId=requestAnimationFrame(loop);
 if(EMBED.battle){
