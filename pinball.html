@@ -59,6 +59,30 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;
 .panel-btns button.ghost{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;
   border:2px solid rgba(255,255,255,.45)}
 .panel-btns button:active{transform:translateY(3px)}
+/* 強制橫式（設定→全螢幕被擋時 milk-ui 旋轉舞台，舞台有效尺寸 844x390）：
+   桌面置中全高，左欄標題/HUD/訊息，右欄三顆大按鈕直排。
+   有效高度是 100dvw（直式 viewport 的寬），不用 100vh；vw 字級也要覆寫。 */
+body.force-land #wrap{max-width:none;height:100dvw;padding:10px 14px;
+  display:grid;gap:8px 14px;grid-template-columns:1fr auto 1fr;
+  grid-template-rows:auto auto 1fr;
+  grid-template-areas:"topbar stage controls" "hud stage controls" "msg stage controls"}
+body.force-land #topbar{grid-area:topbar;margin:0;align-self:end}
+body.force-land h1{font-size:25px}
+body.force-land #hud{grid-area:hud;margin:0;flex-wrap:wrap;align-content:start}
+body.force-land .hud-chip{flex:1 1 42%;padding:8px 4px}
+body.force-land .hud-chip .val{font-size:22px}
+body.force-land #msg{grid-area:msg;margin:0;align-self:start;font-size:15px}
+body.force-land #stage{grid-area:stage;align-self:center;min-width:0;
+  width:calc((100dvw - 20px)*0.568)}
+body.force-land #controls{grid-area:controls;flex-direction:column;margin:0}
+body.force-land .ctl{font-size:19px;padding:10px 6px}
+body.force-land .hint{display:none}
+body.force-land #panel,body.force-land #helpModal{padding:12px}
+body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw;padding:16px 20px 14px}
+body.force-land .panel-card h2{font-size:24px}
+body.force-land .panel-card .big{font-size:30px}
+body.force-land .panel-btns{flex-direction:row}
+body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </style>
 </head>
 <body>
@@ -110,7 +134,7 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.1.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -636,21 +660,35 @@ function setFlipper(i,on){
   f.on=on;
   if(on)sfx("flip");
 }
+/* 左右分區用 MilkUI.localPoint 換算：強制橫式舞台旋轉 90° 時
+   clientX 是舞台的上下方向，直接用 rect 寬判斷會把上下當左右。 */
+var pressSides={}; /* pointerId→按下時那一側，放開時放同一側（滑過中線也不卡住） */
+function pressSide(e){
+  if(window.MilkUI&&MilkUI.localPoint)
+    return MilkUI.localPoint(cv,e.clientX,e.clientY).fx<0.5?0:1;
+  var r=cv.getBoundingClientRect();
+  return (e.clientX-r.left)/r.width<0.5?0:1;
+}
 function pressStart(e){
   audio();
   if(!G)return;
-  var r=cv.getBoundingClientRect();
-  var x=(e.clientX-r.left)/r.width;
-  setFlipper(x<0.5?0:1,true);
+  var s=pressSide(e);
+  pressSides[e.pointerId]=s;
+  setFlipper(s,true);
 }
 function pressEnd(e){
-  var r=cv.getBoundingClientRect();
-  var x=(e.clientX-r.left)/r.width;
-  setFlipper(x<0.5?0:1,false);
+  var s=pressSides[e.pointerId];
+  delete pressSides[e.pointerId];
+  if(s===undefined)s=pressSide(e);
+  setFlipper(s,false);
 }
 cv.addEventListener("pointerdown",function(e){e.preventDefault();pressStart(e);});
 cv.addEventListener("pointerup",function(e){pressEnd(e);});
-cv.addEventListener("pointercancel",function(){setFlipper(0,false);setFlipper(1,false);});
+cv.addEventListener("pointercancel",function(e){
+  var s=pressSides[e.pointerId];delete pressSides[e.pointerId];
+  if(s===undefined){setFlipper(0,false);setFlipper(1,false);}
+  else setFlipper(s,false);
+});
 cv.addEventListener("contextmenu",function(e){e.preventDefault();});
 function bindHold(el,on,off){
   el.addEventListener("pointerdown",function(e){e.preventDefault();audio();on();});
@@ -706,7 +744,7 @@ try{
           closeEmbedded();
         }else location.href="games.html";
       }},
-    fullscreen:true,
+    fullscreen:true,stage:true,orientation:true,
     sound:{isOn:function(){return !muted;},onToggle:function(){
       muted=!muted;
       try{localStorage.setItem("pinballMutedV1",muted?"1":"0");}catch(e){}

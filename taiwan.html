@@ -372,6 +372,56 @@ button.stat-chip{cursor:pointer;font:inherit}
   .factory-card h2{font-size:20px}
   #factorySub{font-size:13px}
 }
+
+/* ===== 強制橫式（milk-ui 1.1.0 stage 旋轉 90 度）=====
+   viewport 仍是直式，orientation/max-width media query 不會觸發橫式樣式，
+   以下逐項覆寫成手機橫式版面（地圖左欄、資訊右欄；工廠畫布左、工具右）。
+   舞台寬=100dvh、高=100dvw，原橫式規則的 dvh 高度改以 dvw 為基準。 */
+body.force-land #rotateHint,body.force-land #rotatePill{display:none!important}
+body.force-land .mui-stage{background:linear-gradient(180deg,#082f49 0%,#0c4a6e 45%,#14532d 100%)}
+body.force-land .wrap{max-width:none;height:100dvw;max-height:100dvw;padding:6px 8px;
+  display:grid;gap:5px 10px;grid-template-columns:auto minmax(0,1fr);
+  grid-template-rows:auto auto auto auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"map top" "map res" "map controls" "map terr" "map legend" "map banner" "map panel" "map log"}
+body.force-land .layout{display:contents}
+body.force-land .map-box{grid-area:map;height:100%;width:auto;margin:0;border-radius:18px}
+body.force-land .wrap>.topbar{grid-area:top}
+body.force-land .resources{grid-area:res;margin:0}
+body.force-land .controls{grid-area:controls;margin:0}
+body.force-land .territory{grid-area:terr;height:12px;margin:0}
+body.force-land .legend{grid-area:legend;margin:0;font-size:12px}
+body.force-land #banner{grid-area:banner;margin:0;padding:6px 11px;font-size:13px;line-height:1.4}
+body.force-land .panel{grid-area:panel;overflow-y:auto;min-height:0;padding:12px}
+body.force-land #log{grid-area:log;margin:0;max-height:58px;padding:7px 11px;font-size:13px}
+body.force-land .topbar h1{font-size:20px}
+body.force-land .icon-btn{padding:5px 11px;font-size:13px}
+body.force-land .res{padding:4px 2px;font-size:14px}
+body.force-land .res small{display:inline;margin-left:4px}
+body.force-land .controls button,body.force-land .controls select{padding:5px 11px;font-size:13px}
+body.force-land #clock{padding:5px 11px}
+body.force-land .more-menu{position:fixed;top:60px;right:8px;z-index:60;max-width:min(540px,72dvh);
+  box-shadow:0 16px 40px rgba(0,0,0,.45)}
+body.force-land .city{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:30px}
+body.force-land .city .cname{top:44px;font-size:11px}
+body.force-land .modal-card{max-height:94dvw}
+body.force-land #helpModal .modal-card{max-width:760px}
+body.force-land .factory-card{max-width:none;height:100dvw;padding:8px 12px;display:grid;gap:6px 12px;
+  grid-template-columns:minmax(0,1fr) 300px;
+  grid-template-rows:auto auto auto minmax(0,1fr) auto;
+  grid-template-areas:"ftop ftop" "fsub fsub" "fview feff" "fview fpal" "fview finfo"}
+body.force-land .factory-card>.topbar{grid-area:ftop}
+body.force-land #factorySub{grid-area:fsub;font-size:13px}
+body.force-land #factoryViewport{grid-area:fview;height:auto;min-height:0;margin:0;max-width:none}
+body.force-land #factoryEff{grid-area:feff;margin:0;align-content:start}
+body.force-land #factoryPalette{grid-area:fpal;margin:0;overflow-y:auto;min-height:0;padding-right:2px}
+body.force-land #factoryInfo{grid-area:finfo;overflow-y:auto;max-height:38dvw}
+body.force-land .factory-card h2{font-size:20px}
+body.force-land .factory-more{position:fixed;top:60px;right:10px;z-index:70;max-width:min(560px,86dvh);
+  box-shadow:0 16px 40px rgba(0,0,0,.4)}
+body.force-land #statusTip{position:fixed;left:12px;bottom:12px;z-index:65;max-width:min(480px,50dvh);margin:0;
+  font-size:13px;padding:7px 10px;gap:6px;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+body.force-land #statusTip .tip-text{min-width:140px}
+body.force-land #statusTip button{font-size:12px;padding:6px 9px}
 </style>
 </head>
 <body>
@@ -552,7 +602,7 @@ button.stat-chip{cursor:pointer;font:inherit}
 <div id="rotatePill" aria-hidden="true">🔄 把手機轉橫式，地圖看更清楚</div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.1.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -560,6 +610,24 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function fmt(n){return Math.floor(Number(n)||0).toLocaleString("zh-TW");}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+/* 強制橫式座標換算（shared/milk-ui.js rotDelta/localPoint）：舞台被 CSS
+   rotate(90deg) 時，螢幕位移/座標要換成舞台座標，拖曳方向才跟手；
+   一般模式原樣通過。模組缺失時退回未旋轉換算，不凍結遊戲。 */
+function rotDelta(dx,dy){
+  return window.MilkUI&&MilkUI.rotDelta?MilkUI.rotDelta(dx,dy):{x:dx,y:dy};
+}
+function localPt(el,cx,cy){
+  if(window.MilkUI&&MilkUI.localPoint)return MilkUI.localPoint(el,cx,cy);
+  var r=el.getBoundingClientRect();
+  return{x:cx-r.left,y:cy-r.top,w:r.width,h:r.height};
+}
+function stagePt(cx,cy){
+  return localPt(document.querySelector(".mui-stage")||document.body,cx,cy);
+}
+function stageSize(){
+  return document.body.classList.contains("force-land")
+    ?{w:innerHeight,h:innerWidth}:{w:innerWidth,h:innerHeight};
+}
 
 /* ===== 嵌入契約 + 共用金幣（比照 flow/kitchen） ===== */
 var EMBED={on:false,from:""};
@@ -1117,8 +1185,9 @@ function onCityBadge(id,key){
 var RADIAL={on:false,cx:0,cy:0,items:[],hot:-1,onPick:null};
 function showRadial(cx,cy,items,onPick){
   if(!items||!items.length)return false;
-  cx=clamp(cx,100,Math.max(100,innerWidth-100));
-  cy=clamp(cy,110,Math.max(110,innerHeight-110));
+  var _ss=stageSize();
+  cx=clamp(cx,100,Math.max(100,_ss.w-100));
+  cy=clamp(cy,110,Math.max(110,_ss.h-110));
   RADIAL={on:true,cx:cx,cy:cy,items:items,hot:-1,onPick:onPick};
   var box=$("radialMenu");
   box.innerHTML='<div class="rback"></div>'+
@@ -1200,8 +1269,8 @@ function cityRadialItems(id){
   return items;
 }
 function openCityRadial(id,btn){
-  var r=btn.getBoundingClientRect();
-  return showRadial(r.left+r.width/2,r.top+r.height/2,cityRadialItems(id),function(it){
+  var r=btn.getBoundingClientRect(),c=stagePt(r.left+r.width/2,r.top+r.height/2);
+  return showRadial(c.x,c.y,cityRadialItems(id),function(it){
     if(it.disabled){setBanner("🚫 "+it.reason);sfx("wrong");return;}
     sfx("click");it.action();
   });
@@ -1237,8 +1306,8 @@ function nodeRadialItems(cityId,b){
   return items;
 }
 function openNodeRadial(cityId,b,el){
-  var r=el.getBoundingClientRect();
-  return showRadial(r.left+r.width/2,r.top+r.height/2,nodeRadialItems(cityId,b),function(it){
+  var r=el.getBoundingClientRect(),c=stagePt(r.left+r.width/2,r.top+r.height/2);
+  return showRadial(c.x,c.y,nodeRadialItems(cityId,b),function(it){
     if(it.disabled){setBanner("🚫 "+it.reason);sfx("wrong");renderFactory();return;}
     sfx("click");it.action();
   });
@@ -1255,8 +1324,8 @@ function applyMapView(){
   world.style.setProperty("--inv",String(1/Math.sqrt(MAP_VIEW.scale)));
 }
 function zoomMapBy(factor,cx,cy){
-  var box=$("mapBox"),r=box.getBoundingClientRect();
-  if(cx===undefined){cx=r.width/2;cy=r.height/2;}
+  var box=$("mapBox");
+  if(cx===undefined){cx=box.clientWidth/2;cy=box.clientHeight/2;}
   var ns=clamp(MAP_VIEW.scale*factor,1,3);
   MAP_VIEW.x=cx-(cx-MAP_VIEW.x)*(ns/MAP_VIEW.scale);
   MAP_VIEW.y=cy-(cy-MAP_VIEW.y)*(ns/MAP_VIEW.scale);
@@ -1287,18 +1356,18 @@ function bindMapCanvas(){
     if(pointers[ev.pointerId])pointers[ev.pointerId]={x:ev.clientX,y:ev.clientY};
     var ids=Object.keys(pointers);
     if(pinch&&ids.length>=2){
-      var a=pointers[ids[0]],b=pointers[ids[1]],r=box.getBoundingClientRect();
+      var a=pointers[ids[0]],b=pointers[ids[1]];
       var dist=Math.hypot(a.x-b.x,a.y-b.y);
       var ns=clamp(pinch.scale*dist/Math.max(1,pinch.dist),1,3);
-      var cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;
-      var pcx=pinch.cx-r.left,pcy=pinch.cy-r.top;
+      var _c=localPt(box,(a.x+b.x)/2,(a.y+b.y)/2),cx=_c.x,cy=_c.y;
+      var _pc=localPt(box,pinch.cx,pinch.cy),pcx=_pc.x,pcy=_pc.y;
       MAP_VIEW.scale=ns;
       MAP_VIEW.x=cx-(pcx-pinch.vx)*(ns/pinch.scale);
       MAP_VIEW.y=cy-(pcy-pinch.vy)*(ns/pinch.scale);
       applyMapView();return;
     }
     if(!pan||pan.id!==ev.pointerId||RADIAL.on)return;
-    var dx=ev.clientX-pan.sx,dy=ev.clientY-pan.sy;
+    var _d=rotDelta(ev.clientX-pan.sx,ev.clientY-pan.sy),dx=_d.x,dy=_d.y;
     if(!pan.moved&&Math.hypot(dx,dy)>14){
       pan.moved=true;
       if(pan.cityEl&&pan.cityEl._cancelPress)pan.cityEl._cancelPress();
@@ -1351,11 +1420,11 @@ function buildCityNodes(){
     });
     btn.addEventListener("pointermove",function(ev){
       if(pressId!==ev.pointerId)return;
-      if(radialOpen){updateRadial(ev.clientX,ev.clientY);return;}
+      if(radialOpen){var _p=stagePt(ev.clientX,ev.clientY);updateRadial(_p.x,_p.y);return;}
       if(Math.hypot(ev.clientX-pressX,ev.clientY-pressY)>14)clearPress();
     });
     btn.addEventListener("pointerup",function(ev){
-      if(radialOpen){radialOpen=false;finishRadial(ev.clientX,ev.clientY);}
+      if(radialOpen){radialOpen=false;var _p=stagePt(ev.clientX,ev.clientY);finishRadial(_p.x,_p.y);}
       clearPress();
     });
     btn.addEventListener("pointercancel",function(){
@@ -2295,8 +2364,8 @@ function applyFactoryView(){
   if(w)w.style.transform="translate("+v.x+"px,"+v.y+"px) scale("+v.scale+")";
 }
 function factoryWorldPoint(clientX,clientY){
-  var r=$("factoryViewport").getBoundingClientRect(),v=FACTORY_UI.view;
-  return{x:(clientX-r.left-v.x)/v.scale,y:(clientY-r.top-v.y)/v.scale};
+  var p=localPt($("factoryViewport"),clientX,clientY),v=FACTORY_UI.view;
+  return{x:(p.x-v.x)/v.scale,y:(p.y-v.y)/v.scale};
 }
 function bezierPoint(p0,p1,p2,p3,t){
   var u=1-t;
@@ -2945,9 +3014,10 @@ function attachNodePointer(el,b){
     try{el.setPointerCapture(ev.pointerId);}catch(e){}
     function onMove(e2){
       if(inPortEl)return; /* 左原料圖示只點選補料，不拖移節點 */
-      if(radialOpen){updateRadial(e2.clientX,e2.clientY);return;}
-      var dx=(e2.clientX-startX)/FACTORY_UI.view.scale;
-      var dy=(e2.clientY-startY)/FACTORY_UI.view.scale;
+      if(radialOpen){var _p=stagePt(e2.clientX,e2.clientY);updateRadial(_p.x,_p.y);return;}
+      var _d=rotDelta(e2.clientX-startX,e2.clientY-startY);
+      var dx=_d.x/FACTORY_UI.view.scale;
+      var dy=_d.y/FACTORY_UI.view.scale;
       if(Math.abs(e2.clientX-startX)+Math.abs(e2.clientY-startY)>7){
         if(!moved&&pressTimer){clearTimeout(pressTimer);pressTimer=null;}
         moved=true;
@@ -2984,7 +3054,7 @@ function attachNodePointer(el,b){
       cleanup();
       if(pressTimer){clearTimeout(pressTimer);pressTimer=null;}
       if(radialOpen){
-        radialOpen=false;finishRadial(e2.clientX,e2.clientY);return;
+        radialOpen=false;var _p=stagePt(e2.clientX,e2.clientY);finishRadial(_p.x,_p.y);return;
       }
       if(isPort&&moved){
         var pt=factoryWorldPoint(e2.clientX,e2.clientY);
@@ -3079,9 +3149,8 @@ function bindFactoryCanvas(){
       var a=FACTORY_UI.pointers[ids[0]],bb=FACTORY_UI.pointers[ids[1]];
       var dist=Math.hypot(a.x-bb.x,a.y-bb.y);
       var ns=clamp(FACTORY_UI.pinch.scale*dist/FACTORY_UI.pinch.dist,0.3,1.6);
-      var r=vp.getBoundingClientRect();
-      var cx=(a.x+bb.x)/2-r.left,cy=(a.y+bb.y)/2-r.top;
-      var pcx=FACTORY_UI.pinch.cx-r.left,pcy=FACTORY_UI.pinch.cy-r.top;
+      var _c=localPt(vp,(a.x+bb.x)/2,(a.y+bb.y)/2),cx=_c.x,cy=_c.y;
+      var _pc=localPt(vp,FACTORY_UI.pinch.cx,FACTORY_UI.pinch.cy),pcx=_pc.x,pcy=_pc.y;
       FACTORY_UI.view.scale=ns;
       FACTORY_UI.view.x=cx-(pcx-FACTORY_UI.pinch.vx)*(ns/FACTORY_UI.pinch.scale);
       FACTORY_UI.view.y=cy-(pcy-FACTORY_UI.pinch.vy)*(ns/FACTORY_UI.pinch.scale);
@@ -3091,8 +3160,9 @@ function bindFactoryCanvas(){
     if(!pan||pan.id!==ev.pointerId)return;
     if(Math.abs(ev.clientX-pan.sx)+Math.abs(ev.clientY-pan.sy)>10)pan.moved=true;
     if(!pan.moved)return; /* 點按不動視角，超過門檻才平移 */
-    FACTORY_UI.view.x=pan.ox+(ev.clientX-pan.sx);
-    FACTORY_UI.view.y=pan.oy+(ev.clientY-pan.sy);
+    var _d=rotDelta(ev.clientX-pan.sx,ev.clientY-pan.sy);
+    FACTORY_UI.view.x=pan.ox+_d.x;
+    FACTORY_UI.view.y=pan.oy+_d.y;
     applyFactoryView();
   });
   function onEnd(ev,cancelled){
@@ -3125,7 +3195,7 @@ function bindFactoryCanvas(){
     var r=vp.getBoundingClientRect(),v=FACTORY_UI.view;
     if(!isFinite(v.scale)||v.scale<=0){fitFactoryView();return;}
     var ns=clamp(v.scale*factor,0.3,1.6);
-    var cx=r.width/2,cy=r.height/2;
+    var cx=vp.clientWidth/2,cy=vp.clientHeight/2;
     v.x=cx-(cx-v.x)*(ns/v.scale);
     v.y=cy-(cy-v.y)*(ns/v.scale);
     v.scale=ns;applyFactoryView();sfx("click");
@@ -3187,10 +3257,25 @@ function offlineFactoryCatchup(){
 }
 
 /* ===== 事件 ===== */
-/* 系統設定（shared/milk-ui.js）：回大廳/全螢幕/音效/說明/關閉收進一顆 ⚙️，
-   地圖與工廠畫面都顯示（模組 z-index 高於 modal/旋轉遮罩，比照舊浮動鈕）。
-   模組載入失敗時只是沒設定鈕，遊戲照常、不凍結。 */
+/* 系統設定（shared/milk-ui.js 1.1.0）：回大廳/全螢幕/橫式/音效/說明/關閉
+   收進一顆 ⚙️，地圖與工廠畫面都顯示（模組 z-index 高於 modal/旋轉遮罩）。
+   stage:true 把 body 內容包進 .mui-stage，全螢幕被擋/手動 🔄 時模組把舞台
+   旋轉 90 度強制橫式（版面覆寫見上方 body.force-land CSS，座標換算見
+   rotDelta/localPt）。模組載入失敗時只是沒設定鈕，遊戲照常、不凍結。 */
 var settingsUi=null;
+var fsCfg={
+  /* 強制橫式切換後重排：關掉座標已失效的環狀選單，地圖夾回範圍、
+     工廠畫布重新 fit（模組另會 dispatch resize 走 scheduleResizeFit） */
+  onForcedChange:function(on){
+    closeRadial();
+    scheduleResizeFit();
+    setTimeout(function(){
+      applyMapView();
+      if($("factoryModal").classList.contains("on"))fitFactoryView();
+      if(settingsUi)settingsUi.refresh();
+    },90);
+  }
+};
 function closeTaiwanGame(){
   try{sfx("click");}catch(e){}
   try{factorySave();}catch(e){} /* 離開前先存工廠佈局/倉庫（比照舊浮動鈕關閉） */
@@ -3201,17 +3286,10 @@ if(window.MilkUI){
   settingsUi=MilkUI.settings({
     posKey:"taiwanFloatBtnPosV1",
     defaultPos:{x:Math.max(10,innerWidth-50),y:8}, /* 比照舊浮動鈕右上角 */
+    stage:true, /* body 內容包進舞台，強制橫式時整體旋轉填滿 */
+    orientation:true, /* 🔄 手動橫式/直式切換 */
     back:EMBED.on?{label:BACK_LABEL.replace(/^← /,""),onClick:closeTaiwanGame}:null,
-    fullscreen:{
-      /* 台灣爭霸沒有強制橫式舞台 CSS（地圖/工廠/環狀選單座標未旋轉），
-         全螢幕後仍直式時不接受模組的 force-land，改提示打橫，避免假橫式 */
-      onForcedChange:function(on){
-        if(on)document.body.classList.remove("force-land");
-        scheduleResizeFit();
-        if(settingsUi)settingsUi.refresh();
-      },
-      toast:function(){if(window.MilkUI)MilkUI.toast("請把手機打橫，畫面就會變橫式")}
-    },
+    fullscreen:fsCfg,
     sound:{
       isOn:function(){return !muted},
       onToggle:function(){
@@ -3245,6 +3323,17 @@ function settleWithin(p,ms){
 }
 function tryLandscape(){
   dismissRotateHint();
+  if(document.body.classList.contains("force-land"))return; /* 已強制橫式，不反向退出 */
+  /* 已在全螢幕只補鎖橫式，不可 toggle 退出 */
+  if(document.fullscreenElement||document.webkitFullscreenElement){
+    try{
+      if(screen.orientation&&screen.orientation.lock)
+        settleWithin(screen.orientation.lock("landscape"),1200);
+    }catch(e){}
+    return;
+  }
+  /* 走模組全螢幕：被擋/鎖定失敗時自動強制橫式，保證橫式可玩 */
+  if(window.MilkUI&&MilkUI.toggleFullscreen){MilkUI.toggleFullscreen(fsCfg);return;}
   try{
     /* iframe 內也嘗試（大廳/大富翁 iframe 已 allow fullscreen）；
        遮罩已先移除，失敗只是沒進全螢幕，絕不擋遊戲 */
