@@ -8,8 +8,9 @@
  *
  * API 一覽（window.MilkNet）：
  *   VERSION / MILK_NET_VERSION   版本字串
- *   ICE_SERVERS / PEER_OPTS      ICE/TURN 設定（專屬 Metered TURN 第一順位
- *                                ＋PeerJS TURN 備援＋STUN）與 Peer 建構選項
+ *   ICE_SERVERS / PEER_OPTS      ICE/TURN 設定（自架 TURN 第一順位＋專屬
+ *                                Metered TURN 備援＋PeerJS TURN 再備援＋
+ *                                STUN）與 Peer 建構選項（自架 signaling）
  *   makeRoomCode(len)            房間碼（預設 6 碼，去易混淆字元）
  *   inviteUrl(publicUrl, code)   公開網址 + ?room=房間碼（QR/邀請共用）
  *   renderQR(el, url, size)      畫 QR；失敗回 false 並把網址寫進 el
@@ -68,14 +69,16 @@
  * ===================================================================== */
 (function (global) {
   "use strict";
-  var MILK_NET_VERSION = "1.2.0";
+  var MILK_NET_VERSION = "1.3.0";
 
   /* ICE：STUN 幫忙穿透 NAT 直連；直連失敗（對稱 NAT／行動網路 CGNAT／
-     WiFi 裝置隔離）時改走 TURN 中繼。1.2.0（2026-12-27）：專屬 Metered
-     TURN 第一順位，取代失效的 OpenRelay 舊公開帳號（openrelayproject
-     已連不上，2026-12-27 實測 TURN 逾時）；PeerJS 官方 TURN 作備援。
-     專屬帳號免費 20GB/月，到期 2027-01-10 注意續用。改中繼只改這裡，
-     六個遊戲一起生效。 */
+     WiFi 裝置隔離）時改走 TURN 中繼。1.3.0（2026-12-27）：signaling 與
+     TURN 改自架伺服器 milk-games.duckdns.org（Oracle VM，coturn＋
+     PeerJS server），自架 TURN 第一順位，憑證為短效 HMAC、模組載入時
+     非同步向 /turn-credentials 取得（來源檢查只允許遊戲站台），拿到後
+     插入 ICE_SERVERS；fetch 失敗不凍結、沿用備援。專屬 Metered TURN
+     降為備援（免費 20GB/月，到期 2027-01-10），PeerJS 官方 TURN 再
+     備援。改中繼只改這裡，六個遊戲一起生效。 */
   var ICE_SERVERS = [
     { urls: "stun:stun.relay.metered.ca:80" },
     { urls: "stun:stun.l.google.com:19302" },
@@ -90,9 +93,53 @@
       username: "peerjs", credential: "peerjsp" }
   ];
   var PEER_OPTS = {
-    host: "0.peerjs.com", port: 443, path: "/", secure: true,
+    host: "milk-games.duckdns.org", port: 443, path: "/peerjs/",
+    secure: true, key: "peerjs",
     config: { iceServers: ICE_SERVERS, sdpSemantics: "unified-plan" }
   };
+
+  /* 自架 TURN 短效憑證：載入時非同步取得，成功後插入 ICE_SERVERS 的
+     TURN 第一順位（STUN 之後、Metered 之前）。ICE_SERVERS 是同一陣列
+     參照，PEER_OPTS.config.iceServers 會自動看到最新內容；開房/加入
+     不等憑證，沒回來就先用備援 TURN。到期前自動刷新。 */
+  var TURN_CRED_URL = "https://milk-games.duckdns.org/turn-credentials";
+  var selfTurnEntry = null, turnCredPromise = null;
+  function applyTurnCredentials(data) {
+    if (!data || !data.username || !data.credential ||
+        !data.urls || !data.urls.length) return false;
+    var entry = { urls: data.urls, username: data.username,
+      credential: data.credential };
+    var idx = selfTurnEntry ? ICE_SERVERS.indexOf(selfTurnEntry) : -1;
+    if (idx >= 0) ICE_SERVERS[idx] = entry;
+    else {
+      var insertAt = ICE_SERVERS.findIndex(function (x) {
+        return String(x.urls).indexOf("turn") >= 0; });
+      if (insertAt < 0) insertAt = ICE_SERVERS.length;
+      ICE_SERVERS.splice(insertAt, 0, entry);
+    }
+    selfTurnEntry = entry;
+    var ttl = Number(data.ttl) || 7200;
+    setTimeout(function () { turnCredPromise = null; fetchTurnCredentials(); },
+      Math.max(60000, (ttl - 600) * 1000));
+    return true;
+  }
+  function fetchTurnCredentials() {
+    if (turnCredPromise) return turnCredPromise;
+    if (!global.fetch) { turnCredPromise = Promise.resolve(false);
+      return turnCredPromise; }
+    var ctrl = null, timer = null;
+    try { ctrl = new AbortController();
+      timer = setTimeout(function () { ctrl.abort(); }, 5000); } catch (e) {}
+    turnCredPromise = global.fetch(TURN_CRED_URL,
+        ctrl ? { signal: ctrl.signal } : undefined)
+      .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json(); })
+      .then(function (data) { return applyTurnCredentials(data); })
+      .catch(function () { return false; })
+      .then(function (ok) { clearTimeout(timer); return ok; });
+    return turnCredPromise;
+  }
+  fetchTurnCredentials();
   var BROKER_ERRORS = { network: 1, "server-error": 1, "socket-error": 1, "socket-closed": 1 };
 
   function makeRoomCode(len) {
@@ -260,7 +307,7 @@
       };
       try {
         p = new global.Peer(undefined, PEER_OPTS);
-        p.on("open", function () { finish(true, "連線伺服器 0.peerjs.com 連得上"); });
+        p.on("open", function () { finish(true, "自架連線伺服器 milk-games.duckdns.org 連得上"); });
         p.on("error", function (err) {
           finish(false, "連線伺服器錯誤：" + (err && err.type || "unknown"));
         });
@@ -281,7 +328,14 @@
       { id: "stun", label: "STUN 公開位址",
         run: function () { return iceGather(stun, "all", "srflx", opts.iceTimeoutMs); } },
       { id: "turn", label: "TURN 中繼",
-        run: function () { return iceGather(turn, "relay", "relay", opts.iceTimeoutMs); } },
+        run: function () {
+          var wait = Promise.race([fetchTurnCredentials(),
+            new Promise(function (r) { setTimeout(r, 3000); })]);
+          return wait.then(function () {
+            var servers = selfTurnEntry ? [selfTurnEntry] : turn;
+            return iceGather(servers, "relay", "relay", opts.iceTimeoutMs);
+          });
+        } },
       { id: "webrtc", label: "瀏覽器 WebRTC 支援",
         run: function () {
           var RTC = global.RTCPeerConnection || global.webkitRTCPeerConnection;
