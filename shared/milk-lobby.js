@@ -1,6 +1,6 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.3.0（2026-12-27，guest 卡連線自我檢測；1.2.0 身分診斷）
+   版本 1.4.0（2026-12-27，顯示端/操控端分離 roleGate；1.3.0 guest 卡連線自我檢測）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
    版式、QR、房間碼、邀請連結、玩家列表、狀態/錯誤、開始/加入/
@@ -48,12 +48,21 @@
                 addRoomOption(opt), setRoomOptions(list),
                 openRoomMenu(), closeRoomMenu()}
        guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
+     roleGate(opts) -> handle（1.4.0 顯示端/操控端分離，使用者 2026-12-27 定）
+       第一層先分身分：🖥️ 我是顯示端（平板）／🎮 我是操控端（手機）兩大卡；
+       選顯示端只顯示 display 模式卡（開房間/同裝置雙人/打電腦/單人練習），
+       選操控端只顯示 control 模式卡（加入房間），兩端選項不混在同一清單。
+       opts: {mount(模式卡容器,gate 插在它前面), watch(模式層元素,隱藏時 gate 一併隱藏),
+              display:[el|selector], control:[el|selector], storageKey="milkRoleV1"}
+       記住上次身分（同網域共用 key，平板/手機各記各的）：下次直接進該端，
+       上方留「← 重選身分」小列可改；?room= 掃碼直達操控端並記住操控端身分。
+       handle: {setRole(role), role(), destroy()}
      guest 卡內建「🩺 連線自我檢測」鈕（1.3.0，需 MilkNet.diagnose）：
      broker/STUN/TURN/WebRTC 逐項 ✅/❌＋「📋 複製檢測報告」。
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.3.0";
+var MILK_LOBBY_VERSION="1.4.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -150,6 +159,19 @@ var CSS=[
 ".ml-radial-opt.danger{border-color:rgba(255,120,95,.7)}",
 ".ml-radial-hint{position:absolute;transform:translate(-50%,0);color:#ffe9a8;",
 "font-weight:900;font-size:14px;text-shadow:0 2px 6px #000;white-space:nowrap}",
+".ml-role-gate{max-width:560px;margin:0 auto 14px;text-align:center;font-family:inherit}",
+".ml-role-gate .ml-role-q{font-weight:900;font-size:17px;margin:0 0 10px;opacity:.92}",
+".ml-role-row{display:flex;gap:12px}",
+".ml-role-card{flex:1;cursor:pointer;border:2px solid rgba(255,255,255,.25);border-radius:20px;",
+"padding:20px 10px 16px;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
+"font-family:inherit;box-shadow:0 10px 26px rgba(0,0,0,.35)}",
+".ml-role-card .ml-role-ico{font-size:40px;line-height:1.1;display:block}",
+".ml-role-card .ml-role-name{font-weight:900;font-size:18px;display:block;margin-top:6px}",
+".ml-role-card .ml-role-sub{font-size:13px;font-weight:700;color:#b9c6e4;display:block;margin-top:4px;line-height:1.5}",
+".ml-role-card.sel{border-color:#ffd83d;box-shadow:0 0 0 2px rgba(255,216,61,.55),0 10px 26px rgba(0,0,0,.35)}",
+".ml-role-bar{max-width:560px;margin:0 auto 10px;text-align:left;font-family:inherit}",
+".ml-role-bar button{cursor:pointer;border:2px solid rgba(255,255,255,.3);background:rgba(20,30,55,.75);",
+"color:#f4f7ff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px;font-family:inherit}",
 "@media (max-width:480px){.ml-card{padding:16px 12px 14px;border-radius:20px}",
 ".ml-title{font-size:21px}.ml-code{font-size:29px}.ml-seat{min-width:88px}",
 ".ml-btn.primary{font-size:17px;padding:14px 24px}}"
@@ -545,6 +567,67 @@ function renderGuest(container,opts){
   if(opts.status)handle.setStatus(opts.status,opts.statusKind);
   return handle;
 }
-window.MilkLobby={VERSION:MILK_LOBBY_VERSION,renderHost:renderHost,renderGuest:renderGuest};
+
+/* 顯示端/操控端分離（1.4.0）：第一層先分身分，兩端模式卡不混列。 */
+function roleGate(opts){
+  injectCSS();opts=opts||{};
+  var mount=typeof opts.mount==="string"?document.querySelector(opts.mount):opts.mount;
+  if(!mount||!mount.parentNode)return null;
+  var watch=typeof opts.watch==="string"?document.querySelector(opts.watch):(opts.watch||mount);
+  function resolve(list){return (list||[]).map(function(x){
+    return typeof x==="string"?document.querySelector(x):x;}).filter(Boolean);}
+  var displayEls=resolve(opts.display), controlEls=resolve(opts.control);
+  var key=opts.storageKey||"milkRoleV1";
+  var stored=null;try{stored=localStorage.getItem(key);}catch(e){}
+  if(/[?&]room=/.test(location.search)){ /* 掃碼直達操控端，並記住身分 */
+    stored="control";try{localStorage.setItem(key,"control");}catch(e){}
+  }
+  var role=(stored==="display"||stored==="control")?stored:null;
+  var gate=el("div","ml-role-gate");
+  gate.innerHTML='<p class="ml-role-q">這台裝置是？</p><div class="ml-role-row">'+
+    '<button type="button" class="ml-role-card" data-role="display">'+
+    '<span class="ml-role-ico">🖥️</span><span class="ml-role-name">我是顯示端（平板）</span>'+
+    '<span class="ml-role-sub">主畫面開房間，手機掃碼加入</span></button>'+
+    '<button type="button" class="ml-role-card" data-role="control">'+
+    '<span class="ml-role-ico">🎮</span><span class="ml-role-name">我是操控端（手機）</span>'+
+    '<span class="ml-role-sub">輸入房間碼，加入平板的房間</span></button></div>';
+  var bar=el("div","ml-role-bar");
+  var barBtn=el("button",null,"← 重選身分");barBtn.type="button";bar.appendChild(barBtn);
+  mount.parentNode.insertBefore(gate,mount);
+  mount.parentNode.insertBefore(bar,mount);
+  function watchVisible(){
+    if(!watch)return true;
+    if(watch.classList&&(watch.classList.contains("hidden")||watch.classList.contains("fb-hidden")||watch.classList.contains("hk-hidden")))return false;
+    if(watch.style&&watch.style.display==="none")return false;
+    return true;
+  }
+  function apply(){
+    var vis=watchVisible();
+    gate.style.display=(vis&&!role)?"":"none";
+    bar.style.display=(vis&&role)?"":"none";
+    if(role)barBtn.textContent="← 重選身分（目前："+(role==="display"?"🖥️ 顯示端":"🎮 操控端")+"）";
+    Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
+      c.classList.toggle("sel",c.getAttribute("data-role")===role);});
+    displayEls.forEach(function(e){e.style.display=(!role||role!=="display")?"none":"";});
+    controlEls.forEach(function(e){e.style.display=(!role||role!=="control")?"none":"";});
+  }
+  function setRole(r){
+    role=r;try{if(r)localStorage.setItem(key,r);}catch(e){}
+    apply();if(opts.onRole)opts.onRole(r);
+  }
+  Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
+    c.addEventListener("click",function(){setRole(c.getAttribute("data-role"));});});
+  barBtn.addEventListener("click",function(){role=null;apply();if(opts.onRole)opts.onRole(null);});
+  var obs=null;
+  if(watch&&window.MutationObserver){
+    obs=new MutationObserver(apply);
+    obs.observe(watch,{attributes:true,attributeFilter:["class","style"]});
+  }
+  apply();
+  return {setRole:setRole,role:function(){return role;},
+    destroy:function(){if(obs)obs.disconnect();gate.remove();bar.remove();
+      displayEls.concat(controlEls).forEach(function(e){e.style.display="";});}};
+}
+window.MilkLobby={VERSION:MILK_LOBBY_VERSION,renderHost:renderHost,renderGuest:renderGuest,roleGate:roleGate};
 window.MILK_LOBBY_VERSION=MILK_LOBBY_VERSION;
 })();
