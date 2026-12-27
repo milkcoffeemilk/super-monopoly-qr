@@ -42,7 +42,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.taiwan{background:linear-gradient(150deg,#14532d,#2563eb 55%,#dc2626);grid-column:span 2}
 .card.smash{background:linear-gradient(150deg,#7c1d4e,#db2777 55%,#f59e0b);grid-column:span 2}
 .card.blocks{background:linear-gradient(150deg,#166534,#65a30d 55%,#f59e0b);grid-column:span 2}
-@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash,.card.blocks{grid-column:auto}}
+.card.physics{background:linear-gradient(150deg,#4c1d95,#db2777 55%,#f59e0b);grid-column:span 2}
+@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash,.card.blocks,.card.physics{grid-column:auto}}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.cards.more{grid-template-columns:1fr}}
@@ -135,6 +136,12 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
       <span class="desc">等角視角方塊小島，挖方塊、疊高蓋房子！平板開房間、手機掃碼多人一起蓋，還能語音聊天，日夜交替發光石夜間發光。</span>
       <span class="coins">🪙 建造里程碑 25/50/100/200/350/500 塊各 +10</span>
     </button>
+    <button type="button" class="card physics" data-game="physics">
+      <span class="icon">⚛️</span>
+      <span class="name">物理競技場</span>
+      <span class="desc">用物理現象比賽！放電扇、黑洞、齒輪、火把、反重力道具，再看模擬把球送進目標——火生風、力矩甩球，連鎖自己想。平板開房間、手機掃碼多人對戰＋語音。</span>
+      <span class="coins">🪙 勝 +30・平手 +15・敗 +10・5 回合決勝</span>
+    </button>
   </div>
 
   <h2 class="more-title">其他掃碼遊戲</h2>
@@ -185,6 +192,7 @@ var GAMES={
   taiwan:{name:"台灣爭霸・流水線",icon:"🗺️",file:"taiwan.html",allow:"autoplay; fullscreen"},
   smash:{name:"明星格鬥大亂鬥",icon:"⭐",file:"smash.html",allow:"microphone; autoplay; fullscreen"},
   blocks:{name:"方塊世界",icon:"🧱",file:"blocks.html",allow:"microphone; autoplay; fullscreen"},
+  physics:{name:"物理競技場",icon:"⚛️",file:"physics.html",allow:"microphone; autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -260,7 +268,8 @@ window.addEventListener("message",function(e){
              d.source==="monopoly-flow"?"flow":
              d.source==="monopoly-taiwan"?"taiwan":
              d.source==="monopoly-smash"?"smash":
-             d.source==="monopoly-blocks"?"blocks":null;
+             d.source==="monopoly-blocks"?"blocks":
+             d.source==="monopoly-physics"?"physics":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
