@@ -8,8 +8,8 @@
  *
  * API 一覽（window.MilkNet）：
  *   VERSION / MILK_NET_VERSION   版本字串
- *   ICE_SERVERS / PEER_OPTS      ICE/TURN 設定（OpenRelay＋PeerJS TURN
- *                                備援＋STUN）與 Peer 建構選項
+ *   ICE_SERVERS / PEER_OPTS      ICE/TURN 設定（專屬 Metered TURN 第一順位
+ *                                ＋PeerJS TURN 備援＋STUN）與 Peer 建構選項
  *   makeRoomCode(len)            房間碼（預設 6 碼，去易混淆字元）
  *   inviteUrl(publicUrl, code)   公開網址 + ?room=房間碼（QR/邀請共用）
  *   renderQR(el, url, size)      畫 QR；失敗回 false 並把網址寫進 el
@@ -68,18 +68,24 @@
  * ===================================================================== */
 (function (global) {
   "use strict";
-  var MILK_NET_VERSION = "1.1.0";
+  var MILK_NET_VERSION = "1.2.0";
 
   /* ICE：STUN 幫忙穿透 NAT 直連；直連失敗（對稱 NAT／行動網路 CGNAT／
-     WiFi 裝置隔離）時改走 TURN 中繼。OpenRelay 免費公開服務額度有限，
-     PeerJS 官方 TURN 作備援。改中繼設定只改這裡，五個遊戲一起生效。 */
+     WiFi 裝置隔離）時改走 TURN 中繼。1.2.0（2026-12-27）：專屬 Metered
+     TURN 第一順位，取代失效的 OpenRelay 舊公開帳號（openrelayproject
+     已連不上，2026-12-27 實測 TURN 逾時）；PeerJS 官方 TURN 作備援。
+     專屬帳號免費 20GB/月，到期 2027-01-10 注意續用。改中繼只改這裡，
+     六個遊戲一起生效。 */
   var ICE_SERVERS = [
+    { urls: "stun:stun.relay.metered.ca:80" },
     { urls: "stun:stun.l.google.com:19302" },
     { urls: "stun:stun1.l.google.com:19302" },
     { urls: "stun:stun.cloudflare.com:3478" },
-    { urls: ["turn:openrelay.metered.ca:80", "turn:openrelay.metered.ca:443",
-             "turns:openrelay.metered.ca:443?transport=tcp"],
-      username: "openrelayproject", credential: "openrelayproject" },
+    { urls: ["turn:global.relay.metered.ca:80",
+             "turn:global.relay.metered.ca:80?transport=tcp",
+             "turn:global.relay.metered.ca:443",
+             "turns:global.relay.metered.ca:443?transport=tcp"],
+      username: "e29700ca87078c511b6786ac", credential: "4LES3bXJuaGU+H1I" },
     { urls: ["turn:eu-0.turn.peerjs.com:3478", "turn:us-0.turn.peerjs.com:3478"],
       username: "peerjs", credential: "peerjsp" }
   ];
