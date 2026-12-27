@@ -638,7 +638,7 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
   <span class="brand">🎤 文字魔法</span>
   <button class="mode-tab" id="backModeBtn" type="button">← 重選模式</button>
   <button class="mode-tab on" id="tabVersus" type="button">⚔️ 對戰</button>
-  <button class="mode-tab" id="tabSolo" type="button">✨ 單人練習</button>
+  <button class="mode-tab" id="tabSolo" type="button">🎤 單人練習</button>
   <button class="mode-tab" id="dexBtn" type="button">📖 圖鑑</button>
   <button id="coinBtn" type="button" aria-label="共用金幣錢包">🪙 <span id="coinBalance">0</span></button>
 </div>
@@ -650,15 +650,15 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
     <div id="magicLayer1">
     <p class="vs-sub">先選怎麼玩，選好才進下一步。</p>
     <div class="vs-choices">
-      <button class="vs-choice primary" id="hostBtn" type="button">📱 開房間掃碼
+      <button class="vs-choice primary" id="hostBtn" type="button">📱 開房間（平板）
         <small>平板當對戰板，顯示 QR Code，兩支手機掃碼加入，免安裝免登入</small></button>
-      <button class="vs-choice" id="joinBtn" type="button">🔑 加入房間
+      <button class="vs-choice" id="joinBtn" type="button">📲 加入房間（手機）
         <small>輸入房間碼，這支手機當控制器加入對戰</small></button>
-      <button class="vs-choice" id="localBtn" type="button">👥 同裝置雙人
+      <button class="vs-choice" id="localBtn" type="button">🎮 同裝置雙人
         <small>左右兩邊各一個麥克風，同一台平板就能對戰</small></button>
-      <button class="vs-choice" id="aiBtn" type="button">🤖 電腦對戰
+      <button class="vs-choice" id="aiBtn" type="button">🤖 打電腦
         <small>一個人先練習，電腦會依自己的魔力召喚來打你</small></button>
-      <button class="vs-choice" id="soloBtn" type="button">✨ 單人練習
+      <button class="vs-choice" id="soloBtn" type="button">🎤 單人練習
         <small>魔力無限，自由用語音試各種想像組合</small></button>
     </div>
     <!-- QR 同處展開：點開房卡就在模式畫面下方展開 QR/座位/開始（房間自動建立）；
@@ -4094,7 +4094,7 @@ function vsInitLobbyUI(){
     }});
   vsJoinLobby=MilkLobby.renderGuest($("joinLobby"),{
     title:"文字魔法", icon:"🎤", accent:"#9b5cf6", compact:true,
-    subtitle:"🔑 用房間碼加入（手機）：輸入平板上的 6 碼房間碼。",
+    subtitle:"📲 加入房間（手機）：用房間碼加入，輸入平板上的 6 碼房間碼。",
     joinLabel:"加入",
     identityCode:function(){ return VS.guestToken; },
     onResetIdentity:function(){ vsResetIdentity(); },

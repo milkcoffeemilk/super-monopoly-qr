@@ -161,9 +161,9 @@ body.force-land .vs{display:block}
   <h1>⭐ 明星格鬥大亂鬥</h1>
   <p class="sub">先選玩法，選好再挑明星格鬥家！</p>
   <div class="modes">
-    <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 掃碼手機對戰<small>平板開房間，兩台手機掃 QR 當手把（點了 QR 直接在這裡展開）</small></button>
+    <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 開房間（平板）<small>平板開房間，兩台手機掃 QR 當手把（點了 QR 直接在這裡展開）</small></button>
     <div id="qrExpand" class="hidden"><button type="button" id="smashQrToggle" aria-expanded="true">📱 收合 QR</button><div id="lobbyMount"></div></div>
-    <button type="button" class="mode join" id="modeJoin">📲 加入房間<small>這台手機當手把，輸入平板上的房間碼加入</small></button>
+    <button type="button" class="mode join" id="modeJoin">📲 加入房間（手機）<small>這台手機當手把，輸入平板上的房間碼加入</small></button>
     <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>P1：A/D 移動・W 跳・F 攻擊・G 技能・H 大絕招<br>P2：方向鍵・, 攻擊・. 技能・/ 大絕招</small></button>
     <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>一個人也能玩，觸控按鈕操作 P1</small></button>
   </div>
@@ -176,7 +176,7 @@ body.force-land .vs{display:block}
 <section id="scr-select" class="wrap hidden">
   <h1>⭐ 明星格鬥大亂鬥</h1>
   <div class="layerbar">
-    <button type="button" class="pill ghost" id="backModeBtn">← 返回選模式</button>
+    <button type="button" class="pill ghost" id="backModeBtn">← 重選模式</button>
     <span class="now" id="chosenModeLabel"></span>
   </div>
   <p class="sub">全部角色一開始就能選！點角色指派給 P1／P2，找不到想要的就搜尋名字或形容他，還能自己創造。</p>
@@ -225,7 +225,7 @@ body.force-land .vs{display:block}
 <div class="modal" id="helpModal"><div class="box">
   <h2>⭐ 明星格鬥大亂鬥玩法</h2>
   <ul>
-    <li><b>先選模式</b>：點「掃碼手機對戰」QR 直接在同一畫面展開、房間自動建立，選角牆就在 QR 下方，選好角按開始；其他模式選好才進選角。返回重選模式會收起 QR 並關閉房間。</li>
+    <li><b>先選模式</b>：點「開房間（平板）」QR 直接在同一畫面展開、房間自動建立，選角牆就在 QR 下方，選好角按開始；其他模式選好才進選角。重選模式會收起 QR 並關閉房間。</li>
     <li><b>選角</b>：全部角色一開始就能選。先點 P1／P2 格子，再點角色指派；搜尋框打名字或形容（忍者、用火的、肌肉、音速滾動）即時篩選，也能按 🎤 用說的。</li>
     <li><b>創造角色</b>：搜不到想要的，按「✨ 創造這個角色」，依名字和形容自動生成屬性、招式與大絕招，下次還在。</li>
     <li><b>掃碼對戰</b>：兩台手機掃 QR 加入當手把（左下搖桿移動、搖桿上推或右下環狀鍵跳躍、攻擊、技能、大絕招，格擋在搖桿上方），座位即時顯示在 QR 下方；兩台都加入 QR 自動收合跳到選角，有人離開再展開，也可按「📱 QR」小按鈕手動切換。不在同一 WiFi 用邀請連結。</li>
@@ -796,7 +796,7 @@ fitCanvas();
    scr-mode＋scr-select 同時顯示）；其他模式決定後才進第二層選角；
    返回重選模式收起 QR 並銷毀房間；?room= 掃碼直達控制器，不經模式畫面） ===== */
 var chosenMode="ai";
-var MODE_LABEL={qr:"📱 掃碼手機對戰",local:"🎮 同裝置雙人",ai:"🤖 打電腦"};
+var MODE_LABEL={qr:"📱 開房間（平板）",local:"🎮 同裝置雙人",ai:"🤖 打電腦"};
 var MODE_START={qr:"⭐ 開始大亂鬥",local:"🎮 開始同裝置雙人",ai:"🤖 開始打電腦"};
 function showScreen(name){
   $("scr-mode").classList.toggle("hidden",!(name==="mode"||name==="qr"));
@@ -1008,7 +1008,7 @@ function openHostRoom(){
     subtitle:"兩台手機掃 QR Code 當手把加入對戰<br>在下方選角牆挑 P1／P2，選好按「開始大亂鬥」",
     startLabel:"⭐ 開始大亂鬥",
     startHint:"兩台手機都加入後按開始；只有一台時，沒人坐的那邊由電腦代打",
-    backLabel:"← 返回選模式",
+    backLabel:"← 重選模式",
     onStart:startOnlineMatch,
     onInvite:function(btn,url,code){
       MilkNet.shareInvite(url||MilkNet.inviteUrl(PUBLIC_URL,code||hostRoom),
@@ -1037,7 +1037,7 @@ function openHostRoom(){
     onRetry:function(r){if(hostLobby)hostLobby.setStatus(
       "連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼不變）","wait")},
     onStagedError:function(e){if(hostLobby)hostLobby.setError({title:e.title,
-      message:e.message+" 請檢查網路後返回選模式，再點掃碼重新開房間。同裝置/打電腦不受影響。"})},
+      message:e.message+" 請檢查網路後重選模式，再點開房間（平板）重新開房間。同裝置/打電腦不受影響。"})},
     onDisconnected:function(){if(hostLobby)hostLobby.setStatus(
       "⚠️ 與連線伺服器斷線，正在自動重連…","wait")}
   });

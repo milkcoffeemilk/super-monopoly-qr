@@ -1100,15 +1100,15 @@ body.force-land .overlay{padding:10px}
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置雙人・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
     <!-- 第一層：只選模式（2026-12-27 分層）；開房 QR 就地展開，其他模式才進第二層 -->
     <div class="mode-row" id="modeRow">
-      <button type="button" class="mode-btn" data-mode="host">📱 開房間掃碼
+      <button type="button" class="mode-btn" data-mode="host">📱 開房間（平板）
         <small>平板當主畫面開房，手機掃 QR code 加入（2～6 人）</small></button>
-      <button type="button" class="mode-btn" data-mode="join">🔑 加入房間
+      <button type="button" class="mode-btn" data-mode="join">📲 加入房間（手機）
         <small>輸入房間碼，這台裝置當手機控制器加入</small></button>
-      <button type="button" class="mode-btn" data-mode="local">🎮 同裝置玩
+      <button type="button" class="mode-btn" data-mode="local">🎮 同裝置雙人
         <small>同一台裝置輪流玩，玩家人數與電腦補位下一步設定</small></button>
     </div>
 
@@ -1117,7 +1117,7 @@ body.force-land .overlay{padding:10px}
     <div class="hidden host-expand" id="hostPanel">
       <div class="layer2-bar">
         <button type="button" class="back-mode-btn" id="backModeBtn2">← 重選模式</button>
-        <span class="setup-mode-label">📱 開房間掃碼</span>
+        <span class="setup-mode-label">📱 開房間（平板）</span>
       </div>
       <div id="hostLobby"></div>
     </div>
@@ -5675,7 +5675,7 @@ function initLobbyUI(){
   }
   hostLobby=MilkLobby.renderHost($("hostLobby"),{
     title:"超級大富翁", icon:"🎲", accent:"#f5a623",
-    subtitle:"📱 開房間：手機掃 QR code 加入<br>平板請開公開網址開房最穩：milkcoffeemilk.github.io/super-monopoly-qr/<br>"
+    subtitle:"📱 開房間（平板）：手機掃 QR code 加入<br>平板請開公開網址開房最穩：milkcoffeemilk.github.io/super-monopoly-qr/<br>"
       +"手機掃下面的 QR code（已帶公開網址＋房間碼），不用 App、不用帳號，最多 6 支手機。",
     startLabel:"🎲 人到齊，開始遊戲",
     startHint:"至少 2 位玩家才能開始（手機＋電腦合計最多 6 位）。輪到誰，誰的手機就會跳出擲骰／買地／對戰操作；同格對戰時，選小遊戲的選單只出現在後到挑戰者的手機，先到者手機會顯示等待。",
@@ -5706,7 +5706,7 @@ function initLobbyUI(){
     }});
   joinLobby=MilkLobby.renderGuest($("joinLobby"),{
     title:"超級大富翁", icon:"🎲", accent:"#f5a623",
-    subtitle:"🔑 用房間碼加入：看平板主畫面上的 6 碼房間碼，輸入後加入。<br>也可以直接用手機掃平板上的 QR code。",
+    subtitle:"📲 加入房間（手機）：用房間碼加入，看平板主畫面上的 6 碼房間碼，輸入後加入。<br>也可以直接用手機掃平板上的 QR code。",
     joinLabel:"加入房間",
     identityCode:function(){ return guest.token||guestToken(); },
     onResetIdentity:function(){ resetGuestIdentity(); },
@@ -5753,7 +5753,7 @@ function setMode(mode){
   $("modeRow").classList.add("hidden");
   $("setupLayer2").classList.remove("hidden");
   $("setupModeLabel").textContent=
-    mode==="join"?"🔑 加入房間":"🎮 同裝置玩";
+    mode==="join"?"📲 加入房間（手機）":"🎮 同裝置雙人";
   $("localPanel").classList.toggle("hidden",mode!=="local");
   $("joinPanel").classList.toggle("hidden",mode!=="join");
   if(mode==="join") setTimeout(function(){ if(joinLobby&&joinLobby.input) joinLobby.input.focus(); },60);

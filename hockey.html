@@ -316,8 +316,8 @@
         <div class="howto hk-hidden" id="hkHowto">
           <b>怎麼玩</b>
           <ol>
-            <li>平板點「開房間掃碼」，QR Code 和房間碼直接在同一畫面展開；獲勝分數/電腦強度在 QR 下方調整。</li>
-            <li>兩支手機掃 QR（或打開同一個頁面點「加入房間」輸入房間碼），不用裝 App、不用帳號。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
+            <li>平板點「開房間（平板）」，QR Code 和房間碼直接在同一畫面展開；獲勝分數/電腦強度在 QR 下方調整。</li>
+            <li>兩支手機掃 QR（或打開同一個頁面點「加入房間（手機）」輸入房間碼），不用裝 App、不用帳號。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
             <li>第一支加入的是藍方、第二支是紅方。手機按「開啟晃動控制」後，傾斜手機移動擊球板、快速揮動手機揮擊，揮越用力球打越快；也可以切換手指滑動控制。</li>
           </ol>
         </div>
@@ -327,7 +327,7 @@
         <div class="mode-list" id="hkModeLayer">
           <button class="mode-btn" id="btnHost" type="button" aria-expanded="false" aria-controls="hkHostExpand">
             <span class="ico">▦</span>
-            <span><h3>開房間掃碼</h3><p>這台當球桌（平板橫放最佳），點下去 QR 直接在這裡展開，兩支手機掃碼加入</p></span>
+            <span><h3>📱 開房間（平板）</h3><p>這台當球桌（平板橫放最佳），點下去 QR 直接在這裡展開，兩支手機掃碼加入</p></span>
             <span class="go">›</span>
           </button>
           <!-- QR 同處展開：房間自動建立；座位/設定/開始都在 QR 下方同畫面 -->
@@ -337,24 +337,24 @@
           </div>
           <button class="mode-btn gold" id="btnJoin" type="button">
             <span class="ico">✦</span>
-            <span><h3>加入房間</h3><p>我是手機控制板：輸入平板上的房間碼，加入當其中一位玩家</p></span>
+            <span><h3>📲 加入房間（手機）</h3><p>我是手機控制板：輸入平板上的房間碼，加入當其中一位玩家</p></span>
             <span class="go">›</span>
           </button>
           <button class="mode-btn" id="btnDuo" type="button">
             <span class="ico">◐</span>
-            <span><h3>同平板雙人</h3><p>兩個人在同一台平板兩邊同時拖曳，左藍右紅</p></span>
+            <span><h3>🎮 同裝置雙人</h3><p>兩個人在同一台平板兩邊同時拖曳，左藍右紅</p></span>
             <span class="go">›</span>
           </button>
           <button class="mode-btn red" id="btnSolo" type="button">
             <span class="ico">◎</span>
-            <span><h3>打電腦</h3><p>單機跟電腦打：拖曳或滑鼠控制藍方擊球板</p></span>
+            <span><h3>🤖 打電腦</h3><p>單機跟電腦打：拖曳或滑鼠控制藍方擊球板</p></span>
             <span class="go">›</span>
           </button>
         </div>
         <!-- 第二層：同平板/打電腦依模式顯示設定，確認後開賽（開房設定搬到 QR 下方；加入直接進 view-join） -->
         <div id="hkSetupLayer" class="hk-hidden">
           <div class="hk-setup-head">
-            <button class="btn ghost" id="hkBackToMode" type="button">← 返回選模式</button>
+            <button class="btn ghost" id="hkBackToMode" type="button">← 重選模式</button>
             <h2 id="hkSetupTitle"></h2>
           </div>
           <div class="settings" id="hkSettingsBox" style="margin-top:0">
@@ -562,7 +562,7 @@ function ensureHostLobby(){
   if(!window.MilkLobby){ lobbyFallback(box, "← 重選模式", function(){ hkShowMode(); }); return null; }
   hostLobby = MilkLobby.renderHost(box, {
     title:"空氣曲棍球", icon:"🏒", accent:"#38c8ff",
-    subtitle:"手機掃 QR 直接加入；掃不到就打開同一個頁面，點「加入房間」輸入房間碼。",
+    subtitle:"手機掃 QR 直接加入；掃不到就打開同一個頁面，點「加入房間（手機）」輸入房間碼。",
     startLabel:"開始比賽",
     startHint:"兩支都加入就能開打；只有一支也可以先開始，另一邊由電腦守。",
     backLabel:"← 重選模式",
@@ -584,11 +584,11 @@ function ensureHostLobby(){
 function ensureGuestLobby(){
   if(guestLobby) return guestLobby;
   var box = $("hockeyGuestLobby");
-  if(!window.MilkLobby){ lobbyFallback(box, "返回選模式", function(){ showView("home"); }); return null; }
+  if(!window.MilkLobby){ lobbyFallback(box, "← 重選模式", function(){ showView("home"); }); return null; }
   guestLobby = MilkLobby.renderGuest(box, {
     title:"加入比賽", icon:"🏒", accent:"#38c8ff", codeLength:5,
     subtitle:'輸入平板上顯示的房間碼，第一支加入是<b style="color:#38c8ff">藍方</b>、第二支是<b style="color:#ff7a6b">紅方</b>。',
-    placeholder:"-----", joinLabel:"連線加入", backLabel:"返回選模式",
+    placeholder:"-----", joinLabel:"連線加入", backLabel:"← 重選模式",
     identityCode:function(){ return hockeyPadToken; },
     onResetIdentity:function(){ resetHockeyIdentity(); },
     onJoin:function(code){ joinRoom(code); },
@@ -1320,7 +1320,7 @@ function drawDemo(dt){
    重選模式收起 QR 並銷毀房間。 ===== */
 var hkMode = "";
 var HK_SETUP = {
-  duo:{title:"👥 同平板雙人", confirm:"開始雙人對戰", diff:false},
+  duo:{title:"🎮 同裝置雙人", confirm:"開始雙人對戰", diff:false},
   solo:{title:"🤖 打電腦", confirm:"開始打電腦", diff:true}
 };
 function hkRestoreSettings(){
@@ -1427,7 +1427,7 @@ function enterLocalGame(mode){
     setNames(EMBED.names[0]+"（左・藍拍）", EMBED.names[1]+"（右・紅拍）");
     $("gameHint").textContent = mode==="solo"
       ? EMBED.names[0]+" 拖曳左邊藍色球拍守左門，先到 "+settings.target+" 分獲勝；右邊紅拍是電腦（"+EMBED.names[1]+"）。"
-      : "同平板雙人："+EMBED.names[0]+" 拖曳左邊藍色球拍、"+EMBED.names[1]+" 拖曳右邊紅色球拍，先到 "+settings.target+" 分獲勝。";
+      : "同裝置雙人："+EMBED.names[0]+" 拖曳左邊藍色球拍、"+EMBED.names[1]+" 拖曳右邊紅色球拍，先到 "+settings.target+" 分獲勝。";
   }else if(mode==="solo"){
     setNames("藍方（你）","紅方（電腦）");
     $("gameHint").textContent = "拖曳或移動滑鼠控制藍方擊球板（也可以用 WASD／方向鍵）。滑越快，球打出去越猛。";

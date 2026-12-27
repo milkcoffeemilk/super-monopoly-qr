@@ -175,27 +175,27 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
 
 <!-- ============ HOME / SETUP ============ -->
 <section class="screen active" id="scr-home">
-  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>點「開房間掃碼」QR 直接展開，選好國家和位置一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
+  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>點「開房間（平板）」QR 直接展開，選好國家和位置一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
   <div class="panel">
     <!-- 第一層：只選模式 -->
     <div id="fbModeLayer">
       <div class="sec">🎮 先選玩法</div>
       <div class="fb-modebtns">
-        <button class="bigbtn" id="fbModeHost" aria-expanded="false" aria-controls="fbHostExpand">📺 開房間掃碼<small>點下去 QR 直接在這裡展開，手機掃碼加入一起踢</small></button>
+        <button class="bigbtn" id="fbModeHost" aria-expanded="false" aria-controls="fbHostExpand">📱 開房間（平板）<small>點下去 QR 直接在這裡展開，手機掃碼加入一起踢</small></button>
         <!-- QR 同處展開：房間自動建立；座位/設定/開始都在 QR 下方同畫面 -->
         <div id="fbHostExpand" class="fb-hidden">
           <button type="button" id="fbQrToggle" aria-expanded="true">📱 收合 QR</button>
           <div id="footballHostLobby"></div>
           <div id="fbHostSettingsFallback"></div>
         </div>
-        <button class="bigbtn blue" id="fbModeJoin">📱 加入房間<small>用手機輸入房間代碼，加入平板的比賽</small></button>
-        <button class="bigbtn" id="fbModeSolo">🎮 單人對電腦<small>自己一隊，其他位置電腦補滿</small></button>
+        <button class="bigbtn blue" id="fbModeJoin">📲 加入房間（手機）<small>用手機輸入房間代碼，加入平板的比賽</small></button>
+        <button class="bigbtn" id="fbModeSolo">🤖 打電腦<small>自己一隊，其他位置電腦補滿</small></button>
       </div>
     </div>
     <!-- 第二層：加入/單人依模式顯示設定（開房設定搬到 QR 下方） -->
     <div id="fbSetupLayer" class="fb-hidden">
     <div class="fb-setup-head">
-      <button class="ghostbtn" id="fbBackToMode">← 返回選模式</button>
+      <button class="ghostbtn" id="fbBackToMode">← 重選模式</button>
       <div class="fb-setup-title" id="fbSetupTitle"></div>
     </div>
     <div class="fb-grp" data-modes="host solo">
@@ -245,11 +245,11 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
     </div>
     <div class="fb-grp" data-modes="solo" id="fbSoloActions">
     <div class="bigbtns">
-      <button class="bigbtn blue" id="btnSolo">🎮 單人對電腦<small>自己一隊，其他電腦補</small></button>
+      <button class="bigbtn blue" id="btnSolo">🤖 打電腦<small>自己一隊，其他電腦補</small></button>
     </div>
     </div>
     <div class="fb-grp" data-modes="join">
-    <div class="sec">📱 用手機加入房間（輸入平板上的代碼）</div>
+    <div class="sec">📲 加入房間（手機）（輸入平板上的代碼）</div>
     <div id="footballGuestLobby"></div>
     </div>
     </div><!-- /fbSetupLayer -->
@@ -313,7 +313,7 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
 <div id="helpModal"><div class="helpCard">
   <h2>⚽ 怎麼玩</h2>
   <ul>
-    <li><b>開房間</b>：平板點「開房間掃碼」，QR 直接在同一畫面展開，手機掃碼免安裝加入；人數/國家/位置在 QR 下方調整；掃不到就輸入房間代碼。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
+    <li><b>開房間</b>：平板點「開房間（平板）」，QR 直接在同一畫面展開，手機掃碼免安裝加入；人數/國家/位置在 QR 下方調整；掃不到就輸入房間代碼。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
     <li><b>選人數</b>：3v3／5v5／7v7／11v11，真人不足的位置全部由電腦補滿。</li>
     <li><b>選國家</b>：60+ 國可搜尋，國旗和球衣顏色會顯示在你的球員身上。</li>
     <li><b>選位置</b>：守門員／後衛／中場／前鋒，比賽中按上方按鈕隨時換。</li>
@@ -522,7 +522,7 @@ function show(id){
    第一層只選模式；點開房卡就在卡下方展開 QR 並自動建房（fbExpandHost，後段 script），
    開房設定搬到 QR 下方同畫面；加入/單人維持第二層。重選模式收起 QR 並銷毀房間。 ===== */
 var fbMode="";
-var FB_SETUP_TITLE={join:"📱 加入房間",solo:"🎮 單人對電腦"};
+var FB_SETUP_TITLE={join:"📲 加入房間（手機）",solo:"🤖 打電腦"};
 var fbHostGroups=[].slice.call(document.querySelectorAll('.fb-grp[data-modes~="host"]'));
 function fbRestoreHostSettings(){
   var layer=$("fbSetupLayer"),anchor=$("fbSoloActions");
@@ -1367,7 +1367,7 @@ function fbExpandHost(){
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){
     if(hostLobby){
       hostLobby.setCanStart(false);
-      hostLobby.setError("連線元件載入失敗，請重新整理；或按「← 重選模式」先玩單人對電腦。");
+      hostLobby.setError("連線元件載入失敗，請重新整理；或按「← 重選模式」先玩打電腦。");
     }
   }else{
     hostRoom=genCode();hostTries=0;matchStarted=false;hostProfiles={};hostConns={};
@@ -1653,7 +1653,7 @@ function ensureGuestLobby(){
   var box=$("footballGuestLobby");
   if(!window.MilkLobby){lobbyFallback(box);return null}
   guestLobby=MilkLobby.renderGuest(box,{
-    title:"用手機加入房間",icon:"📱",accent:"#ffd83d",compact:true,codeLength:5,
+    title:"加入房間（手機）",icon:"📲",accent:"#ffd83d",compact:true,codeLength:5,
     subtitle:"選好國家、位置和隊伍，再輸入平板上的房間代碼。",
     placeholder:"房間代碼",joinLabel:"加入",
     identityCode:function(){return padToken},
