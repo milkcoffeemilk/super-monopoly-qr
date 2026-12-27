@@ -959,18 +959,44 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 .fate-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #a78bfa}
 @media (max-width:640px){.coin-fab{min-height:46px;font-size:17px;padding:7px 13px;left:10px;top:max(8px,env(safe-area-inset-top,0px))}}
 
-/* ================= 玩法說明：黃色小問號 =================
-   首頁不再鋪整排 rule-chips；所有玩法說明濃縮到右上角一顆黃色「?」，
-   setup／guest／遊戲中共用同一個入口。z-index 低於 overlay(50)，
-   彈窗開著時按不到，避免蓋掉進行中的遊戲提示。 */
+/* ================= 系統設定：shared/milk-ui.js =================
+   回小遊戲大廳／全螢幕／橫式／音效／說明收進一顆 ⚙️（40px、25% 透明，
+   預設右上；左上金幣商店鈕是經濟功能、棋盤上 🎥 跟隨是玩法開關，都保留原位）。
+   手機控制器（guest）與小遊戲 overlay 開著時設定鈕隱藏。 */
 .wrap{padding-top:60px}
-.help-fab{position:fixed;top:max(10px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));
-  z-index:40;width:48px;height:48px;min-height:48px;border-radius:50%;padding:0;
-  background:radial-gradient(circle at 32% 28%,#ffe98a,#ffc93c 55%,#f5a623);
-  color:#7a4a00;font-family:"Baloo 2","Noto Sans TC",sans-serif;font-size:27px;font-weight:800;line-height:1;
-  border:3px solid #fff3c4;box-shadow:0 4px 0 #b87700,0 8px 18px rgba(0,0,0,.35)}
-.help-fab:active{transform:translateY(3px);box-shadow:0 1px 0 #b87700,0 5px 12px rgba(0,0,0,.35)}
-.help-fab:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.mui-main{min-height:40px}.mui-item{min-height:36px} /* 全域 button min-height:44px 不可撐大設定鈕 */
+/* 強制橫式（milk-ui stage 旋轉 90 度，舞台有效尺寸 100dvh×100dvw）：
+   比照手機橫式版面重排，棋盤與操作區不裁切、側欄可捲。 */
+body.force-land .wrap{max-width:none;padding:8px 10px 16px}
+body.force-land .hero{padding:0 56px}
+body.force-land .hero h1{font-size:34px}
+body.force-land .hero p{font-size:13.5px}
+body.force-land .setup-grid{grid-template-columns:1fr 1.15fr}
+body.force-land .subgame-entries{grid-template-columns:repeat(2,1fr)}
+body.force-land .game-grid{grid-template-columns:minmax(0,1fr) 248px;gap:10px}
+body.force-land .board-shell{padding:2px;border-radius:14px;border-width:3px}
+body.force-land .board-stage{aspect-ratio:auto;height:calc(100dvw - 122px);min-height:240px}
+body.force-land .board{width:min(97%,calc((100dvw - 122px)*1.16));left:50%;top:50%;gap:2.5px;padding:3px}
+body.force-land .tile .tname{margin-top:19% !important;font-size:10.5px;line-height:1.1;white-space:nowrap}
+body.force-land .tile .tprice{font-size:9px;white-space:nowrap}
+body.force-land .tile .ticon{font-size:15px;margin-top:2px}
+body.force-land .center{padding:4px;gap:2px}
+body.force-land .center .ctitle{font-size:14px}
+body.force-land .hud-bar{gap:8px;padding:8px 10px;margin-top:8px;border-radius:14px;flex-wrap:nowrap}
+body.force-land .dice-row{gap:8px}
+body.force-land .die-scene{width:36px;height:36px}
+body.force-land .hud-main{flex:1;min-width:0}
+body.force-land .hud-turn{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.force-land .hud-msg{font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.force-land .roll-btn{padding:11px 18px;font-size:17px}
+body.force-land .pcard{padding:7px 9px;gap:8px}
+body.force-land .pcard .ava{width:38px;height:38px}
+body.force-land .log{max-height:110px}
+body.force-land .side{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:0;
+  max-height:calc(100dvw - 16px);overflow-y:auto;padding-right:2px}
+body.force-land .view-tools{right:52px}
+body.force-land .panel{max-height:calc(100dvw - 28px)}
+body.force-land .overlay{padding:10px}
 .hero{padding-top:2px}
 .mode-row{margin-top:14px}
 .rules-list{margin:4px 0 0;padding:0;list-style:none;text-align:left;
@@ -983,12 +1009,10 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 }
 @media (max-width:640px){
   .wrap{padding-top:56px}
-  .help-fab{width:46px;height:46px;min-height:46px;font-size:25px;top:max(8px,env(safe-area-inset-top,0px));right:10px}
   .rules-list{font-size:14.5px;line-height:1.6}
 }
 @media (max-width:920px) and (max-height:500px){
   .wrap{padding-top:8px}
-  .help-fab{width:40px;height:40px;min-height:40px;font-size:22px;top:6px;right:6px}
   .hero{padding-left:48px;padding-right:48px}
   .side-tools{padding-right:46px}
   .view-tools{right:52px}
@@ -1047,7 +1071,6 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
 </style>
 </head>
 <body>
-<button type="button" class="help-fab" id="helpBtn" aria-label="玩法說明" title="玩法說明">?</button>
 <button type="button" class="coin-fab" id="coinBtn" aria-label="共用金幣商店" title="共用金幣商店">🪙 0</button>
 <div class="wrap">
 
@@ -1055,7 +1078,7 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角「?」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
@@ -1167,7 +1190,6 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
       </div>
       <aside class="side">
         <div class="side-tools">
-          <button class="tool-btn" id="soundBtn" type="button">🔊 音效開</button>
           <button class="tool-btn" id="quitBtn" type="button">↩️ 回設定</button>
         </div>
         <div id="playerCards" style="display:contents"></div>
@@ -1200,6 +1222,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-net.js?v=1.0.0"></script>
 <script src="shared/milk-lobby.js?v=1.1.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.1.0"></script>
 <script>
 "use strict";
 /* ================= data ================= */
@@ -2221,8 +2244,14 @@ function tileName(t){
 var SHORT_NAMES=["出發","淡水","野柳","機會","基隆","九份","宜蘭","時光機","監獄","太魯閣",
   "七星潭","稅金","台東","綠島","命運","墾丁","休息","高雄","台南","澎湖",
   "嘉義","阿里山","山林","日月潭","進監獄","台中","鹿港","機會","新竹","桃園","命運","101"];
+function viewWH(){ /* 強制橫式舞台旋轉時有效寬高互換（shared/milk-ui.js） */
+  return document.body.classList.contains("force-land")
+    ? {w:window.innerHeight,h:window.innerWidth}
+    : {w:window.innerWidth,h:window.innerHeight};
+}
 function phoneBoard(){
-  return window.innerWidth<=640||(window.innerWidth<=920&&window.innerHeight<=500);
+  var v=viewWH();
+  return v.w<=640||(v.w<=920&&v.h<=500);
 }
 function tileLabel(t,i){
   return (phoneBoard()&&SHORT_NAMES[i])?SHORT_NAMES[i]:tileName(t);
@@ -2773,8 +2802,9 @@ function camGeom(){
   if(cam.geom) return cam.geom;
   var stage=$("boardStage"), board=$("board");
   if(!stage||!board||!tileEls[0]) return null;
-  var sr=stage.getBoundingClientRect(), t0=tileEls[0];
-  cam.geom={stageW:sr.width,stageH:sr.height,
+  var t0=tileEls[0];
+  /* offsetWidth/Height 是未旋轉尺寸；getBoundingClientRect 在強制橫式會寬高互換 */
+  cam.geom={stageW:stage.offsetWidth,stageH:stage.offsetHeight,
     boardLeft:board.offsetLeft,boardTop:board.offsetTop,
     boardW:board.offsetWidth,boardH:board.offsetHeight,
     tileW:t0.offsetWidth,tileH:t0.offsetHeight};
@@ -2786,7 +2816,7 @@ function tilePoint(i){ /* 棋子腳底位置（棋盤座標） */
 }
 function camSetAngles(yaw,tilt){ cam.yaw=yaw; cam.tilt=tilt; }
 function camScaleTarget(focusY){
-  var w=window.innerWidth;
+  var w=viewWH().w;
   var base=w<=640?2.3:(w<=1100?1.9:1.65); /* 比舊版略降，換取舒適 */
   var g=camGeom(), rowFloat=4;
   if(g&&g.boardH>0) rowFloat=Math.max(0,Math.min(8,focusY/(g.boardH/9)-0.5));
@@ -2811,7 +2841,7 @@ function camDesired(){
   var y1=qx*Math.sin(yaw)+qy*Math.cos(yaw);
   var y2=y1*Math.cos(tilt), z2=y1*Math.sin(tilt);
   var d=1250, f=d/(d-sT*z2);
-  var tx=g.stageW*0.5, ty=g.stageH*(window.innerWidth<=640?0.52:0.47);
+  var tx=g.stageW*0.5, ty=g.stageH*(viewWH().w<=640?0.52:0.47);
   var pox=g.stageW*0.5, poy=g.stageH*0.42;
   var fullX=(pox+(tx-pox)/f)-g.boardLeft-sT*x1;
   var fullY=(poy+(ty-poy)/f)-g.boardTop-sT*y2;
@@ -2997,7 +3027,7 @@ function walkProfile(t){ /* 加速→等速→減速，速度連續 */
 function tokenWidthFor(tileIdx,g,isEnd){
   var count=state.players.filter(function(q){return q.pos===tileIdx;}).length;
   if(isEnd&&walk.player&&walk.player.pos!==tileIdx) count+=1;
-  var w=window.innerWidth, h=window.innerHeight, pct, maxw=68;
+  var _v=viewWH(), w=_v.w, h=_v.h, pct, maxw=68;
   var land=(w<=920&&h<=500);
   if(w<=640&&!land){ pct=[0,60,50,42,34,34,34][Math.min(6,count)]||60; maxw=count>=4?27:34; }
   else if(land){ pct=[0,44,58,34,27,27,27][Math.min(6,count)]||44; maxw=count===1?24:68; }
@@ -3617,13 +3647,17 @@ function confetti(){
   }
 }
 
-/* side tools */
-$("soundBtn").onclick=function(){
-  state.sound=!state.sound;
-  this.textContent=state.sound?"🔊 音效開":"🔇 音效關";
-  if(state.sound) sfx("click");
-};
-/* 玩法說明：首頁標籤重點 + 完整規則，統一收在黃色「?」彈窗 */
+/* 系統設定鈕：shared/milk-ui.js（回大廳／全螢幕／橫式／音效／說明）；
+   🎥 跟隨鏡頭是走路當下要切的玩法開關，保留棋盤上原位不進選單；
+   模組載入失敗只少這顆鈕，遊戲照常不凍結。 */
+var settingsUi=null;
+function settingsSync(){
+  if(!settingsUi) return;
+  var guest=!$("guestScreen").classList.contains("hidden");
+  var sub=$("magicOverlay").classList.contains("on");
+  settingsUi.setVisible(!guest&&!sub);
+}
+/* 玩法說明：首頁標籤重點 + 完整規則，收在設定選單「❓ 說明」 */
 async function showRules(){
   await showChoice({
     title:"❓ 玩法說明",
@@ -3652,7 +3686,26 @@ async function showRules(){
     buttons:[{label:"懂了！",value:true,cls:"primary"}]
   });
 }
-$("helpBtn").onclick=function(){ sfx("click"); showRules(); };
+try{
+  if(window.MilkUI){
+    settingsUi=MilkUI.settings({
+      posKey:"monopolySettingsPosV1",
+      defaultPos:{x:9999,y:10},
+      stage:true,orientation:true,fullscreen:true,
+      back:{label:"回小遊戲大廳",onClick:function(){
+        /* 大廳以連結（非 iframe）進大富翁、space 內則在框內載入大廳，
+           一律導向 games.html；不走 postMessage（大廳未處理大富翁關閉訊息） */
+        location.href="games.html";
+      }},
+      sound:{isOn:function(){ return state.sound; },onToggle:function(){
+        state.sound=!state.sound;
+        if(state.sound) sfx("click");
+      }},
+      help:function(){ sfx("click"); showRules(); }
+    });
+    settingsSync();
+  }
+}catch(e){ settingsUi=null; }
 $("coinBtn").onclick=function(){ openCoinShop(); };
 $("quitBtn").onclick=async function(){
   var yes=await showChoice({
@@ -3714,12 +3767,14 @@ function subgameOverlayOpen(gameId,params){
   $("magicOverlay").setAttribute("aria-label",g.name);
   frame.src=g.file+"?"+q.toString();
   $("magicOverlay").classList.add("on");
+  if(typeof settingsSync==="function") settingsSync();
   document.body.style.overflow="hidden";
   currentSubgame=gameId;
   return true;
 }
 function subgameOverlayClose(){
   $("magicOverlay").classList.remove("on");
+  if(typeof settingsSync==="function") settingsSync();
   $("magicFrame").src="about:blank";
   document.body.style.overflow="";
   currentSubgame=null;
@@ -4807,6 +4862,12 @@ async function targetShot(refs,shooter,dots,gen){
   }
   requestAnimationFrame(frame);
   function aimFromEvent(e){
+    if(window.MilkUI&&MilkUI.localPoint){
+      var pt=MilkUI.localPoint(refs.stage,e.clientX,e.clientY);
+      st.aimX=Math.max(0,Math.min(w,pt.fx*w));
+      st.aimY=Math.max(0,Math.min(h,pt.fy*h));
+      return;
+    }
     var r=refs.stage.getBoundingClientRect();
     st.aimX=Math.max(0,Math.min(w,e.clientX-r.left));
     st.aimY=Math.max(0,Math.min(h,e.clientY-r.top));
@@ -5760,6 +5821,7 @@ function startGuest(code){
   $("setupScreen").classList.add("hidden");
   $("gameScreen").classList.add("hidden");
   $("guestScreen").classList.remove("hidden");
+  if(typeof settingsSync==="function") settingsSync();
   $("guestRoomLine").textContent="手機控制器｜房間碼 "+guest.code;
   renderGuestPickers();
   connectGuest();
@@ -6208,6 +6270,12 @@ function guestTarget(box,data){
   requestAnimationFrame(frame);
   guest.cleanup=function(){ st.alive=false; };
   function aimFromEvent(e){
+    if(window.MilkUI&&MilkUI.localPoint){
+      var pt=MilkUI.localPoint(stage,e.clientX,e.clientY);
+      st.aimX=Math.max(0,Math.min(1,pt.fx));
+      st.aimY=Math.max(0,Math.min(1,pt.fy));
+      return;
+    }
     var r=stage.getBoundingClientRect();
     st.aimX=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
     st.aimY=Math.max(0,Math.min(1,(e.clientY-r.top)/r.height));
@@ -6309,8 +6377,11 @@ function guestWork(box,data){
   });
   stage.addEventListener("pointermove",function(e){
     if(!dragging) return;
-    yaw=Math.max(-48,Math.min(48,syaw+(e.clientX-sx)*.28));
-    tilt=Math.max(26,Math.min(68,stilt-(e.clientY-sy)*.22));
+    var d=(window.MilkUI&&MilkUI.rotDelta)
+      ? MilkUI.rotDelta(e.clientX-sx,e.clientY-sy)
+      : {x:e.clientX-sx,y:e.clientY-sy};
+    yaw=Math.max(-48,Math.min(48,syaw+d.x*.28));
+    tilt=Math.max(26,Math.min(68,stilt-d.y*.22));
     apply();
   });
   ["pointerup","pointercancel"].forEach(function(ev){
