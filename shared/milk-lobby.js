@@ -1,6 +1,6 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.2.0（2026-12-27）
+   版本 1.3.0（2026-12-27，guest 卡連線自我檢測；1.2.0 身分診斷）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
    版式、QR、房間碼、邀請連結、玩家列表、狀態/錯誤、開始/加入/
@@ -48,10 +48,12 @@
                 addRoomOption(opt), setRoomOptions(list),
                 openRoomMenu(), closeRoomMenu()}
        guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
+     guest 卡內建「🩺 連線自我檢測」鈕（1.3.0，需 MilkNet.diagnose）：
+     broker/STUN/TURN/WebRTC 逐項 ✅/❌＋「📋 複製檢測報告」。
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.2.0";
+var MILK_LOBBY_VERSION="1.3.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -105,6 +107,10 @@ var CSS=[
 "color:#93a5c9;font-size:12.5px;font-weight:700;line-height:1.5;max-width:460px}",
 ".ml-identity b{color:#dbe7ff;font-size:14px;letter-spacing:.14em;font-variant-numeric:tabular-nums}",
 ".ml-identity .ml-btn{padding:7px 14px;font-size:13px;min-height:36px;margin:0}",
+".ml-diag{display:flex;flex-direction:column;gap:6px;align-items:center;margin-top:10px}",
+".ml-diag .ml-btn{padding:7px 14px;font-size:13px;min-height:36px;margin:0}",
+".ml-diag-list{display:none;width:100%;text-align:left;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 14px;font-size:13.5px;line-height:1.7;color:#dbe7ff}",
+".ml-diag-list .fail{color:#fda4af}.ml-diag-list .ok{color:#86efac}",
 ".ml-joinrow{display:flex;gap:10px;justify-content:center;align-items:stretch;margin:12px auto;max-width:420px}",
 ".ml-input{flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:900;letter-spacing:.24em;",
 "text-align:center;text-transform:uppercase;border-radius:16px;border:3px solid rgba(255,255,255,.25);",
@@ -447,6 +453,46 @@ function renderGuest(container,opts){
       identityEl.appendChild(resetBtn);
     }
     root.appendChild(identityEl);
+  }
+  /* 連線自我檢測（1.3.0）：broker/STUN/TURN/WebRTC 逐項 ✅/❌＋複製報告 */
+  var diagEl=null;
+  if(window.MilkNet&&MilkNet.diagnose){
+    diagEl=el("div","ml-diag");
+    var diagBtn=el("button","ml-btn ghost","🩺 連線自我檢測");
+    diagBtn.type="button";
+    var diagList=el("div","ml-diag-list");
+    var copyBtn=el("button","ml-btn ghost","📋 複製檢測報告");
+    copyBtn.type="button";copyBtn.style.display="none";
+    var lastResults=null;
+    diagBtn.onclick=function(){
+      diagBtn.disabled=true;diagBtn.textContent="🩺 檢測中…";
+      diagList.style.display="block";copyBtn.style.display="none";
+      MilkNet.diagnose({onUpdate:function(results){
+        lastResults=results;
+        diagList.innerHTML=results.map(function(r){
+          var mark=r.state==="ok"?"✅":r.state==="fail"?"❌":
+            r.state==="run"?"⏳":"・";
+          return '<div class="'+r.state+'">'+mark+" "+esc(r.label)+
+            (r.detail?"："+esc(r.detail):"")+
+            (r.ms!=null?"（"+r.ms+"ms）":"")+"</div>";
+        }).join("");
+      }}).then(function(results){
+        lastResults=results;
+        diagBtn.disabled=false;diagBtn.textContent="🩺 再測一次";
+        copyBtn.style.display="";
+      });
+    };
+    copyBtn.onclick=function(){
+      var text=MilkNet.diagReport(lastResults,{game:opts.title||""});
+      var done=function(){copyBtn.textContent="✅ 已複製";
+        setTimeout(function(){copyBtn.textContent="📋 複製檢測報告";},2000);};
+      if(navigator.clipboard&&navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(done,function(){
+          window.prompt("複製檢測報告：",text);});
+      else window.prompt("複製檢測報告：",text);
+    };
+    diagEl.appendChild(diagBtn);diagEl.appendChild(diagList);
+    diagEl.appendChild(copyBtn);root.appendChild(diagEl);
   }
   var extraEl=el("div","ml-extra");root.appendChild(extraEl);
   var backBtn=null;

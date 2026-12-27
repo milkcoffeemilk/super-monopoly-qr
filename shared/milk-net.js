@@ -18,6 +18,11 @@
  *   showConnBadge(conn)          左下角直連/中繼徽章
  *   watchPeerReconnect(peer,fn)  broker 斷線自動 peer.reconnect()
  *   send(conn,msg)               安全送訊息（conn 未 open 就略過）
+ *   diagnose(opts)               連線自我檢測（1.1.0）：依序測 broker/
+ *                                STUN/TURN/WebRTC，onUpdate(results)
+ *                                逐項回報 {id,label,state,detail,ms}
+ *                                state: wait|run|ok|fail；回傳 Promise
+ *   diagReport(results,meta)     檢測報告純文字（不含身分 token 全文）
  *   stagedError(stage)           分級錯誤 {stage,title,message}
  *                                stage: broker|direct|room|unknown
  *   createHost(opts)             開房（見下）→ handle
@@ -63,7 +68,7 @@
  * ===================================================================== */
 (function (global) {
   "use strict";
-  var MILK_NET_VERSION = "1.0.0";
+  var MILK_NET_VERSION = "1.1.0";
 
   /* ICE：STUN 幫忙穿透 NAT 直連；直連失敗（對稱 NAT／行動網路 CGNAT／
      WiFi 裝置隔離）時改走 TURN 中繼。OpenRelay 免費公開服務額度有限，
@@ -194,6 +199,140 @@
     };
     var m = map[stage] || map.unknown;
     return { stage: stage, title: m.title, message: m.message, error: error || null };
+  }
+
+
+  /* 連線自我檢測（1.1.0）：一支手機同 WiFi 加入不了、身分也排除後，
+     逐段驗證是哪一段斷的：broker（連線伺服器）→ STUN（公開位址）
+     → TURN（中繼）→ WebRTC 支援。結果給玩家截圖/複製回報。 */
+  function iceGather(servers, policy, wantType, timeoutMs) {
+    return new Promise(function (resolve) {
+      var RTC = global.RTCPeerConnection || global.webkitRTCPeerConnection;
+      if (!RTC) { resolve({ ok: false, detail: "瀏覽器沒有 RTCPeerConnection" }); return; }
+      var pc, done = false, types = {};
+      var finish = function (ok, detail) {
+        if (done) return; done = true;
+        try { pc && pc.close(); } catch (e) {}
+        resolve({ ok: ok, detail: detail });
+      };
+      try {
+        pc = new RTC({ iceServers: servers, iceTransportPolicy: policy || "all" });
+        pc.createDataChannel("diag");
+        pc.onicecandidate = function (e) {
+          if (!e.candidate) {
+            finish(!!types[wantType],
+              types[wantType] ? "拿到 " + wantType + " 位址" :
+              "收集完成但沒有 " + wantType + " 位址（只有 " +
+              (Object.keys(types).join("/") || "無") + "）");
+            return;
+          }
+          var m = / typ (\w+)/.exec(e.candidate.candidate || "");
+          var t = m ? m[1] : (e.candidate.type || "?");
+          types[t] = 1;
+          if (t === wantType) finish(true, "拿到 " + wantType + " 位址");
+        };
+        pc.onicecandidateerror = function () {};
+        pc.createOffer().then(function (o) { return pc.setLocalDescription(o); })
+          .catch(function (e) { finish(false, "建立連線失敗：" + (e && e.message || e)); });
+        setTimeout(function () {
+          finish(!!types[wantType],
+            types[wantType] ? "拿到 " + wantType + " 位址" :
+            "逾時，沒有 " + wantType + " 位址（只有 " +
+            (Object.keys(types).join("/") || "無") + "）");
+        }, timeoutMs || 7000);
+      } catch (e) { finish(false, "建立連線失敗：" + (e && e.message || e)); }
+    });
+  }
+  function brokerTest(timeoutMs) {
+    return new Promise(function (resolve) {
+      if (!global.Peer) { resolve({ ok: false, detail: "PeerJS 元件未載入" }); return; }
+      var done = false, p = null;
+      var finish = function (ok, detail) {
+        if (done) return; done = true;
+        try { p && p.destroy(); } catch (e) {}
+        resolve({ ok: ok, detail: detail });
+      };
+      try {
+        p = new global.Peer(undefined, PEER_OPTS);
+        p.on("open", function () { finish(true, "連線伺服器 0.peerjs.com 連得上"); });
+        p.on("error", function (err) {
+          finish(false, "連線伺服器錯誤：" + (err && err.type || "unknown"));
+        });
+        setTimeout(function () { finish(false, "逾時，連線伺服器沒回應（可能被 WiFi/DNS 擋住）"); },
+          timeoutMs || 8000);
+      } catch (e) { finish(false, "建立連線失敗：" + (e && e.message || e)); }
+    });
+  }
+  function diagnose(opts) {
+    opts = opts || {};
+    var stun = ICE_SERVERS.filter(function (x) {
+      return String(x.urls).indexOf("stun:") >= 0; });
+    var turn = ICE_SERVERS.filter(function (x) {
+      return String(x.urls).indexOf("turn") >= 0; });
+    var steps = [
+      { id: "broker", label: "連線伺服器（broker）",
+        run: function () { return brokerTest(opts.brokerTimeoutMs); } },
+      { id: "stun", label: "STUN 公開位址",
+        run: function () { return iceGather(stun, "all", "srflx", opts.iceTimeoutMs); } },
+      { id: "turn", label: "TURN 中繼",
+        run: function () { return iceGather(turn, "relay", "relay", opts.iceTimeoutMs); } },
+      { id: "webrtc", label: "瀏覽器 WebRTC 支援",
+        run: function () {
+          var RTC = global.RTCPeerConnection || global.webkitRTCPeerConnection;
+          if (!RTC) return Promise.resolve({ ok: false,
+            detail: "此瀏覽器不支援 WebRTC，請換 Chrome/Safari" });
+          try {
+            var pc = new RTC({ iceServers: [] });
+            pc.createDataChannel("diag"); pc.close();
+            return Promise.resolve({ ok: true, detail: "WebRTC 與 DataChannel 可用" });
+          } catch (e) {
+            return Promise.resolve({ ok: false,
+              detail: "WebRTC 建立失敗：" + (e && e.message || e) });
+          }
+        } }
+    ];
+    var results = steps.map(function (st) {
+      return { id: st.id, label: st.label, state: "wait", detail: "", ms: null };
+    });
+    var emit = function () { if (opts.onUpdate) opts.onUpdate(results.slice()); };
+    emit();
+    var chain = Promise.resolve();
+    steps.forEach(function (st, i) {
+      chain = chain.then(function () {
+        results[i].state = "run"; emit();
+        var t0 = Date.now();
+        return st.run().then(function (r) {
+          results[i].state = r.ok ? "ok" : "fail";
+          results[i].detail = r.detail || "";
+          results[i].ms = Date.now() - t0;
+          emit();
+        }, function (e) {
+          results[i].state = "fail";
+          results[i].detail = String(e && e.message || e);
+          results[i].ms = Date.now() - t0;
+          emit();
+        });
+      });
+    });
+    return chain.then(function () { return results; });
+  }
+  function diagReport(results, meta) {
+    meta = meta || {};
+    var lines = ["🩺 連線自我檢測報告（milk-net " + MILK_NET_VERSION + "）"];
+    if (meta.game) lines.push("遊戲：" + meta.game);
+    lines.push("時間：" + new Date().toLocaleString("zh-TW"));
+    (results || []).forEach(function (r) {
+      var mark = r.state === "ok" ? "✅" : r.state === "fail" ? "❌" : "⏳";
+      lines.push(mark + " " + r.label + "：" + (r.detail || r.state) +
+        (r.ms != null ? "（" + r.ms + "ms）" : ""));
+    });
+    try {
+      lines.push("網路：" + (navigator.onLine ? "在線" : "離線") +
+        (navigator.connection && navigator.connection.effectiveType ?
+          " / " + navigator.connection.effectiveType : ""));
+      lines.push("瀏覽器：" + navigator.userAgent);
+    } catch (e) {}
+    return lines.join("\n");
   }
 
   function createHost(opts) {
@@ -424,6 +563,8 @@
     watchPeerReconnect: watchPeerReconnect,
     send: send,
     stagedError: stagedError,
+    diagnose: diagnose,
+    diagReport: diagReport,
     createHost: createHost,
     joinRoom: joinRoom
   };
