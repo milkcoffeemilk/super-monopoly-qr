@@ -1,6 +1,7 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.4.0（2026-12-27，顯示端/操控端分離 roleGate；1.3.0 guest 卡連線自我檢測）
+   版本 1.5.0（2026-12-27，QR 滿員自動收合 qrAutoCollapse 共用化；
+   1.4.0 顯示端/操控端分離 roleGate；1.3.0 guest 卡連線自我檢測）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
    版式、QR、房間碼、邀請連結、玩家列表、狀態/錯誤、開始/加入/
@@ -59,10 +60,34 @@
        handle: {setRole(role), role(), destroy()}
      guest 卡內建「🩺 連線自我檢測」鈕（1.3.0，需 MilkNet.diagnose）：
      broker/STUN/TURN/WebRTC 逐項 ✅/❌＋「📋 複製檢測報告」。
+     qrAutoCollapse(target, full, scrollEl, opts) -> collapsed（1.5.0）
+       QR 滿員自動收合（使用者 2026-12-27 定）：full=true 收合 QR 區
+       （QR/房間碼/連結/說明/邀請鈕，CSS 由本模組注入），留座位/狀態/
+       開始，並捲到 scrollEl；未滿自動再展開。target 為 renderHost
+       handle（預設行為：extraEl 內建「📱 QR／重掃」小鈕、只在滿員時
+       顯示、手動展開/收回、未滿清除手動狀態、捲動 block:center）或
+       包住大廳卡的外層元素（足球/明星變體以 opts 指定）。
+       opts: {toggleBtn（既有切換鈕元素；省略則模組在 extraEl 建立）,
+              collapsedClass（預設 handle 用 "qr-auto-collapsed"、
+                外層元素用 "qr-collapsed"）,
+              showToggle:"full"|"always"（預設有 toggleBtn 時 always、
+                否則 full）,
+              manualWhenNotFull（true=未滿也可手動收合、只在滿/未滿
+                轉換時自動動作；足球/明星用）,
+              scrollBlock（預設 "center"，足球/明星 "start"）,
+              labels:{collapsed,expanded}（預設「📱 QR／重掃」/「收合 QR」；
+                足球/明星「📱 顯示 QR」/「📱 收合 QR」）}
+       狀態存在 target._mlQr；target 為 null 直接回傳不動作（模組缺失
+       時遊戲端仍須 guard window.MilkLobby）。
+     qrAutoCollapseReset(target, opts)
+       新房間/房間銷毀重置：清除滿員/手動/收合狀態、QR 恢復展開、
+       切換鈕回初始標籤（常駐鈕）或隱藏（滿員才顯示的鈕）。
+     qrSetCollapsed(target, on, scrollEl, opts)
+       直接設定收合狀態（手動切換/測試掛鉤用）；on 且給 scrollEl 時捲動。
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.4.0";
+var MILK_LOBBY_VERSION="1.5.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -172,6 +197,14 @@ var CSS=[
 ".ml-role-bar{max-width:560px;margin:0 auto 10px;text-align:left;font-family:inherit}",
 ".ml-role-bar button{cursor:pointer;border:2px solid rgba(255,255,255,.3);background:rgba(20,30,55,.75);",
 "color:#f4f7ff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px;font-family:inherit}",
+"/* QR 滿員自動收合（1.5.0）：藏 QR/房間碼/連結/說明/邀請鈕，留座位/狀態/開始 */",
+".ml-card.qr-auto-collapsed .ml-qr,.ml-card.qr-auto-collapsed .ml-code,.ml-card.qr-auto-collapsed .ml-url,.ml-card.qr-auto-collapsed .ml-sub,.ml-card.qr-auto-collapsed .ml-btn.invite{display:none!important}",
+".qr-collapsed .ml-qr,.qr-collapsed .ml-code,.qr-collapsed .ml-url,.qr-collapsed .ml-sub,.qr-collapsed .ml-btn.invite{display:none!important}",
+".ml-qr-reopen{display:inline-block;margin:8px auto 2px;padding:7px 16px;min-height:36px;",
+"border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);",
+"color:#dbe7ff;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer}",
+".ml-qr-toggle{display:inline-block;min-height:40px;padding:6px 16px;border-radius:999px;",
+"background:rgba(255,255,255,.16);color:#fff;font-size:14px;border:2px solid rgba(255,255,255,.4)}",
 "@media (max-width:480px){.ml-card{padding:16px 12px 14px;border-radius:20px}",
 ".ml-title{font-size:21px}.ml-code{font-size:29px}.ml-seat{min-width:88px}",
 ".ml-btn.primary{font-size:17px;padding:14px 24px}}"
@@ -628,6 +661,98 @@ function roleGate(opts){
     destroy:function(){if(obs)obs.disconnect();gate.remove();bar.remove();
       displayEls.concat(controlEls).forEach(function(e){e.style.display="";});}};
 }
-window.MilkLobby={VERSION:MILK_LOBBY_VERSION,renderHost:renderHost,renderGuest:renderGuest,roleGate:roleGate};
+/* QR 滿員自動收合（1.5.0）：六多人遊戲共用一份，取代各遊戲複製的
+   qrAutoCollapse / fbQrCollapsed / smashQrCollapsed。兩種既有行為以
+   opts 區分（見檔頭 API），預設＝大富翁/文字魔法/曲棍球/戰鬥陀螺，
+   manualWhenNotFull＋常駐切換鈕＝足球/明星。 */
+function qrResolve(target){
+  if(!target)return null;
+  if(target.root&&target.root.classList)
+    return {root:target.root,mount:target.extraEl||target.root,isHandle:true};
+  if(target.classList)return {root:target,mount:target,isHandle:false};
+  return null;
+}
+function qrState(target,opts){
+  var r=qrResolve(target);if(!r)return null;
+  var st=target._mlQr;
+  if(!st)st=target._mlQr={full:false,manual:false,collapsed:false,btn:null,opts:null};
+  if(opts)st.opts=opts;
+  st.root=r.root;st.mount=r.mount;st.isHandle=r.isHandle;
+  var o=st.opts||{};
+  st.cls=o.collapsedClass||(r.isHandle?"qr-auto-collapsed":"qr-collapsed");
+  st.labels=o.labels||{collapsed:"📱 QR／重掃",expanded:"收合 QR"};
+  st.showToggle=o.showToggle||(o.toggleBtn?"always":"full");
+  st.manualWhenNotFull=!!o.manualWhenNotFull;
+  st.scrollBlock=o.scrollBlock||"center";
+  return st;
+}
+function qrApply(st){
+  st.root.classList.toggle(st.cls,st.collapsed);
+  if(!st.btn)return;
+  st.btn.style.display=st.showToggle==="always"?"":(st.full?"":"none");
+  st.btn.textContent=st.manualWhenNotFull
+    ?(st.collapsed?st.labels.collapsed:st.labels.expanded)
+    :(st.manual?st.labels.expanded:st.labels.collapsed);
+  st.btn.setAttribute("aria-expanded",st.collapsed?"false":"true");
+}
+function qrScroll(st,scrollEl){
+  if(scrollEl&&scrollEl.scrollIntoView){
+    try{scrollEl.scrollIntoView({behavior:"smooth",block:st.scrollBlock});}catch(e){}
+  }
+}
+function qrEnsureBtn(target,st){
+  if(st.btn)return st.btn;
+  var o=st.opts||{};
+  if(o.toggleBtn)st.btn=o.toggleBtn;
+  else{
+    var b=el("button","ml-qr-reopen",esc(st.labels.collapsed));
+    b.type="button";b.style.display="none";
+    st.mount.appendChild(b);st.btn=b;
+  }
+  st.btn.onclick=function(){
+    if(st.manualWhenNotFull){st.collapsed=!st.collapsed;qrApply(st);}
+    else{st.manual=!st.manual;st.collapsed=st.full&&!st.manual;qrApply(st);}
+  };
+  return st.btn;
+}
+function qrAutoCollapse(target,full,scrollEl,opts){
+  var st=qrState(target,opts);if(!st)return false;
+  injectCSS();qrEnsureBtn(target,st);
+  var wasFull=st.full;st.full=!!full;
+  if(st.manualWhenNotFull){
+    if(full&&!wasFull){st.collapsed=true;qrApply(st);qrScroll(st,scrollEl);}
+    else if(!full&&wasFull){st.collapsed=false;qrApply(st);}
+    else qrApply(st);
+  }else{
+    if(!full)st.manual=false;
+    st.collapsed=!!full&&!st.manual;
+    qrApply(st);
+    if(full&&!wasFull&&st.collapsed)qrScroll(st,scrollEl);
+  }
+  return st.collapsed;
+}
+function qrAutoCollapseReset(target,opts){
+  var st=qrState(target,opts);if(!st)return;
+  st.full=false;st.manual=false;st.collapsed=false;
+  st.root.classList.remove(st.cls);
+  /* 常駐切換鈕（足球/明星）重置時綁定並回初始標籤；滿員才顯示的
+     按鈕不因重置而建立，只隱藏既有的（比照抽模組前行為）。 */
+  if((st.opts||{}).toggleBtn)qrEnsureBtn(target,st);
+  if(st.btn){
+    if(st.manualWhenNotFull)qrApply(st);
+    else st.btn.style.display="none";
+  }
+}
+function qrSetCollapsed(target,on,scrollEl,opts){
+  var st=qrState(target,opts);if(!st)return false;
+  injectCSS();qrEnsureBtn(target,st);
+  st.collapsed=!!on;
+  if(!st.manualWhenNotFull)st.manual=st.full&&!st.collapsed;
+  qrApply(st);
+  if(st.collapsed)qrScroll(st,scrollEl);
+  return st.collapsed;
+}
+window.MilkLobby={VERSION:MILK_LOBBY_VERSION,renderHost:renderHost,renderGuest:renderGuest,roleGate:roleGate,
+  qrAutoCollapse:qrAutoCollapse,qrAutoCollapseReset:qrAutoCollapseReset,qrSetCollapsed:qrSetCollapsed};
 window.MILK_LOBBY_VERSION=MILK_LOBBY_VERSION;
 })();
