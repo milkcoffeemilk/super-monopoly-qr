@@ -1,6 +1,6 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.1.0（2026-12-26）
+   版本 1.2.0（2026-12-27）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
    版式、QR、房間碼、邀請連結、玩家列表、狀態/錯誤、開始/加入/
@@ -34,18 +34,24 @@
      renderGuest(el, opts) -> handle
        opts: {title, icon, accent, subtitle, codeLength=6, placeholder,
               joinLabel, backLabel, compact, showInput=true,
-              onJoin(code), onRetry, onBack}
+              onJoin(code), onRetry, onBack,
+              identityCode, onResetIdentity}
+              identityCode：這支手機的身分 token（字串或回傳字串的函式），
+              卡上顯示前 6 碼身分碼方便兩支手機比對是否相同（與 Google
+              帳號無關，是各瀏覽器 localStorage 的隨機值）；onResetIdentity
+              提供時顯示「換新身分再加入」鈕，遊戲負責清 token key 重生並重試。
        handle: {root, input, joinBtn, retryBtn, extraEl,
                 setStatus(text,kind), setError(e), clearError(),
                 showRetry(bool), setCode(code), getCode(),
-                setJoining(bool), setWaiting(text), destroy(),
+                setJoining(bool), setWaiting(text), setIdentity(code),
+                destroy(),
                 addRoomOption(opt), setRoomOptions(list),
                 openRoomMenu(), closeRoomMenu()}
        guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.1.0";
+var MILK_LOBBY_VERSION="1.2.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -94,6 +100,11 @@ var CSS=[
 ".ml-btn.ghost{background:transparent;box-shadow:none;color:#b9c6e4;border:2px solid rgba(255,255,255,.22)}",
 ".ml-hint{color:#93a5c9;font-size:13px;font-weight:700;line-height:1.55;margin:8px auto 0;max-width:440px}",
 ".ml-extra{margin-top:8px}",
+".ml-identity{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:center;",
+"margin:12px auto 2px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.18);",
+"color:#93a5c9;font-size:12.5px;font-weight:700;line-height:1.5;max-width:460px}",
+".ml-identity b{color:#dbe7ff;font-size:14px;letter-spacing:.14em;font-variant-numeric:tabular-nums}",
+".ml-identity .ml-btn{padding:7px 14px;font-size:13px;min-height:36px;margin:0}",
 ".ml-joinrow{display:flex;gap:10px;justify-content:center;align-items:stretch;margin:12px auto;max-width:420px}",
 ".ml-input{flex:1;min-width:0;font-family:inherit;font-size:26px;font-weight:900;letter-spacing:.24em;",
 "text-align:center;text-transform:uppercase;border-radius:16px;border:3px solid rgba(255,255,255,.25);",
@@ -412,6 +423,31 @@ function renderGuest(container,opts){
   retryBtn.type="button";retryBtn.style.display="none";retryBtn.dataset.hidden="1";
   if(opts.onRetry)retryBtn.onclick=function(){opts.onRetry();};
   root.appendChild(retryBtn);
+  /* 身分診斷（1.2.0）：顯示短身分碼比對兩支手機是否同身分＋換新身分再加入 */
+  var identityEl=null,identityCodeEl=null;
+  function identityText(){
+    var c=typeof opts.identityCode==="function"?opts.identityCode():opts.identityCode;
+    c=String(c||"").trim();
+    return c?c.slice(0,6).toUpperCase():"------";
+  }
+  if(opts.identityCode||opts.onResetIdentity){
+    identityEl=el("div","ml-identity");
+    var idLabel=el("span",null,"🪪 這支手機身分碼 ");
+    identityCodeEl=el("b",null,esc(identityText()));
+    idLabel.appendChild(identityCodeEl);
+    idLabel.appendChild(document.createTextNode("（兩支手機應該不一樣）"));
+    identityEl.appendChild(idLabel);
+    if(opts.onResetIdentity){
+      var resetBtn=el("button","ml-btn ghost","🔄 換新身分再加入");
+      resetBtn.type="button";
+      resetBtn.onclick=function(){
+        opts.onResetIdentity();
+        if(identityCodeEl)identityCodeEl.textContent=identityText();
+      };
+      identityEl.appendChild(resetBtn);
+    }
+    root.appendChild(identityEl);
+  }
   var extraEl=el("div","ml-extra");root.appendChild(extraEl);
   var backBtn=null;
   if(opts.onBack){
@@ -429,6 +465,10 @@ function renderGuest(container,opts){
     if(opts.onRetry)list.push({id:"retry",icon:"🔁",label:"重新連線加入",
       visible:function(){return retryShown;},
       onPick:function(){opts.onRetry();}});
+    if(opts.onResetIdentity)list.push({id:"resetIdentity",icon:"🔄",
+      label:"換新身分再加入",
+      onPick:function(){opts.onResetIdentity();
+        if(identityCodeEl)identityCodeEl.textContent=identityText();}});
     customOpts.forEach(function(o){list.push(o);});
     if(opts.onBack)list.push({id:"leave",icon:"✕",danger:true,
       label:opts.closeLabel||opts.backLabel||"離開房間",
@@ -447,6 +487,8 @@ function renderGuest(container,opts){
       waitAnim.style.display=joining?"":"none";
     },
     setWaiting:function(t){waitAnim.style.display="";ss.setStatus(t||"等待房主開始…","wait");},
+    setIdentity:function(c){if(identityCodeEl)
+      identityCodeEl.textContent=String(c||"").trim().slice(0,6).toUpperCase()||"------";},
     addRoomOption:function(o){customOpts.push(o);return handle;},
     setRoomOptions:function(list){customOpts=(list||[]).slice();return handle;},
     openRoomMenu:function(){roomMenu.open();},
