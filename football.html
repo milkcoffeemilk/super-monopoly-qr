@@ -49,6 +49,13 @@ button{font-family:inherit;cursor:pointer;border:none}
 #fbHostExpand .ml-btn.invite{max-width:100%;white-space:normal;line-height:1.35}
 #fbHostExpand .country-grid{max-height:180px}
 #fbHostExpand .ml-head{padding-right:104px} /* 避開右上⚙️房間設定鈕，窄寬不遮標題 */
+/* QR 滿員自動收合：真人座位滿（人數×2）收起 QR/房間碼，跳到設定/開始區；
+   有人離開自動再展開；手動小按鈕隨時可切換（座位/狀態/開始鈕保留） */
+#fbQrToggle{display:inline-block;margin:8px auto 0;min-height:40px;padding:6px 16px;border-radius:999px;
+background:rgba(255,255,255,.16);color:#fff;font-weight:900;font-size:14px;border:2px solid rgba(255,255,255,.4)}
+#fbHostExpand.qr-collapsed .ml-qr,#fbHostExpand.qr-collapsed .ml-code,
+#fbHostExpand.qr-collapsed .ml-url,#fbHostExpand.qr-collapsed .ml-sub,
+#fbHostExpand.qr-collapsed .ml-btn.invite{display:none!important}
 .ghostbtn{min-height:56px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:800}
 /* ---------- game (host) ---------- */
 #scr-game{background:#04241a;position:relative;height:100dvh;overflow:hidden}
@@ -68,16 +75,10 @@ button{font-family:inherit;cursor:pointer;border:none}
 .ovcard p{color:#cdeeda;line-height:1.7}
 .ovcard .row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 /* local controls overlay (solo / tablet player) */
-#localPad{position:absolute;inset:auto 0 0 0;z-index:7;display:none;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
-#localPad.show{display:flex}
-#localPad>*{pointer-events:auto}
-.joy{width:132px;height:132px;border-radius:50%;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.4);position:relative;touch-action:none;flex:none}
-.joy .knob{position:absolute;width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.9);left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 4px 10px rgba(0,0,0,.4)}
-.actbtns{display:flex;gap:10px;align-items:flex-end}
-.act{width:78px;height:78px;border-radius:50%;font-weight:900;font-size:16px;color:#fff;border:3px solid rgba(255,255,255,.5);touch-action:none;user-select:none;-webkit-user-select:none}
-.act{width:68px;height:68px}.act.pass{background:#1976d2}.act.shoot{background:#d32f2f;width:84px;height:84px;font-size:18px}.act.sprint{background:#ef8f00}.act.slide{background:#7b1fa2}
-.act:active{filter:brightness(1.35)}
-#powerWrap{position:absolute;bottom:158px;right:16px;width:170px;z-index:7;display:none}
+/* 本地操控走 shared/milk-pad.js（左搖桿＋右環狀動作鍵）；mount 只負責定位/顯隱 */
+.fb-padzone{position:absolute;left:0;right:0;bottom:0;height:204px;z-index:7;display:none;pointer-events:none}
+.fb-padzone.show{display:block}
+#powerWrap{position:absolute;bottom:214px;pointer-events:none;right:16px;width:170px;z-index:7;display:none}
 #powerWrap.show{display:block}
 .barlabel{font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
 .bar{height:16px;background:rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden;margin:2px 0 6px}
@@ -94,10 +95,12 @@ button{font-family:inherit;cursor:pointer;border:none}
 #roleRow button.on{background:#ffd83d;color:#222}
 #minimap{width:100%;flex:1;min-height:110px;background:#0a5c33;border-radius:14px;border:2px solid rgba(255,255,255,.35);touch-action:none}
 #padHint{text-align:center;color:#bfe9d2;font-size:13px;margin:5px 0;font-weight:700;min-height:18px}
-#padControls{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
-#padBars{flex:1;max-width:220px;padding:0 4px}
-@media (max-width:520px){.joy{width:96px;height:96px}.act{width:54px;height:54px;font-size:13px}.act.shoot{width:66px;height:66px;font-size:15px}.actbtns{gap:6px}#powerWrap{width:150px;bottom:124px}.barlabel{white-space:nowrap;overflow:hidden}}
-@media (max-height:520px){#minimap{min-height:70px}.joy{width:108px;height:108px}.act{width:66px;height:66px}.act.shoot{width:78px;height:78px}}
+#padControls{position:relative;height:182px;flex:none}
+#padMount{position:absolute;inset:0}
+#padBars{position:absolute;top:0;left:44%;transform:translateX(-50%);width:min(190px,34vw);
+z-index:8;pointer-events:none;padding:0 4px}
+@media (max-width:520px){#powerWrap{width:150px;bottom:206px}.barlabel{white-space:nowrap;overflow:hidden}}
+@media (max-height:520px){#minimap{min-height:70px}#padControls{height:168px}}
 /* ---------- help ---------- */
 @media (prefers-reduced-motion:reduce){#banner{transition:none}}
 #helpModal{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:60;display:none;align-items:center;justify-content:center;padding:14px}
@@ -112,21 +115,15 @@ body.embedded #scr-home{padding-top:70px}
 body.embedded #scr-pad{padding-top:64px}
 .ovcoin{color:#ffd83d;font-weight:800}
 /* 速戰雙人：第二組控制（藍隊，畫面右半） */
-#localPad2{position:absolute;left:50%;right:0;bottom:0;z-index:7;display:none;justify-content:space-between;align-items:flex-end;padding:0 14px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));pointer-events:none}
-#localPad2.show{display:flex}
-#localPad2>*{pointer-events:auto}
-.padlabel{position:absolute;bottom:calc(100% + 4px);left:14px;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 12px;font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap}
-#localPad .padlabel{display:none}
-body.battle-local #localPad{right:50%}
-body.battle-local #localPad .padlabel{display:block}
-body.battle-local .joy{width:104px;height:104px}
-body.battle-local .act{width:54px;height:54px;font-size:13px}
-body.battle-local .act.shoot{width:64px;height:64px;font-size:15px}
-body.battle-local .actbtns{gap:6px}
-#powerWrap2{position:absolute;bottom:158px;right:16px;width:150px;z-index:7;display:none}
+#localPad2Mount{left:50%}
+.padlabel{position:absolute;bottom:calc(100% + 4px);left:14px;background:rgba(0,0,0,.6);border-radius:999px;padding:4px 12px;font-weight:900;font-size:15px;pointer-events:none;white-space:nowrap;z-index:8}
+#localPadMount .padlabel{display:none}
+body.battle-local #localPadMount{right:50%}
+body.battle-local #localPadMount .padlabel{display:block}
+#powerWrap2{position:absolute;bottom:214px;pointer-events:none;right:16px;width:150px;z-index:7;display:none}
 body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
 #powerWrap2.show{display:block}
-@media (max-width:760px){body.battle-local .joy{width:84px;height:84px}body.battle-local .act{width:50px;height:50px;font-size:12px}body.battle-local .act.shoot{width:60px;height:60px;font-size:13px}#powerWrap2{bottom:118px;width:120px}}
+@media (max-width:760px){#powerWrap2{bottom:196px;width:120px}}
 
 /* ===== 強制橫式（milk-ui 1.1 stage 旋轉：舞台 100dvh×100dvw，有效高=100dvw；
    media query 仍以直式 viewport 判斷，以下覆寫成橫式佈局） ===== */
@@ -155,14 +152,8 @@ body.force-land #fbSetupLayer .bigbtns{order:-1}
 body.force-land #hud{font-size:16px;padding:4px 14px}
 body.force-land #viewBtns button{min-height:34px;padding:4px 10px;font-size:13px}
 body.force-land #banner{font-size:48px}
-body.force-land #localPad,body.force-land #localPad2{padding-bottom:8px}
-body.force-land .joy{width:110px;height:110px}
-body.force-land .act{width:60px;height:60px;font-size:14px}
-body.force-land .act.shoot{width:74px;height:74px;font-size:16px}
-body.force-land #powerWrap{bottom:128px;width:160px}
-body.force-land.battle-local .joy{width:92px;height:92px}
-body.force-land.battle-local .act{width:54px;height:54px;font-size:13px}
-body.force-land.battle-local .act.shoot{width:64px;height:64px;font-size:14px}
+body.force-land .fb-padzone{height:196px}
+body.force-land #powerWrap{bottom:202px;width:160px}
 body.force-land .ovcard{padding:14px 18px}
 body.force-land .ovcard h2{font-size:24px}
 body.force-land .ovcard .score{font-size:34px;margin:4px 0}
@@ -193,6 +184,7 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
         <button class="bigbtn" id="fbModeHost" aria-expanded="false" aria-controls="fbHostExpand">📺 開房間掃碼<small>點下去 QR 直接在這裡展開，手機掃碼加入一起踢</small></button>
         <!-- QR 同處展開：房間自動建立；座位/設定/開始都在 QR 下方同畫面 -->
         <div id="fbHostExpand" class="fb-hidden">
+          <button type="button" id="fbQrToggle" aria-expanded="true">📱 收合 QR</button>
           <div id="footballHostLobby"></div>
           <div id="fbHostSettingsFallback"></div>
         </div>
@@ -280,26 +272,8 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
     <div class="barlabel">💪 射門力量</div><div class="bar"><i id="powerBar"></i></div>
     <div class="barlabel">🔥 招式槽（滿了強力射門變火焰球）</div><div class="bar special"><i id="specialBar"></i></div>
   </div>
-  <div id="localPad">
-    <div class="padlabel" id="pad1Label">🔴 紅隊</div>
-    <div class="joy" id="joyLocal"><div class="knob"></div></div>
-    <div class="actbtns">
-      <button class="act sprint" id="btnSprintLocal">加速<br>搶球</button>
-      <button class="act slide" id="btnSlideLocal">滑鏟<br>搶球</button>
-      <button class="act pass" id="btnPassLocal">傳球</button>
-      <button class="act shoot" id="btnShootLocal">射門<br><small>按住蓄力</small></button>
-    </div>
-  </div>
-  <div id="localPad2">
-    <div class="padlabel" id="pad2Label">🔵 藍隊</div>
-    <div class="joy" id="joyLocal2"><div class="knob"></div></div>
-    <div class="actbtns">
-      <button class="act sprint" id="btnSprintLocal2">加速<br>搶球</button>
-      <button class="act slide" id="btnSlideLocal2">滑鏟<br>搶球</button>
-      <button class="act pass" id="btnPassLocal2">傳球</button>
-      <button class="act shoot" id="btnShootLocal2">射門<br><small>按住蓄力</small></button>
-    </div>
-  </div>
+  <div id="localPadMount" class="fb-padzone"><div class="padlabel" id="pad1Label">🔴 紅隊</div></div>
+  <div id="localPad2Mount" class="fb-padzone"><div class="padlabel" id="pad2Label">🔵 藍隊</div></div>
   <div id="powerWrap2">
     <div class="barlabel">🔵 藍隊射門力量</div><div class="bar"><i id="powerBar2"></i></div>
   </div>
@@ -328,16 +302,10 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
   <canvas id="minimap"></canvas>
   <div id="padHint">左下搖桿移動・在小地圖上拖曳調整踢球角度</div>
   <div id="padControls">
-    <div class="joy" id="joyPad"><div class="knob"></div></div>
+    <div id="padMount"></div>
     <div id="padBars">
       <div class="barlabel">💪 射門力量</div><div class="bar"><i id="padPower"></i></div>
       <div class="barlabel">🔥 招式槽</div><div class="bar special"><i id="padSpecial"></i></div>
-    </div>
-    <div class="actbtns">
-      <button class="act sprint" id="btnSprintPad">加速<br>搶球</button>
-      <button class="act slide" id="btnSlidePad">滑鏟<br>搶球</button>
-      <button class="act pass" id="btnPassPad">傳球</button>
-      <button class="act shoot" id="btnShootPad">射門<br><small>按住蓄力</small></button>
     </div>
   </div>
 </section>
@@ -349,7 +317,7 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
     <li><b>選人數</b>：3v3／5v5／7v7／11v11，真人不足的位置全部由電腦補滿。</li>
     <li><b>選國家</b>：60+ 國可搜尋，國旗和球衣顏色會顯示在你的球員身上。</li>
     <li><b>選位置</b>：守門員／後衛／中場／前鋒，比賽中按上方按鈕隨時換。</li>
-    <li><b>操控</b>：左下搖桿移動；右邊傳球、射門、加速／搶球、<b>滑鏟</b>。自己頭上有黃色箭頭，兩隊球衣顏色不同。</li>
+    <li><b>操控</b>：左下搖桿移動（含斜向）；右下環狀按鈕：射門（大顆、按住蓄力）、傳球、<b>滑鏟</b>、加速／搶球（按住），可邊移動邊按。自己頭上有黃色箭頭，兩隊球衣顏色不同。開房間真人座位滿時 QR 會自動收合，有人離開再展開，也可按「📱 QR」小按鈕手動切換。</li>
     <li><b>滑鏟</b>：往移動方向滑出去鏟球，可以把球鏟開甚至鏟出場外；鏟到人會倒地犯規，滑鏟後要起身，有冷卻。鍵盤 P1 按 L、P2 按 ; 滑鏟。</li>
     <li><b>大球場</b>：場地放大，鏡頭平滑跟球；手機小地圖看全場與自己位置。</li>
     <li><b>踢球角度</b>：持球時出現箭頭，在球場（平板）或小地圖（手機）上拖曳手指調整方向。</li>
@@ -380,6 +348,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-lobby.js?v=1.3.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
+<script src="shared/milk-pad.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -1332,6 +1301,28 @@ var hostPeer=null,hostRoom="",hostConns={},hostProfiles={},matchStarted=false,ho
 function genCode(){return MilkNet.makeRoomCode(5)}
 function joinUrl(code){return MilkNet.inviteUrl(PUBLIC_URL,code)}
 function settingsFromUI(){return{size:SET.size,diff:SET.diff,speed:SET.speed}}
+/* QR 滿員自動收合：真人座位（平板+手機）達到每隊人數×2 視為選手到齊，
+   收合 QR 跳到設定/開始區；有人離開（座位未滿）自動再展開。
+   手動小按鈕切換不被自動邏輯立刻改回（只在滿/未滿狀態轉換時自動動作）。 */
+var fbQrCollapsed=false,fbQrWasFull=false;
+function fbSetQrCollapsed(on,scroll){
+  fbQrCollapsed=!!on;
+  var ex=$("fbHostExpand");
+  ex.classList.toggle("qr-collapsed",fbQrCollapsed);
+  var btn=$("fbQrToggle");
+  btn.textContent=fbQrCollapsed?"📱 顯示 QR":"📱 收合 QR";
+  btn.setAttribute("aria-expanded",fbQrCollapsed?"false":"true");
+  if(fbQrCollapsed&&scroll){
+    var target=(hostLobby&&hostLobby.extraEl)||ex;
+    try{target.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}
+  }
+}
+function fbQrAuto(full){
+  if(full&&!fbQrWasFull)fbSetQrCollapsed(true,true);
+  else if(!full&&fbQrWasFull)fbSetQrCollapsed(false,false);
+  fbQrWasFull=!!full;
+}
+$("fbQrToggle").onclick=function(){fbSetQrCollapsed(!fbQrCollapsed,false)};
 function ensureHostLobby(){
   if(hostLobby)return hostLobby;
   var box=$("footballHostLobby");
@@ -1366,6 +1357,7 @@ function fbExpandHost(){
   var ex=$("fbHostExpand");
   if(fbMode==="host"&&!ex.classList.contains("fb-hidden")){fbShowMode();return}
   fbMode="host";
+  fbQrWasFull=false;fbSetQrCollapsed(false,false);
   $("fbModeLayer").classList.remove("fb-hidden");
   $("fbSetupLayer").classList.add("fb-hidden");
   ex.classList.remove("fb-hidden");
@@ -1431,6 +1423,10 @@ function renderLobby(){
       ready:true,connected:true,color:p.team===0?"#ff9d8a":"#82b1ff"})});
   hostLobby.updatePlayers(players);
   hostLobby.setCanStart(true);
+  var humans=(SET.tablet?1:0)+ids.length,capacity=SET.size*2;
+  if(humans>=capacity)
+    hostLobby.setStatus("✅ 選手到齊（"+humans+"/"+capacity+"），QR 已收合，選好設定按開始比賽！","ok");
+  fbQrAuto(humans>=capacity);
 }
 function startMatchFromLobby(){
   var humans=[];
@@ -1496,10 +1492,12 @@ $("btnSolo").onclick=function(){
 };
 function enterGameScreen(hasLocal){
   show("scr-game");fitCanvas();startLoop();
-  $("localPad").classList.toggle("show",hasLocal);
+  $("localPadMount").classList.toggle("show",hasLocal);
   $("powerWrap").classList.toggle("show",hasLocal);
   var battleLocal=(typeof EMBED!=="undefined"&&EMBED.battle&&EMBED.mode==="local");
-  $("localPad2").classList.toggle("show",battleLocal);
+  $("localPad2Mount").classList.toggle("show",battleLocal);
+  if(typeof localPad!=="undefined"&&localPad)localPad.reset();
+  if(typeof localPad2!=="undefined"&&localPad2)localPad2.reset();
   $("powerWrap2").classList.toggle("show",battleLocal);
   if(typeof EMBED!=="undefined"&&EMBED.battle){
     $("pad1Label").textContent="🔴 "+EMBED.names[0]+"（左下搖桿）";
@@ -1509,31 +1507,10 @@ function enterGameScreen(hasLocal){
 </script>
 <script>
 "use strict";
-/* ================= 搖桿 / 按鈕（共用） ================= */
-function wireJoy(el,onMove){
-  var knob=el.querySelector(".knob"),active=null;
-  function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
-  function handle(e){
-    var pt=(window.MilkUI&&MilkUI.localPoint)?MilkUI.localPoint(el,e.clientX,e.clientY)
-      :(function(){var r=el.getBoundingClientRect();
-        return {x:e.clientX-r.left,y:e.clientY-r.top,w:r.width,h:r.height};})();
-    var dx=pt.x-pt.w/2,dy=pt.y-pt.h/2,max=pt.w/2-8;
-    var len=Math.sqrt(dx*dx+dy*dy);
-    if(len>max){dx*=max/len;dy*=max/len;len=max}
-    setKnob(dx,dy);onMove(dx/max,dy/max);
-  }
-  el.addEventListener("pointerdown",function(e){active=e.pointerId;try{el.setPointerCapture(active)}catch(_){}handle(e);e.preventDefault()});
-  el.addEventListener("pointermove",function(e){if(e.pointerId===active)handle(e)});
-  function end(e){if(e.pointerId!==active)return;active=null;setKnob(0,0);onMove(0,0)}
-  el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end);
-}
-function wireHold(el,onDown,onUp){
-  el.addEventListener("pointerdown",function(e){e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}onDown()});
-  el.addEventListener("pointerup",function(e){e.preventDefault();onUp()});
-  el.addEventListener("pointercancel",function(){onUp()});
-  el.addEventListener("contextmenu",function(e){e.preventDefault()});
-}
-/* 蓄力器 */
+/* ================= 操作介面：shared/milk-pad.js =================
+   左下搖桿移動（含斜向）＋右下環狀動作鍵：射門（主鍵、按住蓄力）、
+   傳球、滑鏟、加速/搶球（按住）。加速需邊移動邊按住，所以放右手環；
+   足球沒有「不用移動也能按」的次要動作，左手次要列不放按鈕。 */
 function makeCharger(barEl,onShoot){
   var charging=false,start=0,raf=0;
   function power(){return clamp((performance.now()-start)/1150*100,0,100)}
@@ -1544,37 +1521,56 @@ function makeCharger(barEl,onShoot){
       var p=power();barEl.style.width="0%";onShoot(p)}
   };
 }
+function footballPadButtons(handlers){
+  return[
+    {id:"shoot",icon:"⚽",label:"射門",color:"#d32f2f",primary:true,
+     onDown:handlers.shootDown,onUp:handlers.shootUp},
+    {id:"pass",icon:"👟",label:"傳球",color:"#1976d2",onDown:handlers.pass},
+    {id:"slide",icon:"🦵",label:"滑鏟",color:"#7b1fa2",onDown:handlers.slide},
+    {id:"sprint",icon:"💨",label:"加速搶球",color:"#ef8f00",
+     onDown:handlers.sprintDown,onUp:handlers.sprintUp}
+  ];
+}
+function padFallback(mount){
+  mount.innerHTML='<div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;'+
+    'font-weight:900;color:#ffb3b3;pointer-events:none">操作元件載入失敗，請重新整理（鍵盤仍可玩）</div>';
+  return null;
+}
 /* ================= 平板本地操控 ================= */
 var localAimLock=false;
-wireJoy($("joyLocal"),function(x,y){
-  var p=G&&playerByHuman("local");if(!p)return;
-  p.jx=x;p.jy=y;if((x||y)&&!localAimLock)p.aim=Math.atan2(y,x);
-});
-$("btnPassLocal").addEventListener("pointerdown",function(e){e.preventDefault();
-  var p=G&&playerByHuman("local");if(p)doPass(p,p.aim)});
 var localCharger=makeCharger($("powerBar"),function(pw){
   var p=G&&playerByHuman("local");if(p)doShoot(p,p.aim,pw)});
-wireHold($("btnShootLocal"),localCharger.down,localCharger.up);
-$("btnSlideLocal").addEventListener("pointerdown",function(e){e.preventDefault();
-  var p=G&&playerByHuman("local");if(p)doSlide(p)});
-wireHold($("btnSprintLocal"),
-  function(){var p=G&&playerByHuman("local");if(p){p.sprint=true;doTackle(p)}},
-  function(){var p=G&&playerByHuman("local");if(p)p.sprint=false});
-/* 速戰雙人：藍隊第二組控制（右半搖桿＋傳/射/加速，瞄準跟著搖桿） */
-wireJoy($("joyLocal2"),function(x,y){
-  var p=G&&playerByHuman("local2");if(!p)return;
-  p.jx=x;p.jy=y;if(x||y)p.aim=Math.atan2(y,x);
-});
-$("btnPassLocal2").addEventListener("pointerdown",function(e){e.preventDefault();
-  var p=G&&playerByHuman("local2");if(p)doPass(p,p.aim)});
+var localPad=window.MilkPad?MilkPad.create({
+  mount:$("localPadMount"),stickSize:120,buttonSize:62,opacity:.88,
+  onMove:function(x,y){
+    var p=G&&playerByHuman("local");if(!p)return;
+    p.jx=x;p.jy=y;if((x||y)&&!localAimLock)p.aim=Math.atan2(y,x);
+  },
+  rightButtons:footballPadButtons({
+    shootDown:localCharger.down,shootUp:localCharger.up,
+    pass:function(){var p=G&&playerByHuman("local");if(p)doPass(p,p.aim)},
+    slide:function(){var p=G&&playerByHuman("local");if(p)doSlide(p)},
+    sprintDown:function(){var p=G&&playerByHuman("local");if(p){p.sprint=true;doTackle(p)}},
+    sprintUp:function(){var p=G&&playerByHuman("local");if(p)p.sprint=false}
+  })
+}):padFallback($("localPadMount"));
+/* 速戰雙人：藍隊第二組控制（右半畫面，同樣左搖桿＋右環，尺寸縮小） */
 var local2Charger=makeCharger($("powerBar2"),function(pw){
   var p=G&&playerByHuman("local2");if(p)doShoot(p,p.aim,pw)});
-wireHold($("btnShootLocal2"),local2Charger.down,local2Charger.up);
-$("btnSlideLocal2").addEventListener("pointerdown",function(e){e.preventDefault();
-  var p=G&&playerByHuman("local2");if(p)doSlide(p)});
-wireHold($("btnSprintLocal2"),
-  function(){var p=G&&playerByHuman("local2");if(p){p.sprint=true;doTackle(p)}},
-  function(){var p=G&&playerByHuman("local2");if(p)p.sprint=false});
+var localPad2=window.MilkPad?MilkPad.create({
+  mount:$("localPad2Mount"),stickSize:92,buttonSize:48,opacity:.88,bottom:10,
+  onMove:function(x,y){
+    var p=G&&playerByHuman("local2");if(!p)return;
+    p.jx=x;p.jy=y;if(x||y)p.aim=Math.atan2(y,x);
+  },
+  rightButtons:footballPadButtons({
+    shootDown:local2Charger.down,shootUp:local2Charger.up,
+    pass:function(){var p=G&&playerByHuman("local2");if(p)doPass(p,p.aim)},
+    slide:function(){var p=G&&playerByHuman("local2");if(p)doSlide(p)},
+    sprintDown:function(){var p=G&&playerByHuman("local2");if(p){p.sprint=true;doTackle(p)}},
+    sprintUp:function(){var p=G&&playerByHuman("local2");if(p)p.sprint=false}
+  })
+}):padFallback($("localPad2Mount"));
 /* 在球場拖曳調角度 */
 (function(){
   var dragging=false;
@@ -1640,7 +1636,7 @@ setInterval(function(){
     var y2=(keys["arrowdown"]?1:0)-(keys["arrowup"]?1:0);
     if((x2||y2)&&window.MilkUI&&MilkUI.rotDelta){var rd2=MilkUI.rotDelta(x2,y2);x2=rd2.x;y2=rd2.y;}
     if(x2||y2){p2.jx=x2;p2.jy=y2;p2.aim=Math.atan2(y2,x2)}
-    else if(!document.querySelector("#joyLocal2:active")){p2.jx=0;p2.jy=0}
+    else if(!(localPad2&&localPad2.state().mag>0)){p2.jx=0;p2.jy=0}
   }
 },50);
 </script>
@@ -1736,6 +1732,7 @@ function enterPad(){
   document.querySelectorAll("#roleRow button").forEach(function(b){
     b.classList.toggle("on",b.dataset.role===SET.role)});
   $("padState").textContent="✅ 已加入，等平板開始…";
+  if(phonePad)phonePad.reset();
   fitMinimap();
 }
 document.querySelectorAll("#roleRow button").forEach(function(b){
@@ -1746,22 +1743,25 @@ document.querySelectorAll("#roleRow button").forEach(function(b){
     $("padHint").textContent="已換成"+ROLE_NAME[SET.role]+"！";
   };
 });
-wireJoy($("joyPad"),function(x,y){
-  padInput.jx=x;padInput.jy=y;
-  if((x||y)&&!padInput.aimLock)padInput.aim=Math.atan2(y,x);
-  sendInput();
-});
 function sendInput(){padSend({t:"input",jx:padInput.jx,jy:padInput.jy,
   sprint:padInput.sprint,aim:padInput.aim,aimLock:padInput.aimLock})}
 setInterval(function(){if(padConn&&padConn.open)sendInput()},160);
-$("btnPassPad").addEventListener("pointerdown",function(e){e.preventDefault();
-  padSend({t:"pass",aim:padInput.aim})});
 var padCharger=makeCharger($("padPower"),function(pw){padSend({t:"shoot",aim:padInput.aim,power:pw})});
-wireHold($("btnShootPad"),padCharger.down,padCharger.up);
-$("btnSlidePad").addEventListener("pointerdown",function(e){e.preventDefault();padSend({t:"slide"})});
-wireHold($("btnSprintPad"),
-  function(){padInput.sprint=true;padSend({t:"tackle"});sendInput()},
-  function(){padInput.sprint=false;sendInput()});
+var phonePad=window.MilkPad?MilkPad.create({
+  mount:$("padMount"),stickSize:112,buttonSize:58,opacity:.92,bottom:12,
+  onMove:function(x,y){
+    padInput.jx=x;padInput.jy=y;
+    if((x||y)&&!padInput.aimLock)padInput.aim=Math.atan2(y,x);
+    sendInput();
+  },
+  rightButtons:footballPadButtons({
+    shootDown:padCharger.down,shootUp:padCharger.up,
+    pass:function(){padSend({t:"pass",aim:padInput.aim})},
+    slide:function(){padSend({t:"slide"})},
+    sprintDown:function(){padInput.sprint=true;padSend({t:"tackle"});sendInput()},
+    sprintUp:function(){padInput.sprint=false;sendInput()}
+  })
+}):padFallback($("padMount"));
 /* 小地圖：拖曳調角度 */
 var mm=$("minimap"),mmCtx=mm.getContext("2d");
 function fitMinimap(){
@@ -1864,6 +1864,11 @@ function drawMinimap(){
     }
   }
 })();
+/* 本地測試掛鉤 */
+window.FB_TEST={renderLobby:renderLobby,hostProfiles:function(){return hostProfiles},
+  fbSetQrCollapsed:fbSetQrCollapsed,
+  getLocalPad:function(){return localPad},getLocalPad2:function(){return localPad2},
+  getPhonePad:function(){return phonePad},padInput:function(){return padInput}};
 /* ===== 大富翁速戰：自動開局 3v3 單節 ===== */
 if(typeof EMBED!=="undefined"&&EMBED.battle){
   document.body.classList.add("battle");

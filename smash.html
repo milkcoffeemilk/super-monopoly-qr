@@ -68,7 +68,14 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 #guestJoinMount{max-width:560px;margin:16px auto 4px}
 /* QR 同處展開（2026-12-27）：點掃碼模式卡，QR 大廳就地展開在卡片正下方，
    選角牆在同一畫面下方（scr-select 與 scr-mode 同時顯示） */
-#qrExpand{width:100%;max-width:560px;margin:2px auto 4px}
+#qrExpand{width:100%;max-width:560px;margin:2px auto 4px;text-align:center}
+/* QR 滿員自動收合：兩台手機都加入收起 QR/房間碼，跳到下方選角/開始區；
+   有人離開自動再展開；手動小按鈕隨時可切換（座位/狀態/開始鈕保留） */
+#smashQrToggle{display:inline-block;margin:0 auto 8px;min-height:40px;padding:6px 16px;border-radius:999px;
+background:rgba(255,255,255,.16);color:#fff;font-weight:1000;font-size:14px;border:2px solid rgba(255,255,255,.4)}
+#qrExpand.qr-collapsed .ml-qr,#qrExpand.qr-collapsed .ml-code,
+#qrExpand.qr-collapsed .ml-url,#qrExpand.qr-collapsed .ml-sub,
+#qrExpand.qr-collapsed .ml-btn.invite{display:none!important}
 #modeQr[aria-expanded="true"]{outline:3px solid #ffcf3f;outline-offset:2px}
 #padLobbyMount{margin-bottom:12px}
 .lobby-fail{max-width:560px;margin:16px auto;text-align:center;font-weight:900;color:#ffb3b3;line-height:1.7}
@@ -108,32 +115,15 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .result .big{font-size:64px;line-height:1.1}
 .result h2{margin:6px 0;font-size:32px}
 .result p{font-weight:900;color:#ffe9a8;line-height:1.7}
-.touchpads{position:absolute;left:0;right:0;bottom:96px;display:none;justify-content:space-between;padding:0 14px;pointer-events:none;z-index:4}
-.touchpads.on{display:flex}
-.tgroup{display:flex;gap:10px;pointer-events:auto}
-.tbtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,255,255,.65);
- background:rgba(15,23,42,.45);color:#fff;font-size:24px;font-weight:1000;touch-action:none;user-select:none;-webkit-user-select:none}
-.tbtn small{display:block;font-size:10px}
-.tbtn.ultready{background:rgba(255,160,0,.85);box-shadow:0 0 20px 6px rgba(255,207,63,.8)}
+/* 觸控操作走 shared/milk-pad.js（左搖桿＋右環狀動作鍵＋左上格擋） */
+.touchpads{position:absolute;left:0;right:0;bottom:96px;height:216px;display:none;pointer-events:none;z-index:4}
+.touchpads.on{display:block}
 /* phone pad */
 .padwrap{max-width:560px;margin:0 auto;padding:16px 14px 26px;text-align:center}
 .padme{font-size:20px;font-weight:1000;line-height:1.6}
 .padme .ic{font-size:56px;display:block;filter:drop-shadow(0 8px 8px rgba(0,0,0,.5))}
 .padbars{margin:10px 0 16px;text-align:left;font-weight:900}
-.padgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:16px;align-items:center}
-.joy{position:relative;width:168px;height:168px;margin:0 auto;border-radius:50%;
- background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.4);touch-action:none}
-.joy .knob{position:absolute;left:50%;top:50%;width:70px;height:70px;border-radius:50%;
- transform:translate(-50%,-50%);background:rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.4)}
-.padbtns{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.pbtn{height:76px;border-radius:50%;border:3px solid rgba(255,255,255,.55);color:#fff;
- font-size:26px;font-weight:1000;touch-action:none;user-select:none;-webkit-user-select:none;line-height:1.15}
-.pbtn small{display:block;font-size:12px}
-.pbtn.atk{background:rgba(232,67,63,.82)}.pbtn.skill{background:rgba(124,58,237,.85)}
-.pbtn.jump{background:rgba(2,132,199,.85)}.pbtn.block{background:rgba(71,85,105,.9)}
-.pbtn.ult{grid-column:1/-1;height:64px;border-radius:999px;background:rgba(255,255,255,.18);color:#cfc6ff}
-.pbtn.ult.ready{background:linear-gradient(90deg,#ff8a3d,#ff40a0);color:#fff;box-shadow:0 0 24px 7px rgba(255,207,63,.85);animation:pulse .5s infinite alternate}
-.pbtn:active{filter:brightness(1.3)}
+#padMount{position:relative;height:238px;max-width:560px;margin:0 auto}
 /* 說明 modal（系統設定鈕走 shared/milk-ui.js） */
 .modal{position:fixed;inset:0;z-index:90;background:rgba(5,2,18,.72);display:none;align-items:center;justify-content:center;padding:18px}
 .modal.on{display:flex}
@@ -155,13 +145,11 @@ body.force-land .modal .box{max-height:86dvw}
 body.force-land .toast{max-width:92dvh}
 body.force-land .slots{grid-template-columns:1fr auto 1fr}
 body.force-land .vs{display:block}
-body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 @media (max-width:640px){
  .slots{grid-template-columns:1fr 1fr}.vs{display:none}
  .slot .ic{font-size:40px}.slot .nm{font-size:18px}
  .wall{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
  .fighter .ic{font-size:48px}
- .padgrid{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -174,7 +162,7 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
   <p class="sub">先選玩法，選好再挑明星格鬥家！</p>
   <div class="modes">
     <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 掃碼手機對戰<small>平板開房間，兩台手機掃 QR 當手把（點了 QR 直接在這裡展開）</small></button>
-    <div id="qrExpand" class="hidden"><div id="lobbyMount"></div></div>
+    <div id="qrExpand" class="hidden"><button type="button" id="smashQrToggle" aria-expanded="true">📱 收合 QR</button><div id="lobbyMount"></div></div>
     <button type="button" class="mode join" id="modeJoin">📲 加入房間<small>這台手機當手把，輸入平板上的房間碼加入</small></button>
     <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>P1：A/D 移動・W 跳・F 攻擊・G 技能・H 大絕招<br>P2：方向鍵・, 攻擊・. 技能・/ 大絕招</small></button>
     <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>一個人也能玩，觸控按鈕操作 P1</small></button>
@@ -211,19 +199,7 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 <section id="scr-game">
   <canvas id="cv" width="960" height="540"></canvas>
   <div class="banner" id="banner"></div>
-  <div class="touchpads" id="touchpads">
-    <div class="tgroup">
-      <button type="button" class="tbtn" data-k="left">◀</button>
-      <button type="button" class="tbtn" data-k="right">▶</button>
-      <button type="button" class="tbtn" data-k="jump">⬆<small>跳</small></button>
-    </div>
-    <div class="tgroup">
-      <button type="button" class="tbtn" data-k="block">🛡️<small>擋</small></button>
-      <button type="button" class="tbtn" data-k="attack">👊<small>攻</small></button>
-      <button type="button" class="tbtn" data-k="skill">✨<small>技</small></button>
-      <button type="button" class="tbtn" data-k="ult" id="touchUlt">🌟<small>絕招</small></button>
-    </div>
-  </div>
+  <div class="touchpads" id="touchpads"></div>
   <div class="hud">
     <div class="hudcard" id="hud0"></div>
     <div class="mid"><div class="timer" id="timer">99</div><div class="wins" id="wins"></div></div>
@@ -242,16 +218,7 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
   <div class="padwrap">
     <div id="padLobbyMount"></div>
     <div class="padbars" id="padBars"></div>
-    <div class="padgrid">
-      <div class="joy" id="joy"><div class="knob" id="knob"></div></div>
-      <div class="padbtns">
-        <button type="button" class="pbtn jump" data-k="jump">⬆<small>跳躍（可二段跳）</small></button>
-        <button type="button" class="pbtn atk" data-k="attack">👊<small>普通攻擊</small></button>
-        <button type="button" class="pbtn block" data-k="block">🛡️<small>格擋</small></button>
-        <button type="button" class="pbtn skill" data-k="skill">✨<small>技能</small></button>
-        <button type="button" class="pbtn ult" data-k="ult" id="padUlt">🌟 大絕招<small>蓄力中…打人或被打會累積</small></button>
-      </div>
-    </div>
+    <div id="padMount"></div>
   </div>
 </section>
 
@@ -261,11 +228,11 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
     <li><b>先選模式</b>：點「掃碼手機對戰」QR 直接在同一畫面展開、房間自動建立，選角牆就在 QR 下方，選好角按開始；其他模式選好才進選角。返回重選模式會收起 QR 並關閉房間。</li>
     <li><b>選角</b>：全部角色一開始就能選。先點 P1／P2 格子，再點角色指派；搜尋框打名字或形容（忍者、用火的、肌肉、音速滾動）即時篩選，也能按 🎤 用說的。</li>
     <li><b>創造角色</b>：搜不到想要的，按「✨ 創造這個角色」，依名字和形容自動生成屬性、招式與大絕招，下次還在。</li>
-    <li><b>掃碼對戰</b>：兩台手機掃 QR 加入當手把（搖桿移動、跳躍、攻擊、技能、格擋、大絕招），座位即時顯示在 QR 下方。不在同一 WiFi 用邀請連結。</li>
+    <li><b>掃碼對戰</b>：兩台手機掃 QR 加入當手把（左下搖桿移動、搖桿上推或右下環狀鍵跳躍、攻擊、技能、大絕招，格擋在搖桿上方），座位即時顯示在 QR 下方；兩台都加入 QR 自動收合跳到選角，有人離開再展開，也可按「📱 QR」小按鈕手動切換。不在同一 WiFi 用邀請連結。</li>
     <li><b>勝負</b>：血量歸零或被打飛出舞台輸掉該局，先贏 2 局獲勝。勝 +30 🪙、敗 +10 🪙（每日上限與其他小遊戲共用 500）。</li>
     <li><b>大絕招</b>：打人、被打都會蓄力，畫面下方與手機按鈕的蓄力條滿了會發光，按下去放全屏大絕招。</li>
     <li><b>特色普攻</b>：每位明星招式不同——滾動衝撞快到留殘影、武器揮砍、投射物、肩撞、拳腳連段都有。</li>
-    <li><b>同裝置</b>：P1 A/D+W+F/G/H，P2 方向鍵＋, . /；打電腦模式有觸控按鈕。</li>
+    <li><b>同裝置</b>：P1 A/D+W+F/G/H，P2 方向鍵＋, . /；打電腦模式有同款觸控手把（左搖桿＋右環狀鍵）。</li>
     <li>左上角半透明圓鈕點開可全螢幕／強制橫式／關閉遊戲，可拖曳換位置。按全螢幕後若畫面沒變橫式，會自動強制橫式，把手機打橫拿就對了。</li>
   </ul>
   <button type="button" class="pill" id="helpClose">知道了，開始大亂鬥！</button>
@@ -291,6 +258,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-lobby.js?v=1.3.0"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
+<script src="shared/milk-pad.js?v=1.0.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -793,7 +761,7 @@ function updateHud(){
   $("hud0").innerHTML=hudHTML(game.fighters[0]);
   $("hud1").innerHTML=hudHTML(game.fighters[1]);
   $("wins").textContent="⭐ "+game.wins[0]+" : "+game.wins[1]+"（先贏 2 局）";
-  $("touchUlt").classList.toggle("ultready",game.fighters[0].ult>=100);
+  if(typeof touchPad!=="undefined"&&touchPad)touchPad.setButtonState("ult",{active:game.fighters[0].ult>=100});
 }
 var hudTick=0;
 function updateHudLight(){
@@ -912,19 +880,72 @@ addEventListener("keydown",function(e){
 addEventListener("keyup",function(e){
   if(KEYMAP[e.code])inputs[KEYMAP[e.code][0]][KEYMAP[e.code][1]]=false;
 });
-/* 觸控按鈕（打電腦模式 P1） */
-document.querySelectorAll(".tbtn").forEach(function(b){
-  var k=b.dataset.k;
-  function down(e){e.preventDefault();
-    if(k==="attack"||k==="skill"||k==="ult")queueAct(0,k);
-    else inputs[0][k]=true;}
-  function up(e){e.preventDefault();if(inputs[0][k]!==undefined)inputs[0][k]=false}
-  b.addEventListener("pointerdown",down);
-  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);
-});
+/* ===== 操作介面：shared/milk-pad.js =====
+   左下搖桿移動（上推跳躍）＋右下環狀動作鍵：攻擊（主鍵）、技能、
+   跳躍、大絕招（內側、蓄滿發光）；格擋放搖桿上方左手次要鍵
+   （格擋時本來就站定，不需邊移動邊按）。手機手把與打電腦觸控共用
+   同一組配置，只差 callback（送訊息 vs 直接寫 inputs）。 */
+function smashPadButtons(handlers){
+  return{
+    rightButtons:[
+      {id:"attack",icon:"👊",label:"攻擊",color:"#e8433f",primary:true,onDown:handlers.attack},
+      {id:"skill",icon:"✨",label:"技能",color:"#7c3aed",onDown:handlers.skill},
+      {id:"jump",icon:"⬆",label:"跳躍",color:"#0284c7",
+       onDown:handlers.jumpDown,onUp:handlers.jumpUp},
+      {id:"ult",icon:"🌟",label:"大絕招",color:"#b45309",size:1.12,onDown:handlers.ult}
+    ],
+    leftButtons:[
+      {id:"block",icon:"🛡️",label:"格擋",color:"#475569",size:.92,
+       onDown:handlers.blockDown,onUp:handlers.blockUp}
+    ]
+  };
+}
+/* 搖桿向量 → 左/右/跳（跳躍遲滯：上推過門檻跳、回中才放開，可二段跳） */
+function smashStickKeys(keys,x,y){
+  keys.left=x<-0.25;keys.right=x>0.25;
+  if(y<-0.55)keys.jump=true;
+  else if(y>-0.2&&!keys._jumpBtn)keys.jump=false;
+}
+function padFallback(mount){
+  mount.innerHTML='<div style="position:absolute;bottom:14px;left:0;right:0;text-align:center;'+
+    'font-weight:1000;color:#ffb3b3;pointer-events:none">操作元件載入失敗，請重新整理（鍵盤仍可玩）</div>';
+  return null;
+}
+/* 觸控手把（打電腦模式 P1） */
+var touchPad=window.MilkPad?MilkPad.create(Object.assign({
+  mount:$("touchpads"),stickSize:118,buttonSize:60,opacity:.82,bottom:8,
+  onMove:function(x,y){smashStickKeys(inputs[0],x,y)}
+},smashPadButtons({
+  attack:function(){queueAct(0,"attack")},
+  skill:function(){queueAct(0,"skill")},
+  ult:function(){queueAct(0,"ult")},
+  jumpDown:function(){inputs[0]._jumpBtn=true;inputs[0].jump=true},
+  jumpUp:function(){inputs[0]._jumpBtn=false;inputs[0].jump=false},
+  blockDown:function(){inputs[0].block=true},
+  blockUp:function(){inputs[0].block=false}
+}))):padFallback($("touchpads"));
 /* ===== 掃碼雙手機（MilkNet 連線＋MilkLobby 統一界面） ===== */
 var hostNet=null,hostRoom="",seats=[null,null],seatTokens={};
 var hostLobby=null,lobbyRoomShown="";
+/* QR 滿員自動收合：兩台手機都加入收合 QR 跳到選角/開始區；有人離開
+   自動再展開。手動小按鈕切換不被自動邏輯立刻改回（只在滿/未滿轉換時動作）。 */
+var smashQrCollapsed=false,smashQrWasFull=false;
+function smashSetQrCollapsed(on,scroll){
+  smashQrCollapsed=!!on;
+  $("qrExpand").classList.toggle("qr-collapsed",smashQrCollapsed);
+  var btn=$("smashQrToggle");
+  btn.textContent=smashQrCollapsed?"📱 顯示 QR":"📱 收合 QR";
+  btn.setAttribute("aria-expanded",smashQrCollapsed?"false":"true");
+  if(smashQrCollapsed&&scroll){
+    try{$("scr-select").scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}
+  }
+}
+function smashQrAuto(full){
+  if(full&&!smashQrWasFull)smashSetQrCollapsed(true,true);
+  else if(!full&&smashQrWasFull)smashSetQrCollapsed(false,false);
+  smashQrWasFull=!!full;
+}
+$("smashQrToggle").onclick=function(){smashSetQrCollapsed(!smashQrCollapsed,false)};
 function lobbyFail(el){
   el.innerHTML='<div class="lobby-fail">連線元件載入失敗，請重新整理頁面再試一次。<br>同裝置雙人／打電腦不受影響。</div>';
 }
@@ -933,6 +954,7 @@ function closeHostRoom(){
   if(hostNet){hostNet.destroy();hostNet=null}
   if(hostLobby){hostLobby.destroy();hostLobby=null}
   seats=[null,null];seatTokens={};hostRoom="";lobbyRoomShown="";
+  smashQrWasFull=false;smashSetQrCollapsed(false,false);
   $("qrExpand").classList.add("hidden");
   $("modeQr").setAttribute("aria-expanded","false");
 }
@@ -956,6 +978,7 @@ function renderLobby(){
     joined===2?"ok":"wait");
   /* 原本就允許 0/1 台手機直接開始（缺席由電腦代打），保留 */
   hostLobby.setCanStart(true);
+  smashQrAuto(joined===2);
 }
 function startOnlineMatch(){
   startMatch(seats[0]&&seats[1]?"online":(seats[0]||seats[1]?"online-ai":"ai"));
@@ -969,6 +992,7 @@ function startOnlineMatch(){
 /* QR 同處展開：點掃碼卡立刻開房，QR 大廳展開在卡片正下方，
    選角牆在同一畫面下方，手機加入座位即時顯示，選好角按開始 */
 function openHostRoom(){
+  smashQrWasFull=false;smashSetQrCollapsed(false,false);
   $("qrExpand").classList.remove("hidden");
   $("modeQr").setAttribute("aria-expanded","true");
   showScreen("qr");
@@ -1061,8 +1085,9 @@ function padBars(hp,ult,foeHp){
    "🌟 大絕招蓄力 "+ult+"%"+(ult>=100?"（已蓄滿！）":"")+
    '<div class="bar ult'+(ult>=100?" full":"")+'"><i style="width:'+Math.min(100,ult)+'%"></i></div>'+
    '<div style="margin-top:6px">對手 ❤️ '+foeHp+"</div>";
-  var u=$("padUlt");u.classList.toggle("ready",ult>=100);
-  u.innerHTML="🌟 大絕招<small>"+(ult>=100?"已蓄滿，按下去！":"蓄力中 "+ult+"%…打人或被打會累積")+"</small>";
+  if(typeof phonePad!=="undefined"&&phonePad)
+    phonePad.setButtonState("ult",{active:ult>=100,
+      label:ult>=100?"大絕招!":"大絕 "+ult+"%"});
 }
 /* 手機加入狀態走 MilkLobby guest 卡（showInput=false，房間碼已由掃碼/選角頁輸入）；
    角色資訊（padMe）放進卡片 extraEl，手把按鈕/血條維持本遊戲專屬。 */
@@ -1097,6 +1122,7 @@ function resetPadIdentity(){
 function joinAsPad(code){
   code=String(code||"").trim().toUpperCase();
   padRoomCode=code;padInGame=false;
+  if(typeof phonePad!=="undefined"&&phonePad)phonePad.reset();
   showScreen("pad");
   window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
   var g=ensurePadLobby();
@@ -1166,40 +1192,22 @@ var guestJoin=null;
     }
   });
 })();
-document.querySelectorAll(".pbtn").forEach(function(b){
-  var k=b.dataset.k;
-  function down(e){e.preventDefault();
-    if(k==="attack"||k==="skill"||k==="ult"){
-      if(padConn&&padConn.open)MilkNet.send(padConn,{t:"act",a:k});
-    }else{padKeys[k]=true;padSendInput()}}
-  function up(e){e.preventDefault();
-    if(padKeys[k]!==undefined){padKeys[k]=false;padSendInput()}}
-  b.addEventListener("pointerdown",down);
-  b.addEventListener("pointerup",up);b.addEventListener("pointercancel",up);b.addEventListener("pointerleave",up);
-});
-(function wireJoy(){
-  var joy=$("joy"),knob=$("knob"),active=null;
-  function setKnob(dx,dy){knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))"}
-  function handle(e){
-    var r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    var _d=window.MilkUI&&MilkUI.rotDelta
-      ?MilkUI.rotDelta(e.clientX-cx,e.clientY-cy)
-      :{x:e.clientX-cx,y:e.clientY-cy};
-    var dx=_d.x,dy=_d.y;
-    var d=Math.hypot(dx,dy),max=52;
-    if(d>max){dx=dx/d*max;dy=dy/d*max}
-    setKnob(dx,dy);
-    padKeys.left=dx<-16;padKeys.right=dx>16;
-    if(dy<-34&&!padKeys.jump){padKeys.jump=true}
-    else if(dy>-14)padKeys.jump=false;
-    padSendInput();
+var phonePad=window.MilkPad?MilkPad.create(Object.assign({
+  mount:$("padMount"),stickSize:124,buttonSize:62,opacity:.92,bottom:14,
+  onMove:function(x,y){
+    var before=padKeys.left+"/"+padKeys.right+"/"+padKeys.jump;
+    smashStickKeys(padKeys,x,y);
+    if(before!==padKeys.left+"/"+padKeys.right+"/"+padKeys.jump)padSendInput();
   }
-  joy.addEventListener("pointerdown",function(e){active=e.pointerId;joy.setPointerCapture(e.pointerId);handle(e)});
-  joy.addEventListener("pointermove",function(e){if(e.pointerId===active)handle(e)});
-  function end(e){if(e.pointerId!==active)return;active=null;setKnob(0,0);
-    padKeys.left=padKeys.right=padKeys.jump=false;padSendInput()}
-  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
-})();
+},smashPadButtons({
+  attack:function(){if(padConn&&padConn.open)MilkNet.send(padConn,{t:"act",a:"attack"})},
+  skill:function(){if(padConn&&padConn.open)MilkNet.send(padConn,{t:"act",a:"skill"})},
+  ult:function(){if(padConn&&padConn.open)MilkNet.send(padConn,{t:"act",a:"ult"})},
+  jumpDown:function(){padKeys._jumpBtn=true;padKeys.jump=true;padSendInput()},
+  jumpUp:function(){padKeys._jumpBtn=false;padKeys.jump=false;padSendInput()},
+  blockDown:function(){padKeys.block=true;padSendInput()},
+  blockUp:function(){padKeys.block=false;padSendInput()}
+}))):padFallback($("padMount"));
 /* ===== 系統設定（shared/milk-ui.js 1.1.0）：回大廳/全螢幕/橫式/說明收進一顆 ⚙️，
    全螢幕防凍結、強制橫式與舞台旋轉都在模組內（stage:'#stage'，設定鈕自動
    掛進舞台；viewSize/isRotated 用模組預設，與本檔 viewSize() 同為強制橫式
@@ -1248,7 +1256,10 @@ window.SMASH_TEST={ROSTER:ROSTER,allChars:allChars,matches:matches,createCustom:
   getGuestJoin:function(){return guestJoin},
   chooseMode:chooseMode,getChosenMode:function(){return chosenMode},
   showScreen:showScreen,openHostRoom:openHostRoom,closeHostRoom:closeHostRoom,
-  getHostNet:function(){return hostNet},getHostRoom:function(){return hostRoom}};
+  getHostNet:function(){return hostNet},getHostRoom:function(){return hostRoom},
+  renderLobby:renderLobby,smashSetQrCollapsed:smashSetQrCollapsed,
+  getTouchPad:function(){return touchPad},getPhonePad:function(){return phonePad},
+  padKeys:function(){return padKeys}};
 </script>
 </body>
 </html>

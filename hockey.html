@@ -290,6 +290,14 @@
   /* 說明彈窗以有效高為準 */
   body.force-land #hockeyHelpOverlay{padding:10px}
   body.force-land #hockeyHelpOverlay .inner{max-height:calc(100dvw - 20px);padding:14px 18px}
+/* QR 滿員自動收合（2026-12-27）：人到齊藏 QR/房間碼/連結/說明，留座位/狀態/開始；
+   「📱 QR／重掃」小鈕可手動再展開。遊戲端控制容器，不改 shared/milk-lobby。 */
+.ml-card.qr-auto-collapsed .ml-qr,.ml-card.qr-auto-collapsed .ml-code,
+.ml-card.qr-auto-collapsed .ml-url,.ml-card.qr-auto-collapsed .ml-sub,
+.ml-card.qr-auto-collapsed .ml-btn.invite{display:none!important}
+.qr-reopen-btn{display:inline-block;margin:8px auto 2px;padding:7px 16px;min-height:36px;
+  border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);
+  color:#dbe7ff;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -515,6 +523,38 @@ function resetHockeyIdentity(){
     var code=(guestLobby&&guestLobby.getCode())||C.code;
     if(code&&code.length>=4) joinRoom(code);
   }
+}
+/* QR 滿員自動收合（2026-12-27）：host 大廳人到齊（full=true）自動收合 QR 區
+   （QR/房間碼/連結/說明，CSS .qr-auto-collapsed），留座位/狀態/開始，並捲到
+   scrollEl（選角/開始區）；有人離開未滿自動再展開。收合時 extraEl 留
+   「📱 QR／重掃」小鈕手動展開（再按收回；未滿時自動清除手動狀態）。
+   只在遊戲端控制 milk-lobby 容器，不改 shared 模組。 */
+function qrAutoCollapse(lobby,full,scrollEl){
+  if(!lobby||!lobby.root) return;
+  if(!lobby._qrBtn){
+    var b=document.createElement("button"); b.type="button"; b.className="qr-reopen-btn";
+    b.textContent="📱 QR／重掃"; b.style.display="none";
+    b.onclick=function(){ lobby._qrManual=!lobby._qrManual;
+      qrAutoCollapse(lobby,!!lobby._qrFull,scrollEl); };
+    (lobby.extraEl||lobby.root).appendChild(b); lobby._qrBtn=b;
+  }
+  var wasFull=!!lobby._qrFull;
+  lobby._qrFull=!!full;
+  if(!full) lobby._qrManual=false;
+  var collapsed=!!full&&!lobby._qrManual;
+  lobby.root.classList.toggle("qr-auto-collapsed",collapsed);
+  lobby._qrBtn.style.display=full?"":"none";
+  lobby._qrBtn.textContent=lobby._qrManual?"收合 QR":"📱 QR／重掃";
+  lobby._qrBtn.setAttribute("aria-expanded",collapsed?"false":"true");
+  if(full&&!wasFull&&collapsed&&scrollEl&&scrollEl.scrollIntoView){
+    try{ scrollEl.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
+  }
+}
+function qrAutoCollapseReset(lobby){
+  if(!lobby) return;
+  lobby._qrFull=false; lobby._qrManual=false;
+  if(lobby.root) lobby.root.classList.remove("qr-auto-collapsed");
+  if(lobby._qrBtn) lobby._qrBtn.style.display="none";
 }
 function ensureHostLobby(){
   if(hostLobby) return hostLobby;
@@ -1290,6 +1330,7 @@ function hkRestoreSettings(){
 }
 function hkCollapseHost(){
   stopHost(); hostRoom = ""; hostRetryShown = false;
+  qrAutoCollapseReset(hostLobby); /* 房間銷毀：QR 恢復展開，下次開房重新判斷 */
   if(hostLobby && hostLobby.closeRoomMenu) hostLobby.closeRoomMenu();
   hkRestoreSettings();
   $("hkHostExpand").classList.add("hk-hidden");
@@ -1424,6 +1465,10 @@ function refreshSlotsUI(){
     ]);
     hostLobby.setCanStart(!!(hostOpen && n>=1));
     hostLobby.setStartLabel(n>=2 ? "開始比賽" : "開始比賽（另一邊電腦守）");
+    /* QR 滿員自動收合：兩支手機都加入就收合 QR，捲到設定/開始區；
+       有人離開未滿自動再展開。比賽畫面（view-game）不干擾。 */
+    if($("view-home").classList.contains("active"))
+      qrAutoCollapse(hostLobby,n>=2,hostLobby.startBtn||hostLobby.root);
   }
   $("dotBlue").className = hostSlots.blue ? "on-b" : "";
   $("dotRed").className = hostSlots.red ? "on-r" : "";

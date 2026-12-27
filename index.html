@@ -1082,6 +1082,14 @@ body.force-land .overlay{padding:10px}
   border:4px solid #ffc93c;border-radius:9px;box-sizing:border-box;
   box-shadow:0 0 0 2px rgba(120,70,0,.35),inset 0 0 18px rgba(255,201,60,.35);
   transform-origin:0 0}
+/* QR 滿員自動收合（2026-12-27）：人到齊藏 QR/房間碼/連結/說明，留座位/狀態/開始；
+   「📱 QR／重掃」小鈕可手動再展開。遊戲端控制容器，不改 shared/milk-lobby。 */
+.ml-card.qr-auto-collapsed .ml-qr,.ml-card.qr-auto-collapsed .ml-code,
+.ml-card.qr-auto-collapsed .ml-url,.ml-card.qr-auto-collapsed .ml-sub,
+.ml-card.qr-auto-collapsed .ml-btn.invite{display:none!important}
+.qr-reopen-btn{display:inline-block;margin:8px auto 2px;padding:7px 16px;min-height:36px;
+  border-radius:999px;border:2px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);
+  color:#dbe7ff;font:inherit;font-weight:900;font-size:13.5px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -5628,6 +5636,38 @@ function guestJoinStatus(t,kind){
   else lobbyMissing($("guestLobby"));
 }
 function guestLobbyRetry(show){ if(guestLobby) guestLobby.showRetry(!!show); }
+/* QR 滿員自動收合（2026-12-27）：host 大廳人到齊（full=true）自動收合 QR 區
+   （QR/房間碼/連結/說明，CSS .qr-auto-collapsed），留座位/狀態/開始，並捲到
+   scrollEl（選角/開始區）；有人離開未滿自動再展開。收合時 extraEl 留
+   「📱 QR／重掃」小鈕手動展開（再按收回；未滿時自動清除手動狀態）。
+   只在遊戲端控制 milk-lobby 容器，不改 shared 模組。 */
+function qrAutoCollapse(lobby,full,scrollEl){
+  if(!lobby||!lobby.root) return;
+  if(!lobby._qrBtn){
+    var b=document.createElement("button"); b.type="button"; b.className="qr-reopen-btn";
+    b.textContent="📱 QR／重掃"; b.style.display="none";
+    b.onclick=function(){ lobby._qrManual=!lobby._qrManual;
+      qrAutoCollapse(lobby,!!lobby._qrFull,scrollEl); };
+    (lobby.extraEl||lobby.root).appendChild(b); lobby._qrBtn=b;
+  }
+  var wasFull=!!lobby._qrFull;
+  lobby._qrFull=!!full;
+  if(!full) lobby._qrManual=false;
+  var collapsed=!!full&&!lobby._qrManual;
+  lobby.root.classList.toggle("qr-auto-collapsed",collapsed);
+  lobby._qrBtn.style.display=full?"":"none";
+  lobby._qrBtn.textContent=lobby._qrManual?"收合 QR":"📱 QR／重掃";
+  lobby._qrBtn.setAttribute("aria-expanded",collapsed?"false":"true");
+  if(full&&!wasFull&&collapsed&&scrollEl&&scrollEl.scrollIntoView){
+    try{ scrollEl.scrollIntoView({behavior:"smooth",block:"center"}); }catch(e){}
+  }
+}
+function qrAutoCollapseReset(lobby){
+  if(!lobby) return;
+  lobby._qrFull=false; lobby._qrManual=false;
+  if(lobby.root) lobby.root.classList.remove("qr-auto-collapsed");
+  if(lobby._qrBtn) lobby._qrBtn.style.display="none";
+}
 function initLobbyUI(){
   if(!window.MilkLobby){
     lobbyMissing($("hostLobby")); lobbyMissing($("joinLobby")); lobbyMissing($("guestLobby"));
@@ -5738,6 +5778,7 @@ function destroyHostRoom(){
     hostLobby.setRoom("","");
     if(hostLobby.qrEl) hostLobby.qrEl.innerHTML='<div class="ml-qr-wait">正在開房間…</div>';
     hostLobby.clearError();
+    qrAutoCollapseReset(hostLobby); /* 房間銷毀：QR 恢復展開，下次開房重新判斷 */
   }
   renderLobby();
 }
@@ -5873,6 +5914,13 @@ function renderLobby(){
         state:s.type==="ai"?"🤖 電腦":s.connected?"📱 手機已加入":"📱 已斷線" };
     }):[{ icon:"📱", name:"等待玩家", state:"還沒有玩家加入，手機掃上面的 QR code 吧！", empty:true }]);
     hostLobby.setCanStart(net.slots.length>=2);
+    /* QR 滿員自動收合：2 支以上手機已連上（可開始）或滿 6 位就收合 QR，
+       留座位/開始；斷線掉到 2 支以下自動再展開。遊戲開始後不干擾。 */
+    if(net.phase==="lobby"){
+      var humans=net.slots.filter(function(s){return s.type==="remote"&&s.connected;}).length;
+      qrAutoCollapse(hostLobby,humans>=2||net.slots.length>=6,
+        hostLobby.root.querySelector(".ml-players"));
+    }
   }
   if(net.host&&net.host.open&&net.phase==="lobby"){
     hostStatus("✅ 房間已開好！手機掃 QR code 或輸入房間碼加入（目前 "+net.slots.length+"/6 位）","ok");
