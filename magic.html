@@ -190,7 +190,8 @@ body.vs-playing .lane-tag.air{top:112px}
   font-weight:900;font-size:15px;border:2px solid transparent}
 .mode-tab.on{background:linear-gradient(135deg,var(--accent),#9b5cf6);color:#fff}
 /* 流程分層（2026-12-27）：第一層只選模式（大按鈕卡），舊對戰/單人分頁不再顯示
-   （DOM 保留供既有狀態 class 切換）；第二層以「← 重選模式」返回 */
+   （DOM 保留供既有狀態 class 切換）；第二層以「← 重選模式」返回。
+   QR 同處展開（2026-12-27）：點開房卡就在模式畫面就地展開 QR/座位/開始，不跳層 */
 #tabVersus,#tabSolo{display:none}
 #backModeBtn{display:none}
 #backModeBtn.on{display:block}
@@ -240,7 +241,10 @@ body.guest #coinBtn{display:none}
 .vs-btn.ghost{background:var(--chip);color:var(--ink);box-shadow:none;border:2px solid var(--line)}
 .vs-btn:active{transform:scale(.97)}
 #hostBox{display:none;margin-top:16px;text-align:center}
-#hostBox.on{display:block}
+#hostBox.on{display:block;animation:hostExpand .22s ease}
+@keyframes hostExpand{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#hostBox.on{animation:none}}
+#hostBtn.host-open{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--accent)}
 .vs-rules{margin:8px 0 0;padding-left:22px;line-height:1.75;font-weight:700;color:var(--muted)}
 .vs-rules b{color:var(--ink)}
 /* 對戰板 HUD 與基地 */
@@ -634,7 +638,7 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
 <section id="vsLobby" class="vs-screen">
   <div class="vs-card">
     <h1>⚔️ 文字魔法對戰</h1>
-    <!-- 第一層：只選模式；選好才進第二層開房/加入/對戰板（2026-12-27 分層） -->
+    <!-- 第一層：只選模式（2026-12-27 分層）；開房 QR 就地展開，其他模式才進第二層 -->
     <div id="magicLayer1">
     <p class="vs-sub">先選怎麼玩，選好才進下一步。</p>
     <div class="vs-choices">
@@ -649,11 +653,13 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
       <button class="vs-choice" id="soloBtn" type="button">✨ 單人練習
         <small>魔力無限，自由用語音試各種想像組合</small></button>
     </div>
+    <!-- QR 同處展開：點開房卡就在模式畫面下方展開 QR/座位/開始（房間自動建立）；
+         缺一位補電腦在房間設定環狀選單；上方「← 重選模式」收起並銷毀房間 -->
+    <div id="hostBox"><div id="hostLobby"></div></div>
     </div>
-    <!-- 第二層：開房/加入/玩法重點；可按上方「← 重選模式」返回第一層 -->
+    <!-- 第二層：加入/玩法重點；可按上方「← 重選模式」返回第一層 -->
     <div id="magicLayer2" style="display:none">
     <div id="joinLobby" style="margin-top:16px"></div>
-    <div id="hostBox"><div id="hostLobby"></div></div>
     <p class="vs-sub" style="margin-top:16px">中間平板是<b>對戰板</b>，兩位玩家各自拿手機<b>用語音召喚</b>：按麥克風說「召喚龍」或「水和樹」，創造物就會出現在你的基地旁往對方推進。說出兩個詞會<b>組合成新創造物</b>（水＋樹＝開花巨樹），碰在一起自動觸發複合效果。召喚要花<b>八屬性魔力</b>（火🔥水💧風🌪️土🪨雷⚡冰❄️光✨闇🌑），魔力會慢慢隨機補充，依手上資源想像怎麼組合！</p>
     <h2>玩法重點</h2>
     <ul class="vs-rules">
@@ -3546,15 +3552,17 @@ function vsClearBoard(){
   bullets.forEach(function(b){ b.el.remove(); }); bullets=[];
   select(null);
 }
-/* 流程分層：1=第一層只選模式，2=第二層（開房/加入/對戰板/單人練習）。
+/* 流程分層＋QR 同處展開（2026-12-27）：1=第一層只選模式（開房 QR 就地展開在
+   模式卡下方，showBack=true 時顯示「← 重選模式」收起並銷毀房間），
+   2=第二層（加入/對戰板/單人練習）。
    ?room= 掃碼走 vsJoinGuest 直達控制器、embedded 同格對戰/魔法試煉走 vsStart，
    都不經模式畫面；embedded battle 也不顯示「重選模式」以免中斷程式化流程。 */
-function magicShowLayer(n){
+function magicShowLayer(n,showBack){
   var l1=$("magicLayer1"), l2=$("magicLayer2"), back=$("backModeBtn");
   if(l1)l1.style.display=n===1?"":"none";
   if(l2)l2.style.display=n===2?"":"none";
   if(back)back.classList.toggle("on",
-    n===2&&VS.mode!=="guest"&&!(EMBED.on&&EMBED.battle));
+    (n===2||!!showBack)&&VS.mode!=="guest"&&!(EMBED.on&&EMBED.battle));
 }
 function vsShowBoard(local){
   document.body.classList.add("vs-playing");
@@ -3582,6 +3590,7 @@ function vsResetMatch(){
   vsUpdateHud(); vsBroadcast();
 }
 function vsStart(mode){
+  vsCloseHost(); /* 同裝置/打電腦/embedded：不留開房房間（host 開始走 vsShowBoard 不經這裡） */
   VS.mode=mode;
   vsShowBoard(mode==="local"||mode==="ai");
   if(mode==="ai"){ VS.ai=[false,true]; VS.names=["你","電腦巫師"]; }
@@ -4072,13 +4081,43 @@ function vsRenderSlots(){
   }
   if(readyCount>=2) vsHostStatus("✅ 兩位玩家到齊，按「開始對戰」！","ok");
 }
+/* 收起 QR 並銷毀房間（重選模式/改選其他模式時）；下次開房是新房間碼 */
+function vsCloseHost(){
+  if(VS.host){ try{ VS.host.destroy(); }catch(e){} VS.host=null; }
+  VS.peer=null; VS.code="";
+  VS.conns=[null,null]; VS.tokens=[null,null]; VS.ai=[false,false];
+  VS.names=["紅隊","藍隊"];
+  $("hostBox").classList.remove("on");
+  var hb=$("hostBtn");
+  if(hb){ hb.classList.remove("host-open"); hb.setAttribute("aria-expanded","false"); }
+  if(vsHostLobby){
+    vsHostLobby.setRoom("","");
+    if(vsHostLobby.qrEl) vsHostLobby.qrEl.innerHTML='<div class="ml-qr-wait">正在開房間…</div>';
+    vsHostLobby.clearError();
+  }
+  vsRenderSlots();
+}
 function vsOpenHost(){
+  /* 房間已存在（開好/連線/重試中）：重點開房卡不重建（QR/座位不變）；
+     開房失敗要重開，先按「← 重選模式」銷毀再開 */
+  if(VS.mode==="host"&&VS.host){
+    $("vsLobby").style.display=""; $("gameLayout").style.display="none";
+    $("hostBox").classList.add("on");
+    magicShowLayer(1,true);
+    return;
+  }
   VS.mode="host"; VS.phase="lobby"; VS.ai=[false,false];
   VS.names=["紅隊","藍隊"]; VS.conns=[null,null]; VS.tokens=[null,null];
+  document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
+  magicSettingsSync();
   $("vsLobby").style.display=""; $("gameLayout").style.display="none";
   $("joinLobby").style.display="none";
   $("hostBox").classList.add("on");
-  magicShowLayer(2);
+  var hb=$("hostBtn");
+  if(hb){ hb.classList.add("host-open"); hb.setAttribute("aria-expanded","true"); }
+  magicShowLayer(1,true); /* QR 就地展開在模式畫面，不跳第二層 */
+  var box=$("hostBox");
+  if(box.scrollIntoView) box.scrollIntoView({behavior:"smooth",block:"start"});
   if(!window.MilkNet||!window.MilkLobby){ vsHostStatus("⚠️ 連線元件載入失敗，請重新整理再按一次開房間。","err"); return; }
   VS.code=vsRoomCode();
   if(vsHostLobby) vsHostLobby.clearError();
@@ -4112,7 +4151,7 @@ function vsOpenHost(){
       vsHostStatus("連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼 "+VS.code+" 不變）","wait");
     },
     onStagedError:function(e){
-      vsHostStatus("⚠️ 開房失敗，請確認網路後再按一次開房間。","err");
+      vsHostStatus("⚠️ 開房失敗，請確認網路後按「← 重選模式」再重新開房。","err");
       if(vsHostLobby) vsHostLobby.setError(e);
     }
   });
@@ -4210,6 +4249,7 @@ function vsGuestApplyState(st){
   }
 }
 function vsJoinGuest(code){
+  vsCloseHost(); /* 加入別人房間前先銷毀自己的開房房間（?room= 直達時本來就沒開） */
   code=(code||"").trim().toUpperCase();
   if(code.length<4){
     if(vsJoinLobby){ vsJoinLobby.setStatus("請輸入 6 碼房間碼。","err");
@@ -4288,6 +4328,7 @@ function vsJoinGuest(code){
 }
 /* ---- 模式切換與 UI 綁定 ---- */
 function vsToLobby(){
+  vsCloseHost(); /* ← 重選模式：收起 QR 並銷毀房間 */
   VS.mode="lobby"; VS.phase="lobby";
   document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
   magicSettingsSync();
@@ -4300,6 +4341,7 @@ function vsToLobby(){
 }
 /* 第一層選「加入房間」：第二層只顯示輸入房間碼（掃碼 ?room= 不經這裡） */
 function magicPickJoin(){
+  vsCloseHost(); /* 改選加入＝離開開房，房間銷毀 */
   VS.mode="lobby"; VS.phase="lobby";
   document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
   magicSettingsSync();
@@ -4311,6 +4353,7 @@ function magicPickJoin(){
   setTimeout(function(){ if(vsJoinLobby&&vsJoinLobby.input)vsJoinLobby.input.focus(); },60);
 }
 function vsToSolo(){
+  vsCloseHost(); /* 改選單人練習＝離開開房，房間銷毀 */
   VS.mode="solo"; VS.phase="lobby";
   document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
   magicSettingsSync();
@@ -4524,7 +4567,9 @@ function vsOpenHostDemo(){
   VS.mode="host"; VS.code="ABC123";
   $("joinLobby").style.display="none";
   $("hostBox").classList.add("on");
-  magicShowLayer(2);
+  var hb=$("hostBtn");
+  if(hb){ hb.classList.add("host-open"); hb.setAttribute("aria-expanded","true"); }
+  magicShowLayer(1,true);
   VS.names=["小明","藍隊"];
   VS.conns=[{},null]; VS.ai=[false,false];
   if(vsHostLobby&&window.MilkNet) vsHostLobby.setRoom(VS.code,MilkNet.inviteUrl(VS_PUBLIC_URL,VS.code));

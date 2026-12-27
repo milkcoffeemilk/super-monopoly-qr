@@ -371,7 +371,8 @@ input{font-family:inherit}
 }
 
 /* ================= 3D board ================= */
-/* 流程分層（2026-12-27）：第一層只選模式（大按鈕卡），第二層才選角/設定/開房 */
+/* 流程分層（2026-12-27）：第一層只選模式（大按鈕卡），第二層才選角/設定；
+   QR 同處展開（2026-12-27）：點開房卡就在模式畫面就地展開 QR/座位/開始，不跳層 */
 .mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0 18px}
 .mode-btn{padding:20px 18px;border-radius:20px;font-size:21px;font-weight:900;color:#fff8ea;
   text-align:left;line-height:1.35;cursor:pointer;
@@ -379,6 +380,9 @@ input{font-family:inherit}
 .mode-btn small{display:block;font-size:14px;font-weight:800;opacity:.85;margin-top:5px;line-height:1.5}
 .mode-btn:active{transform:translateY(2px)}
 .mode-btn.sel{background:var(--accent);border-color:#fff;box-shadow:0 5px 0 #a52a26}
+.host-expand{margin:2px 0 18px;animation:hostExpand .22s ease}
+@keyframes hostExpand{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.host-expand{animation:none}}
 .layer2-bar{display:flex;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}
 .back-mode-btn{padding:10px 18px;border-radius:999px;font-size:16px;font-weight:900;cursor:pointer;
   color:#fff8ea;background:rgba(255,248,234,.14);border:2.5px solid rgba(255,248,234,.4)}
@@ -1090,7 +1094,7 @@ body.force-land .overlay{padding:10px}
       <h1>台灣超級<span class="gold">大富翁</span></h1>
       <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
-    <!-- 第一層：只選模式；選好才進第二層選角/設定/開房（2026-12-27 分層） -->
+    <!-- 第一層：只選模式（2026-12-27 分層）；開房 QR 就地展開，其他模式才進第二層 -->
     <div class="mode-row" id="modeRow">
       <button type="button" class="mode-btn" data-mode="host">📱 開房間掃碼
         <small>平板當主畫面開房，手機掃 QR code 加入（2～6 人）</small></button>
@@ -1100,13 +1104,22 @@ body.force-land .overlay{padding:10px}
         <small>同一台裝置輪流玩，玩家人數與電腦補位下一步設定</small></button>
     </div>
 
-    <!-- 第二層：選角/設定/開房；可返回第一層重選模式 -->
+    <!-- QR 同處展開：點開房卡就在模式畫面下方展開 QR/座位/開始（房間自動建立）；
+         補/移除電腦在房間設定環狀選單；← 重選模式收起並銷毀房間 -->
+    <div class="hidden host-expand" id="hostPanel">
+      <div class="layer2-bar">
+        <button type="button" class="back-mode-btn" id="backModeBtn2">← 重選模式</button>
+        <span class="setup-mode-label">📱 開房間掃碼</span>
+      </div>
+      <div id="hostLobby"></div>
+    </div>
+
+    <!-- 第二層：加入/同裝置選角設定；可返回第一層重選模式 -->
     <div class="hidden" id="setupLayer2">
     <div class="layer2-bar">
       <button type="button" class="back-mode-btn" id="backModeBtn">← 重選模式</button>
       <span class="setup-mode-label" id="setupModeLabel"></span>
     </div>
-    <div class="hidden" id="hostPanel"><div id="hostLobby"></div></div>
 
     <div class="hidden" id="joinPanel"><div id="joinLobby"></div></div>
 
@@ -5671,35 +5684,68 @@ function initLobbyUI(){
 initLobbyUI();
 
 /* ---- host ---- */
-/* 流程分層：第一層只選模式，setMode 進第二層（選角/設定/開房），
-   showModeLayer 回第一層重選。?room= 掃碼走 startGuest 直達加入、不經模式畫面。 */
+/* 流程分層＋QR 同處展開（2026-12-27）：第一層只選模式；點開房卡就在模式畫面
+   就地展開 host 大廳（QR/座位/開始，房間自動建立），其他模式進第二層選角設定。
+   ← 重選模式（或改點其他模式）收起 QR 並銷毀房間。
+   ?room= 掃碼走 startGuest 直達加入、不經模式畫面。 */
 function setMode(mode){
   net.mode=mode;
   Array.from($("modeRow").children).forEach(function(b){
     b.classList.toggle("sel",b.dataset.mode===mode);
+    if(b.dataset.mode==="host") b.setAttribute("aria-expanded",mode==="host"?"true":"false");
   });
+  if(mode==="host"){
+    /* 就地展開：模式列留著，QR 在開房卡下方同畫面出現 */
+    $("setupLayer2").classList.add("hidden");
+    $("modeRow").classList.remove("hidden");
+    $("hostPanel").classList.remove("hidden");
+    ensureHostRoom();
+    var hp=$("hostPanel");
+    if(hp.scrollIntoView) hp.scrollIntoView({behavior:"smooth",block:"start"});
+    return;
+  }
+  destroyHostRoom(); /* 改選其他模式＝離開開房，房間銷毀 */
+  $("hostPanel").classList.add("hidden");
   $("modeRow").classList.add("hidden");
   $("setupLayer2").classList.remove("hidden");
   $("setupModeLabel").textContent=
-    mode==="host"?"📱 開房間掃碼":mode==="join"?"🔑 加入房間":"🎮 同裝置玩";
+    mode==="join"?"🔑 加入房間":"🎮 同裝置玩";
   $("localPanel").classList.toggle("hidden",mode!=="local");
-  $("hostPanel").classList.toggle("hidden",mode!=="host");
   $("joinPanel").classList.toggle("hidden",mode!=="join");
-  if(mode==="host") ensureHostRoom();
   if(mode==="join") setTimeout(function(){ if(joinLobby&&joinLobby.input) joinLobby.input.focus(); },60);
   window.scrollTo(0,0);
 }
 function showModeLayer(){
+  destroyHostRoom(); /* 收起 QR 並銷毀房間，下次開房是新房間碼 */
+  $("hostPanel").classList.add("hidden");
   $("setupLayer2").classList.add("hidden");
   $("modeRow").classList.remove("hidden");
+  Array.from($("modeRow").children).forEach(function(b){
+    b.classList.remove("sel");
+    if(b.dataset.mode==="host") b.setAttribute("aria-expanded","false");
+  });
   window.scrollTo(0,0);
+}
+function destroyHostRoom(){
+  if(net.host){ try{ net.host.destroy(); }catch(e){} net.host=null; }
+  net.peer=null; net.code="";
+  if(net.phase!=="game") net.slots=[];
+  if(hostLobby){
+    hostLobby.setRoom("","");
+    if(hostLobby.qrEl) hostLobby.qrEl.innerHTML='<div class="ml-qr-wait">正在開房間…</div>';
+    hostLobby.clearError();
+  }
+  renderLobby();
 }
 Array.from($("modeRow").children).forEach(function(b){
   b.onclick=function(){ sfx("click"); setMode(b.dataset.mode); };
 });
 $("backModeBtn").onclick=function(){ sfx("click"); showModeLayer(); };
+$("backModeBtn2").onclick=function(){ sfx("click"); showModeLayer(); };
 function ensureHostRoom(){
-  if(net.host&&net.host.open){ renderLobby(); return; }
+  /* 房間已存在（開好/連線/重試中）：重點開房卡不重建（QR/座位不變）；
+     開房失敗要重開，先按「← 重選模式」銷毀再開 */
+  if(net.host){ renderLobby(); return; }
   if(!window.MilkNet||!window.MilkLobby){ hostStatus("⚠️ 連線元件載入失敗，請重新整理再開房。","err"); return; }
   net.code=roomCodeGen();
   openHostPeer();
@@ -5724,7 +5770,7 @@ function openHostPeer(){
       hostStatus("連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼 "+net.code+" 不變）","wait");
     },
     onStagedError:function(e){
-      hostStatus("⚠️ 開房失敗，請確認網路後重新整理再開房。","err");
+      hostStatus("⚠️ 開房失敗，請確認網路後按「← 重選模式」再重新開房。","err");
       if(hostLobby) hostLobby.setError(e);
     },
     onDisconnected:function(){ hostStatus("⚠️ 與連線伺服器斷線，正在重連…","wait"); }

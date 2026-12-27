@@ -35,7 +35,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .bigbtn.blue{background:linear-gradient(180deg,#6ee7ff,#2196f3);color:#06283d;box-shadow:0 5px 0 #0d4d7a}
 .bigbtn:active{transform:translateY(3px);box-shadow:none}
 .bigbtn small{display:block;font-size:12px;font-weight:700;opacity:.8}
-/* ---------- 流程分層：第一層只選模式，第二層才設定 ---------- */
+/* ---------- 流程分層：第一層只選模式；開房 QR 同處展開，其他模式第二層設定 ---------- */
 .fb-hidden{display:none!important}
 .fb-modebtns{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
 .fb-modebtns .bigbtn{min-height:72px;font-size:21px;text-align:left;padding:12px 20px}
@@ -43,8 +43,12 @@ button{font-family:inherit;cursor:pointer;border:none}
 .fb-setup-head .ghostbtn{min-height:48px;padding:8px 16px;flex:none}
 .fb-setup-title{font-size:21px;font-weight:900;color:#ffe082}
 #fbSetupLayer .bigbtns{grid-template-columns:1fr}
-/* ---------- lobby ---------- */
-#scr-lobby{background:radial-gradient(120% 90% at 50% 0%,#0d6e3f,#04241a 70%);padding:16px 14px 90px;text-align:center}
+/* ---------- 開房 QR 同處展開（模式卡正下方；設定在 QR/座位下方、開始上方） ---------- */
+#fbHostExpand{min-width:0;text-align:center}
+#fbHostExpand .ml-extra{text-align:left}
+#fbHostExpand .ml-btn.invite{max-width:100%;white-space:normal;line-height:1.35}
+#fbHostExpand .country-grid{max-height:180px}
+#fbHostExpand .ml-head{padding-right:104px} /* 避開右上⚙️房間設定鈕，窄寬不遮標題 */
 .ghostbtn{min-height:56px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:800}
 /* ---------- game (host) ---------- */
 #scr-game{background:#04241a;position:relative;height:100dvh;overflow:hidden}
@@ -104,7 +108,7 @@ button{font-family:inherit;cursor:pointer;border:none}
 .helpCard button{width:100%;min-height:50px;margin-top:14px;border-radius:12px;background:#0d6e3f;color:#fff;font-size:17px;font-weight:900}
 .ver{text-align:center;color:#7fb89a;font-size:12px;margin-top:12px}
 /* 大富翁嵌入 */
-body.embedded #scr-home,body.embedded #scr-lobby{padding-top:70px}
+body.embedded #scr-home{padding-top:70px}
 body.embedded #scr-pad{padding-top:64px}
 .ovcoin{color:#ffd83d;font-weight:800}
 /* 速戰雙人：第二組控制（藍隊，畫面右半） */
@@ -129,8 +133,8 @@ body.battle-local #powerWrap{right:auto;left:calc(50% - 186px);width:170px}
 html body.force-land .mui-stage{overflow:hidden} /* 內層畫面各自捲，fixed 彈窗才蓋得住舞台 */
 body.force-land .screen{min-height:0;height:100dvw}
 body.force-land #scr-game,body.force-land #scr-pad{height:100dvw} /* id 選擇器權重高，另覆寫 */
-body.force-land #scr-home,body.force-land #scr-lobby{overflow-y:auto;padding:10px 14px 24px}
-body.force-land.embedded #scr-home,body.force-land.embedded #scr-lobby{padding-top:10px}
+body.force-land #scr-home{overflow-y:auto;padding:10px 14px 24px}
+body.force-land.embedded #scr-home{padding-top:10px}
 body.force-land .hero{display:flex;align-items:center;justify-content:center;gap:12px;margin:0 0 8px}
 body.force-land .hero .ball{font-size:32px}
 body.force-land .hero h1{font-size:26px;margin:0}
@@ -180,18 +184,23 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
 
 <!-- ============ HOME / SETUP ============ -->
 <section class="screen active" id="scr-home">
-  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>先選玩法，再選國家和位置，掃碼一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
+  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>點「開房間掃碼」QR 直接展開，選好國家和位置一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
   <div class="panel">
     <!-- 第一層：只選模式 -->
     <div id="fbModeLayer">
       <div class="sec">🎮 先選玩法</div>
       <div class="fb-modebtns">
-        <button class="bigbtn" id="fbModeHost">📺 開房間掃碼<small>平板顯示 QR，手機掃碼加入一起踢</small></button>
+        <button class="bigbtn" id="fbModeHost" aria-expanded="false" aria-controls="fbHostExpand">📺 開房間掃碼<small>點下去 QR 直接在這裡展開，手機掃碼加入一起踢</small></button>
+        <!-- QR 同處展開：房間自動建立；座位/設定/開始都在 QR 下方同畫面 -->
+        <div id="fbHostExpand" class="fb-hidden">
+          <div id="footballHostLobby"></div>
+          <div id="fbHostSettingsFallback"></div>
+        </div>
         <button class="bigbtn blue" id="fbModeJoin">📱 加入房間<small>用手機輸入房間代碼，加入平板的比賽</small></button>
         <button class="bigbtn" id="fbModeSolo">🎮 單人對電腦<small>自己一隊，其他位置電腦補滿</small></button>
       </div>
     </div>
-    <!-- 第二層：依模式顯示設定 -->
+    <!-- 第二層：加入/單人依模式顯示設定（開房設定搬到 QR 下方） -->
     <div id="fbSetupLayer" class="fb-hidden">
     <div class="fb-setup-head">
       <button class="ghostbtn" id="fbBackToMode">← 返回選模式</button>
@@ -242,9 +251,8 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
       <button data-v="1" class="on">平板也加入</button><button data-v="0">平板只當球場</button>
     </div>
     </div>
-    <div class="fb-grp" data-modes="host solo">
+    <div class="fb-grp" data-modes="solo" id="fbSoloActions">
     <div class="bigbtns">
-      <button class="bigbtn" id="btnHost">📺 開房間<small>平板顯示 QR，手機掃碼加入</small></button>
       <button class="bigbtn blue" id="btnSolo">🎮 單人對電腦<small>自己一隊，其他電腦補</small></button>
     </div>
     </div>
@@ -255,11 +263,6 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
     </div><!-- /fbSetupLayer -->
     <div class="ver">足球大賽｜台灣超級大富翁</div>
   </div>
-</section>
-
-<!-- ============ LOBBY ============ -->
-<section class="screen" id="scr-lobby">
-  <div id="footballHostLobby"></div>
 </section>
 
 <!-- ============ GAME (host / solo) ============ -->
@@ -342,7 +345,7 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
 <div id="helpModal"><div class="helpCard">
   <h2>⚽ 怎麼玩</h2>
   <ul>
-    <li><b>開房間</b>：平板按「開房間」顯示 QR，手機掃碼免安裝加入；掃不到就輸入房間代碼。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
+    <li><b>開房間</b>：平板點「開房間掃碼」，QR 直接在同一畫面展開，手機掃碼免安裝加入；人數/國家/位置在 QR 下方調整；掃不到就輸入房間代碼。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
     <li><b>選人數</b>：3v3／5v5／7v7／11v11，真人不足的位置全部由電腦補滿。</li>
     <li><b>選國家</b>：60+ 國可搜尋，國旗和球衣顏色會顯示在你的球員身上。</li>
     <li><b>選位置</b>：守門員／後衛／中場／前鋒，比賽中按上方按鈕隨時換。</li>
@@ -383,7 +386,7 @@ var $=function(id){return document.getElementById(id)};
 var PUBLIC_URL="https://milkcoffeemilk.github.io/super-monopoly-qr/football.html";
 var PEER_PREFIX="monopoly-football-";
 /* ===== 共用掃碼大廳界面：shared/milk-lobby.js =====
-   host 卡（scr-lobby）與 guest 卡（首頁加入區）皆由 MilkLobby 渲染；
+   host 卡（模式畫面就地展開）與 guest 卡（首頁加入區）皆由 MilkLobby 渲染；
    連線仍走 milk-net，選國家/位置/隊伍等專屬設定保留在本頁。
    模組載入失敗時顯示「連線元件載入失敗」，不凍結（單人模式照常）。 */
 var hostLobby=null,guestLobby=null,hostLobbyRoom="";
@@ -515,12 +518,14 @@ var ROLE_NAME={GK:"守門員",DF:"後衛",MF:"中場",FW:"前鋒"};
 var ROLE_ICON={GK:"🧤",DF:"🛡️",MF:"🎯",FW:"⚽"};
 /* ================= 設定狀態 ================= */
 var SET={size:5,diff:"normal",speed:1,country:0,role:"FW",team:0,tablet:1};
+/* 開房展開中改設定：座位（平板國家/位置/隊伍）即時刷新；人數/難度/時間開始時讀取 */
+function fbRefreshHostSeat(){if(fbMode==="host"&&hostLobby&&typeof renderLobby==="function")renderLobby()}
 function segWire(id,key,parse){
   var el=$(id);
   el.addEventListener("click",function(e){
     var b=e.target.closest("button"); if(!b)return;
     el.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});
-    b.classList.add("on"); SET[key]=parse?parse(b.dataset.v):b.dataset.v;
+    b.classList.add("on"); SET[key]=parse?parse(b.dataset.v):b.dataset.v; fbRefreshHostSeat();
   });
 }
 segWire("segSize","size",Number); segWire("segDiff","diff"); segWire("segSpeed","speed",Number);
@@ -532,7 +537,7 @@ function renderCountries(filter){
     var b=document.createElement("button");
     if(i===SET.country)b.className="on";
     b.innerHTML='<span class="fl">'+c[1]+'</span>'+c[0];
-    b.onclick=function(){SET.country=i;renderCountries($("countrySearch").value.trim())};
+    b.onclick=function(){SET.country=i;renderCountries($("countrySearch").value.trim());fbRefreshHostSeat()};
     g.appendChild(b);
   });
   if(!g.children.length)g.innerHTML='<div style="color:#a8d8bf;padding:10px">找不到這個國家，換個字試試</div>';
@@ -544,16 +549,32 @@ function show(id){
   $(id).classList.add("active");
   if(footballSettings)footballSettings.setVisible(id!=="scr-pad");
 }
-/* ===== 流程分層（2026-12-27 使用者定）：第一層只選模式，決定後才進第二層設定 ===== */
+/* ===== 流程分層＋QR 同處展開（2026-12-27 使用者定）：
+   第一層只選模式；點開房卡就在卡下方展開 QR 並自動建房（fbExpandHost，後段 script），
+   開房設定搬到 QR 下方同畫面；加入/單人維持第二層。重選模式收起 QR 並銷毀房間。 ===== */
 var fbMode="";
-var FB_SETUP_TITLE={host:"📺 開房間掃碼",join:"📱 加入房間",solo:"🎮 單人對電腦"};
+var FB_SETUP_TITLE={join:"📱 加入房間",solo:"🎮 單人對電腦"};
+var fbHostGroups=[].slice.call(document.querySelectorAll('.fb-grp[data-modes~="host"]'));
+function fbRestoreHostSettings(){
+  var layer=$("fbSetupLayer"),anchor=$("fbSoloActions");
+  fbHostGroups.forEach(function(g){layer.insertBefore(g,anchor)});
+}
+function fbCollapseHost(){
+  if(typeof fbDestroyHostRoom==="function")fbDestroyHostRoom();
+  if(hostLobby&&hostLobby.closeRoomMenu)hostLobby.closeRoomMenu();
+  fbRestoreHostSettings();
+  $("fbHostExpand").classList.add("fb-hidden");
+  $("fbModeHost").setAttribute("aria-expanded","false");
+}
 function fbShowMode(){
+  fbCollapseHost();
   fbMode="";
   $("fbModeLayer").classList.remove("fb-hidden");
   $("fbSetupLayer").classList.add("fb-hidden");
   window.scrollTo(0,0);
 }
 function fbShowSetup(mode){
+  fbCollapseHost(); /* 切其他模式（含 ?room= 直達加入）先收起 QR、銷毀房間 */
   fbMode=mode;
   $("fbModeLayer").classList.add("fb-hidden");
   $("fbSetupLayer").classList.remove("fb-hidden");
@@ -561,11 +582,10 @@ function fbShowSetup(mode){
   document.querySelectorAll(".fb-grp").forEach(function(g){
     g.style.display=(g.dataset.modes.split(" ").indexOf(mode)>=0)?"":"none";
   });
-  $("btnHost").style.display=(mode==="host")?"":"none";
   $("btnSolo").style.display=(mode==="solo")?"":"none";
   window.scrollTo(0,0);
 }
-$("fbModeHost").onclick=function(){fbShowSetup("host")};
+$("fbModeHost").onclick=function(){if(typeof fbExpandHost==="function")fbExpandHost()};
 $("fbModeJoin").onclick=function(){fbShowSetup("join")};
 $("fbModeSolo").onclick=function(){fbShowSetup("solo")};
 $("fbBackToMode").onclick=function(){fbShowMode()};
@@ -1315,39 +1335,57 @@ function settingsFromUI(){return{size:SET.size,diff:SET.diff,speed:SET.speed}}
 function ensureHostLobby(){
   if(hostLobby)return hostLobby;
   var box=$("footballHostLobby");
-  if(!window.MilkLobby){lobbyFallback(box,"← 返回選模式",function(){show("scr-home");fbShowMode()});return null}
+  if(!window.MilkLobby){lobbyFallback(box,"← 重選模式",function(){fbShowMode()});return null}
   hostLobby=MilkLobby.renderHost(box,{
     title:"足球大賽",icon:"⚽",accent:"#ffd83d",
-    subtitle:"房間開好了！手機掃 QR 加入；掃不到就打開邀請網址，再輸入房間代碼。",
+    subtitle:"手機掃 QR 加入；掃不到就打開邀請網址，再輸入房間代碼。",
     startLabel:"⚽ 開始比賽",startHint:"空位全部由電腦補滿",
-    backLabel:"← 返回選模式",
+    backLabel:"← 重選模式",
     onStart:function(){startMatchFromLobby()},
     onInvite:function(btn,url,code){
       if(window.MilkNet)MilkNet.shareInvite(url||joinUrl(hostRoom),"足球大賽邀請",btn);
     },
-    onBack:function(){
-      if(hostNet){hostNet.destroy();hostNet=null}
-      hostConns={};hostProfiles={};matchStarted=false;
-      show("scr-home");fbShowMode();
-    }
+    onBack:function(){fbShowMode()} /* 收起 QR＋銷毀房間在 fbCollapseHost */
   });
+  /* QR 同處展開：邀請/開始/重選模式直接顯示在 QR 下方（⚙️房間設定環狀選單保留同一組動作） */
+  if(hostLobby.inviteBtn)hostLobby.inviteBtn.style.display="";
+  if(hostLobby.startBtn)hostLobby.startBtn.style.display="";
+  if(hostLobby.backBtn)hostLobby.backBtn.style.display="";
   return hostLobby;
 }
-$("btnHost").onclick=function(){
+function fbMountHostSettings(){
+  var mount=(hostLobby&&hostLobby.extraEl)?hostLobby.extraEl:$("fbHostSettingsFallback");
+  fbHostGroups.forEach(function(g){g.style.display="";mount.appendChild(g)});
+}
+function fbDestroyHostRoom(){
+  if(hostNet){hostNet.destroy();hostNet=null}
+  hostConns={};hostProfiles={};matchStarted=false;hostRoom="";hostLobbyRoom="";
+}
+/* 點開房模式卡：就地展開 QR、自動建房；再點一次＝重選模式收起 */
+function fbExpandHost(){
+  var ex=$("fbHostExpand");
+  if(fbMode==="host"&&!ex.classList.contains("fb-hidden")){fbShowMode();return}
+  fbMode="host";
+  $("fbModeLayer").classList.remove("fb-hidden");
+  $("fbSetupLayer").classList.add("fb-hidden");
+  ex.classList.remove("fb-hidden");
+  $("fbModeHost").setAttribute("aria-expanded","true");
+  ensureHostLobby();
+  fbMountHostSettings();
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){
-    fbShowSetup("join");
-    if(guestLobby)guestLobby.setError("連線元件載入失敗，請重新整理；或返回選模式先玩單人對電腦");
-    else lobbyFallback($("footballGuestLobby"));
-    return;
+    if(hostLobby){
+      hostLobby.setCanStart(false);
+      hostLobby.setError("連線元件載入失敗，請重新整理；或按「← 重選模式」先玩單人對電腦。");
+    }
+  }else{
+    hostRoom=genCode();hostTries=0;matchStarted=false;hostProfiles={};hostConns={};
+    hostLobby.clearError();
+    hostLobby.setStatus("正在開房間…","wait");
+    renderLobby(); /* QR/房間碼/座位先同畫面出現，連線在背景建立 */
+    connectHost();
   }
-  hostRoom=genCode();hostTries=0;matchStarted=false;hostProfiles={};hostConns={};
-  show("scr-lobby");
-  if(!ensureHostLobby())return;
-  hostLobby.clearError();
-  hostLobby.setStatus("正在開房間…","wait");
-  renderLobby();
-  connectHost();
-};
+  try{ex.scrollIntoView({block:"start",behavior:"smooth"})}catch(e){}
+}
 var hostNet=null;
 function connectHost(){
   if(hostNet){hostNet.destroy();hostNet=null}
@@ -1371,7 +1409,7 @@ function connectHost(){
       if(hostLobby)hostLobby.setError("連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼 "+hostRoom+" 不變）");
     },
     onStagedError:function(e){
-      if(hostLobby)hostLobby.setError(e.title+"："+e.message+" 請檢查網路後返回選模式重開房間。單人模式不受影響。");
+      if(hostLobby)hostLobby.setError(e.title+"："+e.message+" 請檢查網路後按「← 重選模式」重開房間。單人模式不受影響。");
     },
     onDisconnected:function(m){ if(hostLobby)hostLobby.setError("⚠️ 與連線伺服器斷線，正在自動重連…"); }
   });

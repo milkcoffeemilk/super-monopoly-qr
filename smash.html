@@ -66,6 +66,10 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .coinline{text-align:center;font-weight:900;color:#ffe9a8;margin-top:10px}
 /* lobby：統一界面走 shared/milk-lobby.js，本檔只留掛載點間距 */
 #guestJoinMount{max-width:560px;margin:16px auto 4px}
+/* QR 同處展開（2026-12-27）：點掃碼模式卡，QR 大廳就地展開在卡片正下方，
+   選角牆在同一畫面下方（scr-select 與 scr-mode 同時顯示） */
+#qrExpand{width:100%;max-width:560px;margin:2px auto 4px}
+#modeQr[aria-expanded="true"]{outline:3px solid #ffcf3f;outline-offset:2px}
 #padLobbyMount{margin-bottom:12px}
 .lobby-fail{max-width:560px;margin:16px auto;text-align:center;font-weight:900;color:#ffb3b3;line-height:1.7}
 .err{color:#ffb3b3;font-weight:900;min-height:24px;line-height:1.6}
@@ -169,7 +173,8 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
   <h1>⭐ 明星格鬥大亂鬥</h1>
   <p class="sub">先選玩法，選好再挑明星格鬥家！</p>
   <div class="modes">
-    <button type="button" class="mode qr" id="modeQr">📱 掃碼手機對戰<small>平板開房間，兩台手機掃 QR 當手把</small></button>
+    <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 掃碼手機對戰<small>平板開房間，兩台手機掃 QR 當手把（點了 QR 直接在這裡展開）</small></button>
+    <div id="qrExpand" class="hidden"><div id="lobbyMount"></div></div>
     <button type="button" class="mode join" id="modeJoin">📲 加入房間<small>這台手機當手把，輸入平板上的房間碼加入</small></button>
     <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>P1：A/D 移動・W 跳・F 攻擊・G 技能・H 大絕招<br>P2：方向鍵・, 攻擊・. 技能・/ 大絕招</small></button>
     <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>一個人也能玩，觸控按鈕操作 P1</small></button>
@@ -178,7 +183,8 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
   <p class="coinline" id="coinLine"></p>
 </section>
 
-<!-- 第二層：選角（模式已決定，可返回第一層重選） -->
+<!-- 第二層：選角（模式已決定，可返回第一層重選；掃碼模式時與第一層同畫面，
+     QR 大廳在上方、選角牆在下方） -->
 <section id="scr-select" class="wrap hidden">
   <h1>⭐ 明星格鬥大亂鬥</h1>
   <div class="layerbar">
@@ -200,10 +206,6 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
     <button type="button" class="mode qr" id="startBtn">⭐ 開始</button>
   </div>
   <p class="err" id="selErr" style="text-align:center"></p>
-</section>
-
-<section id="scr-lobby" class="wrap hidden">
-  <div id="lobbyMount"></div>
 </section>
 
 <section id="scr-game">
@@ -256,10 +258,10 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 <div class="modal" id="helpModal"><div class="box">
   <h2>⭐ 明星格鬥大亂鬥玩法</h2>
   <ul>
-    <li><b>先選模式</b>：掃碼手機對戰／加入房間／同裝置雙人／打電腦，選好才進選角；選角畫面可返回重選模式。</li>
+    <li><b>先選模式</b>：點「掃碼手機對戰」QR 直接在同一畫面展開、房間自動建立，選角牆就在 QR 下方，選好角按開始；其他模式選好才進選角。返回重選模式會收起 QR 並關閉房間。</li>
     <li><b>選角</b>：全部角色一開始就能選。先點 P1／P2 格子，再點角色指派；搜尋框打名字或形容（忍者、用火的、肌肉、音速滾動）即時篩選，也能按 🎤 用說的。</li>
     <li><b>創造角色</b>：搜不到想要的，按「✨ 創造這個角色」，依名字和形容自動生成屬性、招式與大絕招，下次還在。</li>
-    <li><b>掃碼對戰</b>：平板開房間，兩台手機掃 QR 加入當手把（搖桿移動、跳躍、攻擊、技能、格擋、大絕招）。不在同一 WiFi 用邀請連結。</li>
+    <li><b>掃碼對戰</b>：兩台手機掃 QR 加入當手把（搖桿移動、跳躍、攻擊、技能、格擋、大絕招），座位即時顯示在 QR 下方。不在同一 WiFi 用邀請連結。</li>
     <li><b>勝負</b>：血量歸零或被打飛出舞台輸掉該局，先贏 2 局獲勝。勝 +30 🪙、敗 +10 🪙（每日上限與其他小遊戲共用 500）。</li>
     <li><b>大絕招</b>：打人、被打都會蓄力，畫面下方與手機按鈕的蓄力條滿了會發光，按下去放全屏大絕招。</li>
     <li><b>特色普攻</b>：每位明星招式不同——滾動衝撞快到留殘影、武器揮砍、投射物、肩撞、拳腳連段都有。</li>
@@ -353,6 +355,12 @@ function renderSlots(){
   $("slot0").innerHTML=slotHTML(0);$("slot1").innerHTML=slotHTML(1);
   $("slot0").classList.toggle("sel",activeSlot===0);
   $("slot1").classList.toggle("sel",activeSlot===1);
+  /* QR 同處展開中改選角：座位卡即時更新，已加入的手機同步換角色資訊 */
+  if(typeof renderLobby==="function")renderLobby();
+  if(typeof seats!=="undefined"&&seats&&window.MilkNet){
+    for(var i=0;i<2;i++)if(seats[i])MilkNet.send(seats[i],{t:"welcome",seat:i,
+      char:charById(picked[i]),foe:charById(picked[1-i])});
+  }
 }
 function matches(c,q){
   if(!q)return true;
@@ -815,15 +823,16 @@ document.addEventListener("fullscreenchange",scheduleFit);
 document.addEventListener("webkitfullscreenchange",scheduleFit);
 fitCanvas();
 (function loop(){stepGame();requestAnimationFrame(loop)})();
-/* ===== 畫面切換 / 模式（流程分層 2026-12-27：第一層只選模式，
-   決定後才進第二層選角；?room= 掃碼直達控制器，不經模式畫面） ===== */
+/* ===== 畫面切換 / 模式（流程分層＋QR 同處展開 2026-12-27：第一層只選模式；
+   點掃碼卡 QR 就地展開、房間自動建立，選角牆同畫面下方（"qr" 畫面＝
+   scr-mode＋scr-select 同時顯示）；其他模式決定後才進第二層選角；
+   返回重選模式收起 QR 並銷毀房間；?room= 掃碼直達控制器，不經模式畫面） ===== */
 var chosenMode="ai";
 var MODE_LABEL={qr:"📱 掃碼手機對戰",local:"🎮 同裝置雙人",ai:"🤖 打電腦"};
-var MODE_START={qr:"📱 開房間，手機掃碼加入",local:"🎮 開始同裝置雙人",ai:"🤖 開始打電腦"};
+var MODE_START={qr:"⭐ 開始大亂鬥",local:"🎮 開始同裝置雙人",ai:"🤖 開始打電腦"};
 function showScreen(name){
-  $("scr-mode").classList.toggle("hidden",name!=="mode");
-  $("scr-select").classList.toggle("hidden",name!=="select");
-  $("scr-lobby").classList.toggle("hidden",name!=="lobby");
+  $("scr-mode").classList.toggle("hidden",!(name==="mode"||name==="qr"));
+  $("scr-select").classList.toggle("hidden",!(name==="select"||name==="qr"));
   $("scr-pad").classList.toggle("hidden",name!=="pad");
   $("scr-game").classList.toggle("on",name==="game");
   if(settingsUi)settingsUi.setVisible(name!=="pad"); /* pad 手機控制器不顯示設定鈕（比照舊 helpBtn） */
@@ -837,21 +846,33 @@ function showScreen(name){
     }
   }
 }
-function chooseMode(m){
+function setChosenMode(m){
   chosenMode=m;
   $("chosenModeLabel").textContent=MODE_LABEL[m]||"";
   var b=$("startBtn");
   b.textContent=MODE_START[m]||"⭐ 開始";
   b.className="mode "+(m==="qr"?"qr":m==="local"?"local":"ai");
   $("selErr").textContent="";
+}
+function chooseMode(m){
+  if(m!=="qr")closeHostRoom(); /* 改選其他模式：收起 QR、銷毀房間 */
+  setChosenMode(m);
   showScreen("select");
   window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
 }
-$("modeQr").onclick=function(){chooseMode("qr")};
+function qrExpanded(){return !$("qrExpand").classList.contains("hidden")}
+/* 點掃碼卡就地展開 QR 並自動開房；再點一次收起並銷毀房間 */
+$("modeQr").onclick=function(){
+  if(qrExpanded()){closeHostRoom();showScreen("mode");return}
+  setChosenMode("qr");
+  $("guestJoinMount").classList.add("hidden");
+  openHostRoom();
+};
 $("modeLocal").onclick=function(){chooseMode("local")};
 $("modeAi").onclick=function(){chooseMode("ai")};
 /* 加入房間屬第一層模式入口：點了才展開輸入房間碼卡 */
 $("modeJoin").onclick=function(){
+  if(qrExpanded()){closeHostRoom();showScreen("mode")}
   var mount=$("guestJoinMount");
   mount.classList.toggle("hidden");
   if(!mount.classList.contains("hidden")){
@@ -860,11 +881,12 @@ $("modeJoin").onclick=function(){
   }
 };
 $("backModeBtn").onclick=function(){
+  closeHostRoom(); /* 返回重選模式：收起 QR 並銷毀房間 */
   showScreen("mode");
   window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
 };
 $("startBtn").onclick=function(){
-  if(chosenMode==="qr")openHostRoom();
+  if(chosenMode==="qr"){if(hostNet)startOnlineMatch();else openHostRoom()}
   else startMatch(chosenMode);
 };
 $("rematchBtn").onclick=function(){
@@ -872,7 +894,11 @@ $("rematchBtn").onclick=function(){
   startMatch(game?game.mode:"ai");
 };
 $("backSelectBtn").onclick=function(){
-  $("result").classList.remove("on");game=null;showScreen("select");renderWall();
+  $("result").classList.remove("on");game=null;
+  /* 掃碼模式回選角：QR 房間還在，同畫面繼續（可換角再開始） */
+  if(chosenMode==="qr"&&hostNet){showScreen("qr");renderLobby()}
+  else showScreen("select");
+  renderWall();
 };
 /* 鍵盤 */
 var KEYMAP={KeyA:[0,"left"],KeyD:[0,"right"],KeyW:[0,"jump"],KeyS:[0,"block"],
@@ -901,6 +927,14 @@ var hostNet=null,hostRoom="",seats=[null,null],seatTokens={};
 var hostLobby=null,lobbyRoomShown="";
 function lobbyFail(el){
   el.innerHTML='<div class="lobby-fail">連線元件載入失敗，請重新整理頁面再試一次。<br>同裝置雙人／打電腦不受影響。</div>';
+}
+/* 收起 QR 並銷毀房間（返回重選模式／再點掃碼卡／改選其他模式） */
+function closeHostRoom(){
+  if(hostNet){hostNet.destroy();hostNet=null}
+  if(hostLobby){hostLobby.destroy();hostLobby=null}
+  seats=[null,null];seatTokens={};hostRoom="";lobbyRoomShown="";
+  $("qrExpand").classList.add("hidden");
+  $("modeQr").setAttribute("aria-expanded","false");
 }
 function renderLobby(){
   if(!hostLobby)return;
@@ -932,30 +966,32 @@ function startOnlineMatch(){
   }
   syncPads();
 }
-/* 第二層選好角後才開房（第一層選「掃碼手機對戰」只決定模式） */
+/* QR 同處展開：點掃碼卡立刻開房，QR 大廳展開在卡片正下方，
+   選角牆在同一畫面下方，手機加入座位即時顯示，選好角按開始 */
 function openHostRoom(){
+  $("qrExpand").classList.remove("hidden");
+  $("modeQr").setAttribute("aria-expanded","true");
+  showScreen("qr");
+  $("qrExpand").scrollIntoView({behavior:"smooth",block:"center"});
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){
+    lobbyFail($("lobbyMount"));
     $("selErr").textContent="連線元件載入失敗，請重新整理";return}
   seats=[null,null];seatTokens={};
   hostRoom=MilkNet.makeRoomCode(6);
   lobbyRoomShown="";
-  showScreen("lobby");
-  window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
   hostLobby=MilkLobby.renderHost($("lobbyMount"),{
     title:"明星格鬥大亂鬥",icon:"⭐",accent:"#ffcf3f",
-    subtitle:esc(charById(picked[0]).icon+" "+charById(picked[0]).name+" VS "+
-      charById(picked[1]).icon+" "+charById(picked[1]).name)+
-      "<br>兩台手機掃 QR Code 當手把加入對戰",
+    subtitle:"兩台手機掃 QR Code 當手把加入對戰<br>在下方選角牆挑 P1／P2，選好按「開始大亂鬥」",
     startLabel:"⭐ 開始大亂鬥",
     startHint:"兩台手機都加入後按開始；只有一台時，沒人坐的那邊由電腦代打",
-    backLabel:"← 回選角",
+    backLabel:"← 返回選模式",
     onStart:startOnlineMatch,
     onInvite:function(btn,url,code){
       MilkNet.shareInvite(url||MilkNet.inviteUrl(PUBLIC_URL,code||hostRoom),
         "明星格鬥大亂鬥邀請",btn);},
     onBack:function(){
-      if(hostNet){hostNet.destroy();hostNet=null}
-      showScreen("select");
+      closeHostRoom(); /* 收起 QR 並銷毀房間，回到只選模式 */
+      showScreen("mode");
     }
   });
   renderLobby();
@@ -977,7 +1013,7 @@ function openHostRoom(){
     onRetry:function(r){if(hostLobby)hostLobby.setStatus(
       "連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼不變）","wait")},
     onStagedError:function(e){if(hostLobby)hostLobby.setError({title:e.title,
-      message:e.message+" 請檢查網路後回選角重開房間。同裝置/打電腦不受影響。"})},
+      message:e.message+" 請檢查網路後返回選模式，再點掃碼重新開房間。同裝置/打電腦不受影響。"})},
     onDisconnected:function(){if(hostLobby)hostLobby.setStatus(
       "⚠️ 與連線伺服器斷線，正在自動重連…","wait")}
   });
@@ -1195,7 +1231,8 @@ window.SMASH_TEST={ROSTER:ROSTER,allChars:allChars,matches:matches,createCustom:
   getPadLobby:function(){return padLobby},
   getGuestJoin:function(){return guestJoin},
   chooseMode:chooseMode,getChosenMode:function(){return chosenMode},
-  showScreen:showScreen,openHostRoom:openHostRoom};
+  showScreen:showScreen,openHostRoom:openHostRoom,closeHostRoom:closeHostRoom,
+  getHostNet:function(){return hostNet},getHostRoom:function(){return hostRoom}};
 </script>
 </body>
 </html>
