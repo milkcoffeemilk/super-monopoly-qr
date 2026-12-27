@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、明星格鬥大亂鬥、戰鬥陀螺、放置戰鬥。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、明星格鬥大亂鬥、方塊世界、戰鬥陀螺、放置戰鬥。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -41,7 +41,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.flow{background:linear-gradient(150deg,#0369a1,#0d9488 65%,#f59e0b);grid-column:span 2}
 .card.taiwan{background:linear-gradient(150deg,#14532d,#2563eb 55%,#dc2626);grid-column:span 2}
 .card.smash{background:linear-gradient(150deg,#7c1d4e,#db2777 55%,#f59e0b);grid-column:span 2}
-@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash{grid-column:auto}}
+.card.blocks{background:linear-gradient(150deg,#166534,#65a30d 55%,#f59e0b);grid-column:span 2}
+@media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash,.card.blocks{grid-column:auto}}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
 @media (max-width:720px){.cards.more{grid-template-columns:1fr}}
@@ -128,6 +129,12 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
       <span class="desc">全部明星一開始就能選，搜尋或創造自己的角色！掃碼雙手機平台大亂鬥，血量、蓄力大絕招、滾動衝撞殘影，把對手打飛出舞台。</span>
       <span class="coins">🪙 勝 +30・敗 +10・先贏 2 局</span>
     </button>
+    <button type="button" class="card blocks" data-game="blocks">
+      <span class="icon">🧱</span>
+      <span class="name">方塊世界</span>
+      <span class="desc">等角視角方塊小島，挖方塊、疊高蓋房子！平板開房間、手機掃碼多人一起蓋，還能語音聊天，日夜交替發光石夜間發光。</span>
+      <span class="coins">🪙 建造里程碑 25/50/100/200/350/500 塊各 +10</span>
+    </button>
   </div>
 
   <h2 class="more-title">其他掃碼遊戲</h2>
@@ -177,6 +184,7 @@ var GAMES={
   flow:{name:"方塊流水線",icon:"🧊",file:"flow.html",allow:"autoplay; fullscreen"},
   taiwan:{name:"台灣爭霸・流水線",icon:"🗺️",file:"taiwan.html",allow:"autoplay; fullscreen"},
   smash:{name:"明星格鬥大亂鬥",icon:"⭐",file:"smash.html",allow:"microphone; autoplay; fullscreen"},
+  blocks:{name:"方塊世界",icon:"🧱",file:"blocks.html",allow:"microphone; autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -251,7 +259,8 @@ window.addEventListener("message",function(e){
              d.source==="monopoly-kitchen"?"kitchen":
              d.source==="monopoly-flow"?"flow":
              d.source==="monopoly-taiwan"?"taiwan":
-             d.source==="monopoly-smash"?"smash":null;
+             d.source==="monopoly-smash"?"smash":
+             d.source==="monopoly-blocks"?"blocks":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
@@ -259,10 +268,11 @@ window.addEventListener("message",function(e){
       closeGame();
       toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
     }
-  }else if(d.type==="taiwan-milestone"&&gameId==="taiwan"&&current===gameId){
-    var mGot=earnDailyCoins(Math.max(0,Math.min(10,coinNum(d.coins))),d.reason||"台灣爭霸里程碑");
+  }else if((d.type==="taiwan-milestone"&&gameId==="taiwan"||d.type==="blocks-milestone"&&gameId==="blocks")&&current===gameId){
+    var mReason=d.reason||(gameId==="blocks"?"方塊世界里程碑":"台灣爭霸里程碑");
+    var mGot=earnDailyCoins(Math.max(0,Math.min(10,coinNum(d.coins))),mReason);
     refreshWallet();
-    if(mGot>0)toast("🏅 "+(d.reason||"台灣爭霸里程碑")+" +"+mGot+" 🪙");
+    if(mGot>0)toast("🏅 "+mReason+" +"+mGot+" 🪙");
   }else if(d.type===gameId+"-result"&&current===gameId){
     var amount,reason;
     if(gameId==="pinball"||gameId==="kitchen"||gameId==="flow"||gameId==="taiwan"){
