@@ -468,6 +468,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 <script src="shared/milk-net.js?v=1.3.0"></script>
 <script src="shared/milk-lobby.js?v=1.5.0"></script>
+<script src="shared/milk-voice.js?v=1.0.0"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#hkModeLayer",watch:"#hkModeLayer",display:["#btnHost","#btnDuo","#btnSolo"],control:["#btnJoin"],onRole:function(r){if(r!=="display"&&typeof hkCollapseHost==="function")hkCollapseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
@@ -1436,6 +1437,7 @@ function refreshSlotsUI(){
   }
   $("dotBlue").className = hostSlots.blue ? "on-b" : "";
   $("dotRed").className = hostSlots.red ? "on-r" : "";
+  broadcastVoiceRoster(); /* 座位變動才廣播語音名單（低頻，不掛比賽 state） */
 }
 function hkMountHostSettings(){
   var mount = (hostLobby && hostLobby.extraEl) ? hostLobby.extraEl : $("hkHostSettingsFallback");
@@ -1568,6 +1570,17 @@ function broadcast(msg){
     if(c && c.open){ try{ c.send(msg); }catch(e){} }
   });
 }
+/* 語音名單（shared/milk-voice.js）：只放已 welcome 入座的手機，
+   顯示端不發聲；模組載入失敗就跳過，不影響遊戲。 */
+function broadcastVoiceRoster(){
+  if(!window.MilkVoice) return;
+  var roster = [];
+  if(hostSlots.blue && hostSlots.blue.open)
+    roster.push({ id:hostSlots.blue.peer, name:"藍方" });
+  if(hostSlots.red && hostSlots.red.open)
+    roster.push({ id:hostSlots.red.peer, name:"紅方" });
+  if(roster.length) broadcast(MilkVoice.hostMessage(roster));
+}
 function sendToSide(side, msg){
   var c = hostSlots[side];
   if(c && c.open){ try{ c.send(msg); }catch(e){} }
@@ -1634,6 +1647,9 @@ var C = { peer:null, conn:null, side:null, code:"", connected:false,
           tiltVec:{x:0,y:0}, tiltRaw:{x:0,y:0}, lunge:null, pendingSwing:null,
           swingFlash:null, lastSwingAt:0, gravity:null, listenersOn:false,
           calibTimer:null, sensorTimer:null, motionNote:"", lastOrientAt:0 };
+/* 語音通話（shared/milk-voice.js）：手機間 mesh，顯示端不發聲；
+   UI 由模組注入，名單含自己才顯示，按加入才開麥克風。 */
+var voiceGuest = window.MilkVoice ? MilkVoice.guest({}) : null;
 function setJoinStatus(msg, cls, spinning){
   if(!guestLobby) return;
   if(!msg){ guestLobby.setStatus(""); guestLobby.clearError();
@@ -1665,13 +1681,15 @@ function joinRoom(code){
     unavailableRetries: 0,
     reconnectRetries: 8, reconnectDelayMs: 1800,
     requireJoinedMessage: true,
-    onBuild: function(peer){ C.peer = peer; C.conn = null; },
+    onBuild: function(peer){ C.peer = peer; C.conn = null;
+      if(voiceGuest) voiceGuest.setPeer(peer); },
     onOpen: function(conn){
       C.conn = conn;
       C.connected = true; MilkNet.showConnBadge(conn); C.retries = 0;
       try{ conn.send({ t:"hello", token:hockeyPadToken }); }catch(e){}
     },
     onData: function(data){
+      if(voiceGuest && voiceGuest.handleMessage(data)) return;
       if(data && (data.t==="welcome" || data.t==="full")) C.net.markJoined();
       onHostData(data, null);
     },

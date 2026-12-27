@@ -1256,6 +1256,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 <script src="shared/milk-net.js?v=1.3.0"></script>
 <script src="shared/milk-lobby.js?v=1.5.0"></script>
+<script src="shared/milk-voice.js?v=1.0.0"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#modeRow",watch:"#modeRow",display:['[data-mode="host"]','[data-mode="local"]'],control:['[data-mode="join"]'],onRole:function(r){if(r!=="display"&&typeof showModeLayer==="function")showModeLayer();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
@@ -5493,6 +5494,7 @@ var guest={ peer:null, conn:null, code:"", token:"", slot:-1, joined:false,
   promptId:null, cleanup:null, reconnects:0, pendingJoin:false,
   connectTimer:null, connectAttempts:0 };
 var GUEST_CONNECT_TIMEOUT=10000; /* 連線逾時：自動重試，不要無限卡在「正在連線」 */
+var voiceGuest=window.MilkVoice?MilkVoice.guest({}):null; /* 語音通話：shared/milk-voice.js（手機間 mesh，顯示端不發聲；UI 由模組注入，名單含自己才顯示） */
 
 function roomCodeGen(){ return MilkNet.makeRoomCode(6); }
 function slotByToken(token){
@@ -5516,9 +5518,20 @@ function lobbyPayload(forToken){
         connected:!!s.connected, mine:s.token===forToken };
     }) };
 }
+function broadcastVoice(){
+  /* 語音名單：shared/milk-voice.js；host 只廣播名單，不開麥克風 */
+  if(!window.MilkVoice) return;
+  var roster=net.slots.filter(function(s){ return s.type==="remote"&&s.connected&&s.conn&&s.conn.peer; })
+    .map(function(s){ return { id:s.conn.peer, name:s.name }; });
+  var msg=MilkVoice.hostMessage(roster);
+  net.slots.forEach(function(slot){
+    if(slot.type==="remote"&&slot.connected&&slot.conn) sendConn(slot.conn,msg);
+  });
+}
 function broadcastLobby(){
   net.slots.forEach(function(slot){ sendConn(slot.conn,lobbyPayload(slot.token)); });
   renderLobby();
+  broadcastVoice();
 }
 function statePayload(){
   return { t:"state", current:state.current, finished:state.finished, era:state.era, eraLabel:eraLabel(),
@@ -5956,7 +5969,7 @@ function connectGuest(){
     timeoutMs:GUEST_CONNECT_TIMEOUT, maxTimeoutRetries:3,
     unavailableRetries:6, unavailableDelayMs:2500,
     reconnectRetries:8, reconnectDelayMs:1800,
-    onBuild:function(peer){ guest.peer=peer; guest.conn=null; },
+    onBuild:function(peer){ guest.peer=peer; guest.conn=null; if(voiceGuest) voiceGuest.setPeer(peer); },
     onOpen:function(conn){
       guest.conn=conn;
       guest.reconnects=0; guest.connectAttempts=0; MilkNet.showConnBadge(conn);
@@ -6058,6 +6071,7 @@ function guestRetryJoin(){
 }
 function guestOnData(data){
   if(!data||typeof data!=="object") return;
+  if(voiceGuest&&voiceGuest.handleMessage(data)) return;
   if(data.t==="lobby"){
     guest.lobby=data;
     if(!guest.joined) renderGuestPickers();

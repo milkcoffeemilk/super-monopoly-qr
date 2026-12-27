@@ -803,6 +803,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 <script src="shared/milk-net.js?v=1.3.0"></script>
 <script src="shared/milk-lobby.js?v=1.5.0"></script>
+<script src="shared/milk-voice.js?v=1.0.0"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".vs-choices",watch:"#magicLayer1",display:["#hostBtn","#localBtn","#aiBtn","#soloBtn"],control:["#joinBtn"],onRole:function(r){if(r!=="display"&&typeof vsCloseHost==="function")vsCloseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
@@ -3527,10 +3528,26 @@ function vsStatePayload(){
     coinSettlement:VS.coinMatch?VS.coinMatch.settlement:null,
     history:(typeof histSnapshot==="function"?histSnapshot():VS.history)};
 }
+/* 語音通話（shared/milk-voice.js）：host 只廣播已連線手機座位名單，
+   手機之間 mesh 互撥、顯示端不發聲。vsBroadcast 對戰中約 280ms 一次，
+   用簽名去重，只有座位/名字真的變了才送名單。 */
+var vsVoiceRosterSig=null;
+function vsVoiceBroadcast(){
+  if(!window.MilkVoice)return;
+  var roster=[];
+  for(var i=0;i<2;i++)if(VS.conns[i]&&VS.conns[i].peer)
+    roster.push({id:VS.conns[i].peer,name:VS.names[i]});
+  var sig=JSON.stringify(roster);
+  if(sig===vsVoiceRosterSig)return;
+  vsVoiceRosterSig=sig;
+  var msg=MilkVoice.hostMessage(roster);
+  VS.conns.forEach(function(c){ try{ if(c&&c.open)c.send(msg); }catch(e){} });
+}
 function vsBroadcast(){
   if(VS.mode!=="host")return;
   var msg=vsStatePayload();
   VS.conns.forEach(function(c){ try{ if(c&&c.open)c.send(msg); }catch(e){} });
+  vsVoiceBroadcast();
 }
 function vsSend(team,msg){
   var c=VS.conns[team];
@@ -4096,6 +4113,7 @@ function vsRenderSlots(){
 }
 /* 收起 QR 並銷毀房間（重選模式/改選其他模式時）；下次開房是新房間碼 */
 function vsCloseHost(){
+  vsVoiceRosterSig=null; /* 房間銷毀：下次開房名單重送，不吃去重快取 */
   if(VS.host){ try{ VS.host.destroy(); }catch(e){} VS.host=null; }
   VS.peer=null; VS.code="";
   VS.conns=[null,null]; VS.tokens=[null,null]; VS.ai=[false,false];
@@ -4274,6 +4292,9 @@ function vsResetIdentity(){
   VS.guestConn=null;
   if(VS.code&&VS.mode==="guest") vsJoinGuest(VS.code);
 }
+/* 語音通話（shared/milk-voice.js）：手機端 handle，UI pill 模組自己注入，
+   只在 host 名單含自己 peer id 時顯示，按加入才開麥克風。 */
+var voiceGuest=window.MilkVoice?MilkVoice.guest({}):null;
 function vsJoinGuest(code){
   vsCloseHost(); /* 加入別人房間前先銷毀自己的開房房間（?room= 直達時本來就沒開） */
   code=(code||"").trim().toUpperCase();
@@ -4305,7 +4326,8 @@ function vsJoinGuest(code){
     timeoutMs:10000, maxTimeoutRetries:3,
     unavailableRetries:3, unavailableDelayMs:1600,
     reconnectRetries:8, reconnectDelayMs:1800,
-    onBuild:function(peer){ VS.guestPeer=peer; VS.guestConn=null; },
+    onBuild:function(peer){ VS.guestPeer=peer; VS.guestConn=null;
+      if(voiceGuest)voiceGuest.setPeer(peer); },
     onOpen:function(conn){
       VS.guestConn=conn;
       MilkNet.showConnBadge(conn);
@@ -4313,6 +4335,7 @@ function vsJoinGuest(code){
         name:($("guestName").value.trim()||"玩家")});
     },
     onData:function(data){
+      if(voiceGuest&&voiceGuest.handleMessage(data))return;
       if(!data)return;
       if(data.t==="joined"){
         VS.guestTeam=data.team; VS.guestRetries=0; VS.guestConnectAttempts=0;

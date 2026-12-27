@@ -252,6 +252,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 <script src="shared/milk-net.js?v=1.3.0"></script>
 <script src="shared/milk-lobby.js?v=1.5.0"></script>
+<script src="shared/milk-voice.js?v=1.0.0"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
@@ -943,6 +944,17 @@ function closeHostRoom(){
   $("qrExpand").classList.add("hidden");
   $("modeQr").setAttribute("aria-expanded","false");
 }
+/* 語音通話（shared/milk-voice.js）：host 只廣播已連線手機座位名單，
+   手機間 mesh、顯示端不發聲；座位/選角變動時隨 renderLobby 廣播，
+   不掛 syncPads 高頻狀態同步。模組缺失時 guard 跳過。 */
+function broadcastVoiceRoster(){
+  if(!window.MilkVoice||!window.MilkNet)return;
+  var roster=[];
+  for(var i=0;i<2;i++)if(seats[i]&&seats[i].peer)
+    roster.push({id:seats[i].peer,name:"P"+(i+1)+" "+charById(picked[i]).name});
+  var msg=MilkVoice.hostMessage(roster);
+  for(var j=0;j<2;j++)if(seats[j])MilkNet.send(seats[j],msg);
+}
 function renderLobby(){
   if(!hostLobby)return;
   if(lobbyRoomShown!==hostRoom){
@@ -964,6 +976,7 @@ function renderLobby(){
   /* 原本就允許 0/1 台手機直接開始（缺席由電腦代打），保留 */
   hostLobby.setCanStart(true);
   MilkLobby.qrAutoCollapse($("qrExpand"),joined===2,$("scr-select"),SMASH_QR_OPTS);
+  broadcastVoiceRoster();
 }
 function startOnlineMatch(){
   startMatch(seats[0]&&seats[1]?"online":(seats[0]||seats[1]?"online-ai":"ai"));
@@ -1058,6 +1071,9 @@ setInterval(syncPads,400);
 var _origAi=aiControl;
 /* ===== 手機控制器 ===== */
 var padNet=null,padConn=null,padSeat=-1,padKeys={left:false,right:false,jump:false,block:false};
+/* 語音通話（shared/milk-voice.js）：UI pill 模組自注入，只在 host 名單含自己
+   peer id 時顯示（顯示端永遠收不到名單、不顯示）；按加入才開麥克風。 */
+var voiceGuest=window.MilkVoice?MilkVoice.guest({}):null;
 var padToken="";
 try{padToken=localStorage.getItem(TOKEN_KEY)||""}catch(e){}
 if(!padToken){padToken="s"+Math.random().toString(36).slice(2,10);
@@ -1120,6 +1136,7 @@ function joinAsPad(code){
   padNet=MilkNet.joinRoom({
     prefix:PEER_PREFIX,room:code,timeoutMs:10000,maxTimeoutRetries:3,
     unavailableRetries:3,unavailableDelayMs:2000,reconnectRetries:8,reconnectDelayMs:1800,
+    onBuild:function(peer){if(voiceGuest)voiceGuest.setPeer(peer)},
     onOpen:function(conn){
       padConn=conn;MilkNet.showConnBadge(conn);
       MilkNet.send(conn,{t:"hello",token:padToken});
@@ -1127,6 +1144,7 @@ function joinAsPad(code){
       g.showRetry(false);
     },
     onData:function(m){
+      if(voiceGuest&&voiceGuest.handleMessage(m))return;
       if(m.t==="welcome"){
         padSeat=m.seat;padNet.markJoined();
         if(padMeEl)padMeEl.innerHTML='<span class="ic">'+m.char.icon+"</span>P"+(m.seat+1)+" "+esc(m.char.name)+
