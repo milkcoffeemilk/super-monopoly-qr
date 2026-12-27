@@ -14,13 +14,17 @@
  *     靜音開關、離開語音、說話中指示（本地音量偵測＋連通人數）。
  *   - 主撥規則：peer id 較小者主撥、較大者接聽，避免同時互撥
  *     glare；名單更新自動補撥新進、掛掉已離開的通話。
+ *   - 加入順序任意（1.0.1 修真機死鎖）：較小者先加入主撥給還沒
+ *     加入的較大者時，較大者不 close 來電而是暫存，加入後立即
+ *     answer；主撥方未接通的 call 7 秒逾時清除、加入期間每 3.5 秒
+ *     syncCalls 重撥，close/error 後也排程重撥，任一順序都能連通。
  *   - 模組載入失敗/麥克風被拒/不支援：顯示中文提示，絕不凍結遊戲。
  *   - UI：左上角小 pill、半透明（比照 milk-ui 設定鈕風格），
  *     不擋控制器操作區；CSS 由模組注入（class 前綴 mv-）。
  *
  * 載入順序：內嵌 PeerJS → milk-net → 本模組 → 遊戲本體。
- * 大富翁系列：<script src="shared/milk-voice.js?v=1.0.0">
- * 戰鬥陀螺（跨 repo）：絕對 URL .../shared/milk-voice.js?v=1.0.0
+ * 大富翁系列：<script src="shared/milk-voice.js?v=1.0.1">
+ * 戰鬥陀螺（跨 repo）：絕對 URL .../shared/milk-voice.js?v=1.0.1
  * 部署順序：先上本模組確認公開網址載得到，再上六個遊戲檔。
  *
  * API（window.MilkVoice）：
@@ -52,7 +56,7 @@
  * ===================================================================== */
 (function (global) {
   "use strict";
-  var MILK_VOICE_VERSION = "1.0.0";
+  var MILK_VOICE_VERSION = "1.0.1";
 
   function hostMessage(roster) {
     var peers = (roster || []).filter(function (p) { return p && p.id; })
@@ -92,7 +96,11 @@
     injectCss();
     var peer = null, roster = [], stream = null, muted = false;
     var calls = {};        /* peerId -> MediaConnection */
+    var callSince = {};    /* peerId -> 撥出/接聽時間（逾時重撥用） */
+    var callStream = {};   /* peerId -> 是否已收到遠端 stream */
+    var pending = {};      /* peerId -> {call,since} 未加入時暫存的來電 */
     var audios = {};       /* peerId -> <audio> */
+    var retryTimer = null; /* 加入期間定期 syncCalls 重撥 */
     var joining = false, destroyed = false, forceShow = false;
     var audioCtx = null, analyser = null, talkTimer = null;
 
@@ -173,6 +181,7 @@
     }
     function dropCall(id) {
       if (calls[id]) { try { calls[id].close(); } catch (e) {} delete calls[id]; }
+      delete callSince[id]; delete callStream[id];
       if (audios[id]) {
         try { audios[id].srcObject = null; audios[id].remove(); } catch (e) {}
         delete audios[id];
@@ -180,9 +189,33 @@
     }
     function wireCall(id, call) {
       calls[id] = call;
-      call.on("stream", function (rs) { attachRemote(id, rs); });
-      call.on("close", function () { dropCall(id); render(); });
-      call.on("error", function () { dropCall(id); render(); });
+      callSince[id] = Date.now(); callStream[id] = false;
+      call.on("stream", function (rs) {
+        if (calls[id] !== call) return;
+        callStream[id] = true; attachRemote(id, rs);
+      });
+      call.on("close", function () {
+        if (calls[id] !== call) return;
+        dropCall(id); render(); scheduleRetry();
+      });
+      call.on("error", function () {
+        if (calls[id] !== call) return;
+        dropCall(id); render(); scheduleRetry();
+      });
+    }
+    /* 未接通/被掛掉後短延遲重撥（主撥方才會真的撥出） */
+    function scheduleRetry() {
+      if (!stream || destroyed) return;
+      setTimeout(function () { if (stream && !destroyed) syncCalls(); }, 1200);
+    }
+    function startRetry() {
+      stopRetry();
+      retryTimer = setInterval(function () {
+        if (stream && !destroyed) syncCalls();
+      }, 3500);
+    }
+    function stopRetry() {
+      if (retryTimer) { clearInterval(retryTimer); retryTimer = null; }
     }
     function callPeer(id) {
       if (!peer || !stream || calls[id] || id === myId()) return;
@@ -195,10 +228,19 @@
     }
     function syncCalls() {
       if (!stream) return;
-      var ids = {};
+      var ids = {}, now = Date.now();
       roster.forEach(function (p) { ids[p.id] = true; });
       Object.keys(calls).forEach(function (id) {
-        if (!ids[id]) dropCall(id);
+        /* 已離開名單，或撥出 7 秒仍無 stream（對方未加入時 close
+           未必通知主撥方，舊 call 會殘留擋住重撥）：清除後下方重撥 */
+        if (!ids[id] || (!callStream[id] && now - (callSince[id] || 0) > 7000))
+          dropCall(id);
+      });
+      Object.keys(pending).forEach(function (id) {
+        if (!ids[id] || now - pending[id].since > 60000) {
+          try { pending[id].call.close(); } catch (e) {}
+          delete pending[id];
+        }
       });
       roster.forEach(function (p) {
         /* 主撥規則：id 較小者撥出，較大者等接聽，避免 glare */
@@ -251,7 +293,8 @@
           joining = false;
           if (destroyed) { s.getTracks().forEach(function (t) { t.stop(); }); return; }
           stream = s; muted = false;
-          render(); startTalkMeter(); syncCalls();
+          render(); startTalkMeter(); startRetry();
+          answerPending(); syncCalls();
         })
         .catch(function (err) {
           joining = false; render();
@@ -270,7 +313,12 @@
       render();
     }
     function leaveVoice() {
+      stopRetry();
       Object.keys(calls).forEach(dropCall);
+      Object.keys(pending).forEach(function (id) {
+        try { pending[id].call.close(); } catch (e) {}
+        delete pending[id];
+      });
       stopTalkMeter();
       if (stream) {
         stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
@@ -283,12 +331,32 @@
     if (typeof global.addEventListener === "function")
       global.addEventListener("pagehide", function () { leaveVoice(); });
 
+    function answerPending() {
+      if (!stream) return;
+      Object.keys(pending).forEach(function (id) {
+        var pc = pending[id]; delete pending[id];
+        if (calls[id]) { try { pc.call.close(); } catch (e) {} return; }
+        try { pc.call.answer(stream); } catch (e) { return; }
+        wireCall(id, pc.call);
+      });
+    }
     function onIncomingCall(call) {
       var md = call && call.metadata;
       if (!md || !md.voice) return;          /* 非語音 call 不接 */
-      if (!stream) { try { call.close(); } catch (e) {} return; }
       var id = String(call.peer || "");
-      if (calls[id]) { try { call.close(); } catch (e) {} return; }
+      if (!id || id === myId()) { try { call.close(); } catch (e) {} return; }
+      if (!stream) {
+        /* 還沒按加入語音：暫存來電不要 close，加入後 answerPending
+           立即接聽。舊版直接 close 且主撥方未必收到 close 事件，
+           殘留 call 擋住重撥、較大者又依主撥規則等接聽 → 死鎖。 */
+        if (pending[id]) { try { pending[id].call.close(); } catch (e) {} }
+        pending[id] = { call: call, since: Date.now() };
+        return;
+      }
+      if (calls[id] && callStream[id]) {
+        try { call.close(); } catch (e) {} return;   /* 已連通，拒重複 */
+      }
+      if (calls[id]) dropCall(id);  /* 自己的未接通撥出讓位給來電 */
       try { call.answer(stream); } catch (e) { return; }
       wireCall(id, call);
       render();
@@ -300,6 +368,10 @@
         peer = p || null;
         /* Peer 重建：舊通話已斷，加入中則依新 id 重撥 */
         Object.keys(calls).forEach(dropCall);
+        Object.keys(pending).forEach(function (id) {
+          try { pending[id].call.close(); } catch (e) {}
+          delete pending[id];
+        });
         if (peer && peer.on) peer.on("call", onIncomingCall);
         if (stream) syncCalls(); else render();
       },
