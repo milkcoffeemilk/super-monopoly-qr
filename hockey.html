@@ -95,6 +95,12 @@
   }
   .seg button.on{ background:linear-gradient(160deg,#2f7bff,#1c5fe0); color:#fff; box-shadow:0 4px 12px rgba(47,123,255,.45); }
 
+  /* ---------- 流程分層：第一層只選模式，第二層才設定 ---------- */
+  .hk-hidden{ display:none !important; }
+  .hk-setup-head{ display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+  .hk-setup-head h2{ margin:0; font-size:22px; font-weight:900; }
+  #hkConfirm{ width:100%; margin-top:16px; }
+
   .howto{ margin-top:16px; color:var(--muted); font-size:14px; line-height:1.8; }
   .howto b{ color:var(--ink); }
   .howto ol{ margin:4px 0 0; padding-left:1.4em; }
@@ -294,39 +300,46 @@
           <canvas id="homeCanvas" width="1000" height="560" aria-label="空氣曲棍球球桌示意"></canvas>
           <div class="demo-cap"><span><b style="color:var(--blue2)">藍方</b>守左門</span><span>先到 <b id="demoTarget">7</b> 分獲勝</span><span><b style="color:#ff7a6b">紅方</b>守右門</span></div>
         </div>
-        <div class="howto">
+        <div class="howto hk-hidden" id="hkHowto">
           <b>怎麼玩</b>
           <ol>
-            <li>平板點「雙手機對戰」開房間，會出現 QR Code 和房間碼。</li>
-            <li>兩支手機掃 QR（或打開同一個頁面點「我是手機控制板」輸入房間碼），不用裝 App、不用帳號。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
+            <li>平板點「開房間掃碼」，設定好獲勝分數後開房間，會出現 QR Code 和房間碼。</li>
+            <li>兩支手機掃 QR（或打開同一個頁面點「加入房間」輸入房間碼），不用裝 App、不用帳號。<b>不在同一 WiFi 也能玩</b>：傳「🔗 邀請連結」給朋友點連結加入。</li>
             <li>第一支加入的是藍方、第二支是紅方。手機按「開啟晃動控制」後，傾斜手機移動擊球板、快速揮動手機揮擊，揮越用力球打越快；也可以切換手指滑動控制。</li>
           </ol>
         </div>
       </div>
       <div>
-        <div class="mode-list">
+        <!-- 第一層：只選模式 -->
+        <div class="mode-list" id="hkModeLayer">
           <button class="mode-btn" id="btnHost" type="button">
             <span class="ico">▦</span>
-            <span><h3>雙手機對戰</h3><p>這台當球桌（平板橫放最佳），開房間讓兩支手機掃碼加入</p></span>
-            <span class="go">›</span>
-          </button>
-          <button class="mode-btn red" id="btnSolo" type="button">
-            <span class="ico">◎</span>
-            <span><h3>單機跟電腦打</h3><p>沒第二支手機先試手感：拖曳或滑鼠控制藍方擊球板</p></span>
+            <span><h3>開房間掃碼</h3><p>這台當球桌（平板橫放最佳），開房間讓兩支手機掃碼加入</p></span>
             <span class="go">›</span>
           </button>
           <button class="mode-btn gold" id="btnJoin" type="button">
             <span class="ico">✦</span>
-            <span><h3>我是手機控制板</h3><p>輸入平板上的房間碼，加入當其中一位玩家</p></span>
+            <span><h3>加入房間</h3><p>我是手機控制板：輸入平板上的房間碼，加入當其中一位玩家</p></span>
             <span class="go">›</span>
           </button>
           <button class="mode-btn" id="btnDuo" type="button">
             <span class="ico">◐</span>
-            <span><h3>雙人同平板</h3><p>兩個人在同一台平板兩邊同時拖曳，左藍右紅</p></span>
+            <span><h3>同平板雙人</h3><p>兩個人在同一台平板兩邊同時拖曳，左藍右紅</p></span>
+            <span class="go">›</span>
+          </button>
+          <button class="mode-btn red" id="btnSolo" type="button">
+            <span class="ico">◎</span>
+            <span><h3>打電腦</h3><p>單機跟電腦打：拖曳或滑鼠控制藍方擊球板</p></span>
             <span class="go">›</span>
           </button>
         </div>
-        <div class="settings">
+        <!-- 第二層：依模式顯示設定，確認後才開房／開賽（加入房間直接進 view-join） -->
+        <div id="hkSetupLayer" class="hk-hidden">
+          <div class="hk-setup-head">
+            <button class="btn ghost" id="hkBackToMode" type="button">← 返回選模式</button>
+            <h2 id="hkSetupTitle"></h2>
+          </div>
+          <div class="settings" style="margin-top:0">
           <div class="set-group"><span>獲勝分數</span>
             <div class="seg" id="segTarget">
               <button type="button" data-v="5">5 分</button>
@@ -334,13 +347,15 @@
               <button type="button" data-v="10">10 分</button>
             </div>
           </div>
-          <div class="set-group"><span>電腦強度</span>
+          <div class="set-group" id="hkDiffGroup"><span>電腦強度</span>
             <div class="seg" id="segDiff">
               <button type="button" data-v="easy">簡單</button>
               <button type="button" data-v="normal" class="on">普通</button>
               <button type="button" data-v="hard">困難</button>
             </div>
           </div>
+          </div>
+          <button class="btn primary big" id="hkConfirm" type="button">開始</button>
         </div>
       </div>
     </div>
@@ -478,13 +493,13 @@ function lobbyFallback(el, backLabel, onBack){
 function ensureHostLobby(){
   if(hostLobby) return hostLobby;
   var box = $("hockeyHostLobby");
-  if(!window.MilkLobby){ lobbyFallback(box, "回首頁", function(){ stopHost(); showView("home"); }); return null; }
+  if(!window.MilkLobby){ lobbyFallback(box, "返回選模式", function(){ stopHost(); showView("home"); }); return null; }
   hostLobby = MilkLobby.renderHost(box, {
     title:"空氣曲棍球", icon:"🏒", accent:"#38c8ff",
-    subtitle:"手機掃 QR 直接加入；掃不到就打開同一個頁面，點「我是手機控制板」輸入房間碼。",
+    subtitle:"手機掃 QR 直接加入；掃不到就打開同一個頁面，點「加入房間」輸入房間碼。",
     startLabel:"開始比賽",
     startHint:"兩支都加入就能開打；只有一支也可以先開始，另一邊由電腦守。",
-    backLabel:"回首頁",
+    backLabel:"返回選模式",
     onStart:function(){ enterHostGame(); },
     onInvite:function(btn, url, code){
       if(window.MilkNet) MilkNet.shareInvite(url || joinUrl(hostRoom), "空氣曲棍球邀請", btn);
@@ -499,11 +514,11 @@ function ensureHostLobby(){
 function ensureGuestLobby(){
   if(guestLobby) return guestLobby;
   var box = $("hockeyGuestLobby");
-  if(!window.MilkLobby){ lobbyFallback(box, "回首頁", function(){ showView("home"); }); return null; }
+  if(!window.MilkLobby){ lobbyFallback(box, "返回選模式", function(){ showView("home"); }); return null; }
   guestLobby = MilkLobby.renderGuest(box, {
     title:"加入比賽", icon:"🏒", accent:"#38c8ff", codeLength:5,
     subtitle:'輸入平板上顯示的房間碼，第一支加入是<b style="color:#38c8ff">藍方</b>、第二支是<b style="color:#ff7a6b">紅方</b>。',
-    placeholder:"-----", joinLabel:"連線加入", backLabel:"回首頁",
+    placeholder:"-----", joinLabel:"連線加入", backLabel:"返回選模式",
     onJoin:function(code){ joinRoom(code); },
     onRetry:function(){ joinRoom(guestLobby.getCode() || C.code); },
     onBack:function(){
@@ -1227,7 +1242,31 @@ function drawDemo(dt){
 }
 
 /* ================= 畫面切換 ================= */
+/* ===== 流程分層（2026-12-27 使用者定）：第一層只選模式，決定後才進第二層設定 ===== */
+var hkMode = "";
+var HK_SETUP = {
+  host:{title:"📺 開房間掃碼", confirm:"開房間，顯示 QR Code", diff:true},
+  duo:{title:"👥 同平板雙人", confirm:"開始雙人對戰", diff:false},
+  solo:{title:"🤖 打電腦", confirm:"開始打電腦", diff:true}
+};
+function hkShowMode(){
+  hkMode = "";
+  $("hkModeLayer").classList.remove("hk-hidden");
+  $("hkSetupLayer").classList.add("hk-hidden");
+  $("hkHowto").classList.add("hk-hidden");
+}
+function hkShowSetup(mode){
+  hkMode = mode;
+  $("hkModeLayer").classList.add("hk-hidden");
+  $("hkSetupLayer").classList.remove("hk-hidden");
+  $("hkHowto").classList.remove("hk-hidden");
+  $("hkSetupTitle").textContent = HK_SETUP[mode].title;
+  $("hkConfirm").textContent = HK_SETUP[mode].confirm;
+  $("hkDiffGroup").style.display = HK_SETUP[mode].diff ? "" : "none";
+  window.scrollTo(0,0);
+}
 function showView(name){
+  if(name==="home") hkShowMode(); /* 回首頁一律回第一層重選模式 */
   ["home","host","game","join","pad"].forEach(function(v){
     $("view-"+v).classList.toggle("active", v===name);
   });
@@ -2190,9 +2229,15 @@ function init(){
   });
   bindSeg("segDiff", function(v){ settings.diff = v; });
 
-  $("btnHost").addEventListener("click", startHost);
-  $("btnSolo").addEventListener("click", function(){ enterLocalGame("solo"); });
-  $("btnDuo").addEventListener("click", function(){ enterLocalGame("duo"); });
+  $("btnHost").addEventListener("click", function(){ audio(); hkShowSetup("host"); });
+  $("btnSolo").addEventListener("click", function(){ audio(); hkShowSetup("solo"); });
+  $("btnDuo").addEventListener("click", function(){ audio(); hkShowSetup("duo"); });
+  $("hkBackToMode").addEventListener("click", function(){ audio(); hkShowMode(); });
+  $("hkConfirm").addEventListener("click", function(){
+    if(hkMode==="host") startHost();
+    else if(hkMode==="duo") enterLocalGame("duo");
+    else if(hkMode==="solo") enterLocalGame("solo");
+  });
   ensureHostLobby();
   ensureGuestLobby();
   $("btnJoin").addEventListener("click", function(){

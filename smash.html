@@ -55,7 +55,14 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .mode.qr{background:linear-gradient(150deg,#e8433f,#f59e0b)}
 .mode.local{background:linear-gradient(150deg,#0284c7,#2563eb)}
 .mode.ai{background:linear-gradient(150deg,#7c3aed,#db2777)}
+.mode.join{background:linear-gradient(150deg,#0f766e,#0891b2)}
 .mode:active{transform:translateY(3px)}
+/* 流程分層（2026-12-27）：第一層只選模式，第二層才選角 */
+#scr-mode .modes{flex-direction:column;align-items:stretch;max-width:560px;margin-top:22px}
+#scr-mode .mode{width:100%;text-align:center}
+.layerbar{display:flex;align-items:center;gap:10px;max-width:860px;margin:0 auto 12px}
+.layerbar .now{font-weight:1000;color:#ffe9a8}
+.startrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px auto 6px;max-width:900px}
 .coinline{text-align:center;font-weight:900;color:#ffe9a8;margin-top:10px}
 /* lobby：統一界面走 shared/milk-lobby.js，本檔只留掛載點間距 */
 #guestJoinMount{max-width:560px;margin:16px auto 4px}
@@ -157,8 +164,27 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 <body>
 <div id="stage">
 
-<section id="scr-select" class="wrap">
+<!-- 第一層：只選模式（加入房間也屬第一層）；決定後才進第二層選角 -->
+<section id="scr-mode" class="wrap">
   <h1>⭐ 明星格鬥大亂鬥</h1>
+  <p class="sub">先選玩法，選好再挑明星格鬥家！</p>
+  <div class="modes">
+    <button type="button" class="mode qr" id="modeQr">📱 掃碼手機對戰<small>平板開房間，兩台手機掃 QR 當手把</small></button>
+    <button type="button" class="mode join" id="modeJoin">📲 加入房間<small>這台手機當手把，輸入平板上的房間碼加入</small></button>
+    <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>P1：A/D 移動・W 跳・F 攻擊・G 技能・H 大絕招<br>P2：方向鍵・, 攻擊・. 技能・/ 大絕招</small></button>
+    <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>一個人也能玩，觸控按鈕操作 P1</small></button>
+  </div>
+  <div id="guestJoinMount" class="hidden"></div>
+  <p class="coinline" id="coinLine"></p>
+</section>
+
+<!-- 第二層：選角（模式已決定，可返回第一層重選） -->
+<section id="scr-select" class="wrap hidden">
+  <h1>⭐ 明星格鬥大亂鬥</h1>
+  <div class="layerbar">
+    <button type="button" class="pill ghost" id="backModeBtn">← 返回選模式</button>
+    <span class="now" id="chosenModeLabel"></span>
+  </div>
   <p class="sub">全部角色一開始就能選！點角色指派給 P1／P2，找不到想要的就搜尋名字或形容他，還能自己創造。</p>
   <div class="slots">
     <button type="button" class="slot p1 sel" id="slot0"></button>
@@ -170,13 +196,9 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
     <button type="button" class="pill" id="voiceBtn" title="用說的搜尋">🎤 說</button>
   </div>
   <div class="wall" id="wall"></div>
-  <div class="modes">
-    <button type="button" class="mode qr" id="modeQr">📱 掃碼雙手機對戰<small>平板開房間，兩台手機掃 QR 當手把</small></button>
-    <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>P1：A/D 移動・W 跳・F 攻擊・G 技能・H 大絕招<br>P2：方向鍵・, 攻擊・. 技能・/ 大絕招</small></button>
-    <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>一個人也能玩，觸控按鈕操作 P1</small></button>
+  <div class="startrow">
+    <button type="button" class="mode qr" id="startBtn">⭐ 開始</button>
   </div>
-  <div id="guestJoinMount"></div>
-  <p class="coinline" id="coinLine"></p>
   <p class="err" id="selErr" style="text-align:center"></p>
 </section>
 
@@ -234,6 +256,7 @@ body.force-land .padgrid{grid-template-columns:1fr 1.15fr}
 <div class="modal" id="helpModal"><div class="box">
   <h2>⭐ 明星格鬥大亂鬥玩法</h2>
   <ul>
+    <li><b>先選模式</b>：掃碼手機對戰／加入房間／同裝置雙人／打電腦，選好才進選角；選角畫面可返回重選模式。</li>
     <li><b>選角</b>：全部角色一開始就能選。先點 P1／P2 格子，再點角色指派；搜尋框打名字或形容（忍者、用火的、肌肉、音速滾動）即時篩選，也能按 🎤 用說的。</li>
     <li><b>創造角色</b>：搜不到想要的，按「✨ 創造這個角色」，依名字和形容自動生成屬性、招式與大絕招，下次還在。</li>
     <li><b>掃碼對戰</b>：平板開房間，兩台手機掃 QR 加入當手把（搖桿移動、跳躍、攻擊、技能、格擋、大絕招）。不在同一 WiFi 用邀請連結。</li>
@@ -792,8 +815,13 @@ document.addEventListener("fullscreenchange",scheduleFit);
 document.addEventListener("webkitfullscreenchange",scheduleFit);
 fitCanvas();
 (function loop(){stepGame();requestAnimationFrame(loop)})();
-/* ===== 畫面切換 / 模式 ===== */
+/* ===== 畫面切換 / 模式（流程分層 2026-12-27：第一層只選模式，
+   決定後才進第二層選角；?room= 掃碼直達控制器，不經模式畫面） ===== */
+var chosenMode="ai";
+var MODE_LABEL={qr:"📱 掃碼手機對戰",local:"🎮 同裝置雙人",ai:"🤖 打電腦"};
+var MODE_START={qr:"📱 開房間，手機掃碼加入",local:"🎮 開始同裝置雙人",ai:"🤖 開始打電腦"};
 function showScreen(name){
+  $("scr-mode").classList.toggle("hidden",name!=="mode");
   $("scr-select").classList.toggle("hidden",name!=="select");
   $("scr-lobby").classList.toggle("hidden",name!=="lobby");
   $("scr-pad").classList.toggle("hidden",name!=="pad");
@@ -809,8 +837,36 @@ function showScreen(name){
     }
   }
 }
-$("modeLocal").onclick=function(){startMatch("local")};
-$("modeAi").onclick=function(){startMatch("ai")};
+function chooseMode(m){
+  chosenMode=m;
+  $("chosenModeLabel").textContent=MODE_LABEL[m]||"";
+  var b=$("startBtn");
+  b.textContent=MODE_START[m]||"⭐ 開始";
+  b.className="mode "+(m==="qr"?"qr":m==="local"?"local":"ai");
+  $("selErr").textContent="";
+  showScreen("select");
+  window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
+}
+$("modeQr").onclick=function(){chooseMode("qr")};
+$("modeLocal").onclick=function(){chooseMode("local")};
+$("modeAi").onclick=function(){chooseMode("ai")};
+/* 加入房間屬第一層模式入口：點了才展開輸入房間碼卡 */
+$("modeJoin").onclick=function(){
+  var mount=$("guestJoinMount");
+  mount.classList.toggle("hidden");
+  if(!mount.classList.contains("hidden")){
+    mount.scrollIntoView({behavior:"smooth",block:"center"});
+    setTimeout(function(){if(guestJoin&&guestJoin.input)guestJoin.input.focus()},350);
+  }
+};
+$("backModeBtn").onclick=function(){
+  showScreen("mode");
+  window.scrollTo(0,0);if($("stage"))$("stage").scrollTop=0;
+};
+$("startBtn").onclick=function(){
+  if(chosenMode==="qr")openHostRoom();
+  else startMatch(chosenMode);
+};
 $("rematchBtn").onclick=function(){
   $("result").classList.remove("on");
   startMatch(game?game.mode:"ai");
@@ -876,7 +932,8 @@ function startOnlineMatch(){
   }
   syncPads();
 }
-$("modeQr").onclick=function(){
+/* 第二層選好角後才開房（第一層選「掃碼手機對戰」只決定模式） */
+function openHostRoom(){
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){
     $("selErr").textContent="連線元件載入失敗，請重新整理";return}
   seats=[null,null];seatTokens={};
@@ -924,7 +981,7 @@ $("modeQr").onclick=function(){
     onDisconnected:function(){if(hostLobby)hostLobby.setStatus(
       "⚠️ 與連線伺服器斷線，正在自動重連…","wait")}
   });
-};
+}
 function hostOnData(conn,m){
   if(!m||!m.t)return;
   if(m.t==="hello"){
@@ -1039,7 +1096,8 @@ function joinAsPad(code){
     onDisconnected:function(){g.setStatus("⚠️ 與連線伺服器斷線，正在自動重連…","wait")}
   });
 }
-/* 選角頁補上輸入房間碼加入（原本手機只能掃 QR）：compact guest 卡 */
+/* 第一層「加入房間」輸入房間碼加入（原本手機只能掃 QR）：compact guest 卡，
+   預設收起，點模式鈕才展開 */
 var guestJoin=null;
 (function initGuestJoin(){
   var mount=$("guestJoinMount");
@@ -1125,7 +1183,8 @@ function refreshCoinLine(){
 }
 renderSlots();renderWall();refreshCoinLine();
 var roomParam=(Q.get("room")||"").trim().toUpperCase();
-if(roomParam)joinAsPad(roomParam);
+if(roomParam)joinAsPad(roomParam); /* 手機掃碼直達控制器加入，不擋模式畫面 */
+else showScreen("mode"); /* 第一層只選模式 */
 /* 本地測試掛鉤 */
 window.SMASH_TEST={ROSTER:ROSTER,allChars:allChars,matches:matches,createCustom:createCustom,
   startMatch:startMatch,stepGame:stepGame,queueAct:queueAct,inputs:inputs,
@@ -1134,7 +1193,9 @@ window.SMASH_TEST={ROSTER:ROSTER,allChars:allChars,matches:matches,createCustom:
   hostOnData:hostOnData,getSeats:function(){return seats},
   getHostLobby:function(){return hostLobby},
   getPadLobby:function(){return padLobby},
-  getGuestJoin:function(){return guestJoin}};
+  getGuestJoin:function(){return guestJoin},
+  chooseMode:chooseMode,getChosenMode:function(){return chosenMode},
+  showScreen:showScreen,openHostRoom:openHostRoom};
 </script>
 </body>
 </html>

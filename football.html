@@ -35,6 +35,14 @@ button{font-family:inherit;cursor:pointer;border:none}
 .bigbtn.blue{background:linear-gradient(180deg,#6ee7ff,#2196f3);color:#06283d;box-shadow:0 5px 0 #0d4d7a}
 .bigbtn:active{transform:translateY(3px);box-shadow:none}
 .bigbtn small{display:block;font-size:12px;font-weight:700;opacity:.8}
+/* ---------- 流程分層：第一層只選模式，第二層才設定 ---------- */
+.fb-hidden{display:none!important}
+.fb-modebtns{display:grid;grid-template-columns:1fr;gap:12px;margin-top:6px}
+.fb-modebtns .bigbtn{min-height:72px;font-size:21px;text-align:left;padding:12px 20px}
+.fb-setup-head{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.fb-setup-head .ghostbtn{min-height:48px;padding:8px 16px;flex:none}
+.fb-setup-title{font-size:21px;font-weight:900;color:#ffe082}
+#fbSetupLayer .bigbtns{grid-template-columns:1fr}
 /* ---------- lobby ---------- */
 #scr-lobby{background:radial-gradient(120% 90% at 50% 0%,#0d6e3f,#04241a 70%);padding:16px 14px 90px;text-align:center}
 .ghostbtn{min-height:56px;border-radius:14px;background:rgba(255,255,255,.14);color:#fff;font-size:16px;font-weight:800}
@@ -136,6 +144,9 @@ body.force-land .country-grid{max-height:128px}
 body.force-land .country-grid button{min-height:44px}
 body.force-land .bigbtns{margin-top:10px}
 body.force-land .bigbtn{min-height:52px;font-size:17px}
+body.force-land #fbSetupLayer{display:flex;flex-direction:column}
+body.force-land .fb-setup-head{order:-2}
+body.force-land #fbSetupLayer .bigbtns{order:-1}
 /* 比賽畫面：canvas 填滿有效高，搖桿/按鈕放大一點 */
 body.force-land #hud{font-size:16px;padding:4px 14px}
 body.force-land #viewBtns button{min-height:34px;padding:4px 10px;font-size:13px}
@@ -169,45 +180,79 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
 
 <!-- ============ HOME / SETUP ============ -->
 <section class="screen active" id="scr-home">
-  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>選國家、選位置，掃碼一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
+  <div class="hero"><div class="ball">⚽</div><h1>足球大賽</h1><p>先選玩法，再選國家和位置，掃碼一起踢！已併入台灣超級大富翁，贏了賺金幣 🪙</p></div>
   <div class="panel">
+    <!-- 第一層：只選模式 -->
+    <div id="fbModeLayer">
+      <div class="sec">🎮 先選玩法</div>
+      <div class="fb-modebtns">
+        <button class="bigbtn" id="fbModeHost">📺 開房間掃碼<small>平板顯示 QR，手機掃碼加入一起踢</small></button>
+        <button class="bigbtn blue" id="fbModeJoin">📱 加入房間<small>用手機輸入房間代碼，加入平板的比賽</small></button>
+        <button class="bigbtn" id="fbModeSolo">🎮 單人對電腦<small>自己一隊，其他位置電腦補滿</small></button>
+      </div>
+    </div>
+    <!-- 第二層：依模式顯示設定 -->
+    <div id="fbSetupLayer" class="fb-hidden">
+    <div class="fb-setup-head">
+      <button class="ghostbtn" id="fbBackToMode">← 返回選模式</button>
+      <div class="fb-setup-title" id="fbSetupTitle"></div>
+    </div>
+    <div class="fb-grp" data-modes="host solo">
     <div class="sec">👥 每隊人數（真人不足，電腦自動補滿）</div>
     <div class="seg" id="segSize">
       <button data-v="3">3 對 3</button><button data-v="5" class="on">5 對 5</button>
       <button data-v="7">7 對 7</button><button data-v="11">11 對 11</button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host solo">
     <div class="sec">🤖 電腦難度</div>
     <div class="seg" id="segDiff">
       <button data-v="easy">簡單</button><button data-v="normal" class="on">普通</button><button data-v="hard">困難</button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host solo">
     <div class="sec">⏱️ 比賽時間（上下半場）</div>
     <div class="seg" id="segSpeed">
       <button data-v="1" class="on">正常<small>各 10 分鐘</small></button>
       <button data-v="5">中速<small>各約 2 分鐘</small></button>
       <button data-v="20">快速<small>各約 30 秒</small></button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host solo join">
     <div class="sec">🏳️ 我的國家（球衣＋國旗）</div>
     <input class="country-search" id="countrySearch" type="search" placeholder="🔍 搜尋國家…（例如：日本）">
     <div class="country-grid" id="countryGrid"></div>
+    </div>
+    <div class="fb-grp" data-modes="host solo join">
     <div class="sec">🧢 我的位置（比賽中也能換）</div>
     <div class="seg" id="segRole">
       <button data-v="GK">🧤 守門員</button><button data-v="DF">🛡️ 後衛</button>
       <button data-v="MF">🎯 中場</button><button data-v="FW" class="on">⚽ 前鋒</button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host solo join">
     <div class="sec">👕 我的隊伍</div>
     <div class="seg" id="segTeam">
       <button data-v="0" class="on">⬅️ 左隊</button><button data-v="1">右隊 ➡️</button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host">
     <div class="sec">📱 平板也要一起踢嗎？（開房間時）</div>
     <div class="seg" id="segTablet">
       <button data-v="1" class="on">平板也加入</button><button data-v="0">平板只當球場</button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="host solo">
     <div class="bigbtns">
       <button class="bigbtn" id="btnHost">📺 開房間<small>平板顯示 QR，手機掃碼加入</small></button>
       <button class="bigbtn blue" id="btnSolo">🎮 單人對電腦<small>自己一隊，其他電腦補</small></button>
     </div>
+    </div>
+    <div class="fb-grp" data-modes="join">
     <div class="sec">📱 用手機加入房間（輸入平板上的代碼）</div>
     <div id="footballGuestLobby"></div>
+    </div>
+    </div><!-- /fbSetupLayer -->
     <div class="ver">足球大賽｜台灣超級大富翁</div>
   </div>
 </section>
@@ -499,6 +544,31 @@ function show(id){
   $(id).classList.add("active");
   if(footballSettings)footballSettings.setVisible(id!=="scr-pad");
 }
+/* ===== 流程分層（2026-12-27 使用者定）：第一層只選模式，決定後才進第二層設定 ===== */
+var fbMode="";
+var FB_SETUP_TITLE={host:"📺 開房間掃碼",join:"📱 加入房間",solo:"🎮 單人對電腦"};
+function fbShowMode(){
+  fbMode="";
+  $("fbModeLayer").classList.remove("fb-hidden");
+  $("fbSetupLayer").classList.add("fb-hidden");
+  window.scrollTo(0,0);
+}
+function fbShowSetup(mode){
+  fbMode=mode;
+  $("fbModeLayer").classList.add("fb-hidden");
+  $("fbSetupLayer").classList.remove("fb-hidden");
+  $("fbSetupTitle").textContent=FB_SETUP_TITLE[mode]||"";
+  document.querySelectorAll(".fb-grp").forEach(function(g){
+    g.style.display=(g.dataset.modes.split(" ").indexOf(mode)>=0)?"":"none";
+  });
+  $("btnHost").style.display=(mode==="host")?"":"none";
+  $("btnSolo").style.display=(mode==="solo")?"":"none";
+  window.scrollTo(0,0);
+}
+$("fbModeHost").onclick=function(){fbShowSetup("host")};
+$("fbModeJoin").onclick=function(){fbShowSetup("join")};
+$("fbModeSolo").onclick=function(){fbShowSetup("solo")};
+$("fbBackToMode").onclick=function(){fbShowMode()};
 /* ================= 系統設定鈕 + 說明 ================= */
 if(window.MilkUI){
   try{
@@ -1245,23 +1315,28 @@ function settingsFromUI(){return{size:SET.size,diff:SET.diff,speed:SET.speed}}
 function ensureHostLobby(){
   if(hostLobby)return hostLobby;
   var box=$("footballHostLobby");
-  if(!window.MilkLobby){lobbyFallback(box,"← 回首頁",function(){location.reload()});return null}
+  if(!window.MilkLobby){lobbyFallback(box,"← 返回選模式",function(){show("scr-home");fbShowMode()});return null}
   hostLobby=MilkLobby.renderHost(box,{
     title:"足球大賽",icon:"⚽",accent:"#ffd83d",
     subtitle:"房間開好了！手機掃 QR 加入；掃不到就打開邀請網址，再輸入房間代碼。",
     startLabel:"⚽ 開始比賽",startHint:"空位全部由電腦補滿",
-    backLabel:"← 回首頁",
+    backLabel:"← 返回選模式",
     onStart:function(){startMatchFromLobby()},
     onInvite:function(btn,url,code){
       if(window.MilkNet)MilkNet.shareInvite(url||joinUrl(hostRoom),"足球大賽邀請",btn);
     },
-    onBack:function(){location.reload()}
+    onBack:function(){
+      if(hostNet){hostNet.destroy();hostNet=null}
+      hostConns={};hostProfiles={};matchStarted=false;
+      show("scr-home");fbShowMode();
+    }
   });
   return hostLobby;
 }
 $("btnHost").onclick=function(){
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){
-    if(guestLobby)guestLobby.setError("連線元件載入失敗，請重新整理");
+    fbShowSetup("join");
+    if(guestLobby)guestLobby.setError("連線元件載入失敗，請重新整理；或返回選模式先玩單人對電腦");
     else lobbyFallback($("footballGuestLobby"));
     return;
   }
@@ -1296,7 +1371,7 @@ function connectHost(){
       if(hostLobby)hostLobby.setError("連線伺服器連不上，自動重試中…（"+r.attempt+"/"+r.max+"，房間碼 "+hostRoom+" 不變）");
     },
     onStagedError:function(e){
-      if(hostLobby)hostLobby.setError(e.title+"："+e.message+" 請檢查網路後回首頁重開房間。單人模式不受影響。");
+      if(hostLobby)hostLobby.setError(e.title+"："+e.message+" 請檢查網路後返回選模式重開房間。單人模式不受影響。");
     },
     onDisconnected:function(m){ if(hostLobby)hostLobby.setError("⚠️ 與連線伺服器斷線，正在自動重連…"); }
   });
@@ -1730,10 +1805,10 @@ function drawMinimap(){
 (function(){
   var m=location.search.match(/[?&]room=([A-Za-z0-9]+)/);
   if(m){
+    fbShowSetup("join"); /* 掃碼直達加入流程第二層，不經模式選擇 */
     if(guestLobby){
       guestLobby.setCode(m[1].toUpperCase());
       guestLobby.setStatus("📱 已掃到房間 "+m[1].toUpperCase()+"，選好國家和位置，按「加入」！","ok");
-      guestLobby.root.scrollIntoView({behavior:"smooth",block:"center"});
     }
   }
 })();

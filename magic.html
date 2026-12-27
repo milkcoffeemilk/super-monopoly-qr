@@ -189,6 +189,12 @@ body.vs-playing .lane-tag.air{top:112px}
 .mode-tab{min-height:40px;padding:6px 16px;border-radius:999px;background:var(--chip);
   font-weight:900;font-size:15px;border:2px solid transparent}
 .mode-tab.on{background:linear-gradient(135deg,var(--accent),#9b5cf6);color:#fff}
+/* 流程分層（2026-12-27）：第一層只選模式（大按鈕卡），舊對戰/單人分頁不再顯示
+   （DOM 保留供既有狀態 class 切換）；第二層以「← 重選模式」返回 */
+#tabVersus,#tabSolo{display:none}
+#backModeBtn{display:none}
+#backModeBtn.on{display:block}
+body.guest #backModeBtn{display:none!important}
 #coinBtn{min-height:40px;padding:6px 13px;border-radius:999px;flex:none;
   background:linear-gradient(135deg,#ffe27a,#ffb52e);color:#6b4300;font-weight:900;
   font-size:15px;border:2px solid #e69a00;box-shadow:0 3px 0 #c47f00,0 6px 14px rgba(0,0,0,.14);
@@ -618,6 +624,7 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
 <body>
 <div id="modeBar">
   <span class="brand">🎤 文字魔法</span>
+  <button class="mode-tab" id="backModeBtn" type="button">← 重選模式</button>
   <button class="mode-tab on" id="tabVersus" type="button">⚔️ 對戰</button>
   <button class="mode-tab" id="tabSolo" type="button">✨ 單人練習</button>
   <button class="mode-tab" id="dexBtn" type="button">📖 圖鑑</button>
@@ -627,17 +634,27 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
 <section id="vsLobby" class="vs-screen">
   <div class="vs-card">
     <h1>⚔️ 文字魔法對戰</h1>
-    <p class="vs-sub">中間平板是<b>對戰板</b>，兩位玩家各自拿手機<b>用語音召喚</b>：按麥克風說「召喚龍」或「水和樹」，創造物就會出現在你的基地旁往對方推進。說出兩個詞會<b>組合成新創造物</b>（水＋樹＝開花巨樹），碰在一起自動觸發複合效果。召喚要花<b>八屬性魔力</b>（火🔥水💧風🌪️土🪨雷⚡冰❄️光✨闇🌑），魔力會慢慢隨機補充，依手上資源想像怎麼組合！</p>
+    <!-- 第一層：只選模式；選好才進第二層開房/加入/對戰板（2026-12-27 分層） -->
+    <div id="magicLayer1">
+    <p class="vs-sub">先選怎麼玩，選好才進下一步。</p>
     <div class="vs-choices">
-      <button class="vs-choice primary" id="hostBtn" type="button">📱 開房間（平板當對戰板）
-        <small>顯示 QR Code，兩支手機掃碼加入，免安裝免登入</small></button>
+      <button class="vs-choice primary" id="hostBtn" type="button">📱 開房間掃碼
+        <small>平板當對戰板，顯示 QR Code，兩支手機掃碼加入，免安裝免登入</small></button>
+      <button class="vs-choice" id="joinBtn" type="button">🔑 加入房間
+        <small>輸入房間碼，這支手機當控制器加入對戰</small></button>
       <button class="vs-choice" id="localBtn" type="button">👥 同裝置雙人
         <small>左右兩邊各一個麥克風，同一台平板就能對戰</small></button>
-      <button class="vs-choice" id="aiBtn" type="button">🤖 跟電腦對戰
+      <button class="vs-choice" id="aiBtn" type="button">🤖 電腦對戰
         <small>一個人先練習，電腦會依自己的魔力召喚來打你</small></button>
+      <button class="vs-choice" id="soloBtn" type="button">✨ 單人練習
+        <small>魔力無限，自由用語音試各種想像組合</small></button>
     </div>
+    </div>
+    <!-- 第二層：開房/加入/玩法重點；可按上方「← 重選模式」返回第一層 -->
+    <div id="magicLayer2" style="display:none">
     <div id="joinLobby" style="margin-top:16px"></div>
     <div id="hostBox"><div id="hostLobby"></div></div>
+    <p class="vs-sub" style="margin-top:16px">中間平板是<b>對戰板</b>，兩位玩家各自拿手機<b>用語音召喚</b>：按麥克風說「召喚龍」或「水和樹」，創造物就會出現在你的基地旁往對方推進。說出兩個詞會<b>組合成新創造物</b>（水＋樹＝開花巨樹），碰在一起自動觸發複合效果。召喚要花<b>八屬性魔力</b>（火🔥水💧風🌪️土🪨雷⚡冰❄️光✨闇🌑），魔力會慢慢隨機補充，依手上資源想像怎麼組合！</p>
     <h2>玩法重點</h2>
     <ul class="vs-rules">
       <li>雙方血量 <b>100</b>，一局 <b>2 分鐘</b>（大富翁同格對戰為 60 秒、血量 60）；時間到血多的人贏。</li>
@@ -647,6 +664,7 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
       <li>戰場分<b>陸海空三條跑道</b>：鳥和飛機在空中飛、魚和船在海上游、狗和樹在陸地跑，不同跑道互不干擾；青蛙、烏龜等兩棲可以攔截兩路，三路都要守！</li>
       <li>對戰可以賺<b>🪙共用金幣</b>：勝利 +50、落敗 +15、平手 +25，發現新組合與第一次想像召喚新詞也有獎勵（每日賺幣上限 500）。累積賺得金幣升<b>🔮魔力等級</b>（花掉不掉級）：召喚威力與魔力回復永久變強；金幣回<b>超級大富翁</b>買永久升級，大富翁每圈也會魔力充能賺金幣回來，兩邊持續同時運作。</li>
     </ul>
+    </div>
   </div>
 </section>
 
@@ -3528,6 +3546,16 @@ function vsClearBoard(){
   bullets.forEach(function(b){ b.el.remove(); }); bullets=[];
   select(null);
 }
+/* 流程分層：1=第一層只選模式，2=第二層（開房/加入/對戰板/單人練習）。
+   ?room= 掃碼走 vsJoinGuest 直達控制器、embedded 同格對戰/魔法試煉走 vsStart，
+   都不經模式畫面；embedded battle 也不顯示「重選模式」以免中斷程式化流程。 */
+function magicShowLayer(n){
+  var l1=$("magicLayer1"), l2=$("magicLayer2"), back=$("backModeBtn");
+  if(l1)l1.style.display=n===1?"":"none";
+  if(l2)l2.style.display=n===2?"":"none";
+  if(back)back.classList.toggle("on",
+    n===2&&VS.mode!=="guest"&&!(EMBED.on&&EMBED.battle));
+}
 function vsShowBoard(local){
   document.body.classList.add("vs-playing");
   document.body.classList.toggle("vs-local",!!local);
@@ -3535,6 +3563,7 @@ function vsShowBoard(local){
   $("vsLobby").style.display="none";
   $("gameLayout").style.display="";
   $("tabVersus").classList.add("on"); $("tabSolo").classList.remove("on");
+  magicShowLayer(2);
 }
 function vsResetMatch(){
   VS.coinMatch=coinFreshMatch();
@@ -4046,7 +4075,10 @@ function vsRenderSlots(){
 function vsOpenHost(){
   VS.mode="host"; VS.phase="lobby"; VS.ai=[false,false];
   VS.names=["紅隊","藍隊"]; VS.conns=[null,null]; VS.tokens=[null,null];
+  $("vsLobby").style.display=""; $("gameLayout").style.display="none";
+  $("joinLobby").style.display="none";
   $("hostBox").classList.add("on");
+  magicShowLayer(2);
   if(!window.MilkNet||!window.MilkLobby){ vsHostStatus("⚠️ 連線元件載入失敗，請重新整理再按一次開房間。","err"); return; }
   VS.code=vsRoomCode();
   if(vsHostLobby) vsHostLobby.clearError();
@@ -4188,6 +4220,7 @@ function vsJoinGuest(code){
   VS.mode="guest"; VS.code=code;
   document.body.classList.add("guest"); magicSettingsSync();
   $("vsLobby").style.display="none";
+  if($("backModeBtn"))$("backModeBtn").classList.remove("on");
   vsGuestStatus("正在連線到房間 "+code+"…","wait");
   if(vsGuestLobby){ vsGuestLobby.clearError(); vsGuestLobby.showRetry(false); vsGuestLobby.setJoining(true); }
   var savedName="";
@@ -4261,8 +4294,21 @@ function vsToLobby(){
   $("gameLayout").style.display="none";
   $("vsLobby").style.display="";
   $("tabVersus").classList.add("on"); $("tabSolo").classList.remove("on");
+  magicShowLayer(1); /* 回第一層重選模式 */
   VS.history=[]; vsClearBoard();
   if(typeof renderHistory==="function")renderHistory();
+}
+/* 第一層選「加入房間」：第二層只顯示輸入房間碼（掃碼 ?room= 不經這裡） */
+function magicPickJoin(){
+  VS.mode="lobby"; VS.phase="lobby";
+  document.body.classList.remove("vs-playing","vs-local","vs-ai","guest");
+  magicSettingsSync();
+  $("gameLayout").style.display="none";
+  $("vsLobby").style.display="";
+  $("hostBox").classList.remove("on");
+  $("joinLobby").style.display="";
+  magicShowLayer(2);
+  setTimeout(function(){ if(vsJoinLobby&&vsJoinLobby.input)vsJoinLobby.input.focus(); },60);
 }
 function vsToSolo(){
   VS.mode="solo"; VS.phase="lobby";
@@ -4271,6 +4317,7 @@ function vsToSolo(){
   $("vsLobby").style.display="none";
   $("gameLayout").style.display="";
   $("tabSolo").classList.add("on"); $("tabVersus").classList.remove("on");
+  magicShowLayer(2);
   VS.history=[]; vsClearBoard();
   if(typeof renderHistory==="function")renderHistory();
   var s=sceneSize();
@@ -4382,8 +4429,11 @@ function vsInit(){
   }
   magicSettingsSync();
   $("hostBtn").onclick=function(){ tone(660,0.12,"sine",0.08); vsOpenHost(); };
+  $("joinBtn").onclick=function(){ tone(660,0.12,"sine",0.08); magicPickJoin(); };
   $("localBtn").onclick=function(){ vsStart("local"); };
   $("aiBtn").onclick=function(){ vsStart("ai"); };
+  $("soloBtn").onclick=function(){ vsToSolo(); };
+  $("backModeBtn").onclick=function(){ if(VS.mode==="guest")return; vsToLobby(); };
   $("tabVersus").onclick=function(){
     if(VS.mode==="guest")return;
     vsToLobby();
@@ -4472,7 +4522,9 @@ function vsInit(){
 }
 function vsOpenHostDemo(){
   VS.mode="host"; VS.code="ABC123";
+  $("joinLobby").style.display="none";
   $("hostBox").classList.add("on");
+  magicShowLayer(2);
   VS.names=["小明","藍隊"];
   VS.conns=[{},null]; VS.ai=[false,false];
   if(vsHostLobby&&window.MilkNet) vsHostLobby.setRoom(VS.code,MilkNet.inviteUrl(VS_PUBLIC_URL,VS.code));

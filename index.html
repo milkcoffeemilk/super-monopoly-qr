@@ -371,10 +371,20 @@ input{font-family:inherit}
 }
 
 /* ================= 3D board ================= */
-.mode-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:0 0 18px}
-.mode-btn{padding:13px 24px;border-radius:999px;font-size:17px;font-weight:900;color:#fff8ea;
+/* 流程分層（2026-12-27）：第一層只選模式（大按鈕卡），第二層才選角/設定/開房 */
+.mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:14px 0 18px}
+.mode-btn{padding:20px 18px;border-radius:20px;font-size:21px;font-weight:900;color:#fff8ea;
+  text-align:left;line-height:1.35;cursor:pointer;
   background:rgba(255,248,234,.14);border:2.5px solid rgba(255,248,234,.4)}
+.mode-btn small{display:block;font-size:14px;font-weight:800;opacity:.85;margin-top:5px;line-height:1.5}
+.mode-btn:active{transform:translateY(2px)}
 .mode-btn.sel{background:var(--accent);border-color:#fff;box-shadow:0 5px 0 #a52a26}
+.layer2-bar{display:flex;align-items:center;gap:12px;margin:14px 0;flex-wrap:wrap}
+.back-mode-btn{padding:10px 18px;border-radius:999px;font-size:16px;font-weight:900;cursor:pointer;
+  color:#fff8ea;background:rgba(255,248,234,.14);border:2.5px solid rgba(255,248,234,.4)}
+.back-mode-btn:active{transform:translateY(2px)}
+.setup-mode-label{color:#fff8ea;font-weight:900;font-size:19px}
+.layer2-subgames-title{color:#fff8ea;margin:26px 0 0;font-size:20px}
 .board-col{min-width:0}
 .board-shell{position:relative;overflow:hidden;background:
   radial-gradient(ellipse 72% 46% at 50% 78%, rgba(0,0,0,.38), transparent 70%),
@@ -601,8 +611,8 @@ body.era-future .center .taiwan-map{filter:drop-shadow(0 0 16px rgba(55,224,255,
   .hero{padding:4px 0 2px}
   .hero h1{font-size:36px}
   .hero p{font-size:14px;line-height:1.55}
-  .mode-row{gap:7px;margin-bottom:12px}
-  .mode-btn{padding:10px 13px;font-size:14.5px}
+  .mode-row{gap:10px;margin-bottom:12px}
+  .mode-btn{padding:16px;font-size:19px}
   .card{padding:14px;border-radius:18px}
   .card h2{font-size:17px;margin-bottom:9px}
   .count-row{gap:6px;margin-bottom:12px}
@@ -1080,33 +1090,22 @@ body.force-land .overlay{padding:10px}
       <h1>台灣超級<span class="gold">大富翁</span></h1>
       <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置玩・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐ 八合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
+    <!-- 第一層：只選模式；選好才進第二層選角/設定/開房（2026-12-27 分層） -->
     <div class="mode-row" id="modeRow">
-      <button type="button" class="mode-btn sel" data-mode="local">🎮 同裝置玩</button>
-      <button type="button" class="mode-btn" data-mode="host">📱 開房間（平板主畫面）</button>
-      <button type="button" class="mode-btn" data-mode="join">🔑 輸入房間碼加入</button>
+      <button type="button" class="mode-btn" data-mode="host">📱 開房間掃碼
+        <small>平板當主畫面開房，手機掃 QR code 加入（2～6 人）</small></button>
+      <button type="button" class="mode-btn" data-mode="join">🔑 加入房間
+        <small>輸入房間碼，這台裝置當手機控制器加入</small></button>
+      <button type="button" class="mode-btn" data-mode="local">🎮 同裝置玩
+        <small>同一台裝置輪流玩，玩家人數與電腦補位下一步設定</small></button>
     </div>
 
-    <button type="button" class="hall-entry" id="hallEntryBtn" onclick="location.href='games.html'">🎮 小遊戲大廳
-      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥單獨開打</small></button>
-    <div class="subgame-entries">
-      <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
-        <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
-      <button type="button" class="magic-entry football-entry" id="footballEntryBtn">⚽ 足球大賽
-        <small>選國家組隊完整踢球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry hockey-entry" id="hockeyEntryBtn">🏒 空氣曲棍球
-        <small>拖曳球拍守門進球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry pinball-entry" id="pinballEntryBtn">🕹️ 彈珠台
-        <small>夜市彈珠台拚高分！1 萬分 +10 🪙、3 萬 +20、6 萬 +30（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry kitchen-entry" id="kitchenEntryBtn">🍳 開心廚房
-        <small>客人點餐、選食材、掌控火候出餐！3,000 分 +10 🪙、6,000 +20、10,000 +30（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry flow-entry" id="flowEntryBtn">🧊 方塊流水線
-        <small>立體方塊串流程圖！礦場伐木水源發送資源、加工賣商店、送越多升級越快；完成任務里程碑 +10～30 🪙（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry taiwan-entry" id="taiwanEntryBtn">🗺️ 台灣爭霸・流水線
-        <small>台灣六大區即時爭奪！縣市特產產資源、升級城市、拉輸送線、進攻相鄰城市；勝 +40 🪙、佔領每區 +10、敗 +10（每日上限共用 500）</small></button>
-      <button type="button" class="magic-entry smash-entry" id="smashEntryBtn">⭐ 明星格鬥大亂鬥
-        <small>全部明星任選、搜尋或自創角色，掃碼雙手機平台大亂鬥！勝 +30 🪙、敗 +10（每日上限與其他小遊戲共用 500）</small></button>
+    <!-- 第二層：選角/設定/開房；可返回第一層重選模式 -->
+    <div class="hidden" id="setupLayer2">
+    <div class="layer2-bar">
+      <button type="button" class="back-mode-btn" id="backModeBtn">← 重選模式</button>
+      <span class="setup-mode-label" id="setupModeLabel"></span>
     </div>
-
     <div class="hidden" id="hostPanel"><div id="hostLobby"></div></div>
 
     <div class="hidden" id="joinPanel"><div id="joinLobby"></div></div>
@@ -1138,6 +1137,28 @@ body.force-land .overlay{padding:10px}
     </div>
     <button class="start-btn" id="startBtn" type="button">🎲 開始遊戲</button>
     <p class="setup-note">同一個裝置輪流操作；電腦玩家會自動擲骰、買地、對戰和打工。</p>
+    </div>
+    <h2 class="layer2-subgames-title">🎮 其他小遊戲</h2>
+    <button type="button" class="hall-entry" id="hallEntryBtn" onclick="location.href='games.html'">🎮 小遊戲大廳
+      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥單獨開打</small></button>
+    <div class="subgame-entries">
+      <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
+        <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
+      <button type="button" class="magic-entry football-entry" id="footballEntryBtn">⚽ 足球大賽
+        <small>選國家組隊完整踢球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
+      <button type="button" class="magic-entry hockey-entry" id="hockeyEntryBtn">🏒 空氣曲棍球
+        <small>拖曳球拍守門進球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
+      <button type="button" class="magic-entry pinball-entry" id="pinballEntryBtn">🕹️ 彈珠台
+        <small>夜市彈珠台拚高分！1 萬分 +10 🪙、3 萬 +20、6 萬 +30（每日上限與其他小遊戲共用 500）</small></button>
+      <button type="button" class="magic-entry kitchen-entry" id="kitchenEntryBtn">🍳 開心廚房
+        <small>客人點餐、選食材、掌控火候出餐！3,000 分 +10 🪙、6,000 +20、10,000 +30（每日上限與其他小遊戲共用 500）</small></button>
+      <button type="button" class="magic-entry flow-entry" id="flowEntryBtn">🧊 方塊流水線
+        <small>立體方塊串流程圖！礦場伐木水源發送資源、加工賣商店、送越多升級越快；完成任務里程碑 +10～30 🪙（每日上限與其他小遊戲共用 500）</small></button>
+      <button type="button" class="magic-entry taiwan-entry" id="taiwanEntryBtn">🗺️ 台灣爭霸・流水線
+        <small>台灣六大區即時爭奪！縣市特產產資源、升級城市、拉輸送線、進攻相鄰城市；勝 +40 🪙、佔領每區 +10、敗 +10（每日上限共用 500）</small></button>
+      <button type="button" class="magic-entry smash-entry" id="smashEntryBtn">⭐ 明星格鬥大亂鬥
+        <small>全部明星任選、搜尋或自創角色，掃碼雙手機平台大亂鬥！勝 +30 🪙、敗 +10（每日上限與其他小遊戲共用 500）</small></button>
+    </div>
     </div>
   </section>
 
@@ -5650,20 +5671,33 @@ function initLobbyUI(){
 initLobbyUI();
 
 /* ---- host ---- */
+/* 流程分層：第一層只選模式，setMode 進第二層（選角/設定/開房），
+   showModeLayer 回第一層重選。?room= 掃碼走 startGuest 直達加入、不經模式畫面。 */
 function setMode(mode){
   net.mode=mode;
   Array.from($("modeRow").children).forEach(function(b){
     b.classList.toggle("sel",b.dataset.mode===mode);
   });
+  $("modeRow").classList.add("hidden");
+  $("setupLayer2").classList.remove("hidden");
+  $("setupModeLabel").textContent=
+    mode==="host"?"📱 開房間掃碼":mode==="join"?"🔑 加入房間":"🎮 同裝置玩";
   $("localPanel").classList.toggle("hidden",mode!=="local");
   $("hostPanel").classList.toggle("hidden",mode!=="host");
   $("joinPanel").classList.toggle("hidden",mode!=="join");
   if(mode==="host") ensureHostRoom();
   if(mode==="join") setTimeout(function(){ if(joinLobby&&joinLobby.input) joinLobby.input.focus(); },60);
+  window.scrollTo(0,0);
+}
+function showModeLayer(){
+  $("setupLayer2").classList.add("hidden");
+  $("modeRow").classList.remove("hidden");
+  window.scrollTo(0,0);
 }
 Array.from($("modeRow").children).forEach(function(b){
   b.onclick=function(){ sfx("click"); setMode(b.dataset.mode); };
 });
+$("backModeBtn").onclick=function(){ sfx("click"); showModeLayer(); };
 function ensureHostRoom(){
   if(net.host&&net.host.open){ renderLobby(); return; }
   if(!window.MilkNet||!window.MilkLobby){ hostStatus("⚠️ 連線元件載入失敗，請重新整理再開房。","err"); return; }
@@ -6411,7 +6445,7 @@ function guestWork(box,data){
 /* init */
 updateCoinUI();
 renderSetup();
-window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork,magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,buyUpgrade:buyUpgrade,coinEarnMonopoly:coinEarnMonopoly,onLapComplete:onLapComplete,vaultInterest:vaultInterest,maybeFateReroll:maybeFateReroll,renderCoinShop:renderCoinShop,maybeBattle:maybeBattle,
+window.SuperMonopoly={state:state,setup:setup,net:net,guest:guest,setMode:setMode,showModeLayer:showModeLayer,startGame:startGame,TILE_DEFS:TILE_DEFS,sceneSVG:sceneSVG,taiwanSVG:taiwanSVG,resolveTile:resolveTile,maybeWildlife:maybeWildlife,setEra:setEra,cam:cam,walk:walk,moveSteps:moveSteps,refresh:refresh,coinWalletLoad:coinWalletLoad,coinSpend:coinSpend,coinBalance:coinBalance,openCoinShop:openCoinShop,buyCoinItem:buyCoinItem,doWork:doWork,magicLevelInfo:magicLevelInfo,upgradesOwned:upgradesOwned,hasUpgrade:hasUpgrade,buyUpgrade:buyUpgrade,coinEarnMonopoly:coinEarnMonopoly,onLapComplete:onLapComplete,vaultInterest:vaultInterest,maybeFateReroll:maybeFateReroll,renderCoinShop:renderCoinShop,maybeBattle:maybeBattle,
   MAGIC_TILES:MAGIC_TILES,isMagicTile:isMagicTile,maybeMagicTile:maybeMagicTile,
   maybeLapTrial:maybeLapTrial,maybeMagicTrial:maybeMagicTrial,trialCountFor:trialCountFor,
   playMiniGame:playMiniGame,MINI_GAMES:MINI_GAMES,openSubgame:openSubgame,
