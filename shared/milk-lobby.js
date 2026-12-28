@@ -1,6 +1,7 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.5.0（2026-12-27，QR 滿員自動收合 qrAutoCollapse 共用化；
+   版本 1.6.0（2026-12-28，每次進入先選身分不記住＋操控端可單打；
+   1.5.0 QR 滿員自動收合 qrAutoCollapse 共用化；
    1.4.0 顯示端/操控端分離 roleGate；1.3.0 guest 卡連線自我檢測）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
    明星格鬥大亂鬥/戰鬥陀螺。遊戲只傳標題/圖示/主題色與 callback，
@@ -49,14 +50,16 @@
                 addRoomOption(opt), setRoomOptions(list),
                 openRoomMenu(), closeRoomMenu()}
        guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
-     roleGate(opts) -> handle（1.4.0 顯示端/操控端分離，使用者 2026-12-27 定）
+     roleGate(opts) -> handle（1.4.0 顯示端/操控端分離，使用者 2026-12-27 定；
+       1.6.0 使用者 2026-12-28 定：每次進入都先選身分、操控端也可單打）
        第一層先分身分：🖥️ 我是顯示端（平板）／🎮 我是操控端（手機）兩大卡；
        選顯示端只顯示 display 模式卡（開房間/同裝置雙人/打電腦/單人練習），
-       選操控端只顯示 control 模式卡（加入房間），兩端選項不混在同一清單。
+       選操控端顯示 control 模式卡（加入房間＋打電腦/單人練習，手機也能單打）。
+       同一元素可同時列在 display 與 control（共用入口如打電腦，只一份邏輯）。
        opts: {mount(模式卡容器,gate 插在它前面), watch(模式層元素,隱藏時 gate 一併隱藏),
-              display:[el|selector], control:[el|selector], storageKey="milkRoleV1"}
-       記住上次身分（同網域共用 key，平板/手機各記各的）：下次直接進該端，
-       上方留「← 重選身分」小列可改；?room= 掃碼直達操控端並記住操控端身分。
+              display:[el|selector], control:[el|selector]}
+       不記住身分：每次載入都先選（舊 milkRoleV1 不再讀寫）；
+       選完上方留「← 重選身分」小列可改；?room= 掃碼直達操控端不問。
        handle: {setRole(role), role(), destroy()}
      guest 卡內建「🩺 連線自我檢測」鈕（1.3.0，需 MilkNet.diagnose）：
      broker/STUN/TURN/WebRTC 逐項 ✅/❌＋「📋 複製檢測報告」。
@@ -87,7 +90,7 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.5.0";
+var MILK_LOBBY_VERSION="1.6.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -601,7 +604,7 @@ function renderGuest(container,opts){
   return handle;
 }
 
-/* 顯示端/操控端分離（1.4.0）：第一層先分身分，兩端模式卡不混列。 */
+/* 顯示端/操控端分離（1.4.0；1.6.0 每次先選身分、操控端可單打、共用入口兩清單都列）：第一層先分身分。 */
 function roleGate(opts){
   injectCSS();opts=opts||{};
   var mount=typeof opts.mount==="string"?document.querySelector(opts.mount):opts.mount;
@@ -610,12 +613,8 @@ function roleGate(opts){
   function resolve(list){return (list||[]).map(function(x){
     return typeof x==="string"?document.querySelector(x):x;}).filter(Boolean);}
   var displayEls=resolve(opts.display), controlEls=resolve(opts.control);
-  var key=opts.storageKey||"milkRoleV1";
-  var stored=null;try{stored=localStorage.getItem(key);}catch(e){}
-  if(/[?&]room=/.test(location.search)){ /* 掃碼直達操控端，並記住身分 */
-    stored="control";try{localStorage.setItem(key,"control");}catch(e){}
-  }
-  var role=(stored==="display"||stored==="control")?stored:null;
+  /* 1.6.0：不記住身分，每次載入先選；只有 ?room= 掃碼直達操控端。 */
+  var role=/[?&]room=/.test(location.search)?"control":null;
   var gate=el("div","ml-role-gate");
   gate.innerHTML='<p class="ml-role-q">這台裝置是？</p><div class="ml-role-row">'+
     '<button type="button" class="ml-role-card" data-role="display">'+
@@ -623,7 +622,7 @@ function roleGate(opts){
     '<span class="ml-role-sub">主畫面開房間，手機掃碼加入</span></button>'+
     '<button type="button" class="ml-role-card" data-role="control">'+
     '<span class="ml-role-ico">🎮</span><span class="ml-role-name">我是操控端（手機）</span>'+
-    '<span class="ml-role-sub">輸入房間碼，加入平板的房間</span></button></div>';
+    '<span class="ml-role-sub">加入平板的房間，或自己打電腦</span></button></div>';
   var bar=el("div","ml-role-bar");
   var barBtn=el("button",null,"← 重選身分");barBtn.type="button";bar.appendChild(barBtn);
   mount.parentNode.insertBefore(gate,mount);
@@ -641,12 +640,14 @@ function roleGate(opts){
     if(role)barBtn.textContent="← 重選身分（目前："+(role==="display"?"🖥️ 顯示端":"🎮 操控端")+"）";
     Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
       c.classList.toggle("sel",c.getAttribute("data-role")===role);});
-    displayEls.forEach(function(e){e.style.display=(!role||role!=="display")?"none":"";});
-    controlEls.forEach(function(e){e.style.display=(!role||role!=="control")?"none":"";});
+    /* 共用入口（打電腦等）同時列在兩清單：任一端選中都顯示。 */
+    displayEls.concat(controlEls).forEach(function(e){
+      var show=role&&((role==="display"&&displayEls.indexOf(e)>=0)||
+                      (role==="control"&&controlEls.indexOf(e)>=0));
+      e.style.display=show?"":"none";});
   }
   function setRole(r){
-    role=r;try{if(r)localStorage.setItem(key,r);}catch(e){}
-    apply();if(opts.onRole)opts.onRole(r);
+    role=r;apply();if(opts.onRole)opts.onRole(r);
   }
   Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
     c.addEventListener("click",function(){setRole(c.getAttribute("data-role"));});});
