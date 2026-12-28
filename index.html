@@ -1231,8 +1231,8 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#modeRow",watch:"#modeRow",display:['[data-mode="host"]','[data-mode="local"]'],control:['[data-mode="join"]','[data-mode="local"]'],solo:['[data-mode="local"]'],soloSub:"一位真人＋電腦補位，自己一台也能玩",onRole:function(r){if(r!=="display"&&typeof showModeLayer==="function")showModeLayer();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.3.1"></script>
-<script src="shared/milk-char.js?v=1.1.0"></script>
+<script src="shared/milk-ui.js?v=1.4.0"></script>
+<script src="shared/milk-char.js?v=1.2.0"></script>
 <script>
 "use strict";
 /* ================= data ================= */
@@ -3668,10 +3668,17 @@ function confetti(){
    🎥 跟隨鏡頭是走路當下要切的玩法開關，保留棋盤上原位不進選單；
    模組載入失敗只少這顆鈕，遊戲照常不凍結。 */
 var settingsUi=null;
-/* 齒輪全頁面常駐（2026-12-28 定）：guest 控制板與小遊戲 overlay
-   開著時都顯示，不再依畫面隱藏；settingsSync 保留為 no-op，
-   既有呼叫點（overlay 開/關、guest 進入）不用改。 */
-function settingsSync(){}
+/* 齒輪全頁面常駐（2026-12-28 定），但同一畫面永遠只有一顆：
+   小遊戲 overlay（magicOverlay）開著時母體齒輪 setSuppressed
+   讓位、只留子遊戲齒輪（其 back 經既有 postMessage *-close 關
+   overlay 回大富翁）；overlay 關閉或 guest 控制板等其他畫面恢復
+   顯示。既有呼叫點（overlay 開/關、guest 進入、settingsUi 建立
+   後）都走這裡；settingsUi 未建（模組缺失/建立前）時 guard 跳過。 */
+function settingsSync(){
+  if(!settingsUi||!settingsUi.setSuppressed)return;
+  var ov=$("magicOverlay");
+  settingsUi.setSuppressed(!!(ov&&ov.classList.contains("on")));
+}
 /* 玩法說明：首頁標籤重點 + 完整規則，收在設定選單「❓ 說明」 */
 async function showRules(){
   await showChoice({

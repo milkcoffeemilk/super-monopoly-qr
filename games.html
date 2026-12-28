@@ -163,7 +163,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 
 <!-- 共用設定齒輪＋版號角標（milk-ui，規格書 §1.4；齒輪全頁面常駐，
      回小遊戲大廳只放齒輪，overlay 不另放回大廳按鈕） -->
-<script src="shared/milk-ui.js?v=1.3.1"></script>
+<script src="shared/milk-ui.js?v=1.4.0"></script>
 <script>
 "use strict";
 /* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
@@ -192,6 +192,7 @@ var GAMES={
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
 var current=null;
+var hallSettings=null; /* 母體齒輪 handle：開子遊戲時 setSuppressed 讓位 */
 function $(id){return document.getElementById(id);}
 function coinNum(v){return MW?MW.num(v):(v=Math.floor(Number(v)),isFinite(v)&&v>0?v:0);}
 function walletLoad(){return MW?MW.load():{balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};}
@@ -231,6 +232,9 @@ function openGame(id){
   $("overlay").classList.add("on");
   document.body.style.overflow="hidden";
   current=id;
+  /* 同一畫面只留一顆齒輪：母體讓位，只留子遊戲齒輪（其 back 經
+     既有 postMessage *-close 關 overlay；跨 repo 陀螺/放置同樣讓位） */
+  if(hallSettings&&hallSettings.setSuppressed)hallSettings.setSuppressed(true);
   return true;
 }
 function closeGame(){
@@ -238,18 +242,20 @@ function closeGame(){
   $("frame").src="about:blank";
   document.body.style.overflow="";
   current=null;
+  if(hallSettings&&hallSettings.setSuppressed)hallSettings.setSuppressed(false);
   refreshWallet();
 }
 document.querySelectorAll(".card[data-game]").forEach(function(btn){
   btn.addEventListener("click",function(){openGame(btn.getAttribute("data-game"));});
 });
-/* 系統設定齒輪：shared/milk-ui.js（規格書 §1.4）常駐所有畫面，
-   iframe 開遊戲時在 overlay（z-index 50）之上可點；回小遊戲大廳
-   只放齒輪——overlay 開著就關遊戲＋金幣 toast，沒開就捲回頂部。
+/* 系統設定齒輪：shared/milk-ui.js（規格書 §1.4）常駐大廳畫面；
+   iframe 開子遊戲時母體齒輪 setSuppressed 讓位、只留子遊戲一顆
+   （子遊戲 back 經 postMessage 關 overlay 回大廳後恢復）。
+   回小遊戲大廳只放齒輪——沒開遊戲時捲回頂部。
    stage:true 讓強制橫式能旋轉舞台（比照各遊戲）。模組缺失不凍結。 */
 try{
   if(window.MilkUI){
-    MilkUI.settings({
+    hallSettings=MilkUI.settings({
       posKey:"hallSettingsPosV1",
       stage:true,orientation:true,fullscreen:true,
       back:{label:"回小遊戲大廳",onClick:function(){
