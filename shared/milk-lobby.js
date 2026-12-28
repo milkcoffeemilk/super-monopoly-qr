@@ -1,6 +1,7 @@
 /* ============================================================
    milk-lobby.js — 掃碼多人共玩統一界面（開房間 / 加入 / 等待）
-   版本 1.6.0（2026-12-28，每次進入先選身分不記住＋操控端可單打；
+   版本 1.7.0（2026-12-28，第一層三卡：顯示端/操控端/打電腦，本地完成待部署；
+   1.6.0 每次進入先選身分不記住＋操控端可單打；
    1.5.0 QR 滿員自動收合 qrAutoCollapse 共用化；
    1.4.0 顯示端/操控端分離 roleGate；1.3.0 guest 卡連線自我檢測）
    六個多人遊戲共用同一份大廳界面：大富翁/文字魔法/足球/曲棍球/
@@ -51,13 +52,18 @@
                 openRoomMenu(), closeRoomMenu()}
        guest 卡同樣有房間設定環狀選單（重新連線/離開內建，遊戲可再註冊）。
      roleGate(opts) -> handle（1.4.0 顯示端/操控端分離，使用者 2026-12-27 定；
-       1.6.0 使用者 2026-12-28 定：每次進入都先選身分、操控端也可單打）
-       第一層先分身分：🖥️ 我是顯示端（平板）／🎮 我是操控端（手機）兩大卡；
+       1.6.0 每次進入都先選身分、操控端也可單打；
+       1.7.0 使用者 2026-12-28 定：打電腦直接放第一層）
+       第一層三張卡：🖥️ 我是顯示端（平板）／🎮 我是操控端（手機）／🤖 打電腦；
        選顯示端只顯示 display 模式卡（開房間/同裝置雙人/打電腦/單人練習），
-       選操控端顯示 control 模式卡（加入房間＋打電腦/單人練習，手機也能單打）。
-       同一元素可同時列在 display 與 control（共用入口如打電腦，只一份邏輯）。
+       選操控端顯示 control 模式卡（加入房間＋打電腦/單人練習，手機也能單打），
+       選打電腦顯示 solo 模式卡；solo 只有一個入口時直接觸發它進單打
+       （容器元素則觸發裡面的按鈕），多個入口（如文字魔法打電腦＋單人練習）
+       則展開讓玩家選。第二層原選項保留不移除，第一層第三卡是捷徑。
+       同一元素可同時列在 display/control/solo（共用入口只一份邏輯）。
        opts: {mount(模式卡容器,gate 插在它前面), watch(模式層元素,隱藏時 gate 一併隱藏),
-              display:[el|selector], control:[el|selector]}
+              display:[el|selector], control:[el|selector], solo:[el|selector],
+              soloIcon/soloLabel/soloSub(第三卡文案，預設 🤖/打電腦/不用開房間，自己一個人玩)}
        不記住身分：每次載入都先選（舊 milkRoleV1 不再讀寫）；
        選完上方留「← 重選身分」小列可改；?room= 掃碼直達操控端不問。
        handle: {setRole(role), role(), destroy()}
@@ -90,7 +96,7 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_LOBBY_VERSION="1.6.0";
+var MILK_LOBBY_VERSION="1.7.0";
 var CSS=[
 ".ml-card{position:relative;--ml-accent:#f5b301;background:linear-gradient(160deg,#1b2742,#101a30 70%);color:#f4f7ff;",
 "border:2px solid rgba(255,255,255,.14);border-radius:24px;padding:20px 18px 18px;text-align:center;",
@@ -187,7 +193,7 @@ var CSS=[
 ".ml-radial-opt.danger{border-color:rgba(255,120,95,.7)}",
 ".ml-radial-hint{position:absolute;transform:translate(-50%,0);color:#ffe9a8;",
 "font-weight:900;font-size:14px;text-shadow:0 2px 6px #000;white-space:nowrap}",
-".ml-role-gate{max-width:560px;margin:0 auto 14px;text-align:center;font-family:inherit}",
+".ml-role-gate{max-width:760px;margin:0 auto 14px;text-align:center;font-family:inherit}",
 ".ml-role-gate .ml-role-q{font-weight:900;font-size:17px;margin:0 0 10px;opacity:.92}",
 ".ml-role-row{display:flex;gap:12px}",
 ".ml-role-card{flex:1;cursor:pointer;border:2px solid rgba(255,255,255,.25);border-radius:20px;",
@@ -197,7 +203,10 @@ var CSS=[
 ".ml-role-card .ml-role-name{font-weight:900;font-size:18px;display:block;margin-top:6px}",
 ".ml-role-card .ml-role-sub{font-size:13px;font-weight:700;color:#b9c6e4;display:block;margin-top:4px;line-height:1.5}",
 ".ml-role-card.sel{border-color:#ffd83d;box-shadow:0 0 0 2px rgba(255,216,61,.55),0 10px 26px rgba(0,0,0,.35)}",
-".ml-role-bar{max-width:560px;margin:0 auto 10px;text-align:left;font-family:inherit}",
+"@media (max-width:560px){.ml-role-row{gap:8px}.ml-role-card{padding:14px 5px 12px;min-width:0}"+
+".ml-role-card .ml-role-ico{font-size:30px}.ml-role-card .ml-role-name{font-size:15px}"+
+".ml-role-card .ml-role-sub{font-size:12px}}",
+".ml-role-bar{max-width:760px;margin:0 auto 10px;text-align:left;font-family:inherit}",
 ".ml-role-bar button{cursor:pointer;border:2px solid rgba(255,255,255,.3);background:rgba(20,30,55,.75);",
 "color:#f4f7ff;border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px;font-family:inherit}",
 "/* QR 滿員自動收合（1.5.0）：藏 QR/房間碼/連結/說明/邀請鈕，留座位/狀態/開始 */",
@@ -604,7 +613,8 @@ function renderGuest(container,opts){
   return handle;
 }
 
-/* 顯示端/操控端分離（1.4.0；1.6.0 每次先選身分、操控端可單打、共用入口兩清單都列）：第一層先分身分。 */
+/* 顯示端/操控端分離（1.4.0；1.6.0 每次先選身分、操控端可單打；
+   1.7.0 第一層三卡，打電腦直接放第一層）：第一層先分身分/單打。 */
 function roleGate(opts){
   injectCSS();opts=opts||{};
   var mount=typeof opts.mount==="string"?document.querySelector(opts.mount):opts.mount;
@@ -612,17 +622,24 @@ function roleGate(opts){
   var watch=typeof opts.watch==="string"?document.querySelector(opts.watch):(opts.watch||mount);
   function resolve(list){return (list||[]).map(function(x){
     return typeof x==="string"?document.querySelector(x):x;}).filter(Boolean);}
-  var displayEls=resolve(opts.display), controlEls=resolve(opts.control);
+  var displayEls=resolve(opts.display), controlEls=resolve(opts.control),
+      soloEls=resolve(opts.solo);
+  var soloIcon=opts.soloIcon||"🤖", soloLabel=opts.soloLabel||"打電腦",
+      soloSub=opts.soloSub||"不用開房間，自己一個人玩";
   /* 1.6.0：不記住身分，每次載入先選；只有 ?room= 掃碼直達操控端。 */
   var role=/[?&]room=/.test(location.search)?"control":null;
   var gate=el("div","ml-role-gate");
-  gate.innerHTML='<p class="ml-role-q">這台裝置是？</p><div class="ml-role-row">'+
+  gate.innerHTML='<p class="ml-role-q">怎麼玩？</p><div class="ml-role-row">'+
     '<button type="button" class="ml-role-card" data-role="display">'+
     '<span class="ml-role-ico">🖥️</span><span class="ml-role-name">我是顯示端（平板）</span>'+
     '<span class="ml-role-sub">主畫面開房間，手機掃碼加入</span></button>'+
     '<button type="button" class="ml-role-card" data-role="control">'+
     '<span class="ml-role-ico">🎮</span><span class="ml-role-name">我是操控端（手機）</span>'+
-    '<span class="ml-role-sub">加入平板的房間，或自己打電腦</span></button></div>';
+    '<span class="ml-role-sub">加入平板的房間</span></button>'+
+    (soloEls.length?
+    '<button type="button" class="ml-role-card" data-role="solo">'+
+    '<span class="ml-role-ico">'+esc(soloIcon)+'</span><span class="ml-role-name">'+esc(soloLabel)+'</span>'+
+    '<span class="ml-role-sub">'+esc(soloSub)+'</span></button>':"")+'</div>';
   var bar=el("div","ml-role-bar");
   var barBtn=el("button",null,"← 重選身分");barBtn.type="button";bar.appendChild(barBtn);
   mount.parentNode.insertBefore(gate,mount);
@@ -637,20 +654,30 @@ function roleGate(opts){
     var vis=watchVisible();
     gate.style.display=(vis&&!role)?"":"none";
     bar.style.display=(vis&&role)?"":"none";
-    if(role)barBtn.textContent="← 重選身分（目前："+(role==="display"?"🖥️ 顯示端":"🎮 操控端")+"）";
+    if(role)barBtn.textContent="← 重選身分（目前："+(role==="display"?"🖥️ 顯示端":
+      role==="control"?"🎮 操控端":soloIcon+" "+soloLabel)+"）";
     Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
       c.classList.toggle("sel",c.getAttribute("data-role")===role);});
-    /* 共用入口（打電腦等）同時列在兩清單：任一端選中都顯示。 */
-    displayEls.concat(controlEls).forEach(function(e){
-      var show=role&&((role==="display"&&displayEls.indexOf(e)>=0)||
-                      (role==="control"&&controlEls.indexOf(e)>=0));
-      e.style.display=show?"":"none";});
+    /* 共用入口（打電腦等）同時列在多清單：對應身分選中就顯示（去重）。 */
+    var lists={display:displayEls,control:controlEls,solo:soloEls};
+    displayEls.concat(controlEls,soloEls).forEach(function(e){
+      e.style.display=(role&&lists[role]&&lists[role].indexOf(e)>=0)?"":"none";});
   }
   function setRole(r){
     role=r;apply();if(opts.onRole)opts.onRole(r);
   }
   Array.prototype.forEach.call(gate.querySelectorAll(".ml-role-card"),function(c){
-    c.addEventListener("click",function(){setRole(c.getAttribute("data-role"));});});
+    c.addEventListener("click",function(){
+      var r=c.getAttribute("data-role");setRole(r);
+      /* 1.7.0：打電腦只有一個入口時直接觸發進單打，不再多按一次；
+         容器元素（如戰鬥陀螺 .solo-row）觸發裡面的按鈕。
+         多個入口（文字魔法打電腦＋單人練習）則只展開讓玩家選。 */
+      if(r==="solo"&&soloEls.length===1){
+        var t=soloEls[0];
+        if(t.tagName!=="BUTTON"&&t.querySelector)t=t.querySelector("button")||t;
+        if(t&&t.click)t.click();
+      }
+    });});
   barBtn.addEventListener("click",function(){role=null;apply();if(opts.onRole)opts.onRole(null);});
   var obs=null;
   if(watch&&window.MutationObserver){
@@ -660,7 +687,7 @@ function roleGate(opts){
   apply();
   return {setRole:setRole,role:function(){return role;},
     destroy:function(){if(obs)obs.disconnect();gate.remove();bar.remove();
-      displayEls.concat(controlEls).forEach(function(e){e.style.display="";});}};
+      displayEls.concat(controlEls,soloEls).forEach(function(e){e.style.display="";});}};
 }
 /* QR 滿員自動收合（1.5.0）：六多人遊戲共用一份，取代各遊戲複製的
    qrAutoCollapse / fbQrCollapsed / smashQrCollapsed。兩種既有行為以
