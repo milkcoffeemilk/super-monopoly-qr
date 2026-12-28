@@ -222,11 +222,6 @@ input{font-family:inherit}
 .magic-entry.physics-entry{background:linear-gradient(135deg,#4c1d95,#db2777 55%,#f59e0b);box-shadow:0 6px 0 #2e1065,0 14px 28px rgba(0,0,0,.3);grid-column:span 2}
 @media (max-width:720px){.magic-entry.kitchen-entry,.magic-entry.flow-entry,.magic-entry.taiwan-entry,.magic-entry.physics-entry{grid-column:auto}}
 .magic-entry:active{transform:translateY(3px)}
-.hall-entry{display:block;width:100%;margin:14px 0 0;padding:17px 16px;border:none;cursor:pointer;
-  border-radius:18px;color:#3a2200;font-family:inherit;font-weight:900;font-size:23px;text-align:center;
-  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);box-shadow:0 6px 0 #9a5a00,0 14px 28px rgba(0,0,0,.3)}
-.hall-entry:active{transform:translateY(3px)}
-.hall-entry small{display:block;font-size:13.5px;font-weight:800;opacity:.85;margin-top:4px;line-height:1.45}
 .magic-entry small{display:block;font-size:13.5px;font-weight:800;opacity:.94;margin-top:4px;line-height:1.45}
 @media (max-width:720px){.subgame-entries{grid-template-columns:1fr;gap:10px}
   .magic-entry{font-size:20px;padding:14px 16px}}
@@ -1154,8 +1149,7 @@ body.force-land .overlay{padding:10px}
     <p class="setup-note">同一個裝置輪流操作；電腦玩家會自動擲骰、買地、對戰和打工。</p>
     </div>
     <h2 class="layer2-subgames-title">🎮 其他小遊戲</h2>
-    <button type="button" class="hall-entry" id="hallEntryBtn" onclick="location.href='games.html'">🎮 小遊戲大廳
-      <small>想玩哪個就直接玩，不用等大富翁觸發：文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場單獨開打</small></button>
+    <!-- 回小遊戲大廳只放 ⚙️ 設定齒輪（SPEC §1.4/§3.5），頁面不重複放入口 -->
     <div class="subgame-entries">
       <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
         <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
@@ -1265,7 +1259,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#modeRow",watch:"#modeRow",display:['[data-mode="host"]','[data-mode="local"]'],control:['[data-mode="join"]','[data-mode="local"]'],solo:['[data-mode="local"]'],soloSub:"一位真人＋電腦補位，自己一台也能玩",onRole:function(r){if(r!=="display"&&typeof showModeLayer==="function")showModeLayer();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
-<script src="shared/milk-char.js?v=1.0.0"></script>
+<script src="shared/milk-char.js?v=1.1.0"></script>
 <script>
 "use strict";
 /* ================= data ================= */
@@ -3717,7 +3711,7 @@ async function showRules(){
       +"<li>🏠 <b>買地收租</b>：踩到沒主人的地可以買；踩到別人的地付租金；踩到自己的地可以蓋房子提高租金（最多 3 棟）。</li>"
       +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
       +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
-      +"<li>🎮 <b>小遊戲大廳</b>：首頁「🎮 小遊戲大廳」可以單獨直接玩文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場，不用等大富翁觸發、也不用先開大富翁局；大廳網址 games.html 可以收藏或分享，打完回大廳，金幣一樣入共用錢包。</li>"
+      +"<li>🎮 <b>小遊戲大廳</b>：⚙️ 設定選單「回小遊戲大廳」去大廳可以單獨直接玩文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場，不用等大富翁觸發、也不用先開大富翁局；大廳網址 games.html 可以收藏或分享，打完回大廳，金幣一樣入共用錢包。</li>"
       +"<li>🎮 <b>十個小遊戲入口</b>：首頁有 <b>🎤 文字魔法對戰、⚽ 足球大賽、🏒 空氣曲棍球、🕹️ 彈珠台、🍳 開心廚房、🧊 方塊流水線、🗺️ 台灣爭霸、⭐ 明星格鬥大亂鬥、🧱 方塊世界、⚛️ 物理競技場</b> 十個入口，隨時進去玩賺金幣升魔力等級；大富翁每完成一圈魔力充能 +10 🪙，同格對戰也能選前五個小遊戲速戰（彈珠台每人 1 顆球 60 秒比高分、開心廚房 60 秒下廚比高分），方塊流水線完成任務里程碑、台灣爭霸即時攻城統一全台、明星格鬥大亂鬥掃碼對戰、方塊世界多人一起蓋房子賺金幣，全部同時變強。</li>"
       +"<li>🎤 <b>文字魔法對戰</b>：同格對戰可以選它（60 秒語音召喚決勝負），也可以從首頁入口隨時進去打對戰賺金幣。說兩個詞會組合成新創造物（水＋樹＝開花巨樹），名單外的東西也能想像召喚（例如「召喚棒子」），陸海空三路都要守。</li>"
       +"<li>⚽ <b>足球大賽</b>：選國家組隊完整踢球（跟「足球射門」選區射門不一樣）。同格速戰 2 分鐘、進球多者贏；首頁完整版贏 +30 🪙、平手 +15、輸 +10。</li>"

@@ -533,7 +533,7 @@ body.force-land #statusTip button{font-size:12px;padding:6px 9px}
       <li><b>狀態圖示</b>（點圖示看說明＋快速動作）：⚙️生產中、📦🚫料倉／倉庫滿了、⚠️＋原料圖示＝缺那種原料、💤閒置／未連線、⬆️可升級、💰可賣、⭐繁榮、👥人口、⚔️兵力、🛡️城防、✨區域加成、🔥交戰中。</li>
       <li>佔領全台獲勝；城市全失落敗；10 分鐘到比領土。勝 +40 🪙、敗 +10 🪙，每日上限與小遊戲共用 500。</li>
       <li><b>橫式螢幕</b>：本遊戲以橫式設計，手機橫著拿地圖在左、資訊在右，工廠畫布橫向展開。直式會出現旋轉提示，也可以按「直式繼續玩」。</li>
-      <li><b>浮動圓鈕</b>：右上角一顆淡淡的圓鈕，點它展開 🔲 全螢幕開關（藏起網址列、畫面用滿）與 ✕ 關閉遊戲回大廳，按完自動縮回一顆。按住圓鈕可以拖到順手的位置，會記住。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 🔲。</li>
+      <li><b>浮動圓鈕</b>：右上角一顆淡淡的圓鈕，點它展開 🔲 全螢幕開關（藏起網址列、畫面用滿）與 🏠 回小遊戲大廳（從大富翁進來則回大富翁），按完自動縮回一顆。按住圓鈕可以拖到順手的位置，會記住。在空間裡若全螢幕沒反應，複製網址到瀏覽器開啟再點 🔲。</li>
     </ul>
     <button type="button" class="action link" id="helpClose">懂了，開始爭霸！</button>
   </div>
@@ -3257,7 +3257,7 @@ function offlineFactoryCatchup(){
 }
 
 /* ===== 事件 ===== */
-/* 系統設定（shared/milk-ui.js 1.1.0）：回大廳/全螢幕/橫式/音效/說明/關閉
+/* 系統設定（shared/milk-ui.js 1.1.0）：回大廳/全螢幕/橫式/音效/說明
    收進一顆 ⚙️，地圖與工廠畫面都顯示（模組 z-index 高於 modal/旋轉遮罩）。
    stage:true 把 body 內容包進 .mui-stage，全螢幕被擋/手動 🔄 時模組把舞台
    旋轉 90 度強制橫式（版面覆寫見上方 body.force-land CSS，座標換算見
@@ -3288,7 +3288,7 @@ if(window.MilkUI){
     defaultPos:{x:Math.max(10,innerWidth-50),y:8}, /* 比照舊浮動鈕右上角 */
     stage:true, /* body 內容包進舞台，強制橫式時整體旋轉填滿 */
     orientation:true, /* 🔄 手動橫式/直式切換 */
-    back:EMBED.on?{label:BACK_LABEL.replace(/^← /,""),onClick:closeTaiwanGame}:null,
+    back:{label:EMBED.on?BACK_LABEL.replace(/^← /,""):"回小遊戲大廳",onClick:closeTaiwanGame}, /* 回大廳一律在齒輪（SPEC §1.4），非嵌入也顯示，不再另放 close 項 */
     fullscreen:fsCfg,
     sound:{
       isOn:function(){return !muted},
@@ -3298,8 +3298,7 @@ if(window.MilkUI){
         if(!muted)sfx("click");
       }
     },
-    help:function(){sfx("click");$("helpModal").classList.add("on")},
-    close:{label:"關閉遊戲",onClick:closeTaiwanGame}
+    help:function(){sfx("click");$("helpModal").classList.add("on")}
   });
 }
 /* 橫式優先：先移除提示遮罩再嘗試全螢幕＋鎖定橫式。
