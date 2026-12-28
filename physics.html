@@ -54,6 +54,11 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #readyBtn{flex:0 0 auto;border:0;border-radius:12px;padding:0 16px;font-weight:1000;font-size:17px;
  background:linear-gradient(150deg,#22c55e,#15803d);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #readyBtn.done{background:rgba(255,255,255,.25)}
+#toolWheelBtn{flex:0 0 auto;border:3px solid #ffcf3f;border-radius:14px;padding:4px 16px;
+ background:linear-gradient(150deg,#7c3aed,#db2777);color:#fff;font-weight:1000;font-size:16px;
+ display:flex;align-items:center;gap:7px;min-height:52px}
+#toolWheelBtn .cur{font-size:13px;background:rgba(0,0,0,.3);border-radius:999px;padding:2px 9px}
+#toolWheelBtn.poor{opacity:.55}
 #actbar{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;z-index:6;display:flex;gap:6px;align-items:center;
  background:rgba(8,16,40,.85);border-radius:999px;padding:6px 8px;max-width:98vw}
 #actbar .aname{font-weight:700;font-size:12px;padding:0 4px;max-width:46vw;line-height:1.35}
@@ -97,6 +102,8 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
  .tool{width:auto}
  #readyBtn{padding:12px 4px}
  #actbar{bottom:8px}
+ #toolWheelBtn{flex-direction:column;gap:3px;padding:8px 2px;font-size:14px;min-height:0}
+ #toolWheelBtn .cur{font-size:11px;padding:2px 5px}
  .pchip{font-size:12px;padding:4px 8px}#phaseChip{font-size:13px}
  #timerWrap{flex-basis:90px}
 }
@@ -160,7 +167,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
       <li><b>回合流程</b>：每回合先 45 秒佈置（每人 10 個道具），按「✓ 完成」或時間到就開跑。共 3 回合，名次＋時間計分，總分最高獲勝。</li>
       <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，衝向目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場 3 回合至少 2 張新地形。</li>
-      <li><b>佈置</b>：下方選道具、點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
+      <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——內環五大類（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻）、外環選道具，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；選好點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
       <li><b>道具</b>：🌀風扇（手搖扇只吹紙片、電扇緩推人、工業大風扇強力吹人，選中後點切換換級）、🕳️黑洞、🧲磁鐵（只吸金屬裝備、不吸人）、⚙️齒輪、🪀彈簧、🔥火把（熱氣流托輕角色）、🌍反重力（科幻）、📐斜坡、⚖️蹺蹺板、⛩️傳送門（科幻，放兩個成對）、🚀火箭、🧊冰面、🍯黏膠、💣炸彈、🫧護盾泡泡（科幻）、🌉橋板、⚡加速區。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
       <li><b>連鎖</b>：電扇吹火把，火變大、上升氣流更強托人飛高——組合自己想像！</li>
@@ -189,9 +196,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.2"></script>
+<script src="shared/milk-ui.js?v=1.4.3"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.2.0"></script>
+<script src="shared/milk-radial.js?v=1.0.0"></script>
 <script>
 /*PHYS-CORE-START*/
 /* ===== 物理競技場 v2 核心（純邏輯，無 DOM；host 權威模擬，node 單元測試直接載入這段） =====
@@ -221,6 +229,15 @@ var PROP_DEFS={
 };
 var PROP_ORDER=["fan","hole","magnet","gear","spring","torch","antigrav","slope","seesaw",
   "portal","rocket","ice","glue","bomb","shield","bridge","boost"];
+/* 道具分門別類（環狀選單內環類別、外環道具；每道具只屬一類，17 件全覆蓋） */
+var PROP_CATS=[
+ {id:"wind",icon:"🌬️",label:"風與氣流",color:"#38bdf8",desc:"風與熱氣流：輕角色受影響較大",items:["fan","torch"]},
+ {id:"gravity",icon:"🧲",label:"磁力與重力",color:"#a78bfa",desc:"磁力只作用金屬裝備；重力輕重同吸",items:["magnet","hole","antigrav"]},
+ {id:"mech",icon:"⚙️",label:"機械",color:"#fbbf24",desc:"齒輪、彈簧、力臂與實體平台",items:["gear","spring","seesaw","slope","bridge"]},
+ {id:"element",icon:"🔥",label:"元素",color:"#fb7185",desc:"閃電推力與地面摩擦/黏滯",items:["boost","ice","glue"]},
+ {id:"sci",icon:"💣",label:"爆裂與科幻",color:"#34d399",desc:"爆炸衝擊與科幻裝置",items:["bomb","portal","rocket","shield"]}
+];
+function propCatOf(t){for(var i=0;i<PROP_CATS.length;i++)if(PROP_CATS[i].items.indexOf(t)>=0)return PROP_CATS[i];return null;}
 function propDef(t){return PROP_DEFS[t]||{w:60,h:60}}
 /* 角色物理特性：mass 相對質量（一般人物=1；小動物輕、熊/機器人重），
    metal 金屬裝備比例（磁鐵只作用於金屬，不吸人/動物本體）。 */
@@ -1265,12 +1282,20 @@ function refreshToolbar(){
   if(!show)return;
   var left=PROP_QUOTA-placedCount(idx);
   var html='<div id="pointsChip">'+left+'<small>剩餘道具</small></div>';
-  PROP_ORDER.forEach(function(t){
-    var d=PROP_DEFS[t];
-    html+='<button type="button" class="tool'+(selTool===t?" sel":"")+(left<=0?" poor":"")+
-      '" data-tool="'+t+'" title="'+d.desc+'"><span class="ic">'+d.icon+
-      '</span><span class="nm">'+d.name+"</span></button>";
-  });
+  if(window.MilkRadial){
+    var sd=PROP_DEFS[selTool]||PROP_DEFS.fan,sc=propCatOf(selTool);
+    html+='<button type="button" id="toolWheelBtn" class="'+(left<=0?"poor":"")+
+      '" title="開啟道具環狀選單：內環分類、外環選道具">🎡 道具選單'+
+      '<span class="cur">'+(sc?sc.icon+" ":"")+sd.icon+" "+sd.name+"</span></button>";
+  }else{
+    /* 環狀選單模組載入失敗備援：舊橫向道具列，遊戲不凍結 */
+    PROP_ORDER.forEach(function(t){
+      var d=PROP_DEFS[t];
+      html+='<button type="button" class="tool'+(selTool===t?" sel":"")+(left<=0?" poor":"")+
+        '" data-tool="'+t+'" title="'+d.desc+'"><span class="ic">'+d.icon+
+        '</span><span class="nm">'+d.name+"</span></button>";
+    });
+  }
   html+='<button type="button" class="tool" id="camFit"><span class="ic">🗺️</span><span class="nm">全關</span></button>';
   html+='<button type="button" class="tool" id="camIn"><span class="ic">＋</span><span class="nm">放大</span></button>';
   html+='<button type="button" class="tool" id="camOut"><span class="ic">－</span><span class="nm">縮小</span></button>';
@@ -1280,6 +1305,8 @@ function refreshToolbar(){
   bar.querySelectorAll("[data-tool]").forEach(function(b){
     b.onclick=function(){selTool=b.getAttribute("data-tool");selPropId=null;sfx("click");refreshToolbar();};
   });
+  var wb=$("toolWheelBtn");
+  if(wb)wb.onclick=function(){openToolWheel();};
   $("camFit").onclick=function(){fitManualCam();sfx("click");};
   $("camIn").onclick=function(){camManual.scale=clamp(camManual.scale*1.3,0.12,1.6);};
   $("camOut").onclick=function(){camManual.scale=clamp(camManual.scale/1.3,0.12,1.6);};
@@ -1302,6 +1329,32 @@ function refreshToolbar(){
       md.textContent=(sp.mode||1)>0?"⇄ 改逆轉":"⇄ 改順轉";}
     else md.classList.add("hidden");
   }
+}
+/* 道具環狀選單：內環五大類、外環該類道具，中央名稱＋物理說明＋剩餘配額；
+   配額用完灰階不可選。點選或按住滑到道具放開皆可（共用 milk-radial）。 */
+function openToolWheel(){
+  if(!window.MilkRadial||phase!=="place")return;
+  var idx=currentPlacer();if(idx<0)return;
+  var left=PROP_QUOTA-placedCount(idx);
+  sfx("click");
+  MilkRadial.open({
+    title:"🎡 道具環狀選單（剩餘 "+left+" 件）",
+    centerHint:"內環選類別、外環選道具；按住滑到道具放開也可以",
+    centerBadge:"剩餘配額 "+left+" / "+PROP_QUOTA,
+    selectedId:selTool,
+    categories:PROP_CATS.map(function(c){
+      return{id:c.id,icon:c.icon,label:c.label,color:c.color,desc:c.desc,
+        items:c.items.map(function(t){
+          var d=PROP_DEFS[t];
+          return{id:t,icon:d.icon,label:d.name,desc:d.desc,badge:left,
+            disabled:left<=0,disabledHint:"配額已用完（"+PROP_QUOTA+" 件）"};
+        })};
+    }),
+    onPick:function(item){
+      selTool=item.id;selPropId=null;sfx("click");refreshToolbar();
+      toast(PROP_DEFS[selTool].icon+" "+PROP_DEFS[selTool].name+"：點關卡放置");
+    }
+  });
 }
 function selProp(){
   for(var i=0;i<props.length;i++)if(props[i].id===selPropId)return props[i];
@@ -2558,6 +2611,7 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   stateMsg:stateMsg,sendIntent:sendIntent,PROP_DEFS:PROP_DEFS,PROP_ORDER:PROP_ORDER,
   propHitScore:propHitScore,clampPropPos:clampPropPos,propSolid:propSolid,
   CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,FAN_TIERS:FAN_TIERS,fanTier:fanTier,
+  PROP_CATS:PROP_CATS,propCatOf:propCatOf,openToolWheel:openToolWheel,refreshToolbar:refreshToolbar,
   setMatchRunning:function(v){matchRunning=!!v;},
   getState:function(){return{mode:mode,phase:phase,round:round,players:players,
     runners:runners,props:props,myIdx:myIdx,placeLeft:placeLeft,level:level,
