@@ -106,7 +106,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 <div id="stage">
   <section id="scr-mode" class="wrap">
     <h1>⚛️ 物理競技場</h1>
-    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——電扇吹風、黑洞吸人、傳送門、火箭、冰面黏膠——再開跑操控人物從最左衝到右邊目的地 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——電扇吹風、黑洞吸人、傳送門、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
     <div id="charBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0"></div>
     <div class="modes">
       <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 開房間（平板）<small>平板顯示全場，手機掃 QR Code 加入佈置＋開跑（平板也能參賽，最多共 4 人）</small></button>
@@ -150,7 +150,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
     <h1>⚛️ 物理競技場</h1>
     <div id="padCharBar" style="display:flex;gap:8px;justify-content:center;margin:6px 0"></div>
     <div id="padLobbyMount"></div>
-    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——電扇吹風、黑洞吸人、傳送門、火箭、冰面黏膠——再開跑操控人物從最左衝到右邊目的地 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——電扇吹風、黑洞吸人、傳送門、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
   </section>
 
   <div id="toast"></div>
@@ -158,7 +158,8 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
     <h2>⚛️ 物理競技場說明</h2>
     <ul>
       <li><b>回合流程</b>：每回合先 45 秒佈置（每人 10 個道具），按「✓ 完成」或時間到就開跑。共 3 回合，名次＋時間計分，總分最高獲勝。</li>
-      <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，從最左跑到右邊目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
+      <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，衝向目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
+      <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場 3 回合至少 2 張新地形。</li>
       <li><b>佈置</b>：下方選道具、點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
       <li><b>道具</b>：🌀風扇（手搖扇只吹紙片、電扇緩推人、工業大風扇強力吹人，選中後點切換換級）、🕳️黑洞、🧲磁鐵（只吸金屬裝備、不吸人）、⚙️齒輪、🪀彈簧、🔥火把（熱氣流托輕角色）、🌍反重力（科幻）、📐斜坡、⚖️蹺蹺板、⛩️傳送門（科幻，放兩個成對）、🚀火箭、🧊冰面、🍯黏膠、💣炸彈、🫧護盾泡泡（科幻）、🌉橋板、⚡加速區。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
@@ -188,7 +189,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.1"></script>
+<script src="shared/milk-ui.js?v=1.4.2"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.2.0"></script>
 <script>
@@ -272,7 +273,101 @@ function platformAt(p,t){
   return{x:p.x+(p.axis==="x"?s*p.range:0),y:p.y+(p.axis==="y"?s*p.range:0),w:p.w,h:p.h,
     kind:"mover",vx:p.axis==="x"?c:0,vy:p.axis==="y"?c:0,src:p};
 }
-/* 長關卡：solids 平台、hazards 危險、zones 風/水、checkpoints 檢查點 x、goal 目的地 */
+
+/* 檢查點可為 x 數字（舊關，地面 y=620）或 {x,y,wp}（y=平台頂、wp=重生後 AI 路徑點） */
+function cpPoint(level,i){
+  var cp=level.checkpoints[i];
+  if(cp&&typeof cp==="object")return{x:cp.x,topY:cp.y,respawnY:cp.y-30,wp:cp.wp||0};
+  return{x:cp||70,topY:620,respawnY:540,wp:0};
+}
+/* 推進進度 0..1：垂直關看爬到的最高處（minY），其餘看最右 maxX */
+function progressOf(r,level){
+  if(level.vertical){
+    var startY=level.startY||560;
+    return clamp((startY-(r.minY===undefined?r.y:r.minY))/
+      Math.max(200,startY-level.goal.y),0,1);
+  }
+  return clamp((r.maxX-70)/Math.max(200,level.goal.x-70),0,1);
+}
+/* 🏙️ 台北101：垂直攀登大樓外牆陽台，目標在最高點避雷針尖端；電梯移動平台＋高空風區 */
+function level101(){
+  var solids=[rect(-40,2540,1580,180)],wps=[],cps=[{x:180,y:2540,wp:0}];
+  var xs=[300,640,980,640];
+  for(var i=0;i<19;i++){
+    var y=2428-i*112,x=xs[i%4];
+    solids.push(rect(x,y,260,24,i%5===4?"crumble":"plat"));
+    wps.push({x:x+130,y:y-23});
+    if(i%4===3)cps.push({x:x+130,y:y,wp:i+1});
+  }
+  solids.push(rect(620,300,260,24,"plat")); /* 塔尖平台 */
+  wps.push({x:750,y:277});
+  solids.push(mover(150,2050,130,"y",300,7,0));   /* 左側電梯 */
+  solids.push(mover(1330,1250,130,"y",300,7,0.5)); /* 右側電梯 */
+  solids.push(mover(150,650,130,"y",240,6.4,0.25));
+  return{name:"🏙️ 台北101",w:1500,h:2700,theme:4,vertical:true,decor:"tower101",
+    goalText:"爬上台北101，目標在最高點避雷針尖端 ⚡",
+    solids:solids,
+    hazards:[{kind:"spikes",x:1080,y:2524,w:120,h:16},
+      {kind:"pendulum",x:180,y:330,len:270,r:32,period:3.4,phase:0.2},
+      {kind:"rock",x:250,y:900,period:4.4,phase:0.6}],
+    zones:[{kind:"wind",x:0,y:1450,w:360,h:520,ax:380},   /* 高空側風（電梯側） */
+      {kind:"wind",x:1140,y:650,w:360,h:520,ax:-380}],
+    checkpoints:cps,starts:[180,180,180,180],startY:2517,waypoints:wps,
+    goal:{x:660,y:150,w:180,h:150}};
+}
+/* ⛰️ 高山低谷：山頂出發一路下坡（梯田＋瀑布）滑向谷底，目標在谷底湖邊 */
+function levelMountain(){
+  var solids=[rect(-40,180,520,70)],wps=[{x:300,y:157}],cps=[{x:140,y:180,wp:1}];
+  for(var i=1;i<=7;i++){
+    var x=560+(i-1)*380,y=180+i*95;
+    solids.push(rect(x,y,320,26,i===5?"crumble":"plat"));
+    wps.push({x:x+160,y:y-23});
+    if(i%2===0)cps.push({x:x+160,y:y,wp:i+1});
+  }
+  solids.push(rect(3220,980,700,140)); /* 谷底 */
+  solids.push(mover(2980,900,130,"x",60,3.2,0.3));
+  wps.push({x:3450,y:950},{x:3790,y:950});
+  cps.push({x:3350,y:980,wp:8});
+  return{name:"⛰️ 高山低谷",w:3920,h:1120,theme:5,decor:"mountain",
+    goalText:"從高山一路滑向低谷，目標在谷底湖邊 🏞️",
+    solids:solids,
+    hazards:[{kind:"rock",x:1500,y:120,period:3.8,phase:0.3},
+      {kind:"spikes",x:1760,y:544,w:110,h:16},
+      {kind:"pendulum",x:2350,y:430,len:280,r:32,period:3.6,phase:0.5}],
+    zones:[{kind:"wind",x:1150,y:300,w:720,h:320,ax:380}, /* 下山順風 */
+      {kind:"water",x:3170,y:790,w:80,h:190},          /* 瀑布 */
+      {kind:"water",x:3260,y:905,w:660,h:175}],        /* 谷底湖 */
+    checkpoints:cps,starts:[140,140,140,140],startY:157,waypoints:wps,
+    goal:{x:3720,y:830,w:180,h:150}};
+}
+/* 🚀 太空站：低重力（grav 0.38）漂浮平台跳躍，目標右邊氣閘；通風口風區＋上升氣流 */
+function levelSpace(){
+  var plats=[[700,520],[1080,400],[1460,540],[1840,380],[2220,520],[2600,400]];
+  var solids=[rect(-40,620,560,100)],wps=[],cps=[{x:120,y:620,wp:0}];
+  plats.forEach(function(p,i){
+    solids.push(rect(p[0],p[1],240,24,"plat"));
+    wps.push({x:p[0]+120,y:p[1]-23});
+    if(i%2===1)cps.push({x:p[0]+120,y:p[1],wp:i+1});
+  });
+  solids.push(rect(1650,430,130,22,"crumble"));
+  solids.push(mover(950,470,120,"y",90,4.0,0));
+  solids.push(mover(2050,460,120,"y",100,4.4,0.4));
+  solids.push(rect(620,692,500,28,"plat"),rect(1500,692,500,28,"plat"),
+    rect(2380,692,500,28,"plat")); /* 站體下殼（有缺口，掉下去回檢查點） */
+  solids.push(rect(2960,530,380,24,"plat")); /* 氣閘平台 */
+  wps.push({x:3140,y:507});
+  return{name:"🚀 太空站",w:3300,h:WORLD_H,theme:6,decor:"space",grav:0.38,
+    goalText:"低重力漂浮跳躍，目標在太空站氣閘 🛰️",
+    solids:solids,
+    hazards:[{kind:"gear",x:1280,y:575,r:44,dir:1},
+      {kind:"pendulum",x:2000,y:110,len:300,r:32,period:3.8,phase:0.1},
+      {kind:"spikes",x:1650,y:676,w:120,h:16}],
+    zones:[{kind:"wind",x:1500,y:280,w:260,h:340,ax:-520}, /* 通風口逆風 */
+      {kind:"wind",x:2420,y:240,w:200,h:420,ax:0,ay:-760}], /* 上升氣流 */
+    checkpoints:cps,starts:[120,120,120,120],startY:597,waypoints:wps,
+    goal:{x:3060,y:380,w:160,h:150}};
+}
+/* 長關卡：solids 平台、hazards 危險、zones 風/水、checkpoints 檢查點、goal 目的地 */
 function makeLevel(idx){
   var G=620; /* 主地面 top */
   if(idx===0)return{name:"🌱 草原衝刺",w:2600,h:WORLD_H,theme:0,
@@ -306,6 +401,9 @@ function makeLevel(idx){
       {kind:"pendulum",x:1560,y:230,len:310,r:32,period:3.6,phase:0.4}],
     zones:[{kind:"water",x:660,y:560,w:400,h:160},{kind:"wind",x:2300,y:420,w:300,h:200,ax:-460}],
     checkpoints:[70,1100,1900,2620],starts:[70,70,70,70],goal:{x:3020,y:470,w:130,h:150}};
+  if(idx===4)return level101();
+  if(idx===5)return levelMountain();
+  if(idx===6)return levelSpace();
   return{name:"🏛️ 天空遺跡",w:3500,h:WORLD_H,theme:3,
     solids:[rect(-40,G,560,140),rect(700,G,460,140),rect(1360,G,520,140),rect(2080,G,500,140),
       rect(2780,G,760,140),
@@ -324,7 +422,7 @@ function makeLevel(idx){
     zones:[{kind:"wind",x:1960,y:420,w:280,h:200,ax:540}],
     checkpoints:[70,740,1400,2120,2820],starts:[70,70,70,70],goal:{x:3320,y:470,w:130,h:150}};
 }
-var LEVEL_COUNT=4;
+var LEVEL_COUNT=7;
 function fanWindAt(fan,x,y){
   var dx=x-fan.x,dy=y-fan.y,dirx=Math.cos(fan.ang),diry=Math.sin(fan.ang);
   var range=fanTier(fan).range;
@@ -344,8 +442,9 @@ function torchBoost(torch,props){
 function newRunner(owner,level,charId){
   var sx=level.starts[owner%level.starts.length]+(owner%2)*44;
   var cp=charPhys(charId);
+  var sy=level.startY||560;
   return{owner:owner,charId:charId||"",mass:cp.mass,metal:cp.metal,
-    x:sx,y:560,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
+    x:sx,y:sy,minY:sy,wp:0,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
     coyote:0,prevJump:false,deadT:0,invulnT:0,shield:false,finished:false,finishT:0,rank:0,
     checkpoint:0,deaths:0,maxX:sx,portalCd:0,rocketT:0,rocketAng:0,springCd:0,
     pickupCd:{},animT:0,stuckT:0};
@@ -378,8 +477,8 @@ function killRunner(state,r,cause){
   if(state.onEvent)state.onEvent("death",r,cause);
 }
 function respawnRunner(state,r){
-  var cp=state.level.checkpoints[r.checkpoint]||70;
-  r.x=cp;r.y=540;r.vx=0;r.vy=0;r.deadT=0;r.invulnT=1.6;r.rocketT=0;
+  var cp=cpPoint(state.level,r.checkpoint);
+  r.x=cp.x;r.y=cp.respawnY;r.wp=cp.wp;r.vx=0;r.vy=0;r.deadT=0;r.invulnT=1.6;r.rocketT=0;
   if(state.onEvent)state.onEvent("respawn",r);
 }
 /* 模擬一步。state={level,props,runners,time,inputs,crumble:{},finishCount,onEvent} */
@@ -419,7 +518,8 @@ function stepRace(state,dt){
   for(j=0;j<runners.length;j++){r=runners[j];
     var input=(state.inputs&&state.inputs[j])||{move:0,jump:false};
     if(r.finished){r.vy+=GRAV*dt;r.y+=r.vy*dt;
-      if(r.y>597){r.y=597;r.vy=-Math.abs(r.vy)*0.45;if(Math.abs(r.vy)<120)r.vy=-260;}
+      var finFloor=level.goal.y+level.goal.h-23;
+      if(r.y>finFloor){r.y=finFloor;r.vy=-Math.abs(r.vy)*0.45;if(Math.abs(r.vy)<120)r.vy=-260;}
       continue;}
     if(r.deadT>0){r.deadT-=dt;if(r.deadT<=0)respawnRunner(state,r);continue;}
     if(r.invulnT>0)r.invulnT-=dt;
@@ -427,18 +527,19 @@ function stepRace(state,dt){
     if(r.springCd>0)r.springCd-=dt;
     for(var pk in r.pickupCd)if(r.pickupCd[pk]>0)r.pickupCd[pk]-=dt;
     var feet=r.y+r.h/2;
-    var inWater=false,windAx=0;
+    var inWater=false,windAx=0,windAy=0;
     for(i=0;i<level.zones.length;i++){var z=level.zones[i];
       if(r.x>z.x&&r.x<z.x+z.w&&r.y>z.y&&r.y<z.y+z.h){
         if(z.kind==="water")inWater=true;
-        if(z.kind==="wind")windAx+=z.ax;
+        if(z.kind==="wind"){windAx+=z.ax||0;windAy+=z.ay||0;}
       }}
     var inAnti=false;
     for(i=0;i<props.length;i++){p=props[i];
       if(p.type==="antigrav"&&Math.abs(r.x-p.x)<propDef("antigrav").w/2&&Math.abs(r.y-p.y)<propDef("antigrav").h/2)inAnti=true;}
     var mass=r.mass||1,invSqrt=1/Math.sqrt(mass);
-    var ax=windAx*invSqrt,ay=inAnti?-GRAV*0.92:GRAV; /* 自然風：輕角色受影響較大 */
-    if(inWater)ay=GRAV*0.22;
+    var grav=GRAV*(level.grav||1); /* 太空站低重力 */
+    var ax=windAx*invSqrt,ay=(inAnti?-grav*0.92:grav)+windAy*invSqrt; /* 自然風：輕角色受影響較大 */
+    if(inWater)ay=grav*0.22;
     /* 道具力場 */
     for(i=0;i<props.length;i++){p=props[i];
       if(p.type==="fan"){var w=fanWindAt(p,r.x,r.y);
@@ -493,7 +594,7 @@ function stepRace(state,dt){
     if(inWater&&input.jump)ay-=1500;
     /* 火箭推力 */
     if(r.rocketT>0){r.rocketT-=dt;
-      ax+=Math.cos(r.rocketAng)*2600*invSqrt;ay+=Math.sin(r.rocketAng)*2600*invSqrt-GRAV*0.55;}
+      ax+=Math.cos(r.rocketAng)*2600*invSqrt;ay+=Math.sin(r.rocketAng)*2600*invSqrt-grav*0.55;}
     r.vx+=ax*dt;r.vy+=ay*dt;
     if(inWater){var wd=Math.exp(-2.4*dt);r.vx*=wd;r.vy*=Math.exp(-1.6*dt);}
     r.vx=clamp(r.vx,-980,980);r.vy=clamp(r.vy,-1050,1150);
@@ -588,11 +689,16 @@ function stepRace(state,dt){
         if(bd<40)killRunner(state,r,"bomb");
       }
     }
-    /* 檢查點 */
-    for(i=0;i<level.checkpoints.length;i++)
-      if(r.x>=level.checkpoints[i]&&i>r.checkpoint){r.checkpoint=i;
+    /* 檢查點（數字=x 門檻；物件=平台附近） */
+    for(i=0;i<level.checkpoints.length;i++){
+      var cpv=level.checkpoints[i],cpHit=(cpv&&typeof cpv==="object")
+        ?(Math.abs(r.x-cpv.x)<95&&Math.abs(r.y-(cpv.y-23))<115)
+        :(r.x>=cpv);
+      if(cpHit&&i>r.checkpoint){r.checkpoint=i;
         if(state.onEvent)state.onEvent("checkpoint",r);}
+    }
     if(r.x>r.maxX)r.maxX=r.x;
+    if(r.y<r.minY)r.minY=r.y;
     /* 危險 */
     if(r.y>level.h+70)killRunner(state,r,"pit");
     for(i=0;i<level.hazards.length;i++){var hz=level.hazards[i],hp=hazardPos(hz,state.time);
@@ -609,7 +715,7 @@ function stepRace(state,dt){
     }
     /* 到達目的地 */
     var g=level.goal;
-    if(!r.finished&&r.x>=g.x+16&&r.y<g.y+g.h+40){
+    if(!r.finished&&r.x>=g.x+10&&r.x<=g.x+g.w+34&&r.y>g.y-70&&r.y<g.y+g.h+40){
       r.finished=true;r.finishT=state.time;
       state.finishCount=(state.finishCount||0)+1;r.rank=state.finishCount;
       r.vx=0;r.vy=-320;
@@ -625,8 +731,7 @@ function raceRoundScore(r,level,playerCount){
     var rankPts=[100,72,50,34][Math.min(3,r.rank-1)]||30;
     return rankPts+Math.max(0,Math.round(34-r.finishT*0.42));
   }
-  var prog=clamp((r.maxX-70)/Math.max(200,level.goal.x-70),0,1);
-  return Math.round(30*prog);
+  return Math.round(30*progressOf(r,level));
 }
 /* 鏡頭目標：包住人物＋朝目的地預覽（目的地在預覽距離內就完整入框），zoom 有上下限。
    focusIdx>=0（手機端）以自己為主、只包附近的人；-1（平板/同裝置）包全部人。 */
@@ -646,9 +751,14 @@ function computeCamera(runners,level,viewW,viewH,focusIdx){
     minY=Math.min(minY,r.y);maxY=Math.max(maxY,r.y);});
   var leaderX=maxX,goalCx=level.goal.x+level.goal.w/2;
   var preview=focusIdx>=0?540:680;
-  var destX=Math.min(goalCx,leaderX+preview);
-  maxX=Math.max(maxX,destX);
-  minY=Math.min(minY,430);maxY=Math.max(maxY,620);
+  if(level.vertical){ /* 垂直關：朝上預覽目的地（塔尖），不夾舊關的 430/620 */
+    var destY=Math.max(level.goal.y+level.goal.h/2,minY-preview);
+    minY=Math.min(minY,destY);
+  }else{
+    var destX=Math.min(goalCx,leaderX+preview);
+    maxX=Math.max(maxX,destX);
+    if(level.h<=WORLD_H){minY=Math.min(minY,430);maxY=Math.max(maxY,620);}
+  }
   var boxW=Math.max(560,maxX-minX+300),boxH=Math.max(430,maxY-minY+240);
   var scale=Math.min(viewW/boxW,viewH/boxH);
   scale=clamp(scale,focusIdx>=0?0.42:0.3,1.28);
@@ -663,6 +773,71 @@ function computeCamera(runners,level,viewW,viewH,focusIdx){
 function aiInput(state,idx){
   var r=state.runners[idx],level=state.level;
   if(!r||r.finished||r.deadT>0)return{move:0,jump:false};
+  if(level.waypoints&&level.waypoints.length)return aiWaypoint(state,idx);
+  return aiRight(state,idx);
+}
+/* 路徑點 AI（101 攀登／高山下坡／太空站）：朝下一個路徑點跑，該跳就跳，掉太低重抓路徑點 */
+function aiWaypoint(state,idx){
+  var r=state.runners[idx],level=state.level,wps=level.waypoints;
+  if(r.wp===undefined)r.wp=0;
+  var wp=wps[Math.min(r.wp,wps.length-1)],dx=wp.x-r.x,dy=wp.y-r.y;
+  if(r.ground&&dy<-175){ /* 掉到目標下方太遠：重抓自己這層的路徑點再往上 */
+    var best=0,bd=1e18;
+    wps.forEach(function(p,i){var d=Math.abs(p.y-r.y)+Math.abs(p.x-r.x)*0.3;
+      if(d<bd){bd=d;best=i;}});
+    r.wp=best;wp=wps[best];dx=wp.x-r.x;dy=wp.y-r.y;
+  }
+  if(r.wp<wps.length-1&&((Math.abs(dx)<64&&dy>-45&&dy<85)||(dy>72&&Math.abs(dx)<85))){
+    r.wp++;wp=wps[r.wp];dx=wp.x-r.x;dy=wp.y-r.y;
+  }
+  var dir=Math.abs(dx)>26?(dx>0?1:-1):0;
+  var inWater=level.zones.some(function(z){return z.kind==="water"&&
+    r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
+  if(inWater)return{move:dir||1,jump:dy<-24||Math.sin(state.time*5+idx)>0.25};
+  var jump=false,feet=r.y+r.h/2,forceJump=false,suppressJump=false;
+  /* 目標平台在正上方時先跑到平台邊緣外再跳，免得在平台下方撞頭 */
+  if(dy<-46&&r.ground){
+    var under=null;
+    level.solids.forEach(function(sp){var s2=platformAt(sp,state.time);
+      if(Math.abs(s2.y-(wp.y+23))<32&&wp.x>s2.x&&wp.x<s2.x+s2.w&&
+        r.x>s2.x-8&&r.x<s2.x+s2.w+8&&feet>s2.y+s2.h)under=s2;});
+    if(under){
+      var approach=r.x<wp.x?under.x-44:under.x+under.w+44;
+      if(Math.abs(r.x-approach)<56){dir=dx>0?1:-1;forceJump=true;}
+      else{dir=approach>r.x?1:-1;suppressJump=true;}
+    }
+  }
+  if(r.ground||r.coyote>0){
+    var probeX=r.x+(dir||r.face||1)*58,groundAhead=false,wallAhead=false;
+    level.solids.forEach(function(sp){
+      var s=platformAt(sp,state.time);
+      if(probeX>s.x&&probeX<s.x+s.w&&s.y>feet-26&&s.y<feet+96)groundAhead=true;
+      if(dir>0&&r.x+34>s.x&&r.x+10<s.x+s.w&&s.y<feet-30&&s.y+s.h>feet-70)wallAhead=true;
+      if(dir<0&&r.x-34<s.x+s.w&&r.x-10>s.x&&s.y<feet-30&&s.y+s.h>feet-70)wallAhead=true;
+    });
+    state.props.forEach(function(p){var s=propSolid(p);if(!s)return;
+      if(probeX>s.x&&probeX<s.x+s.w&&s.y>feet-26&&s.y<feet+96)groundAhead=true;});
+    var hazardAhead=false;
+    level.hazards.forEach(function(hz){
+      if((hz.kind==="spikes"||hz.kind==="lava")&&dir!==0&&
+        (hz.x+hz.w/2-r.x)*dir>6&&(hz.x+hz.w/2-r.x)*dir<110&&hz.y>feet-70&&hz.y<feet+50)
+        hazardAhead=true;
+      if(hz.kind==="gear"&&(hz.x-r.x)*dir>0&&(hz.x-r.x)*dir<110&&Math.abs(hz.y-r.y)<90)
+        hazardAhead=true;
+      if(hz.kind==="pendulum"){var hp=hazardPos(hz,state.time);
+        if((hp.x-r.x)*dir>0&&(hp.x-r.x)*dir<98&&Math.abs(hp.y-r.y)<96)hazardAhead=true;}
+    });
+    if(dy<-46&&Math.abs(dx)<305)jump=true;      /* 目標在上方：提早起跳，弧線落在上一層 */
+    if(dir!==0&&(!groundAhead||wallAhead||hazardAhead))jump=true;
+    if(r.stuckT>0.32)jump=true;
+    if(suppressJump)jump=false;
+    if(forceJump)jump=true;
+    if(dy<-46&&dir*r.vx<-120&&!forceJump)jump=false; /* 先煞車轉向再跳，免得慣性帶偏弧線 */
+  }
+  return{move:dir,jump:jump||(!r.ground&&r.vy<0&&r.prevJump)};
+}
+function aiRight(state,idx){
+  var r=state.runners[idx],level=state.level;
   var feet=r.y+r.h/2,jump=false;
   var inWater=level.zones.some(function(z){return z.kind==="water"&&
     r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
@@ -678,7 +853,7 @@ function aiInput(state,idx){
       if(probeX>s.x&&probeX<s.x+s.w&&s.y>feet-26&&s.y<feet+86)groundAhead=true;});
     var hazardAhead=false;
     level.hazards.forEach(function(hz){
-      if((hz.kind==="spikes"||hz.kind==="lava")&&hz.x>r.x+6&&hz.x<r.x+96&&hz.y>feet-70)
+      if((hz.kind==="spikes"||hz.kind==="lava")&&hz.x>r.x+6&&hz.x<r.x+96&&hz.y>feet-70&&hz.y<feet+50)
         hazardAhead=true;
       if(hz.kind==="gear"&&hz.x>r.x&&hz.x<r.x+104&&Math.abs(hz.y-r.y)<90)hazardAhead=true;
       if(hz.kind==="pendulum"){var hp=hazardPos(hz,state.time);
@@ -744,7 +919,7 @@ var PLAYER_ICONS=["🔴","🔵","🟢","🟠"];
 function myCharId(slot){return window.MilkChar?MilkChar.get(slot):"astro";}
 function defChar(i){return window.MilkChar?MilkChar.defaultFor(i):"astro";}
 var mode="menu"; /* menu|host|guest|local|solo */
-var players=[],runners=[],props=[],level=makeLevel(0),levelOrder=[0,1,2,3];
+var players=[],runners=[],props=[],level=makeLevel(0),levelOrder=[4,5,6,0,1,2,3];
 var phase="lobby",round=1,placeLeft=PLACE_SEC,placeTurn=0,propSeq=0,pairSeq=0,matchGen=0;
 var myIdx=-1,selTool="fan",selPropId=null,settled=false,roundScores=[];
 var simState=null,simAcc=0,simBroadcastAt=0,stateBroadcastAt=0;
@@ -786,7 +961,8 @@ function fitManualCam(){
 function defaultManualCam(){
   var w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight;
   camManual.scale=clamp(Math.min(w/980,h/620),0.3,0.85);
-  camManual.cx=560;camManual.cy=430;
+  camManual.cx=clamp(level.starts[0]+420,300,level.w-200);
+  camManual.cy=clamp((level.startY||560)-130,200,level.h-120);
 }
 
 /* ===== 比賽流程（authority） ===== */
@@ -794,9 +970,13 @@ function setupMatch(defs){
   matchGen++;
   players=defs.map(function(d,i){return{name:d.name,color:PLAYER_COLORS[i],icon:PLAYER_ICONS[i],charId:d.charId||defChar(i),
     kind:d.kind,conn:d.conn||null,token:d.token||"",score:0,ready:false};});
-  levelOrder=[0,1,2,3];
-  for(var i=levelOrder.length-1;i>0;i--){var j=(Math.random()*(i+1))|0;
-    var t=levelOrder[i];levelOrder[i]=levelOrder[j];levelOrder[j]=t;}
+  /* 7 關輪替：前 3 回合至少 2 張新地形（101/高山/太空站），其餘隨機 */
+  function shuffled(a){a=a.slice();
+    for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0;
+      var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+  var newLv=shuffled([4,5,6]),oldLv=shuffled([0,1,2,3]);
+  levelOrder=shuffled([newLv[0],newLv[1],oldLv[0]])
+    .concat(shuffled([newLv[2]].concat(oldLv.slice(1))));
   round=1;settled=false;
   $("podium").classList.remove("on");
   startRound();
@@ -809,7 +989,7 @@ function startRound(){
   inputs=players.map(function(){return{move:0,jump:false};});
   phase="place";placeLeft=PLACE_SEC;placeTurn=0;selPropId=null;simState=null;
   defaultManualCam();camSnap=true;updatePadVisibility();
-  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>先佈置 10 個道具（45 秒），再跑到右邊目的地 🏁",2800);
+  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>先佈置 10 個道具（45 秒），"+(level.goalText||"再跑到右邊目的地 🏁"),2800);
   sfx("whistle");
   var gen=matchGen;
   players.forEach(function(p,i){
@@ -834,12 +1014,12 @@ function startRace(){
       else if(type==="death"){sfx("death");
         toast(players[r.owner].icon+" "+players[r.owner].name+" 陣亡，回檢查點！");}
       else if(type==="shieldBlock")toast("🫧 護盾擋下一次死亡！");
-      else if(type==="finish"){sfx("goal");burst(level.goal.x+60,520,players[r.owner].color);
+      else if(type==="finish"){sfx("goal");burst(level.goal.x+level.goal.w/2,level.goal.y+50,players[r.owner].color);
         toast("🏁 "+players[r.owner].icon+" "+players[r.owner].name+" 第 "+r.rank+" 名到達！");}
       else if(type==="checkpoint"&&r.owner===myIdx)sfx("click");
     }};
   camSnap=true;updatePadVisibility();
-  banner("🏃 開跑！","左搖桿跑、右邊跳躍，先到右邊目的地！",1600);sfx("whistle");
+  banner("🏃 開跑！","左搖桿跑、右邊跳躍，"+(level.goalText||"先到右邊目的地！"),1600);sfx("whistle");
   refreshHud();refreshToolbar();broadcastState();
 }
 function endRound(){
@@ -970,7 +1150,33 @@ function applyControl(idx,ctrl){
 function aiPlace(idx){
   var pl=players[idx];if(!pl||pl.ready)return;
   function J(v,amt){return v+(Math.random()*2-1)*amt;}
-  var cps=level.checkpoints,gx=level.goal.x;
+  if(level.waypoints&&level.waypoints.length){
+    var wps=level.waypoints,at=function(f){return wps[Math.min(wps.length-1,
+      Math.floor(f*wps.length))];};
+    var planW=[
+      {type:"boost",p:at(0.08)},{type:"fan",p:at(0.3),ang:-0.5},
+      {type:"torch",p:at(0.42)},{type:"spring",p:at(0.55),ang:-1.0},
+      {type:"shield",p:at(0.66)},{type:"portal",p:at(0.22)},
+      {type:"portal",p:at(0.82)},{type:"bridge",p:at(0.48)},
+      {type:Math.random()<0.5?"glue":"ice",p:at(0.9)},
+      {type:Math.random()<0.5?"bomb":"rocket",p:at(0.74),ang:-1.0}];
+    planW.forEach(function(it){
+      var offsets=[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]];
+      for(var oi=0;oi<offsets.length;oi++){
+        var before=propSeq;
+        if(applyIntent(idx,{kind:"place",type:it.type,
+            x:J(it.p.x+offsets[oi][0]+(idx%3)*60,20),
+            y:J(it.p.y-36+offsets[oi][1],12)})){
+          if(it.ang!==undefined){var p=props[props.length-1];
+            if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});}
+          break;
+        }
+      }
+    });
+    return;
+  }
+  var cps=level.checkpoints.map(function(c){return cpPoint(level,
+    level.checkpoints.indexOf(c)).x;}),gx=level.goal.x;
   var plan=[
     {type:"boost",x:280,y:596},
     {type:"fan",x:cps[1]-260,y:560,ang:-0.25},
@@ -1045,7 +1251,7 @@ function refreshHud(){
     var r=runners[i],extra="";
     if(phase==="place")extra=" 🧩"+placedCount(i)+"/"+PROP_QUOTA+(p.ready?" ✓":"");
     else if(r&&r.finished)extra=" 🏁"+r.rank;
-    else if(phase==="race"&&r)extra=" "+Math.round(clamp((r.x-70)/(level.goal.x-70),0,1)*100)+"%";
+    else if(phase==="race"&&r)extra=" "+Math.round(progressOf(r,level)*100)+"%";
     return '<span class="pchip'+(i===myIdx?" me":"")+'"><span class="dot" style="background:'+
       p.color+'"></span>'+p.icon+" "+p.name+" "+p.score+extra+"</span>";
   }).join(" ");
@@ -1225,8 +1431,72 @@ var THEMES=[
   {sky:["#7dd3fc","#e0f2fe"],hill:"#86efac",ground:"#65a30d",top:"#4ade80",plat:"#a16207"},
   {sky:["#1c0a12","#571c1c"],hill:"#3f1d1d",ground:"#44403c",top:"#78716c",plat:"#57534e"},
   {sky:["#0c4a6e","#7dd3fc"],hill:"#166534",ground:"#3f6212",top:"#65a30d",plat:"#854d0e"},
-  {sky:["#1e1b4b","#6d28d9"],hill:"#312e81",ground:"#57534e",top:"#a8a29e",plat:"#78716c"}
+  {sky:["#1e1b4b","#6d28d9"],hill:"#312e81",ground:"#57534e",top:"#a8a29e",plat:"#78716c"},
+  {sky:["#1e3a5f","#f59e0b"],hill:"#334155",ground:"#475569",top:"#facc15",plat:"#0e7490"},
+  {sky:["#38bdf8","#fef9c3"],hill:"#65a30d",ground:"#4d7c0f",top:"#a3e635",plat:"#78716c"},
+  {sky:["#020617","#1e1b4b"],hill:"#1e293b",ground:"#334155",top:"#94a3b8",plat:"#475569"}
 ];
+/* 場景裝飾（純視覺，平台/物理在 solids）：101 塔身、高山坡面、太空站 */
+function drawDecor(now){
+  if(level.decor==="tower101"){
+    for(var seg=0;seg<8;seg++){
+      var yBot=2540-seg*280,yTop=yBot-280,hwB=335-seg*21,hwT=335-(seg+1)*21;
+      ctx.beginPath();
+      ctx.moveTo(750-hwB,yBot);ctx.lineTo(750-hwT,yTop);
+      ctx.lineTo(750+hwT,yTop);ctx.lineTo(750+hwB,yBot);ctx.closePath();
+      ctx.fillStyle=seg%2?"rgba(14,116,144,.88)":"rgba(8,145,178,.88)";ctx.fill();
+      ctx.strokeStyle="rgba(224,242,254,.65)";ctx.lineWidth=3;ctx.stroke();
+      ctx.fillStyle="rgba(254,249,195,.9)";
+      for(var wy=yTop+34;wy<yBot-16;wy+=44)
+        for(var wx=750-hwT+36;wx<750+hwT-24;wx+=52)
+          if(hashRand(seg*97+wy+wx)>0.42)ctx.fillRect(wx,wy,20,24);
+    }
+    ctx.beginPath();ctx.moveTo(690,300);ctx.lineTo(750,150);ctx.lineTo(810,300);
+    ctx.closePath();ctx.fillStyle="#155e75";ctx.fill();
+    ctx.strokeStyle="#e2e8f0";ctx.lineWidth=5;
+    ctx.beginPath();ctx.moveTo(750,300);ctx.lineTo(750,118);ctx.stroke();
+    ctx.beginPath();ctx.arc(750,112,10+3*Math.sin(now/280),0,Math.PI*2);
+    ctx.fillStyle="#ef4444";ctx.fill();
+    ctx.font="1000 44px sans-serif";ctx.textAlign="center";ctx.fillStyle="#fef9c3";
+    ctx.fillText("101",750,2460);
+  }else if(level.decor==="mountain"){
+    var grad=ctx.createLinearGradient(0,120,0,1120);
+    grad.addColorStop(0,"#a8a29e");grad.addColorStop(0.35,"#65a30d");
+    grad.addColorStop(1,"#3f6212");
+    ctx.beginPath();ctx.moveTo(-60,180);ctx.lineTo(3220,980);
+    ctx.lineTo(3920,980);ctx.lineTo(3920,1120);ctx.lineTo(-60,1120);
+    ctx.closePath();ctx.fillStyle=grad;ctx.fill();
+    ctx.beginPath();ctx.moveTo(-60,180);ctx.lineTo(480,180);ctx.lineTo(390,252);
+    ctx.lineTo(210,228);ctx.lineTo(40,258);ctx.closePath();ctx.fillStyle="rgba(255,255,255,.92)";ctx.fill();
+    ctx.font="34px sans-serif";ctx.textAlign="center";
+    for(var tx=520;tx<3150;tx+=190){
+      var ty=180+(tx+60)/3280*800;
+      ctx.fillText(hashRand(tx)>0.5?"🌲":"🌳",tx,ty+6);
+    }
+    ctx.strokeStyle="rgba(186,230,253,.95)";ctx.lineWidth=9;ctx.beginPath();
+    for(var fy=790;fy<=980;fy+=24)
+      ctx.lineTo(3210+Math.sin(now/260+fy/40)*7,fy);
+    ctx.stroke();
+  }else if(level.decor==="space"){
+    ctx.fillStyle="#fff";
+    for(var si=0;si<150;si++){
+      var sx=hashRand(si*3.1)*3300,sy=hashRand(si*7.7)*700;
+      ctx.globalAlpha=0.35+0.6*hashRand(si*1.3);
+      ctx.beginPath();ctx.arc(sx,sy,hashRand(si)*2.2+0.8,0,Math.PI*2);ctx.fill();
+    }
+    ctx.globalAlpha=1;
+    ctx.beginPath();ctx.arc(3050,110,150,0,Math.PI*2);
+    ctx.fillStyle="#2563eb";ctx.fill();
+    ctx.fillStyle="#22c55e";
+    [[2980,60,52],[3090,130,64],[3010,170,38]].forEach(function(b){
+      ctx.beginPath();ctx.ellipse(b[0],b[1],b[2],b[2]*0.55,0.5,0,Math.PI*2);ctx.fill();});
+    ctx.strokeStyle="rgba(148,163,184,.8)";ctx.lineWidth=10;
+    ctx.beginPath();ctx.arc(1650,360,300,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="rgba(100,116,139,.55)";ctx.lineWidth=26;
+    ctx.beginPath();ctx.moveTo(-40,664);ctx.lineTo(3340,664);ctx.stroke();
+    ctx.font="40px sans-serif";ctx.textAlign="center";ctx.fillText("🛰️",420,150);
+  }
+}
 function rr(x,y,w,h,r){
   ctx.beginPath();
   if(ctx.roundRect)ctx.roundRect(x,y,w,h,r);else ctx.rect(x,y,w,h);
@@ -1538,9 +1808,9 @@ function drawProp(p,now){
 function drawRunner(r,i,now){
   var p=players[i];if(!p)return;
   if(r.deadT>0){
-    var cp=level.checkpoints[r.checkpoint]||70;
+    var cp=cpPoint(level,r.checkpoint);
     ctx.font="30px sans-serif";ctx.textAlign="center";
-    ctx.fillText("👻",cp,560+Math.sin(now/200)*6);
+    ctx.fillText("👻",cp.x,cp.respawnY+Math.sin(now/200)*6);
     return;
   }
   ctx.save();ctx.translate(r.x,r.y+r.h/2);
@@ -1588,6 +1858,7 @@ function render(now,dt){
   ctx.save();
   ctx.translate(w/2,h/2);ctx.scale(cam.scale,cam.scale);ctx.translate(-cam.cx,-cam.cy);
   var t=simState?simState.time:now/1000;
+  drawDecor(now);
   /* 區域：水/風 */
   level.zones.forEach(function(z){
     if(z.kind==="water"){
@@ -1599,9 +1870,14 @@ function render(now,dt){
     }else{
       ctx.fillStyle="rgba(186,230,253,.13)";ctx.fillRect(z.x,z.y,z.w,z.h);
       ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="1000 30px sans-serif";ctx.textAlign="center";
-      var dir=z.ax>0?1:-1,off=((now/9)%90)*dir;
-      for(var fx=z.x+50;fx<z.x+z.w;fx+=110)
-        ctx.fillText(dir>0?"≫":"≪",fx+off,z.y+70+((fx*7)%80));
+      if(z.ay){var voff=-((now/9)%90);
+        for(var fy2=z.y+60;fy2<z.y+z.h;fy2+=110)
+          ctx.fillText("︿",z.x+z.w/2,fy2+voff);
+      }else{
+        var dir=z.ax>0?1:-1,off=((now/9)%90)*dir;
+        for(var fx=z.x+50;fx<z.x+z.w;fx+=110)
+          ctx.fillText(dir>0?"≫":"≪",fx+off,z.y+70+((fx*7)%80));
+      }
     }
   });
   /* 平台 */
@@ -1652,7 +1928,7 @@ function render(now,dt){
       ctx.font="24px sans-serif";ctx.textAlign="center";ctx.fillText("💀",hp.x,hp.y+8);
     }else if(hz.kind==="rock"){
       ctx.strokeStyle="rgba(255,255,255,.35)";ctx.setLineDash([6,8]);ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(hz.x,hz.y);ctx.lineTo(hz.x,640);ctx.stroke();ctx.setLineDash([]);
+      ctx.beginPath();ctx.moveTo(hz.x,hz.y);ctx.lineTo(hz.x,hz.y+540);ctx.stroke();ctx.setLineDash([]);
       if(hp.falling){ctx.beginPath();ctx.arc(hp.x,hp.y,hp.r,0,Math.PI*2);
         ctx.fillStyle="#78716c";ctx.fill();ctx.strokeStyle="#44403c";ctx.lineWidth=3;ctx.stroke();
         ctx.font="22px sans-serif";ctx.textAlign="center";ctx.fillText("🪨",hp.x,hp.y+7);}
@@ -1660,22 +1936,24 @@ function render(now,dt){
   });
   /* 起點／檢查點／目的地 */
   ctx.font="900 17px sans-serif";ctx.textAlign="center";
-  ctx.fillStyle="rgba(8,16,40,.8)";rr(28,452,96,28,14);ctx.fill();
-  ctx.fillStyle="#fff";ctx.fillText("🏁 起點",76,472);
-  level.checkpoints.forEach(function(cp,ci){
+  var startCx=level.starts[0]+10,startTop=(level.startY||560)+23;
+  ctx.fillStyle="rgba(8,16,40,.8)";rr(startCx-48,startTop-168,96,28,14);ctx.fill();
+  ctx.fillStyle="#fff";ctx.fillText("🏁 起點",startCx,startTop-148);
+  level.checkpoints.forEach(function(cpv,ci){
     if(ci===0)return;
+    var cp=cpPoint(level,ci);
     var lit=runners.some(function(r){return r.checkpoint>=ci;});
     ctx.strokeStyle="#e2e8f0";ctx.lineWidth=4;
-    ctx.beginPath();ctx.moveTo(cp,620);ctx.lineTo(cp,540);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(cp.x,cp.topY);ctx.lineTo(cp.x,cp.topY-80);ctx.stroke();
     ctx.font="26px sans-serif";ctx.globalAlpha=lit?1:0.45;
-    ctx.fillText(lit?"🚩":"🏳️",cp+14,552);ctx.globalAlpha=1;
+    ctx.fillText(lit?"🚩":"🏳️",cp.x+14,cp.topY-68);ctx.globalAlpha=1;
   });
   var g=level.goal;
   ctx.fillStyle="rgba(255,207,63,"+(0.16+0.08*Math.sin(now/300))+")";
   ctx.fillRect(g.x,g.y-120,g.w,g.h+120);
   ctx.strokeStyle="#ffcf3f";ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(g.x,620);ctx.lineTo(g.x,g.y-120);
-  ctx.lineTo(g.x+g.w,g.y-120);ctx.lineTo(g.x+g.w,620);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(g.x,g.y+g.h);ctx.lineTo(g.x,g.y-120);
+  ctx.lineTo(g.x+g.w,g.y-120);ctx.lineTo(g.x+g.w,g.y+g.h);ctx.stroke();
   ctx.font="44px sans-serif";ctx.fillText("🏆",g.x+g.w/2,g.y-132);
   ctx.font="1000 22px sans-serif";ctx.fillStyle="#713f12";
   ctx.fillText("目的地",g.x+g.w/2,g.y-86);
@@ -1700,7 +1978,7 @@ function render(now,dt){
     ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(px+pw,py);ctx.stroke();
     ctx.font="15px sans-serif";ctx.textAlign="center";ctx.fillText("🏆",px+pw+2,py+5);
     runners.forEach(function(r,i){
-      var rx=px+clamp((r.x-70)/(level.goal.x-70),0,1)*pw;
+      var rx=px+progressOf(r,level)*pw;
       ctx.beginPath();ctx.arc(rx,py,7,0,Math.PI*2);
       ctx.fillStyle=players[i].color;ctx.fill();
       ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
@@ -1806,7 +2084,7 @@ function guestInterpolate(dt){
     r.vx=t[2];r.vy=t[3];r.face=t[4];
     r.ground=Math.abs(t[3])<30;
     if(t[5]&&!r.finished){r.finished=true;sfx("goal");
-      burst(level.goal.x+60,520,players[i]?players[i].color:"#ffcf3f");}
+      burst(level.goal.x+level.goal.w/2,level.goal.y+50,players[i]?players[i].color:"#ffcf3f");}
     r.deadT=t[6]?0.5:0;r.shield=!!t[7];r.checkpoint=t[8];r.rank=t[9];
     r.animT=+t[10]||r.animT;
     if(r.x>r.maxX)r.maxX=r.x;
@@ -2272,7 +2550,7 @@ else showScreen("mode");
 if(window.MilkChar){MilkChar.mountButton($("charBar"),{label:"🧑 我的人物"});MilkChar.mountButton($("charBar"),{label:"🧑 P2 人物",slot:"p2"});MilkChar.mountButton($("padCharBar"),{label:"🧑 我的人物"});}
 window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   raceRoundScore:raceRoundScore,fanWindAt:fanWindAt,torchBoost:torchBoost,
-  computeCamera:computeCamera,aiInput:aiInput,applyIntent:applyIntent,applyControl:applyControl,
+  computeCamera:computeCamera,aiInput:aiInput,progressOf:progressOf,LEVEL_COUNT:LEVEL_COUNT,applyIntent:applyIntent,applyControl:applyControl,
   aiPlace:aiPlace,startSolo:startSolo,startLocal:startLocal,
   setupMatch:setupMatch,startRound:startRound,startRace:startRace,endRound:endRound,
   hostOnData:hostOnData,openHostRoom:openHostRoom,closeHostRoom:closeHostRoom,
