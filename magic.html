@@ -807,7 +807,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".vs-choices",watch:"#magicLayer1",display:["#hostBtn","#localBtn","#aiBtn","#soloBtn"],control:["#joinBtn","#aiBtn","#soloBtn"],solo:["#aiBtn","#soloBtn"],soloSub:"打電腦，或自己單人練習",onRole:function(r){if(r!=="display"&&typeof vsCloseHost==="function")vsCloseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script src="shared/milk-char.js?v=1.1.0"></script>
 <script>
 "use strict";
@@ -3464,11 +3464,12 @@ function embedPost(msg){
   msg.source="monopoly-magic"; msg.battleId=EMBED.battleId;
   try{ parent.postMessage(msg,"*"); }catch(e){}
 }
-/* ===== 系統設定鈕：shared/milk-ui.js（回大廳/全螢幕/音效/說明整合一顆） =====
-   手機控制器（body.guest）隱藏；模組載入失敗只少設定鈕，遊戲不凍結。 */
+/* ===== 系統設定鈕：shared/milk-ui.js 1.3.0（回大廳/全螢幕/音效/說明整合一顆） =====
+   齒輪所有頁面常駐（含手機控制器 body.guest、結算 banner）；回大廳只放齒輪 back。
+   模組載入失敗只少設定鈕，遊戲不凍結。 */
 var magicSettings=null;
 function magicSettingsSync(){
-  if(magicSettings)magicSettings.setVisible(!document.body.classList.contains("guest"));
+  if(magicSettings)magicSettings.setVisible(true); /* 齒輪常駐（含 guest） */
 }
 function magicBack(){
   if(!EMBED.on){ location.href="games.html"; return; }
@@ -4448,8 +4449,8 @@ function vsInit(){
   banner.innerHTML='<div class="inner"><div class="big" id="vsBannerTitle"></div>'+
     '<p id="vsBannerSub"></p><div id="vsBannerCoins"></div>'+
     '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'+
-    '<button class="vs-btn" id="rematchBtn" type="button">🔁 再來一局</button>'+
-    '<button class="vs-btn ghost" id="backLobbyBtn" type="button">回大廳</button></div></div>';
+    '<button class="vs-btn" id="rematchBtn" type="button">🔁 再來一局</button></div>'+
+    '<div style="margin-top:8px;font-size:13px;opacity:.85">按 ⚙️ 設定回大廳／回大富翁</div></div>';
   scene.appendChild(banner);
   /* 同裝置雙人：左右各一個麥克風，輪流聽 */
   var localBar=document.createElement("div"); localBar.id="localBar";
@@ -4498,11 +4499,6 @@ function vsInit(){
       e.name+'</span>∞</span>';
   }).join("");
   $("rematchBtn").onclick=function(){ vsResetMatch(); };
-  $("backLobbyBtn").onclick=function(){
-    if(EMBED.on){ embedPost({type:"magic-close"}); }
-    else vsToLobby();
-  };
-  if(EMBED.on&&EMBED.battle)$("backLobbyBtn").textContent=EMBED.backLabel;
   if(window.MilkUI){
     try{
       magicSettings=MilkUI.settings({

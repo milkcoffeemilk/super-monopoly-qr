@@ -280,7 +280,6 @@ body.force-land .helpCard ul{line-height:1.55;font-size:14px}
     <p id="ovText"></p>
     <div class="row">
       <button class="bigbtn" id="btnOvMain">繼續比賽</button>
-      <button class="ghostbtn" id="btnOvHome">回首頁</button>
     </div>
   </div></div>
 </section>
@@ -346,7 +345,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".fb-modebtns",watch:"#fbModeLayer",display:["#fbModeHost","#fbModeSolo"],control:["#fbModeJoin","#fbModeSolo"],solo:["#fbModeSolo"],onRole:function(r){if(r!=="display"&&typeof fbCollapseHost==="function")fbCollapseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.1.0"></script>
 <script>
@@ -432,8 +431,9 @@ function embedClose(){
   var forfeit=EMBED.battle&&typeof G!=="undefined"&&!!G&&G.phase!=="end";
   embedPost("football-close",null,null,forfeit);
 }
-/* ===== 系統設定鈕：shared/milk-ui.js（回大廳/全螢幕/說明整合一顆；本遊戲無音效開關） =====
-   手機控制器（scr-pad）隱藏；模組載入失敗只少設定鈕，遊戲不凍結。 */
+/* ===== 系統設定鈕：shared/milk-ui.js 1.3.0（回大廳/回遊戲首頁/全螢幕/說明整合一顆；本遊戲無音效開關） =====
+   齒輪所有頁面常駐（含手機控制器 scr-pad、結算 overlay）；回首頁只放齒輪 extra。
+   模組載入失敗只少設定鈕，遊戲不凍結。 */
 var footballSettings=null;
 function footballBack(){
   if(EMBED.on)embedClose(); else location.href="games.html";
@@ -516,7 +516,7 @@ $("countrySearch").addEventListener("input",function(){renderCountries(this.valu
 function show(id){
   document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("active")});
   $(id).classList.add("active");
-  if(footballSettings)footballSettings.setVisible(id!=="scr-pad");
+  if(footballSettings)footballSettings.setVisible(true); /* 齒輪常駐（含 scr-pad） */
 }
 /* ===== 流程分層＋QR 同處展開（2026-12-27 使用者定）：
    第一層只選模式；點開房卡就在卡下方展開 QR 並自動建房（fbExpandHost，後段 script），
@@ -572,6 +572,9 @@ if(window.MilkUI){
           if(typeof fitCanvas==="function")fitCanvas();
           if(typeof fitMinimap==="function")fitMinimap();
         } },
+      extra:[{id:"home",icon:"🏠",label:"回遊戲首頁",
+        visible:function(){return !(EMBED.on&&EMBED.battle);}, /* 原回首頁鈕功能：battle 不顯示 */
+        onClick:function(){location.reload();}}],
       help:function(){$("helpModal").classList.add("show");}
     });
   }catch(e){ footballSettings=null; }
@@ -1190,6 +1193,7 @@ function showOverlay(kind){
     $("ovTitle").textContent="⏸️ 中場休息";
     $("ovText").textContent="上半場結束！休息一下，下半場換邊再戰。招式槽會保留喔。";
     $("btnOvMain").textContent="▶️ 下半場開始";
+    $("btnOvMain").style.display="";
   }else{
     var st=footballSettle();
     var r=st.winner===null?"🤝 平手！"
@@ -1199,11 +1203,12 @@ function showOverlay(kind){
     $("ovText").innerHTML=escHtml(r)+" 謝謝大家一起踢球！"+
       (st.coinText?'<br><span class="ovcoin">'+escHtml(st.coinText)+"</span>":"");
     if(typeof EMBED!=="undefined"&&EMBED.battle){
-      $("btnOvMain").textContent=EMBED.backLabel;
-      $("btnOvHome").style.display="none";
+      /* battle 結算不放回程按鈕：回大富翁走常駐齒輪 back */
+      $("btnOvMain").style.display="none";
+      $("ovText").innerHTML+="<br>按 ⚙️ 設定回大富翁";
     }else{
       $("btnOvMain").textContent="🔄 再來一場";
-      $("btnOvHome").style.display="";
+      $("btnOvMain").style.display="";
     }
   }
 }
@@ -1221,7 +1226,6 @@ $("btnOvMain").onclick=function(){
   }
   broadcastState(true);
 };
-$("btnOvHome").onclick=function(){location.reload()};
 document.querySelectorAll("#viewBtns button").forEach(function(b){
   b.onclick=function(){
     document.querySelectorAll("#viewBtns button").forEach(function(x){x.classList.remove("on")});

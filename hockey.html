@@ -402,7 +402,6 @@
     <div class="game-controls">
       <button class="btn" id="btnPause" type="button">暫停</button>
       <button class="btn" id="btnRestart" type="button">重新開賽</button>
-      <button class="btn ghost" id="btnGameBack" type="button">結束回首頁</button>
     </div>
     <p class="game-hint" id="gameHint"></p>
   </section>
@@ -437,7 +436,6 @@
     <div class="pad-controls">
       <button class="btn" id="btnModeMotion" type="button">晃動控制</button>
       <button class="btn on" id="btnModeFinger" type="button">手指控制</button>
-      <button class="btn ghost" id="btnPadLeave" type="button" style="flex:.55">離開</button>
     </div>
     <div class="pad-controls hidden" id="motionSettings">
       <button class="btn" id="btnCalib" type="button">重新校準</button>
@@ -471,7 +469,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#hkModeLayer",watch:"#hkModeLayer",display:["#btnHost","#btnDuo","#btnSolo"],control:["#btnJoin","#btnSolo"],solo:["#btnSolo"],onRole:function(r){if(r!=="display"&&typeof hkCollapseHost==="function")hkCollapseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script>
 "use strict";
 /* ================= 基本常數 ================= */
@@ -635,9 +633,11 @@ function embedClose(){
   var forfeit=EMBED.battle&&typeof G!=="undefined"&&!!G&&G.phase!=="finished";
   embedPost("hockey-close",null,null,forfeit);
 }
-/* ===== 系統設定鈕：shared/milk-ui.js（回大廳/全螢幕/音效/說明整合一顆） =====
-   手機加入/控制器（view-join/view-pad）隱藏；模組載入失敗只少設定鈕，遊戲不凍結。 */
+/* ===== 系統設定鈕：shared/milk-ui.js 1.3.0（回大廳/結束離開/全螢幕/音效/說明整合一顆） =====
+   齒輪所有頁面常駐（含手機加入 view-join、控制器 view-pad、結算/斷線 overlay）；
+   結束/離開只放齒輪 extra。模組載入失敗只少設定鈕，遊戲不凍結。 */
 var hockeySettings=null;
+var hockeyView="home"; /* 目前 view，供齒輪 extra 分派結束/離開 */
 function hockeyBack(){
   if(EMBED.on)embedClose(); else location.href="games.html";
 }
@@ -708,6 +708,11 @@ if(window.MilkUI){
           if(typeof sizePadCanvas==="function"&&
              $("view-pad").classList.contains("active"))sizePadCanvas();
         } },
+      extra:[{id:"leave",icon:"🚪",label:"結束/離開比賽",
+        visible:function(){return hockeyView!=="home";},
+        onClick:function(){
+          if(hockeyView==="pad"||hockeyView==="join")leavePad(); else leaveGame();
+        }}],
       sound:{isOn:function(){return settings.sound;},
         onToggle:function(){ settings.sound=!settings.sound;
           if(settings.sound)sfxCount(true); }},
@@ -1138,12 +1143,14 @@ function onGoal(scorer){
       ? EMBED.names[0]+" "+G.score.blue+" : "+G.score.red+" "+EMBED.names[1]
       : "比數 " + G.score.blue + " : " + G.score.red;
     showOverlay(hockeySideName(scorer)+"獲勝！",
-      scoreText + (st.coinText?"\n"+st.coinText:""),
+      scoreText + (st.coinText?"\n"+st.coinText:"") +
+        ((typeof EMBED!=="undefined"&&EMBED.battle)
+          ? "\n按 ⚙️ 設定回大富翁"
+          : "\n按 ⚙️ 設定「結束/離開比賽」回首頁"),
       "gold",
       (typeof EMBED!=="undefined"&&EMBED.battle)
-        ? [ {label:EMBED.backLabel, cls:"primary big", fn:embedClose} ]
-        : [ {label:"再戰一場", cls:"primary big", fn:rematch},
-            {label:"回首頁", cls:"", fn:leaveGame} ]);
+        ? [] /* battle 結算不放回程按鈕：回大富翁走常駐齒輪 back */
+        : [ {label:"再戰一場", cls:"primary big", fn:rematch} ]);
   } else {
     G.serveSide = scorer==="blue" ? "red" : "blue"; // 被進球的一方發球
   }
@@ -1320,11 +1327,12 @@ function hkShowSetup(mode){
   window.scrollTo(0,0);
 }
 function showView(name){
+  hockeyView=name;
   if(name==="home") hkShowMode(); /* 回首頁一律回第一層重選模式 */
   ["home","game","join","pad"].forEach(function(v){
     $("view-"+v).classList.toggle("active", v===name);
   });
-  if(hockeySettings)hockeySettings.setVisible(name!=="join"&&name!=="pad");
+  if(hockeySettings)hockeySettings.setVisible(true); /* 齒輪常駐（含 join/pad） */
   window.scrollTo(0,0);
   var appEl=$("app"); if(appEl)appEl.scrollTop=0;
 }
@@ -1611,10 +1619,9 @@ function pauseGame(reason, side){
   $("btnPause").textContent = "繼續";
   if(reason==="disconnect"){
     showOverlay((side==="blue"?"藍方":"紅方")+"斷線了",
-      "等他重新掃 QR 或輸入房間碼 " + hostRoom + " 加入，或讓電腦接手。",
+      "等他重新掃 QR 或輸入房間碼 " + hostRoom + " 加入，或讓電腦接手。要結束請按 ⚙️ 設定「結束/離開比賽」。",
       side,
-      [ {label:"電腦接手繼續", cls:"primary", fn:function(){ resumeGame(); }},
-        {label:"結束比賽", cls:"", fn:leaveGame} ]);
+      [ {label:"電腦接手繼續", cls:"primary", fn:function(){ resumeGame(); }} ]);
   } else {
     showOverlay("暫停", "", "", [ {label:"繼續比賽", cls:"primary big", fn:resumeGame} ]);
   }
@@ -1774,7 +1781,7 @@ function onHostData(data, failTimer){
     } else if(data.kind==="resume"){
       hidePadOverlay();
     } else if(data.kind==="ended"){
-      showPadOverlay("比賽結束", "平板結束了這場比賽。點下方「離開」回首頁。");
+      showPadOverlay("比賽結束", "平板結束了這場比賽。按 ⚙️ 設定「結束/離開比賽」離開回首頁。");
       setPadConn(false, "已結束");
     }
   }
@@ -2348,7 +2355,6 @@ function init(){
     else if(G.phase==="playing"||G.phase==="countdown"||G.phase==="goal") pauseGame("manual");
   });
   $("btnRestart").addEventListener("click", function(){ audio(); rematch(); });
-  $("btnGameBack").addEventListener("click", leaveGame);
 
 
   $("btnEnableMotion").addEventListener("click", enableMotion);
@@ -2359,7 +2365,6 @@ function init(){
     audio(); startCalibration(); buzz(25);
   });
   bindSeg("segSens", function(v){ C.sens = v; });
-  $("btnPadLeave").addEventListener("click", leavePad);
 
   bindLocalInput();
   bindPadInput();
@@ -2380,7 +2385,6 @@ function init(){
     document.body.classList.add("battle");
     settings.target=EMBED.target;
     $("btnRestart").style.display="none";
-    $("btnGameBack").style.display="none";
     enterLocalGame(EMBED.mode==="local"?"duo":"solo");
     return;
   }

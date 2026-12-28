@@ -205,7 +205,6 @@ body.force-land .panel-btn{padding:12px;font-size:17px}
     <div class="big" id="panelBig"></div>
     <p id="panelText"></p>
     <button type="button" class="panel-btn" id="panelMain">▶ 開始營業</button>
-    <button type="button" class="panel-btn ghost" id="panelBack" style="display:none">回大廳</button>
   </div>
 </div>
 
@@ -219,7 +218,7 @@ body.force-land .panel-btn{padding:12px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -245,7 +244,6 @@ try{
   var _r=_q.get("red"),_b=_q.get("blue");
   if(_r||_b)EMBED.names=[(_r||"紅方").slice(0,12),(_b||"藍方").slice(0,12)];
 }catch(e){}
-var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
 
 /* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §2） =====
    本地只留薄封裝保留舊函式名；模組載入失敗時回預設值/no-op，不凍結遊戲。 */
@@ -571,7 +569,7 @@ function endRound(){
     "出餐 "+G.served+" 道・完美火候 "+G.perfects+" 次・最高連擊 ×"+G.bestCombo
     +(G.lost?"・客人跑掉 "+G.lost+" 位":"")+"<br>"+escHtml(coinText)
     +"<br>門檻：3,000 分 +10、6,000 +20、10,000 +30 🪙；最高分 "+fmt(hiScore())+" 分。",
-    "🍳 再來一局",BACK_LABEL,true);
+    "🍳 再來一局");
 }
 function endBattleTurn(){
   G.scores[G.turn]=G.score;
@@ -581,7 +579,7 @@ function endBattleTurn(){
     showPanel("🔁 換 "+EMBED.names[1]+" 下廚！",fmt(first)+" 分",
       escHtml(EMBED.names[0])+" 打完 "+EMBED.seconds+" 秒得 <b>"+fmt(first)+"</b> 分。<br>換 <b>"
       +escHtml(EMBED.names[1])+"</b> 下廚 "+EMBED.seconds+" 秒，分高者贏家拿走輸家 100 元！",
-      "▶ "+EMBED.names[1]+" 開始",BACK_LABEL,true);
+      "▶ "+EMBED.names[1]+" 開始");
     $("panelMain").onclick=function(){
       G.turn=1;
       $("panelMain").onclick=panelMainDefault;
@@ -610,9 +608,9 @@ function finishBattle(){
   showPanel(winner===null?"🤝 平手！":"🏆 "+EMBED.names[winner]+" 獲勝！",
     fmt(red)+" : "+fmt(blue),
     escHtml(EMBED.names[0])+" <b>"+fmt(red)+"</b> 分 vs "+escHtml(EMBED.names[1])
-    +" <b>"+fmt(blue)+"</b> 分<br>🪙 速戰獎勵由大富翁發放（贏 +20／輸 +5），贏家拿走輸家 100 元。",
-    "🎲 回大富翁看結果",BACK_LABEL,true);
-  $("panelMain").onclick=function(){closeEmbedded();};
+    +" <b>"+fmt(blue)+"</b> 分<br>🪙 速戰獎勵由大富翁發放（贏 +20／輸 +5），贏家拿走輸家 100 元。"
+    +"<br>按 ⚙️ 設定回大富翁",
+    ""); /* battle 結算不放回程按鈕：panelMain 隱藏，出口只走常駐齒輪 back（closeEmbedded） */
 }
 function panelMainDefault(){
   if(EMBED.battle&&G&&G.phase==="over"){closeEmbedded();return;}
@@ -620,13 +618,12 @@ function panelMainDefault(){
   if(G){G.turn=0;G.scores=[0,0];}
   startRound();
 }
-function showPanel(title,big,html,mainLabel,backLabel,showBack){ /* 回大廳只放 ⚙️ 齒輪（SPEC §1.4）；showBack 僅結算/換人流程面板 */
+function showPanel(title,big,html,mainLabel){ /* 回大廳/回大富翁只放常駐 ⚙️ 齒輪（SPEC §1.4），面板不放回程按鈕；mainLabel 空＝隱藏主按鈕（battle 結算） */
   $("panelTitle").textContent=title;
   $("panelBig").textContent=big||"";
   $("panelText").innerHTML=html;
-  $("panelMain").textContent=mainLabel;
-  $("panelBack").textContent=backLabel;
-  $("panelBack").style.display=(EMBED.on&&showBack)?"block":"none";
+  $("panelMain").textContent=mainLabel||"";
+  $("panelMain").style.display=mainLabel?"":"none";
   $("panel").classList.add("on");
 }
 function closeEmbedded(){
@@ -743,7 +740,6 @@ $("cookBtn").addEventListener("click",function(){audio();startCook();});
 $("serveBtn").addEventListener("click",function(){audio();serve();});
 $("trashBtn").addEventListener("click",function(){audio();trashPot();});
 $("panelMain").onclick=panelMainDefault;
-$("panelBack").onclick=function(){closeEmbedded();};
 if(EMBED.on)document.body.classList.add("embedded");
 $("helpClose").addEventListener("click",function(){
   $("helpModal").classList.remove("on");sfx("bell");
@@ -780,13 +776,13 @@ if(EMBED.battle){
       ?escHtml(EMBED.names[0])+" 下廚 <b>"+EMBED.seconds+" 秒</b>，分數超過電腦目標分 <b>"+fmt(G.aiTarget)+"</b> 就贏！"
       :escHtml(EMBED.names[0])+" 與 "+escHtml(EMBED.names[1])+" 輪流各下廚 <b>"+EMBED.seconds+" 秒</b>，分高者贏！")
     +"<br>點客人看訂單、點食材下鍋、開火看火候，完美區起鍋分數最高。贏家拿走輸家 100 元！",
-    "▶ 開始下廚",BACK_LABEL);
+    "▶ 開始下廚");
 }else{
   showPanel("🍳 開心廚房","",
     "客人點餐後，點訂單上的食材下鍋（不用背配方，照圖示點），食材齊了按<b>開火</b>，"
     +"火候指針到<b>✨完美區</b>按起鍋出餐，分數 1.5 倍！<br>"
     +"90 秒盡量出餐，客人耐心耗盡會跑掉扣分。3,000 分 +10 🪙、6,000 +20、10,000 +30。",
-    "▶ 開始營業",BACK_LABEL);
+    "▶ 開始營業");
 }
 /* 供本地測試 */
 window.__kitchen={get G(){return G;},EMBED:EMBED,DISHES:DISHES,INGREDIENTS:INGREDIENTS,

@@ -586,7 +586,6 @@ body.force-land #statusTip button{font-size:12px;padding:6px 9px}
     <h2 id="endTitle">🏆 統一全台！</h2>
     <p id="endText" style="font-weight:800;line-height:1.7"></p>
     <button type="button" class="action attack" id="againBtn">🔄 再來一局</button>
-    <button type="button" class="action link" id="endBackBtn">← 回去</button>
   </div>
 </div>
 
@@ -602,7 +601,7 @@ body.force-land #statusTip button{font-size:12px;padding:6px 9px}
 <div id="rotatePill" aria-hidden="true">🔄 把手機轉橫式，地圖看更清楚</div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -1111,8 +1110,7 @@ function endGame(result,reasonText){
   $("endText").innerHTML=esc(reasonText||"")+"<br>你佔領 <b>"+countCities("player")+
     " / "+CITY_DEFS.length+"</b> 座城市，完整佔領 <b>"+S.rewardedRegions.length+
     "</b> 個區域。<br>🪙 結算金幣 <b>+"+awarded+"</b>（基本 "+base+"＋區域 "+regionCoins+
-    "，每日上限與小遊戲共用 500）";
-  $("endBackBtn").textContent=EMBED.on?BACK_LABEL:"關閉";
+    "，每日上限與小遊戲共用 500）<br>按 ⚙️ 設定"+(EMBED.on?BACK_LABEL.replace(/^← /,""):"回小遊戲大廳"); /* 結算不放回程按鈕，出口只走常駐齒輪 back */
   $("endModal").classList.add("on");
   sfx(result==="win"?"win":"alarm");
   renderAll();
@@ -3257,7 +3255,7 @@ function offlineFactoryCatchup(){
 }
 
 /* ===== 事件 ===== */
-/* 系統設定（shared/milk-ui.js 1.2.0）：回大廳/全螢幕/橫式/音效/說明
+/* 系統設定（shared/milk-ui.js 1.3.0）：回大廳/全螢幕/橫式/音效/說明
    收進一顆 ⚙️，地圖與工廠畫面都顯示（模組 z-index 高於 modal/旋轉遮罩）。
    stage:true 把 body 內容包進 .mui-stage，全螢幕被擋/手動 🔄 時模組把舞台
    旋轉 90 度強制橫式（版面覆寫見上方 body.force-land CSS，座標換算見
@@ -3398,10 +3396,6 @@ $("pauseBtn").onclick=function(){setSpeed(S.speed===0?1:0);};
 $("speed1Btn").onclick=function(){setSpeed(1);};
 $("speed2Btn").onclick=function(){setSpeed(2);};
 $("againBtn").onclick=function(){initGame($("difficulty").value);};
-$("endBackBtn").onclick=function(){
-  $("endModal").classList.remove("on");
-  if(EMBED.on)embedPost("taiwan-close",0,"",null);
-};
 if(EMBED.on)document.body.classList.add("embedded");
 
 bindMapCanvas();

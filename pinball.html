@@ -117,7 +117,6 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p id="panelBody"></p>
     <div class="panel-btns">
       <button type="button" id="panelMain">再來一局</button>
-      <button type="button" id="panelBack" class="ghost">回大廳</button>
     </div>
   </div>
 </div>
@@ -134,7 +133,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -156,7 +155,6 @@ try{
   var _r=_q.get("red"),_b=_q.get("blue");
   if(_r||_b)EMBED.names=[(_r||"紅方").slice(0,12),(_b||"藍方").slice(0,12)];
 }catch(e){}
-var BACK_LABEL=EMBED.from==="hall"?"← 回小遊戲大廳":"← 回大富翁";
 function escHtml(s){return String(s).replace(/[&<>\"']/g,function(c){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
@@ -561,13 +559,12 @@ function launch(power){
 }
 
 /* ===== 結算 ===== */
-function showPanel(title,scoreText,bodyHtml,mainLabel,backLabel){
+function showPanel(title,scoreText,bodyHtml,mainLabel){ /* 回大廳/回大富翁只放常駐 ⚙️ 齒輪（SPEC §1.4），面板不放回程按鈕；mainLabel 空＝隱藏主按鈕（battle 結算） */
   $("panelTitle").textContent=title;
   $("panelScore").textContent=scoreText;
   $("panelBody").innerHTML=bodyHtml;
-  $("panelMain").textContent=mainLabel;
-  $("panelBack").textContent=backLabel;
-  $("panelBack").style.display=EMBED.on?"block":"none";
+  $("panelMain").textContent=mainLabel||"";
+  $("panelMain").style.display=mainLabel?"":"none";
   $("panel").classList.add("on");
 }
 function gameOver(){
@@ -591,7 +588,7 @@ function gameOver(){
   sfx("win");
   showPanel(isHi?"🏆 新最高分！":"🏁 彈珠台結算",fmt(score)+" 分",
     escHtml(coinText)+"<br>門檻：1 萬分 +10、3 萬 +20、6 萬 +30 🪙；最高分 "+fmt(hiScore())+" 分。",
-    "🕹️ 再來一局",BACK_LABEL);
+    "🕹️ 再來一局");
 }
 function endBattleTurn(){
   G.scores[G.turn]=G.score;
@@ -601,7 +598,7 @@ function endBattleTurn(){
     showPanel("🔁 換 "+EMBED.names[1]+" 打！",fmt(first)+" 分",
       escHtml(EMBED.names[0])+" 打完 1 顆球得 <b>"+fmt(first)+"</b> 分。<br>換 <b>"
       +escHtml(EMBED.names[1])+"</b> 打 1 顆球（"+EMBED.seconds+" 秒），分高者贏家拿走輸家 100 元！",
-      "▶ "+EMBED.names[1]+" 開始",BACK_LABEL);
+      "▶ "+EMBED.names[1]+" 開始");
     $("panelMain").onclick=function(){
       G.turn=1;G.score=0;G.mult=1;G.combo=0;
       targets.forEach(function(t){t.lit=false;});
@@ -637,16 +634,15 @@ function finishBattle(){
   showPanel(winner===null?"🤝 平手！":"🏆 "+EMBED.names[winner]+" 獲勝！",
     fmt(red)+" : "+fmt(blue),
     escHtml(EMBED.names[0])+" <b>"+fmt(red)+"</b> 分 vs "+escHtml(EMBED.names[1])
-    +" <b>"+fmt(blue)+"</b> 分<br>🪙 速戰獎勵由大富翁發放（贏 +20／輸 +5），贏家拿走輸家 100 元。",
-    "🎲 回大富翁看結果",BACK_LABEL);
-  $("panelMain").onclick=function(){closeEmbedded();};
+    +" <b>"+fmt(blue)+"</b> 分<br>🪙 速戰獎勵由大富翁發放（贏 +20／輸 +5），贏家拿走輸家 100 元。"
+    +"<br>按 ⚙️ 設定回大富翁",
+    ""); /* battle 結算不放回程按鈕：panelMain 隱藏，出口只走常駐齒輪 back（closeEmbedded） */
 }
 function panelMainDefault(){
   if(EMBED.battle){closeEmbedded();return;}
   newGame();
 }
 $("panelMain").onclick=panelMainDefault;
-$("panelBack").onclick=function(){closeEmbedded();};
 function closeEmbedded(){
   if(!EMBED.on)return;
   var unfinished=EMBED.battle&&!EMBED.reported;

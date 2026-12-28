@@ -52,18 +52,10 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.compact .name{font-size:22px}
 .card.battletop{background:linear-gradient(150deg,#b45309,#dc2626 65%,#7c3aed)}
 .card.idle{background:linear-gradient(150deg,#065f46,#0f766e 65%,#84cc16)}
-.back{display:block;margin:22px auto 0;max-width:420px;text-align:center;text-decoration:none;
-  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);color:#3a2200;font-weight:900;font-size:19px;
-  padding:15px 24px;border-radius:999px;box-shadow:0 6px 0 #9a5a00,0 14px 28px rgba(0,0,0,.3)}
-.back:active{transform:translateY(3px)}
 .note{margin:16px auto 0;text-align:center;color:#b9aef0;font-size:13.5px;font-weight:700;line-height:1.7;max-width:560px}
 #overlay{position:fixed;inset:0;z-index:50;background:#0d3b4c;display:none}
 #overlay.on{display:block}
 #overlay iframe{width:100%;height:100%;border:0;display:block}
-#closeBtn{position:absolute;top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));
-  z-index:2;cursor:pointer;border-radius:999px;padding:10px 16px;font-family:inherit;
-  font-weight:900;font-size:15px;color:#fff;background:rgba(8,42,56,.85);
-  border:2px solid rgba(255,248,234,.55);box-shadow:0 6px 16px rgba(0,0,0,.35)}
 #toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);
   z-index:60;background:rgba(20,12,45,.94);color:#ffe9a8;font-weight:900;font-size:15.5px;
   padding:12px 20px;border-radius:999px;border:2px solid rgba(255,207,63,.6);
@@ -160,23 +152,24 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
     </button>
   </div>
 
-  <a class="back" href="./">🎲 回超級大富翁</a>
+  <!-- 回超級大富翁只放 ⚙️ 齒輪（SPEC §1.4），頁面不放回程連結 -->
   <p class="note">金幣與魔力等級存在這台裝置的瀏覽器，跟大富翁共用同一個錢包；小遊戲每日賺幣上限共用 500 🪙。<br>把這一頁加入書籤或分享給朋友，隨時打開就能單獨玩。<br>🌐 不在同一 WiFi 也能一起玩：開房間後按「🔗 複製邀請連結」傳給朋友，點連結直接加入。</p>
 </main>
 
 <div id="overlay" role="dialog" aria-label="小遊戲">
-  <button type="button" id="closeBtn">← 回小遊戲大廳</button>
   <iframe id="frame" title="小遊戲" allow="microphone; autoplay; fullscreen"></iframe>
 </div>
 <div id="toast" role="status"></div>
 
-<!-- 共用版號角標（milk-ui 自動顯示 BUILD；大廳刻意不設設定齒輪） -->
-<script src="shared/milk-ui.js?v=1.2.0"></script>
+<!-- 共用設定齒輪＋版號角標（milk-ui，規格書 §1.4；齒輪全頁面常駐，
+     回小遊戲大廳只放齒輪，overlay 不另放回大廳按鈕） -->
+<script src="shared/milk-ui.js?v=1.3.0"></script>
 <script>
 "use strict";
 /* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
    子頁以 ?embedded=monopoly&from=hall 嵌入本頁 overlay，
-   回程按鈕顯示「← 回小遊戲大廳」並 postMessage 通知本頁關閉。
+   回程走子頁齒輪 back postMessage 通知本頁關閉；大廳自身齒輪
+   （z-index 999 在 overlay 之上）back 亦可關 overlay 回大廳。
    發幣比照大富翁母頁：文字魔法自己發；足球/曲棍球由母頁（本頁）發，
    每日上限與文字魔法共用 textMagicCoinDailyV1（500）。 */
 /* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §2） =====
@@ -250,10 +243,31 @@ function closeGame(){
 document.querySelectorAll(".card[data-game]").forEach(function(btn){
   btn.addEventListener("click",function(){openGame(btn.getAttribute("data-game"));});
 });
-$("closeBtn").addEventListener("click",function(){
-  closeGame();
-  toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
-});
+/* 系統設定齒輪：shared/milk-ui.js（規格書 §1.4）常駐所有畫面，
+   iframe 開遊戲時在 overlay（z-index 50）之上可點；回小遊戲大廳
+   只放齒輪——overlay 開著就關遊戲＋金幣 toast，沒開就捲回頂部。
+   stage:true 讓強制橫式能旋轉舞台（比照各遊戲）。模組缺失不凍結。 */
+try{
+  if(window.MilkUI){
+    MilkUI.settings({
+      posKey:"hallSettingsPosV1",
+      stage:true,orientation:true,fullscreen:true,
+      back:{label:"回小遊戲大廳",onClick:function(){
+        if($("overlay").classList.contains("on")){
+          closeGame();
+          toast("🪙 金幣餘額 "+walletLoad().balance+"，回大富翁商店花用！");
+        }else{
+          window.scrollTo({top:0,behavior:"smooth"});
+        }
+      }},
+      extra:[{id:"monopoly",icon:"🎲",label:"回超級大富翁",
+        onClick:function(){location.href="./";}}],
+      help:function(){
+        toast("🎮 點卡片直接玩小遊戲賺金幣；⚙️ 齒輪可回大廳、全螢幕、切橫式，齒輪可拖曳移位置。");
+      }
+    });
+  }
+}catch(e){}
 window.addEventListener("message",function(e){
   var d=e.data;if(!d)return;
   if(d.source==="monopoly-magic"){
