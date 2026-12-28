@@ -130,7 +130,7 @@ h1{margin:4px 0 2px;text-align:center;font-size:clamp(30px,6vw,52px);font-weight
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:95;
  background:rgba(20,12,45,.95);color:#ffe9a8;font-weight:900;padding:12px 20px;border-radius:999px;
  border:2px solid rgba(255,207,63,.6);display:none;max-width:92vw;text-align:center}
-/* 強制橫式舞台旋轉走 shared/milk-ui.js 1.1.0 通用機制（stage:'#stage'，
+/* 強制橫式舞台旋轉走 shared/milk-ui.js 1.2.0 通用機制（stage:'#stage'，
    body.force-land 時模組 CSS 把舞台 rotate(90deg) 寬高互換填滿）；
    本檔只留背景/捲動與版面覆寫。巢狀 iframe orientation.lock 常被擋、
    App 也可能鎖直式，強制橫式保證橫式可玩，觸控命中瀏覽器自動對應。 */
@@ -255,7 +255,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.1.0"></script>
+<script src="shared/milk-ui.js?v=1.2.0"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.1.0"></script>
 <script>
@@ -1226,7 +1226,7 @@ var phonePad=window.MilkPad?MilkPad.create(Object.assign({
   blockDown:function(){padKeys.block=true;padSendInput()},
   blockUp:function(){padKeys.block=false;padSendInput()}
 }))):padFallback($("padMount"));
-/* ===== 系統設定（shared/milk-ui.js 1.1.0）：回大廳/全螢幕/橫式/說明收進一顆 ⚙️，
+/* ===== 系統設定（shared/milk-ui.js 1.2.0）：回大廳/全螢幕/橫式/說明收進一顆 ⚙️，
    全螢幕防凍結、強制橫式與舞台旋轉都在模組內（stage:'#stage'，設定鈕自動
    掛進舞台；viewSize/isRotated 用模組預設，與本檔 viewSize() 同為強制橫式
    寬高互換，fitCanvas 仍用本檔 viewSize）。模組載入失敗只是沒設定鈕。 */

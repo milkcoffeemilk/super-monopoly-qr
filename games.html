@@ -170,6 +170,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 </div>
 <div id="toast" role="status"></div>
 
+<!-- 共用版號角標（milk-ui 自動顯示 BUILD；大廳刻意不設設定齒輪） -->
+<script src="shared/milk-ui.js?v=1.2.0"></script>
 <script>
 "use strict";
 /* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
@@ -230,7 +232,9 @@ function openGame(id){
   frame.title=g.name;
   frame.setAttribute("allow",g.allow);
   $("overlay").setAttribute("aria-label",g.name);
-  frame.src=g.url||(g.file+"?embedded=monopoly&from=hall");
+  /* cache-busting：帶 BUILD 版號，部署新版後 iframe 不吃舊 HTML 快取 */
+  var b=(window.MilkUI&&MilkUI.BUILD)||Date.now();
+  frame.src=g.url?(g.url+"?b="+b):(g.file+"?embedded=monopoly&from=hall&b="+b);
   $("overlay").classList.add("on");
   document.body.style.overflow="hidden";
   current=id;
