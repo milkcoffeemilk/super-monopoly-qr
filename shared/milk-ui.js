@@ -1,8 +1,12 @@
 /* ============================================================
-   milk-ui.js v1.2.0（2026-12-28）— 共用系統設定浮動按鈕
+   milk-ui.js v1.3.0（2026-12-28）— 共用系統設定浮動按鈕
    所有系統面功能（回大廳/全螢幕/橫式/音效/說明/關閉）整合到
    一顆小設定圓鈕，展開選單，各遊戲同一份版式（規格書 §1.4）。
    主鈕 40px、背景 25% 透明；展開選項約 50% 透明；可拖曳記位置。
+   齒輪所有頁面常駐（使用者 2026-12-28 定）：手機控制板、結算、
+   overlay/modal 開著時都顯示、不隱藏；回小遊戲大廳／回大富翁
+   只放齒輪選單，頁面不另放回大廳按鈕。z-index 999 壓過各遊戲
+   結算/modal/overlay（現各遊戲 max 130）。
    全螢幕防凍結與強制橫式邏輯搬自 smash.html 已驗證寫法：
    requestFullscreen/orientation.lock 全部 try/catch＋逾時競態，
    lock 只在全螢幕生效後試，被擋只跳提示/強制橫式，絕不凍結。
@@ -33,6 +37,7 @@
          help       onClick 或 null（❓ 說明）
          close      {label, onClick} 或 null（✕ 關閉遊戲）
          extra      [{id,icon,label,onClick,visible}] 遊戲專屬系統項
+                    （visible 可傳 bool 或 function，展開/refresh 時求值）
        handle: {open(), close(), toggle(), refresh(), setVisible(bool),
                 isForceLand(), setForceLand(on), destroy(), el}
    - toggleFullscreen(opts) / isFullscreen() / settleWithin(p,ms)
@@ -41,8 +46,8 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.2.0";
-var MILK_BUILD="2026.12.28.1"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
+var MILK_UI_VERSION="1.3.0";
+var MILK_BUILD="2026.12.28.2"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
 
 function settleWithin(p,ms){
   try{
@@ -72,7 +77,7 @@ function injectCSS(){
   if(cssDone)return;cssDone=true;
   var s=document.createElement("style");
   s.textContent=
-  ".mui-wrap{position:fixed;z-index:200;left:0;top:0}"+
+  ".mui-wrap{position:fixed;z-index:999;left:0;top:0}"+ /* 齒輪常駐最上層，壓過結算/modal/overlay */
   ".mui-main{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(255,255,255,.7);"+
   "background:rgba(15,23,42,.25);color:#fff;font-size:19px;line-height:1;"+
   "display:flex;align-items:center;justify-content:center;cursor:pointer;"+
@@ -244,7 +249,8 @@ function settings(opts){
   if(opts.help)addItem("help","❓",function(){return "說明"},opts.help);
   (opts.extra||[]).forEach(function(x){
     addItem(x.id,x.icon||"",function(){return x.label},x.onClick,
-      x.visible?function(){return x.visible}:null);
+      typeof x.visible==="function"?x.visible:
+      (x.visible===undefined?null:function(){return x.visible}));
   });
   if(opts.close)addItem("close","✕",
     function(){return opts.close.label||"關閉遊戲"},opts.close.onClick);
@@ -336,7 +342,9 @@ function settings(opts){
 
   return {
     el:wrap,open:open,close:close,toggle:toggle,refresh:refresh,
-    setVisible:function(v){wrap.style.display=v?"":"none";if(!v)close()},
+    /* 齒輪全頁面常駐（2026-12-28 定）：setVisible 永遠顯示、no-op
+       保持 API 相容——手機控制板/結算/overlay 都顯示，不再隱藏。 */
+    setVisible:function(v){wrap.style.display="";},
     isForceLand:forceLandOn,
     setForceLand:function(on){setForceLand(on,fsCfg);refresh()},
     destroy:function(){wrap.remove()}
