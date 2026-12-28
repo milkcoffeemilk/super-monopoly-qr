@@ -1086,7 +1086,7 @@ body.force-land .overlay{padding:10px}
   <section id="setupScreen">
     <div class="hero">
       <h1>台灣超級<span class="gold">大富翁</span></h1>
-      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置雙人・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐🧱⚛️ 十合一版：打小遊戲（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場）賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
+      <p>環島玩遍台灣！2～6 人・掃碼加入或同裝置雙人・玩法點右上角 ⚙️ 設定裡的「說明」<br>🎤⚽🏒🕹️🍳🧊🗺️⭐🧱⚛️ 小遊戲都在 ⚙️ 設定齒輪「回小遊戲大廳」裡（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場），打小遊戲賺金幣升魔力等級、買永久升級；大富翁每圈充能、同格對戰也能選，全部同時變強！</p>
     </div>
     <!-- 第一層：只選模式（2026-12-27 分層）；開房 QR 就地展開，其他模式才進第二層 -->
     <div class="mode-row" id="modeRow">
@@ -1145,30 +1145,7 @@ body.force-land .overlay{padding:10px}
     <button class="start-btn" id="startBtn" type="button">🎲 開始遊戲</button>
     <p class="setup-note">同一個裝置輪流操作；電腦玩家會自動擲骰、買地、對戰和打工。</p>
     </div>
-    <h2 class="layer2-subgames-title">🎮 其他小遊戲</h2>
-    <!-- 回小遊戲大廳只放 ⚙️ 設定齒輪（SPEC §1.4/§3.5），頁面不重複放入口 -->
-    <div class="subgame-entries">
-      <button type="button" class="magic-entry" id="magicEntryBtn">🎤 文字魔法對戰
-        <small>語音召喚對戰賺金幣升等級；踩到 ✨魔法格、每圈還能打魔法試煉</small></button>
-      <button type="button" class="magic-entry football-entry" id="footballEntryBtn">⚽ 足球大賽
-        <small>選國家組隊完整踢球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry hockey-entry" id="hockeyEntryBtn">🏒 空氣曲棍球
-        <small>拖曳球拍守門進球！贏 +30 🪙、平手 +15、輸 +10（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry pinball-entry" id="pinballEntryBtn">🕹️ 彈珠台
-        <small>夜市彈珠台拚高分！1 萬分 +10 🪙、3 萬 +20、6 萬 +30（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry kitchen-entry" id="kitchenEntryBtn">🍳 開心廚房
-        <small>客人點餐、選食材、掌控火候出餐！3,000 分 +10 🪙、6,000 +20、10,000 +30（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry flow-entry" id="flowEntryBtn">🧊 方塊流水線
-        <small>立體方塊串流程圖！礦場伐木水源發送資源、加工賣商店、送越多升級越快；完成任務里程碑 +10～30 🪙（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry taiwan-entry" id="taiwanEntryBtn">🗺️ 台灣爭霸・流水線
-        <small>台灣六大區即時爭奪！縣市特產產資源、升級城市、拉輸送線、進攻相鄰城市；勝 +40 🪙、佔領每區 +10、敗 +10（每日上限共用 500）</small></button>
-      <button type="button" class="magic-entry smash-entry" id="smashEntryBtn">⭐ 明星格鬥大亂鬥
-        <small>全部明星任選、搜尋或自創角色，掃碼雙手機平台大亂鬥！勝 +30 🪙、敗 +10（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry blocks-entry" id="blocksEntryBtn">🧱 方塊世界
-        <small>等角方塊小島挖方塊蓋房子！平板開房間、手機掃碼多人一起蓋＋語音聊天；建造里程碑各 +10 🪙（每日上限與其他小遊戲共用 500）</small></button>
-      <button type="button" class="magic-entry physics-entry" id="physicsEntryBtn">⚛️ 物理競技場
-        <small>賽前佈置 10 個道具，開跑操控人物競速到終點！掃碼多人對戰＋語音，也能打電腦；勝 +30 🪙、平手 +15、敗 +10（每日上限與其他小遊戲共用 500）</small></button>
-    </div>
+    <!-- 小遊戲唯一入口=遊戲裡大廳 games.html（2026-12-28 定）：首頁不放入口，⚙️ 齒輪「回小遊戲大廳」前往 -->
     </div>
   </section>
 
@@ -1254,7 +1231,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#modeRow",watch:"#modeRow",display:['[data-mode="host"]','[data-mode="local"]'],control:['[data-mode="join"]','[data-mode="local"]'],solo:['[data-mode="local"]'],soloSub:"一位真人＋電腦補位，自己一台也能玩",onRole:function(r){if(r!=="display"&&typeof showModeLayer==="function")showModeLayer();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.3.0"></script>
+<script src="shared/milk-ui.js?v=1.3.1"></script>
 <script src="shared/milk-char.js?v=1.1.0"></script>
 <script>
 "use strict";
@@ -3706,7 +3683,7 @@ async function showRules(){
       +"<li>🗺️ <b>環島台灣</b>：從台北出發，沿東海岸到墾丁，再從西海岸回台北；踩到景點會看到風景，買地、付租都在風景裡進行。</li>"
       +"<li>⚔️ <b>同格對戰</b>：和別人站同一格就進對戰大廳，由<b>後到的挑戰者</b>左右滑選小遊戲，先到的人等待；<b>贏家拿走輸家 100 元</b>。</li>"
       +"<li>🎮 <b>小遊戲大廳</b>：⚙️ 設定選單「回小遊戲大廳」去大廳可以單獨直接玩文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場，不用等大富翁觸發、也不用先開大富翁局；大廳網址 games.html 可以收藏或分享，打完回大廳，金幣一樣入共用錢包。</li>"
-      +"<li>🎮 <b>十個小遊戲入口</b>：首頁有 <b>🎤 文字魔法對戰、⚽ 足球大賽、🏒 空氣曲棍球、🕹️ 彈珠台、🍳 開心廚房、🧊 方塊流水線、🗺️ 台灣爭霸、⭐ 明星格鬥大亂鬥、🧱 方塊世界、⚛️ 物理競技場</b> 十個入口，隨時進去玩賺金幣升魔力等級；大富翁每完成一圈魔力充能 +10 🪙，同格對戰也能選前五個小遊戲速戰（彈珠台每人 1 顆球 60 秒比高分、開心廚房 60 秒下廚比高分），方塊流水線完成任務里程碑、台灣爭霸即時攻城統一全台、明星格鬥大亂鬥掃碼對戰、方塊世界多人一起蓋房子賺金幣，全部同時變強。</li>"
+      +"<li>🎮 <b>小遊戲唯一入口</b>：首頁不放小遊戲入口，全部從 ⚙️ 設定齒輪「回小遊戲大廳」進大廳挑（文字魔法／足球大賽／空氣曲棍球／彈珠台／開心廚房／方塊流水線／台灣爭霸／明星格鬥大亂鬥／方塊世界／物理競技場），隨時進去玩賺金幣升魔力等級；大富翁每完成一圈魔力充能 +10 🪙，同格對戰也能選前五個小遊戲速戰（彈珠台每人 1 顆球 60 秒比高分、開心廚房 60 秒下廚比高分），方塊流水線完成任務里程碑、台灣爭霸即時攻城統一全台、明星格鬥大亂鬥掃碼對戰、方塊世界多人一起蓋房子賺金幣，全部同時變強。</li>"
       +"<li>🎤 <b>文字魔法對戰</b>：同格對戰可以選它（60 秒語音召喚決勝負），也可以從首頁入口隨時進去打對戰賺金幣。說兩個詞會組合成新創造物（水＋樹＝開花巨樹），名單外的東西也能想像召喚（例如「召喚棒子」），陸海空三路都要守。</li>"
       +"<li>⚽ <b>足球大賽</b>：選國家組隊完整踢球（跟「足球射門」選區射門不一樣）。同格速戰 2 分鐘、進球多者贏；首頁完整版贏 +30 🪙、平手 +15、輸 +10。</li>"
       +"<li>🏒 <b>空氣曲棍球</b>：拖曳球拍把球打進對方球門。同格速戰先到 3 分者贏（同裝置兩人各守一邊，也可以打電腦）；首頁完整版贏 +30 🪙、平手 +15、輸 +10。</li>"
@@ -3755,7 +3732,7 @@ $("quitBtn").onclick=async function(){
 };
 
 /* ================= 三合一小遊戲嵌入（magic/football/hockey.html） =================
-   首頁三入口打完整版賺金幣；同格對戰選文字魔法（60 秒/血量60）、足球大賽
+   完整版從小遊戲大廳進入賺金幣；同格對戰選文字魔法（60 秒/血量60）、足球大賽
    （120 秒）或空氣曲棍球（先到 3 分）速戰，結果 postMessage 回傳，
    贏家照原規則拿走輸家 100 元。
    中途關閉：完整版直接回大富翁；同格對戰視為挑戰者放棄。
@@ -3785,7 +3762,7 @@ var SUBGAMES={
   flow:{id:"flow",icon:"🧊",name:"方塊流水線",file:"flow.html",allow:"autoplay; fullscreen",
     source:"monopoly-flow",battleParams:{},
     battleRule:"建造型小遊戲，不打同格速戰",
-    info:"方塊流水線是建造型小遊戲，從首頁或大廳進入經營工廠。"},
+    info:"方塊流水線是建造型小遊戲，從小遊戲大廳進入經營工廠。"},
   taiwan:{id:"taiwan",icon:"🗺️",name:"台灣爭霸・流水線",file:"taiwan.html",allow:"autoplay; fullscreen",
     source:"monopoly-taiwan",battleParams:{},
     battleRule:"即時爭奪型小遊戲，不打同格速戰",
@@ -3958,36 +3935,6 @@ window.addEventListener("message",function(e){
     }
   }
 });
-$("magicEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("magic");
-};
-$("footballEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("football");
-};
-$("hockeyEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("hockey");
-};
-$("pinballEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("pinball");
-};
-$("kitchenEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("kitchen");
-};
-$("flowEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("flow");
-};
-$("taiwanEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("taiwan");
-};
-$("smashEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("smash");
-};
-$("blocksEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("blocks");
-};
-$("physicsEntryBtn").onclick=function(){
-  sfx("click"); openSubgame("physics");
-};
 /* 回大富翁只走子遊戲齒輪 back（2026-12-28 定，overlay 不另放按鈕）：
    子頁齒輪確認後 postMessage *-close，本頁訊息處理負責同格對戰
    放棄判定（magicFinish/subgameFinish）或關 overlay＋金幣 toast。 */
