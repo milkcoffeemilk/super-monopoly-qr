@@ -1,5 +1,5 @@
 /* ============================================================
-   milk-ui.js v1.1.0（2026-12-26）— 共用系統設定浮動按鈕
+   milk-ui.js v1.2.0（2026-12-28）— 共用系統設定浮動按鈕
    所有系統面功能（回大廳/全螢幕/橫式/音效/說明/關閉）整合到
    一顆小設定圓鈕，展開選單，各遊戲同一份版式（規格書 §1.4）。
    主鈕 40px、背景 25% 透明；展開選項約 50% 透明；可拖曳記位置。
@@ -8,7 +8,11 @@
    lock 只在全螢幕生效後試，被擋只跳提示/強制橫式，絕不凍結。
 
    API（window.MilkUI）：
-   - VERSION / MILK_UI_VERSION
+   - VERSION / MILK_UI_VERSION / BUILD（全遊戲共用部署版號，畫面右下角
+     半透明小字常駐顯示 v<BUILD>，手機控制板也看得到、pointer-events
+     none 不擋操作；齒輪展開末項顯示完整版號＋各共用模組版本。
+     每次部署必須 bump BUILD（日期＋當日序號），規格書 §1.4）
+   - showBuildBadge() 顯示版號角標（模組載入自動顯示，免各遊戲呼叫）
    - settings(opts) → handle
        opts:
          mount      掛載元素（預設 document.body；強制橫式舞台內要傳舞台元素）
@@ -37,7 +41,8 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.1.0";
+var MILK_UI_VERSION="1.2.0";
+var MILK_BUILD="2026.12.28.1"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
 
 function settleWithin(p,ms){
   try{
@@ -86,6 +91,11 @@ function injectCSS(){
   "body.force-land .mui-stage{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;"+
   "min-height:0;transform:translate(-50%,-50%) rotate(90deg);overflow:auto;"+
   "overscroll-behavior:contain}"+
+  ".mui-build{position:fixed;right:6px;bottom:calc(4px + env(safe-area-inset-bottom));"+
+  "z-index:190;font-size:10px;font-weight:700;letter-spacing:.3px;color:rgba(255,255,255,.75);"+
+  "text-shadow:0 1px 3px rgba(0,0,0,.85);pointer-events:none;user-select:none}"+
+  ".mui-item.mui-info{cursor:default;font-size:11px;font-weight:700;opacity:0}"+
+  ".mui-wrap.open .mui-item.mui-info{opacity:.85}"+
   ".mui-toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));"+
   "transform:translateX(-50%);z-index:210;background:rgba(20,12,45,.95);color:#ffe9a8;"+
   "font-weight:900;padding:10px 18px;border-radius:999px;border:2px solid rgba(255,207,63,.6);"+
@@ -149,6 +159,27 @@ function toggleFullscreen(cfg){
   }catch(e){}
 }
 
+var buildBadgeEl=null;
+function showBuildBadge(){
+  injectCSS();
+  if(buildBadgeEl&&document.documentElement.contains(buildBadgeEl))return buildBadgeEl;
+  buildBadgeEl=document.createElement("div");
+  buildBadgeEl.className="mui-build";buildBadgeEl.textContent="v"+MILK_BUILD;
+  buildBadgeEl.setAttribute("aria-label","版本 "+MILK_BUILD);
+  /* 掛 html 不掛 body：避開 .mui-stage 搬移與 force-land 旋轉，角標永遠正向 */
+  document.documentElement.appendChild(buildBadgeEl);
+  return buildBadgeEl;
+}
+function moduleVersions(){
+  var mods=[["net","MilkNet"],["lobby","MilkLobby"],["ui","MilkUI"],
+    ["wallet","MilkWallet"],["pad","MilkPad"],["voice","MilkVoice"],
+    ["char","MilkChar"]],out=[];
+  mods.forEach(function(m){
+    var g=window[m[1]];
+    if(g&&g.VERSION)out.push(m[0]+" "+g.VERSION);
+  });
+  return out.join("・");
+}
 function settings(opts){
   opts=opts||{};
   injectCSS();
@@ -217,6 +248,10 @@ function settings(opts){
   });
   if(opts.close)addItem("close","✕",
     function(){return opts.close.label||"關閉遊戲"},opts.close.onClick);
+  var infoBtn=addItem("buildinfo","🏷️",
+    function(){return "版本 v"+MILK_BUILD+"（"+moduleVersions()+"）"},null);
+  infoBtn.classList.add("mui-info");
+  infoBtn.onclick=function(e){e.stopPropagation()}; /* 純顯示，不收合選單 */
 
   function viewSize(){
     if(opts.viewSize)return opts.viewSize();
@@ -308,8 +343,14 @@ function settings(opts){
   };
 }
 
+if(document.readyState==="loading")
+  document.addEventListener("DOMContentLoaded",showBuildBadge);
+else showBuildBadge();
 window.MilkUI={
   VERSION:MILK_UI_VERSION,
+  BUILD:MILK_BUILD,
+  showBuildBadge:showBuildBadge,
+  moduleVersions:moduleVersions,
   settings:settings,
   toggleFullscreen:toggleFullscreen,
   isFullscreen:isFullscreen,
@@ -320,4 +361,5 @@ window.MilkUI={
   toast:toast
 };
 window.MILK_UI_VERSION=MILK_UI_VERSION;
+window.MILK_BUILD=MILK_BUILD;
 })();
