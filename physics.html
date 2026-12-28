@@ -56,7 +56,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #readyBtn.done{background:rgba(255,255,255,.25)}
 #actbar{position:absolute;left:50%;transform:translateX(-50%);bottom:82px;z-index:6;display:flex;gap:6px;align-items:center;
  background:rgba(8,16,40,.85);border-radius:999px;padding:6px 8px;max-width:98vw}
-#actbar .aname{font-weight:1000;font-size:14px;padding:0 4px;white-space:nowrap}
+#actbar .aname{font-weight:700;font-size:12px;padding:0 4px;max-width:46vw;line-height:1.35}
 .act{border:0;border-radius:999px;padding:8px 13px;font-weight:1000;font-size:15px;background:rgba(255,255,255,.88);color:#122;white-space:nowrap}
 .act.danger{background:#fecaca}
 #banner{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:15;text-align:center;pointer-events:none;
@@ -161,7 +161,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
       <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，從最左跑到右邊目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>佈置</b>：下方選道具、點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
-      <li><b>道具</b>：🌀電扇、🕳️黑洞、🧲磁鐵、⚙️齒輪、🪀彈簧、🔥火把、🌍反重力、📐斜坡、⚖️蹺蹺板、⛩️傳送門（放兩個成對）、🚀火箭、🧊冰面、🍯黏膠、💣炸彈、🫧護盾泡泡、🌉橋板、⚡加速區。道具影響所有人，陷害也是戰術。</li>
+      <li><b>道具</b>：🌀風扇（手搖扇只吹紙片、電扇緩推人、工業大風扇強力吹人，選中後點切換換級）、🕳️黑洞、🧲磁鐵（只吸金屬裝備、不吸人）、⚙️齒輪、🪀彈簧、🔥火把（熱氣流托輕角色）、🌍反重力（科幻）、📐斜坡、⚖️蹺蹺板、⛩️傳送門（科幻，放兩個成對）、🚀火箭、🧊冰面、🍯黏膠、💣炸彈、🫧護盾泡泡（科幻）、🌉橋板、⚡加速區。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
       <li><b>連鎖</b>：電扇吹火把，火變大、上升氣流更強托人飛高——組合自己想像！</li>
       <li><b>多人</b>：平板開房間、手機掃碼加入（最多共 4 人），手機左上角可加入語音通話。</li>
       <li><b>金幣</b>：勝 +30 🪙、平手 +15、敗 +10，每日上限與其他小遊戲共用 500。</li>
@@ -188,7 +188,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.0"></script>
+<script src="shared/milk-ui.js?v=1.4.1"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.2.0"></script>
 <script>
@@ -200,27 +200,45 @@ var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=660,PROP_QUOTA=10,PLACE_SEC=45,RA
    field=力場作用半徑（畫面同步畫出同半徑的淡色場圈，看得到多大就影響多大），
    trig=觸發半徑（與本體大小一致）。繪圖／物理判定／拖曳命中全部讀這張表，不再各寫一份。 */
 var PROP_DEFS={
-  fan:{icon:"🌀",name:"電扇",rot:true,w:76,h:76,field:320},
-  hole:{icon:"🕳️",name:"黑洞",w:150,h:150,field:250},
-  magnet:{icon:"🧲",name:"磁鐵",mode:true,w:68,h:68,iconPx:54,field:225},
-  gear:{icon:"⚙️",name:"齒輪",mode:true,w:124,h:124},
-  spring:{icon:"🪀",name:"彈簧",rot:true,w:72,h:42,trig:38},
-  torch:{icon:"🔥",name:"火把",w:60,h:120},
-  antigrav:{icon:"🌍",name:"反重力",w:236,h:236,iconPx:60},
-  slope:{icon:"📐",name:"斜坡",rot:true,w:196,h:20},
-  seesaw:{icon:"⚖️",name:"蹺蹺板",w:240,h:64},
-  portal:{icon:"⛩️",name:"傳送門",w:80,h:132},
-  rocket:{icon:"🚀",name:"火箭",rot:true,w:60,h:60,iconPx:50,trig:46},
-  ice:{icon:"🧊",name:"冰面",w:212,h:20,iconPx:32},
-  glue:{icon:"🍯",name:"黏膠",w:152,h:24,iconPx:36},
-  bomb:{icon:"💣",name:"炸彈",w:62,h:62,iconPx:50,field:92},
-  shield:{icon:"🫧",name:"護盾泡泡",w:76,h:76,iconPx:58,trig:46},
-  bridge:{icon:"🌉",name:"橋板",w:264,h:22,iconPx:34},
-  boost:{icon:"⚡",name:"加速區",rot:true,w:128,h:60}
+  fan:{icon:"🌀",name:"風扇",rot:true,mode:true,w:76,h:76,field:320,desc:"三級：手搖扇只吹得動紙片、對人幾乎無效；電扇緩推人物、輕角色較明顯；工業大風扇才強力吹人。點「切換」換級"},
+  hole:{icon:"🕳️",name:"黑洞",w:150,h:150,field:250,desc:"重力加速度與質量無關、輕重同吸；越近越強，中心切線繞圈，跑跳可逃逸"},
+  magnet:{icon:"🧲",name:"磁鐵",mode:true,w:68,h:68,iconPx:54,field:225,desc:"只吸/斥金屬裝備（機器人、騎士盔甲、太空裝、刀劍），不吸人與動物；金屬越多、越輕越明顯"},
+  gear:{icon:"⚙️",name:"齒輪",mode:true,w:124,h:124,desc:"切線速度甩出；重角色慣性大、被甩得較少，輕角色甩得遠"},
+  spring:{icon:"🪀",name:"彈簧",rot:true,w:72,h:42,trig:38,desc:"同一彈簧能量固定：輕角色彈得高、重角色彈得低"},
+  torch:{icon:"🔥",name:"火把",w:60,h:120,desc:"熱氣流只托得起輕角色緩升；一般人物減緩落下，電扇/工業扇吹火增強氣流"},
+  antigrav:{icon:"🌍",name:"反重力",w:236,h:236,iconPx:60,desc:"科幻裝置：區域內重力反轉，輕重加速度相同"},
+  slope:{icon:"📐",name:"斜坡",rot:true,w:196,h:20,desc:"沿坡下滑加速度只看坡度、與質量無關"},
+  seesaw:{icon:"⚖️",name:"蹺蹺板",w:240,h:64,desc:"力矩＝質量×力臂：重角色站哪邊哪邊沉得快，站越靠端點越明顯"},
+  portal:{icon:"⛩️",name:"傳送門",w:80,h:132,desc:"科幻裝置：成對傳送，保留朝向速度"},
+  rocket:{icon:"🚀",name:"火箭",rot:true,w:60,h:60,iconPx:50,trig:46,desc:"推力固定：輕角色加速快、重角色加速慢"},
+  ice:{icon:"🧊",name:"冰面",w:212,h:20,iconPx:32,desc:"低摩擦滑行，煞車與轉向都變慢"},
+  glue:{icon:"🍯",name:"黏膠",w:152,h:24,iconPx:36,desc:"黏滯減速；越重陷得越深、跑得越慢"},
+  bomb:{icon:"💣",name:"炸彈",w:62,h:62,iconPx:50,field:92,desc:"衝擊波隨距離快速衰減；輕角色被衝得遠，貼身致命"},
+  shield:{icon:"🫧",name:"護盾泡泡",w:76,h:76,iconPx:58,trig:46,desc:"科幻護盾：擋下一次死亡"},
+  bridge:{icon:"🌉",name:"橋板",w:264,h:22,iconPx:34,desc:"實體平台，承重站立與跑跳"},
+  boost:{icon:"⚡",name:"加速區",rot:true,w:128,h:60,desc:"閃電推力固定：輕角色加速明顯、重角色較緩"}
 };
 var PROP_ORDER=["fan","hole","magnet","gear","spring","torch","antigrav","slope","seesaw",
   "portal","rocket","ice","glue","bomb","shield","bridge","boost"];
 function propDef(t){return PROP_DEFS[t]||{w:60,h:60}}
+/* 角色物理特性：mass 相對質量（一般人物=1；小動物輕、熊/機器人重），
+   metal 金屬裝備比例（磁鐵只作用於金屬，不吸人/動物本體）。 */
+var CHAR_PHYS={
+  astro:{mass:1.1,metal:0.65},ninja:{mass:0.9,metal:0.35},cat:{mass:0.85,metal:0},
+  fox:{mass:0.9,metal:0},panda:{mass:1.45,metal:0},wizard:{mass:0.95,metal:0},
+  knight:{mass:1.25,metal:0.9},pirate:{mass:1.0,metal:0.35},robot:{mass:1.5,metal:1},
+  bunny:{mass:0.8,metal:0},chef:{mass:1.05,metal:0.3},skater:{mass:0.9,metal:0},
+  penguin:{mass:0.75,metal:0},dino:{mass:0.9,metal:0},hero:{mass:1.05,metal:0},
+  witch:{mass:0.9,metal:0},chicken:{mass:0.45,metal:0},squirrel:{mass:0.35,metal:0},
+  kitty:{mass:0.55,metal:0},puppy:{mass:0.7,metal:0},rabbit:{mass:0.5,metal:0},
+  bear:{mass:1.65,metal:0},foxy:{mass:0.8,metal:0},piglet:{mass:0.95,metal:0}};
+function charPhys(id){return CHAR_PHYS[id]||{mass:1,metal:0}}
+/* 風扇分級：mode 1=電扇（預設）2=工業大風扇 3=手搖扇。
+   手搖扇風力只夠吹紙片級輕物，對人物幾乎無效；電扇緩推；工業扇強力吹人。 */
+var FAN_TIERS={1:{name:"電扇",force:620,range:320,torch:0.55},
+  2:{name:"工業大風扇",force:1750,range:390,torch:1.15},
+  3:{name:"手搖扇",force:55,range:150,torch:0.06}};
+function fanTier(p){return FAN_TIERS[p.mode]||FAN_TIERS[1]}
 /* 道具本體座標轉換（可轉向道具依 p.ang、蹺蹺板依即時傾角） */
 function propLocal(p,x,y){
   var ang=(p.type==="fan"||p.type==="spring"||p.type==="slope"||p.type==="rocket"||p.type==="boost")
@@ -309,22 +327,25 @@ function makeLevel(idx){
 var LEVEL_COUNT=4;
 function fanWindAt(fan,x,y){
   var dx=x-fan.x,dy=y-fan.y,dirx=Math.cos(fan.ang),diry=Math.sin(fan.ang);
+  var range=fanTier(fan).range;
   var proj=dx*dirx+dy*diry;
-  if(proj<6||proj>320)return 0;
+  if(proj<6||proj>range)return 0;
   var perp=Math.abs(-dx*diry+dy*dirx),halfW=34+proj*0.4;
   if(perp>halfW)return 0;
-  return (1-proj/320*0.55)*(1-perp/halfW*0.5);
+  return (1-proj/range*0.55)*(1-perp/halfW*0.5);
 }
 /* 電扇吹火把 → 火變大、上升氣流更強（連鎖，v1 保留） */
 function torchBoost(torch,props){
   var wind=0;
   for(var i=0;i<props.length;i++)if(props[i].type==="fan")
-    wind+=fanWindAt(props[i],torch.x,torch.y-14);
+    wind+=fanWindAt(props[i],torch.x,torch.y-14)*fanTier(props[i]).torch;
   return 1+Math.min(1.7,wind*1.5);
 }
-function newRunner(owner,level){
+function newRunner(owner,level,charId){
   var sx=level.starts[owner%level.starts.length]+(owner%2)*44;
-  return{owner:owner,x:sx,y:560,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
+  var cp=charPhys(charId);
+  return{owner:owner,charId:charId||"",mass:cp.mass,metal:cp.metal,
+    x:sx,y:560,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
     coyote:0,prevJump:false,deadT:0,invulnT:0,shield:false,finished:false,finishT:0,rank:0,
     checkpoint:0,deaths:0,maxX:sx,portalCd:0,rocketT:0,rocketAng:0,springCd:0,
     pickupCd:{},animT:0,stuckT:0};
@@ -379,7 +400,7 @@ function stepRace(state,dt){
     var rt=p._rt,acc=-rt.ang*2.2,ux=Math.cos(rt.ang),uy=Math.sin(rt.ang);
     for(j=0;j<runners.length;j++){r=runners[j];if(r.deadT>0||r.finished)continue;
       var rx=r.x-p.x,ry=(r.y+r.h/2)-p.y,s=rx*ux+ry*uy,perp=-rx*uy+ry*ux;
-      if(Math.abs(s)<116&&perp>-52&&perp<10)acc+=s*7.5;
+      if(Math.abs(s)<116&&perp>-52&&perp<10)acc+=s*7.5*(r.mass||1); /* 力矩∝質量×力臂 */
     }
     rt.vel+=acc*dt;rt.vel*=Math.exp(-1.4*dt);rt.ang=clamp(rt.ang+rt.vel*dt,-0.5,0.5);
   }
@@ -415,37 +436,40 @@ function stepRace(state,dt){
     var inAnti=false;
     for(i=0;i<props.length;i++){p=props[i];
       if(p.type==="antigrav"&&Math.abs(r.x-p.x)<propDef("antigrav").w/2&&Math.abs(r.y-p.y)<propDef("antigrav").h/2)inAnti=true;}
-    var ax=windAx,ay=inAnti?-GRAV*0.92:GRAV;
+    var mass=r.mass||1,invSqrt=1/Math.sqrt(mass);
+    var ax=windAx*invSqrt,ay=inAnti?-GRAV*0.92:GRAV; /* 自然風：輕角色受影響較大 */
     if(inWater)ay=GRAV*0.22;
     /* 道具力場 */
     for(i=0;i<props.length;i++){p=props[i];
       if(p.type==="fan"){var w=fanWindAt(p,r.x,r.y);
-        if(w>0){ax+=Math.cos(p.ang)*1500*w;ay+=Math.sin(p.ang)*1500*w;}}
+        if(w>0){var ff=fanTier(p).force*w/mass; /* 風力固定，加速度∝1/質量 */
+          ax+=Math.cos(p.ang)*ff;ay+=Math.sin(p.ang)*ff;}}
       else if(p.type==="hole"){
         var dx=p.x-r.x,dy=p.y-r.y,d=Math.hypot(dx,dy);
-        if(d<propDef("hole").field&&d>1){var pull=1900*(1-d/250)+320,swirl=460*(1-d/250);
+        if(d<propDef("hole").field&&d>1){var pull=1750*(1-d/250)+300,swirl=460*(1-d/250); /* 重力加速度與質量無關 */
           if(d<40){pull*=d/40;swirl+=1600*(1-d/40);}
           ax+=dx/d*pull+(-dy/d)*swirl;ay+=dy/d*pull+(dx/d)*swirl;}
       }else if(p.type==="magnet"){
         var mx=p.x-r.x,my=p.y-r.y,md=Math.hypot(mx,my);
-        if(md<propDef("magnet").field&&md>1){var mf=(p.mode||1)*(2600*(1-md/225)+350);
+        if(md<propDef("magnet").field&&md>1&&(r.metal||0)>0){
+          var mf=(p.mode||1)*(2600*(1-md/225)+350)*(r.metal||0)/mass; /* 只吸金屬裝備 */
           ax+=mx/md*mf;ay+=my/md*mf;}
       }else if(p.type==="torch"){
         var tdx=r.x-p.x,tdy=p.y-r.y,halfW=58+22*(p._rt.boost-1);
         if(Math.abs(tdx)<halfW&&tdy>-30&&tdy<350){
-          ay-=2350*p._rt.boost*(1-Math.max(0,tdy)/350*0.6)*(1-Math.abs(tdx)/halfW*0.35);
-          ax+=(p.x-r.x)*2.2*p._rt.boost;}
+          ay-=1400*p._rt.boost*invSqrt*(1-Math.max(0,tdy)/350*0.6)*(1-Math.abs(tdx)/halfW*0.35);
+          ax+=(p.x-r.x)*2.2*p._rt.boost*invSqrt;} /* 熱氣流只托輕角色緩升 */
       }else if(p.type==="boost"){
         var bl=propLocal(p,r.x,r.y),bd2=propDef("boost");
         if(Math.abs(bl.x)<bd2.w/2&&Math.abs(bl.y)<bd2.h/2){
-          ax+=Math.cos(p.ang)*2100;ay+=Math.sin(p.ang)*900;}
+          ax+=Math.cos(p.ang)*1750*invSqrt;ay+=Math.sin(p.ang)*760*invSqrt;}
       }
     }
     /* 移動控制 */
     var move=clamp(+input.move||0,-1,1);
     if(move!==0)r.face=move>0?1:-1;
     var surf=r.groundKind;
-    var maxSp=RUN_SPEED*(surf==="glue"&&r.ground?0.42:1)*(inWater?0.62:1);
+    var maxSp=RUN_SPEED*(surf==="glue"&&r.ground?clamp(0.58-0.2*mass,0.24,0.5):1)*(inWater?0.62:1); /* 越重陷越深 */
     var accel=r.ground?(surf==="ice"?520:(surf==="glue"?2600:3000)):1900;
     if(move!==0){
       var target=move*maxSp;
@@ -469,7 +493,7 @@ function stepRace(state,dt){
     if(inWater&&input.jump)ay-=1500;
     /* 火箭推力 */
     if(r.rocketT>0){r.rocketT-=dt;
-      ax+=Math.cos(r.rocketAng)*2600;ay+=Math.sin(r.rocketAng)*2600-GRAV*0.55;}
+      ax+=Math.cos(r.rocketAng)*2600*invSqrt;ay+=Math.sin(r.rocketAng)*2600*invSqrt-GRAV*0.55;}
     r.vx+=ax*dt;r.vy+=ay*dt;
     if(inWater){var wd=Math.exp(-2.4*dt);r.vx*=wd;r.vy*=Math.exp(-1.6*dt);}
     r.vx=clamp(r.vx,-980,980);r.vy=clamp(r.vy,-1050,1150);
@@ -526,7 +550,9 @@ function stepRace(state,dt){
         var nx=gx/gd,ny=gy/gd,om=(p.mode||1)*5.2;
         r.x=p.x+nx*(gearR+18);r.y=p.y+ny*(gearR+18);
         var tvx=om*(-gy)*(62/(gearR+18)),tvy=om*(gx)*(62/(gearR+18));
-        r.vx=r.vx*0.35+tvx*0.85+nx*180;r.vy=r.vy*0.35+tvy*0.85+ny*180;
+        var blend=clamp(0.85/Math.sqrt(r.mass||1),0.45,1); /* 重角色慣性大、較難甩動 */
+        r.vx=r.vx*(1-blend)+tvx*blend+nx*180/Math.sqrt(r.mass||1);
+        r.vy=r.vy*(1-blend)+tvy*blend+ny*180/Math.sqrt(r.mass||1);
         if(ny<-0.5){r.ground=true;r.groundKind="gear";}
       }
     }
@@ -534,7 +560,8 @@ function stepRace(state,dt){
     for(i=0;i<props.length;i++){p=props[i];
       var pd=Math.hypot(r.x-p.x,r.y-p.y);
       if(p.type==="spring"&&r.springCd<=0&&pd<propDef("spring").trig){
-        r.vx=Math.cos(p.ang)*860;r.vy=Math.sin(p.ang)*860;
+        var sv=clamp(860/Math.sqrt(r.mass||1),620,1180); /* 同能量：輕彈高、重彈低 */
+        r.vx=Math.cos(p.ang)*sv;r.vy=Math.sin(p.ang)*sv;
         r.springCd=0.5;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("spring",r,p);
       }else if(p.type==="portal"&&r.portalCd<=0&&p.pair&&
@@ -554,7 +581,8 @@ function stepRace(state,dt){
       }else if(p.type==="bomb"&&pd<propDef("bomb").field&&!(p._rt.spent>0)){
         p._rt.spent=6;p._rt.anim=1;
         var bx=r.x-p.x,by=r.y-p.y,bd=Math.max(20,Math.hypot(bx,by));
-        var power=880*(1-bd/130)+260;
+        var power=(980*Math.pow(Math.max(0,1-bd/propDef("bomb").field),1.5)+110)
+          /Math.sqrt(r.mass||1); /* 衝擊波隨距離快速衰減 */
         r.vx+=bx/bd*power;r.vy+=by/bd*power-260;r.ground=false;
         if(state.onEvent)state.onEvent("bomb",r,p);
         if(bd<40)killRunner(state,r,"bomb");
@@ -777,7 +805,7 @@ function startRound(){
   level=makeLevel(levelOrder[round-1]);
   props=[];propSeq=0;pairSeq=0;roundScores=[];
   players.forEach(function(p){p.ready=false;});
-  runners=players.map(function(p,i){return newRunner(i,level);});
+  runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
   inputs=players.map(function(){return{move:0,jump:false};});
   phase="place";placeLeft=PLACE_SEC;placeTurn=0;selPropId=null;simState=null;
   defaultManualCam();camSnap=true;updatePadVisibility();
@@ -794,7 +822,7 @@ function startRound(){
 }
 function startRace(){
   phase="race";selPropId=null;
-  runners=players.map(function(p,i){return newRunner(i,level);});
+  runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
   inputs=players.map(function(){return{move:0,jump:false};});
   props.forEach(function(p){p._rt={ang:0,vel:0,boost:1,anim:0,spent:0};});
   simState={level:level,props:props,runners:runners,time:0,inputs:inputs,
@@ -913,7 +941,9 @@ function applyIntent(idx,it){
     if(!p||p.owner!==idx)return false;
     if(it.kind==="move"){var mp=clampPropPos(p.type,+it.x||p.x,+it.y||p.y,level);p.x=mp.x;p.y=mp.y;}
     else if(it.kind==="rotate"){if(!PROP_DEFS[p.type].rot)return false;p.ang+=(+it.delta||0);}
-    else if(it.kind==="mode"){if(!PROP_DEFS[p.type].mode)return false;p.mode=(p.mode||1)*-1;}
+    else if(it.kind==="mode"){if(!PROP_DEFS[p.type].mode)return false;
+      if(p.type==="fan")p.mode=(p.mode||1)%3+1; /* 電扇→工業大風扇→手搖扇 */
+      else p.mode=(p.mode||1)*-1;}
     else if(it.kind==="remove"){
       if(p.type==="portal"&&p.pair)
         props.forEach(function(q){if(q!==p&&q.pair===p.pair)q.pair=0;});
@@ -1032,7 +1062,7 @@ function refreshToolbar(){
   PROP_ORDER.forEach(function(t){
     var d=PROP_DEFS[t];
     html+='<button type="button" class="tool'+(selTool===t?" sel":"")+(left<=0?" poor":"")+
-      '" data-tool="'+t+'"><span class="ic">'+d.icon+
+      '" data-tool="'+t+'" title="'+d.desc+'"><span class="ic">'+d.icon+
       '</span><span class="nm">'+d.name+"</span></button>";
   });
   html+='<button type="button" class="tool" id="camFit"><span class="ic">🗺️</span><span class="nm">全關</span></button>';
@@ -1050,13 +1080,17 @@ function refreshToolbar(){
   $("readyBtn").onclick=function(){if(canPlaceNow())sendIntent({kind:"ready"});};
   var sp=selProp();
   if(sp){
-    $("actName").textContent=PROP_DEFS[sp.type].icon+" "+PROP_DEFS[sp.type].name+
-      (sp.type==="portal"?(sp.pair?"（已成對）":"（等另一個成對）"):"");
+    $("actName").textContent=PROP_DEFS[sp.type].icon+" "+
+      (sp.type==="fan"?fanTier(sp).name:PROP_DEFS[sp.type].name)+
+      (sp.type==="portal"?(sp.pair?"（已成對）":"（等另一個成對）"):"")+
+      "｜"+PROP_DEFS[sp.type].desc;
     var rot=!!PROP_DEFS[sp.type].rot;
     $("actRotL").style.display=rot?"":"none";
     $("actRotR").style.display=rot?"":"none";
     var md=$("actMode");
-    if(sp.type==="magnet"){md.classList.remove("hidden");
+    if(sp.type==="fan"){md.classList.remove("hidden");
+      md.textContent="⇄ 換"+FAN_TIERS[(sp.mode||1)%3+1].name;}
+    else if(sp.type==="magnet"){md.classList.remove("hidden");
       md.textContent=(sp.mode||1)>0?"⇄ 改斥力":"⇄ 改吸力";}
     else if(sp.type==="gear"){md.classList.remove("hidden");
       md.textContent=(sp.mode||1)>0?"⇄ 改逆轉":"⇄ 改順轉";}
@@ -1291,23 +1325,26 @@ function drawProp(p,now){
   ctx.save();ctx.translate(p.x,p.y);
   if(p.type==="fan"){
     ctx.save();ctx.rotate(p.ang);
-    var grad=ctx.createLinearGradient(0,0,d.field,0);
+    var tier=fanTier(p),frange=tier.range;
+    var grad=ctx.createLinearGradient(0,0,frange,0);
     grad.addColorStop(0,"rgba(125,211,252,.3)");grad.addColorStop(1,"rgba(125,211,252,0)");
     ctx.fillStyle=grad;ctx.beginPath();
-    ctx.moveTo(30,-30);ctx.lineTo(d.field,-(34+d.field*0.4));
-    ctx.lineTo(d.field,34+d.field*0.4);ctx.lineTo(30,30);
+    ctx.moveTo(30,-30);ctx.lineTo(frange,-(34+frange*0.4));
+    ctx.lineTo(frange,34+frange*0.4);ctx.lineTo(30,30);
     ctx.closePath();ctx.fill();
     /* 扇葉轉動（本體 76px，比一般道具大一號） */
     ctx.beginPath();ctx.arc(0,0,37,0,Math.PI*2);
     ctx.fillStyle="rgba(14,116,144,.9)";ctx.fill();
     ctx.strokeStyle="#bae6fd";ctx.lineWidth=3.5;ctx.stroke();
-    ctx.save();ctx.rotate(now/85+seed);
+    ctx.save();ctx.rotate(now/(p.mode===3?420:(p.mode===2?48:85))+seed); /* 手搖扇慢、工業扇快 */
     ctx.fillStyle="#e0f2fe";
     for(var bl=0;bl<3;bl++){ctx.save();ctx.rotate(bl*Math.PI*2/3);
       ctx.beginPath();ctx.ellipse(19,0,16,9.5,0.5,0,Math.PI*2);ctx.fill();ctx.restore();}
     ctx.restore();
     ctx.beginPath();ctx.arc(0,0,8,0,Math.PI*2);ctx.fillStyle="#0369a1";ctx.fill();
     ctx.restore();
+    ctx.fillStyle="#e0f2fe";ctx.font="1000 15px sans-serif";ctx.textAlign="center";
+    ctx.fillText(tier.name,0,56);
   }else if(p.type==="torch"){
     var boost=rt.boost||1,hw2=58+22*(boost-1);
     var cg=ctx.createLinearGradient(0,0,0,-350);
@@ -2090,13 +2127,13 @@ function applyGuestState(m){
   });
   placeLeft=m.placeLeft||0;placeTurn=m.placeTurn||0;roundScores=m.roundScores||[];
   if(runners.length!==players.length||phase==="place"&&(prevPhase!=="place"||prevRound!==round)){
-    runners=players.map(function(p,i){return newRunner(i,level);});
+    runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
     guestTargets=null;selPropId=null;defaultManualCam();camSnap=true;
   }
   if(phase==="place"&&prevPhase!=="place")
     banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>佈置 10 個道具，拖空白捲動看全關",2400);
   if(phase==="race"&&prevPhase!=="race"){
-    runners=players.map(function(p,i){return newRunner(i,level);});
+    runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
     guestTargets=null;camSnap=true;
     if(!simState)simState={time:0,crumble:{}};
     simState.time=m.simTime||0;
@@ -2242,6 +2279,7 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   hostStartMatch:hostStartMatch,joinAsGuest:joinAsGuest,applyGuestState:applyGuestState,
   stateMsg:stateMsg,sendIntent:sendIntent,PROP_DEFS:PROP_DEFS,PROP_ORDER:PROP_ORDER,
   propHitScore:propHitScore,clampPropPos:clampPropPos,propSolid:propSolid,
+  CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,FAN_TIERS:FAN_TIERS,fanTier:fanTier,
   setMatchRunning:function(v){matchRunning=!!v;},
   getState:function(){return{mode:mode,phase:phase,round:round,players:players,
     runners:runners,props:props,myIdx:myIdx,placeLeft:placeLeft,level:level,
