@@ -642,6 +642,7 @@ body.force-land #detailOverlay .inner,body.force-land #confirmOverlay .inner{
     <!-- 第一層：只選模式（2026-12-27 分層）；開房 QR 就地展開，其他模式才進第二層 -->
     <div id="magicLayer1">
     <p class="vs-sub">先選怎麼玩，選好才進下一步。</p>
+    <div id="charBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0"></div>
     <div class="vs-choices">
       <button class="vs-choice primary" id="hostBtn" type="button">📱 開房間（平板）
         <small>平板當對戰板，顯示 QR Code，兩支手機掃碼加入，免安裝免登入</small></button>
@@ -807,6 +808,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".vs-choices",watch:"#magicLayer1",display:["#hostBtn","#localBtn","#aiBtn","#soloBtn"],control:["#joinBtn","#aiBtn","#soloBtn"],onRole:function(r){if(r!=="display"&&typeof vsCloseHost==="function")vsCloseHost();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
+<script src="shared/milk-char.js?v=1.0.0"></script>
 <script>
 "use strict";
 /* ================= 詞庫：分類 + 預設屬性 =================
@@ -4437,6 +4439,11 @@ function vsInit(){
   var br=document.createElement("div"); br.className="base right"; br.id="baseRight";
   br.innerHTML='<div class="gate air" title="空中入口">✈️</div><div class="gate sea" title="海上入口">🌊</div><div class="gate land" title="陸地入口">🌱</div><div class="tower">🏰</div><div class="wizard">🧙‍♀️</div><span class="base-tag">藍隊基地</span>';
   scene.appendChild(bl); scene.appendChild(br);
+  if(window.MilkChar){ /* 召喚師改共用立體人物 */
+    var wl=bl.querySelector(".wizard"),wr=br.querySelector(".wizard");
+    if(wl){wl.textContent="";wl.appendChild(MilkChar.preview(MilkChar.get(),54));}
+    if(wr){wr.textContent="";wr.appendChild(MilkChar.preview(MilkChar.get("p2"),54));}
+  }
   var banner=document.createElement("div"); banner.id="vsBanner";
   banner.innerHTML='<div class="inner"><div class="big" id="vsBannerTitle"></div>'+
     '<p id="vsBannerSub"></p><div id="vsBannerCoins"></div>'+
@@ -5421,6 +5428,7 @@ window.__vs={VS:VS,summon:vsSummon,summonItem:vsSummonItem,speech:vsSpeech,
 vsInit();
 
 requestAnimationFrame(loop);
+if(window.MilkChar){MilkChar.mountButton(document.getElementById("charBar"),{label:"🧑 我的人物"});MilkChar.mountButton(document.getElementById("charBar"),{label:"🧑 P2 人物",slot:"p2"});}
 </script>
 </body>
 </html>

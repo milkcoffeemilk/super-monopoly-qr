@@ -68,6 +68,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
   <section id="scr-mode" class="wrap">
     <h1>🧱 方塊世界</h1>
     <p class="sub">等角視角方塊小島，挖方塊、疊高蓋房子！<br>平板開房間，手機掃碼一起蓋，還能語音聊天。日夜交替，發光石晚上會亮 ✨</p>
+    <div id="charBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0"></div>
     <div class="modes">
       <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 開房間（平板）<small>平板顯示世界，手機掃 QR Code 加入一起蓋（最多 6 支手機）</small></button>
       <div id="qrExpand" class="hidden"><button type="button" id="blocksQrToggle" class="ml-qr-toggle" aria-expanded="true">📱 收合 QR</button><div id="lobbyMount"></div></div>
@@ -92,6 +93,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 
   <section id="scr-pad" class="wrap hidden">
     <h1>🧱 方塊世界</h1>
+    <div id="padCharBar" style="display:flex;gap:8px;justify-content:center;margin:6px 0"></div>
     <div id="padLobbyMount"></div>
     <p class="sub">連上後會直接進世界，跟大家一起蓋！</p>
   </section>
@@ -133,6 +135,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
+<script src="shared/milk-char.js?v=1.0.0"></script>
 <script>
 "use strict";
 var PUBLIC_URL="https://milkcoffeemilk.github.io/super-monopoly-qr/blocks.html";
@@ -234,10 +237,11 @@ function freshInv(){return {1:0,2:0,3:0,4:0,5:0,6:20,7:8,8:0,9:0,10:4}}
 
 /* ===== 玩家 ===== */
 var players=[]; /* {id,name,color,icon,x,y,z,vz,dir,inv,sel,conn,token,local} */
-function makePlayer(id,name,idx){
+function myCharId(slot){return window.MilkChar?MilkChar.get(slot):"astro";}
+function makePlayer(id,name,idx,charId){
   var sx=10+idx,sy=11;
   return {id:id,name:name,color:PLAYER_COLORS[idx%PLAYER_COLORS.length],
-    icon:PLAYER_ICONS[idx%PLAYER_ICONS.length],x:sx+0.5,y:sy+0.5,z:solidTop(sx,sy)+1,vz:0,
+    icon:PLAYER_ICONS[idx%PLAYER_ICONS.length],charId:charId||(window.MilkChar?MilkChar.defaultFor(idx):"astro"),x:sx+0.5,y:sy+0.5,z:solidTop(sx,sy)+1,vz:0,
     dir:1,moving:false,inv:freshInv(),sel:6,conn:null,token:"",local:false,lastPos:0};
 }
 var mode="menu"; /* menu|host|solo|local|guest */
@@ -420,38 +424,14 @@ function drawPlayer(p,night){
   ctx.beginPath();
   ctx.ellipse(ground.x+7*s,ground.y+4*s,(15-airH*2.5)*s,(6-airH)*s,0,0,7);ctx.fill();
   var tNow=performance.now();
-  var swing=p.moving?Math.sin(tNow/110)*5*s:0;
-  var bob=p.moving?Math.abs(Math.sin(tNow/110))*2.5*s:0;
-  var dim=1-night*0.3, base=c.y-bob;
-  var pants=shade("#3b5bdb",dim),pantsD=shade("#2b439e",dim),pantsT=shade("#4c6ef5",dim);
-  var shirt=shade(p.color,dim*1.08),shirtL=shade(p.color,dim*0.82),shirtR=shade(p.color,dim*0.58);
-  var skin=shade("#ffcf9e",dim),skinL=shade("#f0b57e",dim),skinR=shade("#d99a5c",dim);
-  /* 腿（左右擺動） */
-  miniBox(c.x-5.5*s,base+Math.max(0,swing)*0.5,5,13,pantsT,pants,pantsD,s);
-  miniBox(c.x+5.5*s,base+Math.max(0,-swing)*0.5,5,13,pantsT,pants,pantsD,s);
-  /* 手臂（與腿反向擺） */
-  miniBox(c.x-13*s,base-13*s+Math.max(0,-swing)*0.6,4,15,shirt,shirtL,shirtR,s);
-  miniBox(c.x+13*s,base-13*s+Math.max(0,swing)*0.6,4,15,shirt,shirtL,shirtR,s);
-  /* 身體 */
-  miniBox(c.x,base-12*s,10.5,17,shirt,shirtL,shirtR,s);
-  /* 頭 */
-  var head=miniBox(c.x,base-29*s,9.5,16,shade("#5b3a1e",dim),skinL,skinR,s);
-  /* 頭髮側邊 */
-  ctx.fillStyle=shade("#5b3a1e",dim);
-  ctx.beginPath();var hp=head.left;
-  ctx.moveTo(hp[0].x,hp[0].y);ctx.lineTo(hp[1].x,hp[1].y);
-  ctx.lineTo(hp[1].x,hp[1].y+5*s);ctx.lineTo(hp[0].x,hp[0].y+5*s);ctx.closePath();ctx.fill();
-  ctx.beginPath();hp=head.right;
-  ctx.moveTo(hp[0].x,hp[0].y);ctx.lineTo(hp[1].x,hp[1].y);
-  ctx.lineTo(hp[1].x,hp[1].y+5*s);ctx.lineTo(hp[0].x,hp[0].y+5*s);ctx.closePath();ctx.fill();
-  /* 眼睛（朝向 dir 偏移） */
-  var ex=p.dir*3.2*s, ey=base-29*s-6*s;
-  ctx.fillStyle="#20242b";
-  ctx.fillRect(c.x-5.5*s+ex,ey,2.6*s,3.6*s);
-  ctx.fillRect(c.x+2.9*s+ex,ey,2.6*s,3.6*s);
-  ctx.fillStyle="rgba(255,120,120,.55)";
-  ctx.fillRect(c.x-7*s+ex,ey+5*s,3*s,2*s);ctx.fillRect(c.x+4.5*s+ex,ey+5*s,3*s,2*s);
-  var topY=base-29*s-16*s-9.5*0.5*s;
+  var base=c.y;
+  if(window.MilkChar){
+    /* 共用立體人物（等角小島上以偽3D 方塊人呈現，夜間變暗） */
+    MilkChar.draw(ctx,p.charId,c.x,base+4*s,64*s,
+      {face:p.dir,moving:p.moving,walk:tNow/360},
+      {shirt:p.color,night:night,shadow:false});
+  }
+  var topY=base-64*s;
   ctx.font=Math.round(15*s)+"px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
   ctx.fillText(p.icon,c.x,topY-6*s);
   if(p===me){ /* 自己黃色箭頭 */
@@ -781,7 +761,7 @@ function lobbyFail(el){
    '連線元件載入失敗，掃碼多人暫時不能用。<br>單人建造／同裝置雙人不受影響。</div>';
 }
 function hostPlayersPublic(){
-  return players.map(function(p){return {id:p.id,name:p.name,color:p.color,icon:p.icon,
+  return players.map(function(p){return {id:p.id,name:p.name,color:p.color,icon:p.icon,charId:p.charId,
     x:p.x,y:p.y,z:p.z};});
 }
 function hostSend(conn,m){if(window.MilkNet)MilkNet.send(conn,m);}
@@ -820,7 +800,7 @@ function openHostRoom(){
   mode="host";
   var saved=loadWorld();
   if(!saved)genWorld((Math.random()*1e9)|0);
-  players=[makePlayer("host","平板建築師",0)];me=players[0];me.local=true;
+  players=[makePlayer("host","平板建築師",0,myCharId())];me=players[0];me.local=true;
   if(saved&&saved.inv)me.inv=saved.inv;
   seats=[];seatTokens={};
   if(window.MilkLobby)MilkLobby.qrAutoCollapseReset($("qrExpand"),qrOpts());
@@ -889,7 +869,7 @@ function hostOnData(conn,m){
     seats[seat]=conn;conn._seat=seat;
     if(m.token)seatTokens[m.token]=seat;
     var name=String(m.name||"建築師").slice(0,8);
-    var p=makePlayer("p"+(seat+1),name,seat+1);p.conn=conn;p.token=m.token||"";
+    var p=makePlayer("p"+(seat+1),name,seat+1,(window.MilkChar&&MilkChar.isValid(m.charId))?m.charId:undefined);p.conn=conn;p.token=m.token||"";
     players[seat+1]=p;
     hostSend(conn,{t:"welcome",seat:seat,blocks:snapshotWorld(),placed:placedTotal,
       inv:p.inv,players:hostPlayersPublic(),dayT:dayT});
@@ -963,7 +943,7 @@ function joinAsGuest(code){
     unavailableRetries:3,unavailableDelayMs:2000,reconnectRetries:8,reconnectDelayMs:1800,
     onBuild:function(peer){if(voiceGuest)voiceGuest.setPeer(peer);},
     onOpen:function(conn){padConn=conn;MilkNet.showConnBadge(conn);
-      MilkNet.send(conn,{t:"hello",token:padToken,name:myName});
+      MilkNet.send(conn,{t:"hello",token:padToken,name:myName,charId:myCharId()});
       g.setStatus("✅ 已連上，等待進入世界…","wait");g.showRetry(false);},
     onData:function(m){
       if(voiceGuest&&voiceGuest.handleMessage(m))return;
@@ -1003,7 +983,7 @@ function applyPublicPlayers(list){
   players=list.map(function(p,i){
     var cur=players[i];
     var np=cur&&cur.id===p.id?cur:makePlayer(p.id,p.name,i);
-    np.name=p.name;np.color=p.color;np.icon=p.icon;
+    np.name=p.name;np.color=p.color;np.icon=p.icon;if(p.charId)np.charId=p.charId;
     if(np!==oldMe){np.x=p.x;np.y=p.y;np.z=p.z;}
     return np;
   });
@@ -1030,10 +1010,10 @@ function startLocal(two){
   mode=two?"local":"solo";
   var saved=loadWorld();
   if(!saved)genWorld((Math.random()*1e9)|0);
-  players=[makePlayer("p1","P1 建築師",0)];
+  players=[makePlayer("p1","P1 建築師",0,myCharId())];
   me=players[0];me.local=true;
   if(saved&&saved.inv)me.inv=saved.inv;
-  if(two){players.push(makePlayer("p2","P2 建築師",1));}
+  if(two){players.push(makePlayer("p2","P2 建築師",1,myCharId("p2")));}
   ensurePad();showScreen("game");renderInv();
   toast(two?"🎮 同裝置雙人：P1 觸控、P2 鍵盤 WASD＋F 挖 G 放 Q 換方塊"
           :"🧱 單人建造：挖方塊、疊高蓋房子，世界會自動存檔");
@@ -1085,6 +1065,7 @@ refreshCoinLine();
 var roomParam=(Q.get("room")||"").trim().toUpperCase();
 if(roomParam)joinAsGuest(roomParam);
 else showScreen("mode");
+if(window.MilkChar){MilkChar.mountButton($("charBar"),{label:"🧑 我的人物"});MilkChar.mountButton($("charBar"),{label:"🧑 P2 人物",slot:"p2"});MilkChar.mountButton($("padCharBar"),{label:"🧑 我的人物"});}
 window.BLOCKS_TEST={genWorld:genWorld,tryDig:tryDig,tryPlace:tryPlace,
   snapshotWorld:snapshotWorld,loadSnapshot:loadSnapshot,makePlayer:makePlayer,
   getWorld:function(){return world},getPlayers:function(){return players},

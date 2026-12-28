@@ -1265,6 +1265,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:"#modeRow",watch:"#modeRow",display:['[data-mode="host"]','[data-mode="local"]'],control:['[data-mode="join"]','[data-mode="local"]'],onRole:function(r){if(r!=="display"&&typeof showModeLayer==="function")showModeLayer();}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
 <script src="shared/milk-ui.js?v=1.1.0"></script>
+<script src="shared/milk-char.js?v=1.0.0"></script>
 <script>
 "use strict";
 /* ================= data ================= */
@@ -1276,7 +1277,12 @@ var CHARS = [
   {id:"astro", name:"太空人"}, {id:"cat", name:"貓咪"}, {id:"dino", name:"恐龍"},
   {id:"penguin", name:"企鵝"}, {id:"hero", name:"超級英雄"}
 ];
+/* 共用立體人物（shared/milk-char.js）進同一人物選單，id 前綴 milk: */
+if(window.MilkChar)MilkChar.LIST.forEach(function(c){
+  CHARS.push({id:"milk:"+c.id,name:c.name});});
 function charName(id){
+  if(typeof id==="string"&&id.indexOf("milk:")===0&&window.MilkChar)
+    return MilkChar.byId(id.slice(5)).name;
   var spec=decodeCustom(id);
   if(spec) return spec.n;
   for(var i=0;i<CHARS.length;i++) if(CHARS[i].id===id) return CHARS[i].name;
@@ -1692,6 +1698,8 @@ function charSVG(id, color){
   if(_charSVGCache[cacheKey]) return _charSVGCache[cacheKey];
   var customSpec=decodeCustom(id);
   if(customSpec) return _charSVGCache[cacheKey]=customSVG(customSpec,color);
+  if(typeof id==="string"&&id.indexOf("milk:")===0&&window.MilkChar)
+    return _charSVGCache[cacheKey]=MilkChar.svg(id.slice(5),color);
   var face="#ffe3c2", inner="";
   var body='<path d="M22 100 Q25 76 50 76 Q75 76 78 100 Z" fill="'+color+'"/>';
   var head='<circle cx="50" cy="48" r="27" fill="'+face+'"/>';
@@ -1849,7 +1857,7 @@ function moneyFmt(n){ return (n<0?"-$":"$")+Math.abs(n); }
 var state = { gen:0, players:[], tiles:[], current:0, finished:false, sound:true, winner:null,
   era:{ kind:"now", turnsLeft:0 }, coinPhase:"setup" };
 var setup = { count:4, editing:0, slots:[] };
-var defaultChars = ["wukong","cat","robot","hero","ninja","penguin"];
+var defaultChars = ["milk:astro","milk:cat","milk:robot","milk:hero","milk:ninja","milk:penguin"];
 for(var si=0; si<6; si++){
   setup.slots.push({ name:"玩家"+(si+1), type:(si===0||si===4)?"human":"ai",
     char:defaultChars[si], color:COLORS[si] });
