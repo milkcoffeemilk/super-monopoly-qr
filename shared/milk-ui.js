@@ -56,8 +56,8 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.4.2";
-var MILK_BUILD="2026.12.28.6"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
+var MILK_UI_VERSION="1.4.3";
+var MILK_BUILD="2026.12.29.1"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
 
 function settleWithin(p,ms){
   try{
@@ -197,7 +197,7 @@ function setBuildBadgeSuppressed(on){
 function moduleVersions(){
   var mods=[["net","MilkNet"],["lobby","MilkLobby"],["ui","MilkUI"],
     ["wallet","MilkWallet"],["pad","MilkPad"],["voice","MilkVoice"],
-    ["char","MilkChar"]],out=[];
+    ["char","MilkChar"],["radial","MilkRadial"]],out=[];
   mods.forEach(function(m){
     var g=window[m[1]];
     if(g&&g.VERSION)out.push(m[0]+" "+g.VERSION);
