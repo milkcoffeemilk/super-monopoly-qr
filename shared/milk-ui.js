@@ -1,5 +1,5 @@
 /* ============================================================
-   milk-ui.js v1.3.1（2026-12-28）— 共用系統設定浮動按鈕
+   milk-ui.js v1.4.0（2026-12-28）— 共用系統設定浮動按鈕
    所有系統面功能（回大廳/全螢幕/橫式/音效/說明/關閉）整合到
    一顆小設定圓鈕，展開選單，各遊戲同一份版式（規格書 §1.4）。
    主鈕 40px、背景 25% 透明；展開選項約 50% 透明；可拖曳記位置。
@@ -7,6 +7,12 @@
    overlay/modal 開著時都顯示、不隱藏；回小遊戲大廳／回大富翁
    只放齒輪選單，頁面不另放回大廳按鈕。z-index 999 壓過各遊戲
    結算/modal/overlay（現各遊戲 max 130）。
+   同一畫面永遠只有一顆齒輪（1.4.0）：大廳/大富翁母體以 iframe
+   開子遊戲時，母體齒輪與子遊戲齒輪同角落疊兩顆——母體改呼叫
+   handle.setSuppressed(true) 讓位（隱藏齒輪＋版號角標，只留子
+   遊戲那顆，其 back 經既有 postMessage 關 overlay 回母體），
+   overlay 關閉再 setSuppressed(false) 恢復。直接開子遊戲本來就
+   一顆，不受影響。
    全螢幕防凍結與強制橫式邏輯搬自 smash.html 已驗證寫法：
    requestFullscreen/orientation.lock 全部 try/catch＋逾時競態，
    lock 只在全螢幕生效後試，被擋只跳提示/強制橫式，絕不凍結。
@@ -39,15 +45,19 @@
          extra      [{id,icon,label,onClick,visible}] 遊戲專屬系統項
                     （visible 可傳 bool 或 function，展開/refresh 時求值）
        handle: {open(), close(), toggle(), refresh(), setVisible(bool),
-                isForceLand(), setForceLand(on), destroy(), el}
+                setSuppressed(on), isForceLand(), setForceLand(on),
+                destroy(), el}
+                setVisible 維持常駐語意 no-op（永遠顯示）；
+                setSuppressed 是母體讓位專用：iframe 子遊戲 overlay
+                開著時隱藏本頁齒輪＋版號角標，同一畫面只留一顆。
    - toggleFullscreen(opts) / isFullscreen() / settleWithin(p,ms)
    - rotDelta(dx,dy) 螢幕位移→舞台座標位移（強制橫式軸向換算）
    - localPoint(el,clientX,clientY) → {x,y,w,h,fx,fy} 元素內座標（旋轉時已換算）
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.3.1";
-var MILK_BUILD="2026.12.28.3"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
+var MILK_UI_VERSION="1.4.0";
+var MILK_BUILD="2026.12.28.4"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
 
 function settleWithin(p,ms){
   try{
@@ -165,15 +175,24 @@ function toggleFullscreen(cfg){
 }
 
 var buildBadgeEl=null;
+var buildBadgeSuppressed=false; /* 母體讓位中：角標跟齒輪一起隱藏，只留子遊戲那份 */
 function showBuildBadge(){
   injectCSS();
-  if(buildBadgeEl&&document.documentElement.contains(buildBadgeEl))return buildBadgeEl;
+  if(buildBadgeEl&&document.documentElement.contains(buildBadgeEl)){
+    buildBadgeEl.style.display=buildBadgeSuppressed?"none":"";
+    return buildBadgeEl;
+  }
   buildBadgeEl=document.createElement("div");
   buildBadgeEl.className="mui-build";buildBadgeEl.textContent="v"+MILK_BUILD;
   buildBadgeEl.setAttribute("aria-label","版本 "+MILK_BUILD);
+  if(buildBadgeSuppressed)buildBadgeEl.style.display="none";
   /* 掛 html 不掛 body：避開 .mui-stage 搬移與 force-land 旋轉，角標永遠正向 */
   document.documentElement.appendChild(buildBadgeEl);
   return buildBadgeEl;
+}
+function setBuildBadgeSuppressed(on){
+  buildBadgeSuppressed=!!on;
+  if(buildBadgeEl)buildBadgeEl.style.display=buildBadgeSuppressed?"none":"";
 }
 function moduleVersions(){
   var mods=[["net","MilkNet"],["lobby","MilkLobby"],["ui","MilkUI"],
@@ -340,14 +359,26 @@ function settings(opts){
   addEventListener("orientationchange",function(){setTimeout(checkRealLandscape,300)});
   refresh();
 
+  var suppressed=false;
+  function setSuppressed(on){
+    suppressed=!!on;
+    if(suppressed)close();
+    wrap.style.display=suppressed?"none":"";
+    setBuildBadgeSuppressed(suppressed);
+    if(!suppressed)refresh();
+  }
   return {
     el:wrap,open:open,close:close,toggle:toggle,refresh:refresh,
     /* 齒輪全頁面常駐（2026-12-28 定）：setVisible 永遠顯示、no-op
-       保持 API 相容——手機控制板/結算/overlay 都顯示，不再隱藏。 */
-    setVisible:function(v){wrap.style.display="";},
+       保持 API 相容——手機控制板/結算/overlay 都顯示，不再隱藏；
+       母體讓位（setSuppressed）期間不被 setVisible 蓋回來。 */
+    setVisible:function(v){if(!suppressed)wrap.style.display="";},
+    /* 母體讓位（1.4.0）：iframe 子遊戲 overlay 開著時隱藏本頁齒輪
+       ＋版號角標，同一畫面只留子遊戲一顆；關閉 overlay 後恢復。 */
+    setSuppressed:setSuppressed,
     isForceLand:forceLandOn,
     setForceLand:function(on){setForceLand(on,fsCfg);refresh()},
-    destroy:function(){wrap.remove()}
+    destroy:function(){if(suppressed)setSuppressed(false);wrap.remove()}
   };
 }
 
