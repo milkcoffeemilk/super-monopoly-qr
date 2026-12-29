@@ -169,8 +169,8 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場 3 回合至少 2 張新地形。</li>
       <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——內環五大類（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻）、外環選道具，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；選好點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
-      <li><b>道具</b>：🌀風扇（手搖扇只吹紙片、電扇緩推人、工業大風扇強力吹人，選中後點切換換級）、🕳️黑洞、🧲磁鐵（只吸金屬裝備、不吸人）、⚙️齒輪、🪀彈簧、🔥火把（熱氣流托輕角色）、🌍反重力（科幻）、📐斜坡、⚖️蹺蹺板、⛩️傳送門（科幻，放兩個成對）、🚀火箭、🧊冰面、🍯黏膠、💣炸彈、🫧護盾泡泡（科幻）、🌉橋板、⚡加速區。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
-      <li><b>連鎖</b>：電扇吹火把，火變大、上升氣流更強托人飛高——組合自己想像！</li>
+      <li><b>道具（五大類每類 5 件、共 25 件）</b>：🌬️風與氣流（🌀風扇三級：手搖只吹紙片、電扇緩推人、工業扇強力吹人／🔥火把熱氣流／🌪️龍捲風捲人上升／💨噴氣口窄而強／🎈氣球束抓著緩升）；🧲磁力與重力（🧲磁鐵只吸金屬裝備／🕳️黑洞／🌍反重力科幻／🌙月球重力跳高落慢／⚓重力錨跳不高落快）；⚙️機械（⚙️齒輪／🪀彈簧／⚖️蹺蹺板／📐斜坡／🌉橋板）；🔥元素（⚡閃電加速區／🧊冰面／🍯黏膠／💧水窪／❄️雪堆緩衝）；💣爆裂與科幻（💣炸彈／⛩️傳送門放兩個成對／🚀火箭／🫧護盾泡泡／🛸幽浮牽引光束）。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
+      <li><b>道具交互（佈置時黃色虛線＋圖示就是組合提示）</b>：💥炸彈連鎖引爆鄰近炸彈、點燃火把、炸碎橋板/冰面/雪堆、戳破氣球，護盾旁邊會悶爆縮小範圍，爆炸還能從傳送門另一邊噴出；🕳️黑洞把炸彈吸過去、📐斜坡讓炸彈滾下去；🧲磁鐵讓齒輪電磁加速甩更遠、吸動金屬橋板；🌪️龍捲風遇風扇合併變強、遇火把變火焰龍捲、遇水變水龍捲；💧水窪澆火冒蒸氣托人、導電讓閃電超級加速、遇冰面結冰，🔥火把融化冰面/雪堆成水，💨強風吹乾黏膠、工業扇吹散雪；⚙️齒輪帶動旁邊彈簧旋轉方向；🌙月球重力與⚓重力錨重疊互相抵消；🛸牽引光束與黑洞搶人軌跡拉彎。組合自己想像！</li>
       <li><b>多人</b>：平板開房間、手機掃碼加入（最多共 4 人），手機左上角可加入語音通話。</li>
       <li><b>金幣</b>：勝 +30 🪙、平手 +15、敗 +10，每日上限與其他小遊戲共用 500。</li>
     </ul>
@@ -196,7 +196,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.3"></script>
+<script src="shared/milk-ui.js?v=1.4.4"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.2.0"></script>
 <script src="shared/milk-radial.js?v=1.0.0"></script>
@@ -225,18 +225,92 @@ var PROP_DEFS={
   bomb:{icon:"💣",name:"炸彈",w:62,h:62,iconPx:50,field:92,desc:"衝擊波隨距離快速衰減；輕角色被衝得遠，貼身致命"},
   shield:{icon:"🫧",name:"護盾泡泡",w:76,h:76,iconPx:58,trig:46,desc:"科幻護盾：擋下一次死亡"},
   bridge:{icon:"🌉",name:"橋板",w:264,h:22,iconPx:34,desc:"實體平台，承重站立與跑跳"},
-  boost:{icon:"⚡",name:"加速區",rot:true,w:128,h:60,desc:"閃電推力固定：輕角色加速明顯、重角色較緩"}
+  boost:{icon:"⚡",name:"加速區",rot:true,w:128,h:60,desc:"閃電推力固定：輕角色加速明顯、重角色較緩"},
+  tornado:{icon:"🌪️",name:"龍捲風",w:110,h:190,field:175,desc:"旋轉上升氣柱：捲起並甩出，輕角色被捲得高；電扇吹入會合併變強，遇火把變火焰龍捲、遇水變水龍捲"},
+  jet:{icon:"💨",name:"噴氣口",rot:true,w:64,h:64,iconPx:44,field:270,desc:"窄而強的定向噴流（可轉向）：正對才吹得動人，偏一點就沒力；吹火把噴出火舌、吹龍捲風助長"},
+  balloon:{icon:"🎈",name:"氣球束",w:70,h:96,iconPx:52,trig:50,desc:"碰到抓住氣球緩緩上升約 3.5 秒，輕角色升得快；怕火與爆炸，會被吹走方向"},
+  lowgrav:{icon:"🌙",name:"月球重力",w:248,h:248,iconPx:56,desc:"區域重力只剩約三分之一：跳得高、落得慢，輕重加速度相同；與重力錨重疊會互相抵消"},
+  anchor:{icon:"⚓",name:"重力錨",w:196,h:196,iconPx:54,desc:"區域重力變約 2.3 倍：跳不高、落得快、跑動沉重；與月球重力重疊會互相抵消"},
+  water:{icon:"💧",name:"水窪",w:196,h:22,iconPx:34,desc:"淺水面：踩著跑變慢濺水花；會澆熄火把冒蒸氣、導電（閃電加速區碰到變超級加速）、遇冰面會結冰"},
+  snow:{icon:"❄️",name:"雪堆",w:176,h:30,iconPx:36,desc:"鬆軟雪堆：落地緩衝不摔、跑動陷腳變慢；靠近火把會融化成水，電扇強風會把雪吹散"},
+  ufo:{icon:"🛸",name:"幽浮牽引",w:120,h:64,iconPx:56,desc:"科幻牽引光束：正下方光柱把人吸上去，輕角色吸得快；黑洞在旁邊會跟它搶人、軌跡被拉彎"}
 };
-var PROP_ORDER=["fan","hole","magnet","gear","spring","torch","antigrav","slope","seesaw",
-  "portal","rocket","ice","glue","bomb","shield","bridge","boost"];
-/* 道具分門別類（環狀選單內環類別、外環道具；每道具只屬一類，17 件全覆蓋） */
+var PROP_ORDER=["fan","torch","tornado","jet","balloon","magnet","hole","antigrav","lowgrav","anchor",
+  "gear","spring","seesaw","slope","bridge","boost","ice","glue","water","snow",
+  "bomb","portal","rocket","shield","ufo"];
+/* 道具分門別類（環狀選單內環類別、外環道具；每道具只屬一類，每類至少 5 件、共 25 件） */
 var PROP_CATS=[
- {id:"wind",icon:"🌬️",label:"風與氣流",color:"#38bdf8",desc:"風與熱氣流：輕角色受影響較大",items:["fan","torch"]},
- {id:"gravity",icon:"🧲",label:"磁力與重力",color:"#a78bfa",desc:"磁力只作用金屬裝備；重力輕重同吸",items:["magnet","hole","antigrav"]},
+ {id:"wind",icon:"🌬️",label:"風與氣流",color:"#38bdf8",desc:"風與熱氣流：輕角色受影響較大",items:["fan","torch","tornado","jet","balloon"]},
+ {id:"gravity",icon:"🧲",label:"磁力與重力",color:"#a78bfa",desc:"磁力只作用金屬裝備；重力輕重同吸",items:["magnet","hole","antigrav","lowgrav","anchor"]},
  {id:"mech",icon:"⚙️",label:"機械",color:"#fbbf24",desc:"齒輪、彈簧、力臂與實體平台",items:["gear","spring","seesaw","slope","bridge"]},
- {id:"element",icon:"🔥",label:"元素",color:"#fb7185",desc:"閃電推力與地面摩擦/黏滯",items:["boost","ice","glue"]},
- {id:"sci",icon:"💣",label:"爆裂與科幻",color:"#34d399",desc:"爆炸衝擊與科幻裝置",items:["bomb","portal","rocket","shield"]}
+ {id:"element",icon:"🔥",label:"元素",color:"#fb7185",desc:"閃電、冰、水、雪與黏滯，彼此會融化/結冰/導電",items:["boost","ice","glue","water","snow"]},
+ {id:"sci",icon:"💣",label:"爆裂與科幻",color:"#34d399",desc:"爆炸衝擊與科幻裝置",items:["bomb","portal","rocket","shield","ufo"]}
 ];
+/* ===== 道具交互作用（道具彼此影響，不只影響角色）=====
+   propInteractions(props) 純函式：依距離/風向判定相鄰組合，佈置階段畫連線提示、
+   開跑階段 stepRace 依同一判定施加效果，兩邊永遠一致。
+   kind: fanTorch 吹火助燃 / fanTornado 合併 / fireTornado / waterTornado / jetTorch 火舌 /
+   bombChain 連鎖引爆 / bombBreak 炸碎 / bombPortal 爆炸傳送 / shieldContain 悶爆 /
+   magnetGear 電磁加速 / magnetBridge 吸橋 / holeBomb 黑洞吸彈 / slopeBomb 滾彈 /
+   melt 融化 / steam 蒸氣 / freeze 結冰 / conduct 導電 / dryGlue 吹乾黏膠 / blowSnow 吹散雪 /
+   springGear 旋轉彈簧 / gravCancel 重力抵消 / ufoHole 搶人 / antigravFloat 漂浮 */
+function propDist(a,b){return Math.hypot(a.x-b.x,a.y-b.y);}
+function propInteractions(props){
+  var out=[],i,j,a,b;
+  function add(x,y,kind,icon,label){out.push({a:x,b:y,kind:kind,icon:icon,label:label});}
+  for(i=0;i<props.length;i++)for(j=0;j<props.length;j++){
+    if(i===j)continue;a=props[i];b=props[j];
+    var d=propDist(a,b);
+    if(a.type==="fan"&&b.type==="torch"&&fanWindAt(a,b.x,b.y-14)>0.08)
+      add(a,b,"fanTorch","🔥","吹火助燃：氣流增強");
+    if(a.type==="fan"&&b.type==="tornado"&&fanWindAt(a,b.x,b.y)>0.08)
+      add(a,b,"fanTornado","🌪️","風扇合併龍捲風：捲力變強");
+    if(a.type==="jet"&&b.type==="torch"&&jetWindAt(a,b.x,b.y-14)>0.1)
+      add(a,b,"jetTorch","🔥","噴氣吹火：噴出火舌");
+    if(a.type==="jet"&&b.type==="tornado"&&jetWindAt(a,b.x,b.y)>0.1)
+      add(a,b,"fanTornado","🌪️","噴氣助長龍捲風");
+    if(a.type==="fan"&&b.type==="glue"&&fanWindAt(a,b.x,b.y)>0.25)
+      add(a,b,"dryGlue","💨","強風吹乾黏膠：黏性減弱");
+    if(a.type==="fan"&&a.mode===2&&b.type==="snow"&&fanWindAt(a,b.x,b.y)>0.3)
+      add(a,b,"blowSnow","❄️","工業扇吹散雪堆");
+    if(i<j){
+      var pair=a.type+"+"+b.type,rev=b.type+"+"+a.type;
+      function has(x,y){return pair===x+"+"+y||rev===x+"+"+y;}
+      if(a.type==="bomb"&&b.type==="bomb"&&d<210)add(a,b,"bombChain","💥","連鎖引爆");
+      if(has("bomb","torch")&&d<170)add(a,b,"bombChain","💥","爆炸點燃火把爆裂");
+      if(has("bomb","bridge")&&d<190)add(a,b,"bombBreak","💥","爆炸炸碎橋板");
+      if(has("bomb","ice")&&d<180)add(a,b,"bombBreak","💥","爆炸炸碎冰面");
+      if(has("bomb","snow")&&d<180)add(a,b,"bombBreak","💥","爆炸炸散雪堆");
+      if(has("bomb","balloon")&&d<190)add(a,b,"bombBreak","🎈","爆炸戳破氣球");
+      if(has("bomb","portal")&&d<170)add(a,b,"bombPortal","⛩️","爆炸從另一邊傳送門噴出");
+      if(has("bomb","shield")&&d<150)add(a,b,"shieldContain","🫧","護盾悶爆：爆炸範圍縮小");
+      if(has("magnet","gear")&&d<270)add(a,b,"magnetGear","🧲","電磁加速：齒輪轉更快甩更遠");
+      if(has("magnet","bridge")&&d<300)add(a,b,"magnetBridge","🧲","磁鐵吸動金屬橋板");
+      if(has("hole","bomb")&&d<300)add(a,b,"holeBomb","🕳️","黑洞把炸彈吸過去");
+      if(has("slope","bomb")&&d<190)add(a,b,"slopeBomb","💣","炸彈沿斜坡滾下去");
+      if(has("torch","ice")&&d<230)add(a,b,"melt","💧","火把融化冰面成水");
+      if(has("torch","snow")&&d<230)add(a,b,"melt","💧","火把融化雪堆成水");
+      if(has("torch","water")&&d<220)add(a,b,"steam","♨️","水澆火冒蒸氣：蒸氣托人");
+      if(has("torch","tornado")&&d<240)add(a,b,"fireTornado","🔥","火焰龍捲風");
+      if(has("water","tornado")&&d<240)add(a,b,"waterTornado","💧","水龍捲：捲力增強");
+      if(has("water","ice")&&d<210)add(a,b,"freeze","🧊","水窪遇冰面結冰變滑");
+      if(has("boost","water")&&d<220)add(a,b,"conduct","⚡","水導電：閃電超級加速");
+      if(has("boost","glue")&&d<210)add(a,b,"conduct","⚡","黏膠導電：電流燒掉黏性");
+      if(has("boost","snow")&&d<210)add(a,b,"conduct","⚡","雪導電加速並融化");
+      if(has("spring","gear")&&d<200)add(a,b,"springGear","⚙️","齒輪帶動彈簧旋轉方向");
+      if(has("lowgrav","anchor")&&d<260)add(a,b,"gravCancel","🌙","月球重力與重力錨互相抵消");
+      if(has("ufo","hole")&&d<360)add(a,b,"ufoHole","🛸","牽引光束與黑洞搶人、軌跡拉彎");
+      if(has("antigrav","bomb")&&d<240)add(a,b,"antigravFloat","🫧","反重力讓炸彈漂浮、觸發範圍變大");
+      if(has("antigrav","balloon")&&d<240)add(a,b,"antigravFloat","🎈","反重力氣球升更快");
+      if(has("tornado","glue")&&d<220)add(a,b,"dryGlue","🌪️","龍捲風甩乾黏膠");
+      if(has("jet","balloon")&&d<300)add(a,b,"fanTornado","🎈","噴氣吹氣球飛更快");
+    }
+  }
+  return out;
+}
+function interactionsFor(p,props){
+  return propInteractions(props).filter(function(x){return x.a===p||x.b===p;});
+}
 function propCatOf(t){for(var i=0;i<PROP_CATS.length;i++)if(PROP_CATS[i].items.indexOf(t)>=0)return PROP_CATS[i];return null;}
 function propDef(t){return PROP_DEFS[t]||{w:60,h:60}}
 /* 角色物理特性：mass 相對質量（一般人物=1；小動物輕、熊/機器人重），
@@ -259,12 +333,12 @@ var FAN_TIERS={1:{name:"電扇",force:620,range:320,torch:0.55},
 function fanTier(p){return FAN_TIERS[p.mode]||FAN_TIERS[1]}
 /* 道具本體座標轉換（可轉向道具依 p.ang、蹺蹺板依即時傾角） */
 function propLocal(p,x,y){
-  var ang=(p.type==="fan"||p.type==="spring"||p.type==="slope"||p.type==="rocket"||p.type==="boost")
+  var ang=(p.type==="fan"||p.type==="spring"||p.type==="slope"||p.type==="rocket"||p.type==="boost"||p.type==="jet")
     ?(p.ang||0):(p.type==="seesaw"?(p._rt?p._rt.ang||0:0):0);
   var dx=x-p.x,dy=y-p.y,c=Math.cos(-ang),sn=Math.sin(-ang);
   return{x:dx*c-dy*sn,y:dx*sn+dy*c};
 }
-var PROP_ELLIPSE={fan:1,hole:1,magnet:1,gear:1,portal:1,rocket:1,bomb:1,shield:1,torch:1};
+var PROP_ELLIPSE={fan:1,hole:1,magnet:1,gear:1,portal:1,rocket:1,bomb:1,shield:1,torch:1,tornado:1,balloon:1,ufo:1,jet:1};
 /* 佈置命中：回傳正規化距離（<=1 在本體內，越小越靠近中心），pad=觸控寬容 px。
    只認本體、不認力場圈，免得黑洞/磁鐵的場圈擋住旁邊放道具與拖曳。 */
 function propHitScore(p,x,y,pad){
@@ -440,6 +514,14 @@ function makeLevel(idx){
     checkpoints:[70,740,1400,2120,2820],starts:[70,70,70,70],goal:{x:3320,y:470,w:130,h:150}};
 }
 var LEVEL_COUNT=7;
+function jetWindAt(jet,x,y){
+  var dx=x-jet.x,dy=y-jet.y,dirx=Math.cos(jet.ang),diry=Math.sin(jet.ang);
+  var range=propDef("jet").field,proj=dx*dirx+dy*diry;
+  if(proj<6||proj>range)return 0;
+  var perp=Math.abs(-dx*diry+dy*dirx),halfW=20+proj*0.16;
+  if(perp>halfW)return 0;
+  return (1-proj/range*0.4)*(1-perp/halfW*0.6);
+}
 function fanWindAt(fan,x,y){
   var dx=x-fan.x,dy=y-fan.y,dirx=Math.cos(fan.ang),diry=Math.sin(fan.ang);
   var range=fanTier(fan).range;
@@ -452,8 +534,12 @@ function fanWindAt(fan,x,y){
 /* 電扇吹火把 → 火變大、上升氣流更強（連鎖，v1 保留） */
 function torchBoost(torch,props){
   var wind=0;
-  for(var i=0;i<props.length;i++)if(props[i].type==="fan")
-    wind+=fanWindAt(props[i],torch.x,torch.y-14)*fanTier(props[i]).torch;
+  for(var i=0;i<props.length;i++){
+    if(props[i].type==="fan")
+      wind+=fanWindAt(props[i],torch.x,torch.y-14)*fanTier(props[i]).torch;
+    if(props[i].type==="jet")
+      wind+=jetWindAt(props[i],torch.x,torch.y-14)*1.1; /* 噴氣吹火噴火舌 */
+  }
   return 1+Math.min(1.7,wind*1.5);
 }
 function newRunner(owner,level,charId){
@@ -463,7 +549,7 @@ function newRunner(owner,level,charId){
   return{owner:owner,charId:charId||"",mass:cp.mass,metal:cp.metal,
     x:sx,y:sy,minY:sy,wp:0,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
     coyote:0,prevJump:false,deadT:0,invulnT:0,shield:false,finished:false,finishT:0,rank:0,
-    checkpoint:0,deaths:0,maxX:sx,portalCd:0,rocketT:0,rocketAng:0,springCd:0,
+    checkpoint:0,deaths:0,maxX:sx,portalCd:0,rocketT:0,rocketAng:0,springCd:0,balloonT:0,
     pickupCd:{},animT:0,stuckT:0};
 }
 function hazardPos(hz,t){
@@ -478,9 +564,13 @@ function hazardPos(hz,t){
   return hz;
 }
 function propSolid(p){
-  if(p.type!=="bridge"&&p.type!=="ice"&&p.type!=="glue")return null;
-  var d=propDef(p.type);
-  return{x:p.x-d.w/2,y:p.y-d.h/2,w:d.w,h:d.h,kind:p.type};
+  if(["bridge","ice","glue","water","snow"].indexOf(p.type)<0)return null;
+  var rt=p._rt||{};
+  if(rt.broken>0)return null; /* 被炸碎/吹散：暫時消失，之後復原 */
+  var d=propDef(p.type),kind=p.type;
+  if((p.type==="ice"||p.type==="snow")&&rt.melted)kind="water"; /* 融化成水 */
+  if(p.type==="water"&&rt.frozen)kind="ice"; /* 結冰變滑 */
+  return{x:p.x-d.w/2,y:p.y-d.h/2,w:d.w,h:d.h,kind:kind};
 }
 function killRunner(state,r,cause){
   if(r.finished||r.deadT>0)return;
@@ -498,18 +588,102 @@ function respawnRunner(state,r){
   r.x=cp.x;r.y=cp.respawnY;r.wp=cp.wp;r.vx=0;r.vy=0;r.deadT=0;r.invulnT=1.6;r.rocketT=0;
   if(state.onEvent)state.onEvent("respawn",r);
 }
+/* 炸彈爆炸（含交互：連鎖引爆鄰近炸彈/火把、炸碎橋板冰雪、戳破氣球、
+   護盾悶爆縮小範圍、爆炸從成對傳送門另一邊噴出） */
+function explodeBomb(state,p,depth){
+  var rt=p._rt;if(!rt||rt.spent>0)return;
+  rt.spent=6;rt.anim=1;rt.fuse=0;depth=depth||0;
+  var contained=state.props.some(function(q){return q.type==="shield"&&propDist(p,q)<150;});
+  var field=propDef("bomb").field*(contained?0.55:1)*
+    (state.props.some(function(q){return q.type==="antigrav"&&propDist(p,q)<240;})?1.35:1);
+  function blast(cx,cy){
+    state.runners.forEach(function(r){
+      if(r.deadT>0||r.finished)return;
+      var bx=r.x-cx,by=r.y-cy,bd=Math.max(20,Math.hypot(bx,by));
+      if(bd>field+30)return;
+      var power=(980*Math.pow(Math.max(0,1-bd/field),1.5)+110)/Math.sqrt(r.mass||1);
+      r.vx+=bx/bd*power;r.vy+=by/bd*power-260;r.ground=false;
+      if(bd<40&&!contained)killRunner(state,r,"bomb");
+    });
+  }
+  blast(p.x,p.y);
+  if(state.onEvent)state.onEvent(depth>0?"bombChain":"bomb",null,p);
+  if(depth>=4)return;
+  state.props.forEach(function(q){
+    if(q===p)return;var d=propDist(p,q),qrt=q._rt||(q._rt={});
+    if(q.type==="bomb"&&d<210&&!(qrt.spent>0)&&!(qrt.fuse>0))qrt.fuse=0.28; /* 連鎖引爆 */
+    if(q.type==="torch"&&d<170){qrt.flare=1.2; /* 火把爆裂：短暫大火 */
+      if(state.onEvent)state.onEvent("flare",null,q);}
+    if(["bridge","ice","snow"].indexOf(q.type)>=0&&d<190){
+      qrt.broken=5;if(state.onEvent)state.onEvent("break",null,q);} /* 分解：炸碎暫時消失 */
+    if(q.type==="balloon"&&d<190){qrt.spent=6;
+      state.runners.forEach(function(r){if(r.balloonT>0)r.balloonT=0;});
+      if(state.onEvent)state.onEvent("pop",null,q);}
+    if(q.type==="portal"&&q.pair&&d<170){
+      var other=null;
+      state.props.forEach(function(o){if(o.type==="portal"&&o.pair===q.pair&&o!==q)other=o;});
+      if(other){blast(other.x,other.y);
+        if(state.onEvent)state.onEvent("bombPortal",null,other);}}
+  });
+}
 /* 模擬一步。state={level,props,runners,time,inputs,crumble:{},finishCount,onEvent} */
 function stepRace(state,dt){
   var level=state.level,props=state.props,runners=state.runners;
   state.time+=dt;
   if(!state.crumble)state.crumble={};
   var i,j,p,r;
+  /* 道具交互狀態（每步依相鄰組合重算旗標；計時器在此遞減） */
+  var inters=propInteractions(props);
   for(i=0;i<props.length;i++){p=props[i];
     if(!p._rt)p._rt={ang:0,vel:0,boost:1,anim:0,spent:0};
-    if(p.type==="gear")p._rt.ang+=(p.mode||1)*5.2*dt;
-    if(p.type==="torch")p._rt.boost=torchBoost(p,props);
-    if(p._rt.anim>0)p._rt.anim=Math.max(0,p._rt.anim-dt*3);
-    if(p._rt.spent>0)p._rt.spent=Math.max(0,p._rt.spent-dt);
+    var prt=p._rt;
+    prt.emag=0;prt.power=1;prt.wet=0;prt.dried=0;prt.conduct=0;prt.steam=0;
+    if(prt.anim>0)prt.anim=Math.max(0,prt.anim-dt*3);
+    if(prt.spent>0)prt.spent=Math.max(0,prt.spent-dt);
+    if(prt.broken>0)prt.broken=Math.max(0,prt.broken-dt);
+    if(prt.flare>0)prt.flare=Math.max(0,prt.flare-dt);
+    if(p.type==="bomb"&&prt.fuse>0){prt.fuse-=dt;
+      if(prt.fuse<=0)explodeBomb(state,p,1);}
+  }
+  inters.forEach(function(x){
+    var A=x.a,B=x.b;
+    if(x.kind==="magnetGear"){(A.type==="gear"?A:B)._rt.emag=1;}
+    else if(x.kind==="fanTornado"){(A.type==="tornado"?A:B)._rt.power=1.65;}
+    else if(x.kind==="fireTornado"){(A.type==="tornado"?A:B)._rt.power=1.5;
+      (A.type==="tornado"?A:B)._rt.flame=1;}
+    else if(x.kind==="waterTornado"){(A.type==="tornado"?A:B)._rt.power=1.45;}
+    else if(x.kind==="melt"){(A.type==="torch"?B:A)._rt.melted=1;}
+    else if(x.kind==="steam"){(A.type==="torch"?A:B)._rt.wet=1;
+      (A.type==="torch"?A:B)._rt.steam=1;}
+    else if(x.kind==="freeze"){(A.type==="water"?A:B)._rt.frozen=1;}
+    else if(x.kind==="conduct"){A._rt.conduct=1;B._rt.conduct=1;
+      if(A.type==="glue")A._rt.dried=1;if(B.type==="glue")B._rt.dried=1;
+      if(A.type==="snow")A._rt.melted=1;if(B.type==="snow")B._rt.melted=1;}
+    else if(x.kind==="dryGlue"){(A.type==="glue"?A:B)._rt.dried=1;}
+    else if(x.kind==="blowSnow"){(A.type==="snow"?A:B)._rt.broken=Math.max(
+      (A.type==="snow"?A:B)._rt.broken||0,2.5);}
+    else if(x.kind==="springGear"){(A.type==="spring"?A:B).ang+=dt*1.6;} /* 旋轉彈簧方向 */
+    else if(x.kind==="magnetBridge"){
+      var mg=A.type==="magnet"?A:B,br=A.type==="bridge"?A:B;
+      var bd2=propDist(mg,br);
+      if(bd2>90){br.x+=(mg.x-br.x)/bd2*26*dt*(mg.mode||1);} /* 金屬橋被吸動 */
+    }
+    else if(x.kind==="holeBomb"){
+      var ho=A.type==="hole"?A:B,bo=A.type==="bomb"?A:B,hd=propDist(ho,bo);
+      if(hd>46&&!(bo._rt.spent>0)){bo.x+=(ho.x-bo.x)/hd*120*dt;bo.y+=(ho.y-bo.y)/hd*120*dt;}
+    }
+    else if(x.kind==="slopeBomb"){
+      var sl=A.type==="slope"?A:B,bb=A.type==="bomb"?A:B;
+      if(!(bb._rt.spent>0)){ /* 炸彈沿斜坡滾下（重力分量） */
+        bb.x+=Math.sin(sl.ang)*Math.cos(sl.ang)*260*dt;
+        bb.y+=Math.sin(sl.ang)*Math.sin(sl.ang)*260*dt+40*dt;}
+    }
+  });
+  for(i=0;i<props.length;i++){p=props[i];
+    if(p.type==="gear")p._rt.ang+=(p.mode||1)*5.2*(p._rt.emag?2:1)*dt;
+    if(p.type==="torch")p._rt.boost=torchBoost(p,props)*
+      (p._rt.flare>0?2.2:1)*(p._rt.wet?0.45:1);
+    if(p.type!=="tornado")p._rt.flame=0;
   }
   /* 蹺蹺板力矩：人物站哪邊哪邊沉 */
   for(i=0;i<props.length;i++){p=props[i];if(p.type!=="seesaw")continue;
@@ -550,12 +724,19 @@ function stepRace(state,dt){
         if(z.kind==="water")inWater=true;
         if(z.kind==="wind"){windAx+=z.ax||0;windAy+=z.ay||0;}
       }}
-    var inAnti=false;
+    var inAnti=false,gravMul=1;
     for(i=0;i<props.length;i++){p=props[i];
-      if(p.type==="antigrav"&&Math.abs(r.x-p.x)<propDef("antigrav").w/2&&Math.abs(r.y-p.y)<propDef("antigrav").h/2)inAnti=true;}
+      var pd0=propDef(p.type);
+      if(Math.abs(r.x-p.x)<pd0.w/2&&Math.abs(r.y-p.y)<pd0.h/2){
+        if(p.type==="antigrav")inAnti=true;
+        else if(p.type==="lowgrav")gravMul*=0.34; /* 月球重力 */
+        else if(p.type==="anchor")gravMul*=2.3;   /* 重力錨；兩者重疊相乘約抵消 */
+      }}
     var mass=r.mass||1,invSqrt=1/Math.sqrt(mass);
-    var grav=GRAV*(level.grav||1); /* 太空站低重力 */
+    var grav=GRAV*(level.grav||1)*gravMul; /* 太空站低重力＋重力道具 */
     var ax=windAx*invSqrt,ay=(inAnti?-grav*0.92:grav)+windAy*invSqrt; /* 自然風：輕角色受影響較大 */
+    if(r.balloonT>0){r.balloonT-=dt;ay-=1250/Math.max(0.45,mass); /* 氣球浮力：輕升快 */
+      if(r.vy<-230)r.vy=-230;}
     if(inWater)ay=grav*0.22;
     /* 道具力場 */
     for(i=0;i<props.length;i++){p=props[i];
@@ -579,23 +760,45 @@ function stepRace(state,dt){
           ax+=(p.x-r.x)*2.2*p._rt.boost*invSqrt;} /* 熱氣流只托輕角色緩升 */
       }else if(p.type==="boost"){
         var bl=propLocal(p,r.x,r.y),bd2=propDef("boost");
+        var cond=p._rt&&p._rt.conduct?1.7:1; /* 導電超級加速 */
         if(Math.abs(bl.x)<bd2.w/2&&Math.abs(bl.y)<bd2.h/2){
-          ax+=Math.cos(p.ang)*1750*invSqrt;ay+=Math.sin(p.ang)*760*invSqrt;}
+          ax+=Math.cos(p.ang)*1750*cond*invSqrt;ay+=Math.sin(p.ang)*760*cond*invSqrt;}
+      }else if(p.type==="jet"){
+        var jw=jetWindAt(p,r.x,r.y);
+        if(jw>0){var jf=2350*jw/mass;ax+=Math.cos(p.ang)*jf;ay+=Math.sin(p.ang)*jf;}
+      }else if(p.type==="tornado"){
+        var tx=r.x-p.x,ty=r.y-p.y,td=Math.hypot(tx,ty),pow2=(p._rt&&p._rt.power)||1;
+        if(td<propDef("tornado").field&&td>1){
+          var sw=1500*pow2*invSqrt*(1-td/175)+500*pow2;
+          ax+=(-ty/td)*sw*0.62-(tx/td)*sw*0.3;
+          ay-=1850*pow2*(0.5+0.5*invSqrt)*(1-td/175*0.4); /* 捲起上升，輕角色捲得高、重角色也托得起 */
+          if(td<42)ay-=900*pow2*invSqrt;
+        }
+      }else if(p.type==="ufo"){
+        if(Math.abs(r.x-p.x)<58&&r.y>p.y&&r.y<p.y+350){
+          ay-=2050*invSqrt;ax+=(p.x-r.x)*3.4*invSqrt;if(r.vy<-300)r.vy=-300; /* 牽引光束吸上去 */
+        }
+      }else if(p.type==="torch"&&p._rt&&p._rt.steam){
+        if(Math.abs(r.x-p.x)<70&&r.y<p.y&&r.y>p.y-300)ay-=950*invSqrt; /* 蒸氣柱托人 */
       }
     }
     /* 移動控制 */
     var move=clamp(+input.move||0,-1,1);
     if(move!==0)r.face=move>0?1:-1;
     var surf=r.groundKind;
-    var maxSp=RUN_SPEED*(surf==="glue"&&r.ground?clamp(0.58-0.2*mass,0.24,0.5):1)*(inWater?0.62:1); /* 越重陷越深 */
-    var accel=r.ground?(surf==="ice"?520:(surf==="glue"?2600:3000)):1900;
+    var glueSlow=clamp(0.58-0.2*mass,0.24,0.5);
+    if(surf==="glue"&&props.some(function(q){return q.type==="glue"&&q._rt&&q._rt.dried&&
+      Math.abs(q.x-r.x)<130;}))glueSlow=0.92; /* 吹乾/導電燒掉黏性 */
+    var surfMul=surf==="glue"?glueSlow:(surf==="water"?0.55:(surf==="snow"?0.6:1));
+    var maxSp=RUN_SPEED*(r.ground?surfMul:1)*(inWater?0.62:1); /* 越重陷越深；水窪/雪堆也慢 */
+    var accel=r.ground?(surf==="ice"?520:(surf==="glue"||surf==="water"||surf==="snow"?2600:3000)):1900;
     if(move!==0){
       var target=move*maxSp;
       /* 只朝目標加速，不把加速區/電扇等外力推出的速度夾回去 */
       if(move>0&&r.vx<target)r.vx=Math.min(target,r.vx+accel*dt);
       else if(move<0&&r.vx>target)r.vx=Math.max(target,r.vx-accel*dt);
     }else if(r.ground){
-      var fric=surf==="ice"?130:(surf==="glue"?2600:(surf==="gear"?90:950));
+      var fric=surf==="ice"?130:(surf==="glue"||surf==="water"||surf==="snow"?2600:(surf==="gear"?90:950));
       if(Math.abs(r.vx)<=fric*dt)r.vx=0;else r.vx-=Math.sign(r.vx)*fric*dt;
     }
     /* 跳躍（coyote＋水中游泳＋放開截斷） */
@@ -667,7 +870,8 @@ function stepRace(state,dt){
       if(gd<gearR+18&&gd>1){
         var nx=gx/gd,ny=gy/gd,om=(p.mode||1)*5.2;
         r.x=p.x+nx*(gearR+18);r.y=p.y+ny*(gearR+18);
-        var tvx=om*(-gy)*(62/(gearR+18)),tvy=om*(gx)*(62/(gearR+18));
+        var emag=p._rt&&p._rt.emag?1.55:1; /* 電磁加速甩更遠 */
+        var tvx=om*emag*(-gy)*(62/(gearR+18)),tvy=om*emag*(gx)*(62/(gearR+18));
         var blend=clamp(0.85/Math.sqrt(r.mass||1),0.45,1); /* 重角色慣性大、較難甩動 */
         r.vx=r.vx*(1-blend)+tvx*blend+nx*180/Math.sqrt(r.mass||1);
         r.vy=r.vy*(1-blend)+tvy*blend+ny*180/Math.sqrt(r.mass||1);
@@ -696,14 +900,12 @@ function stepRace(state,dt){
       }else if(p.type==="shield"&&pd<propDef("shield").trig&&!r.shield&&!(r.pickupCd[p.id]>0)){
         r.shield=true;r.pickupCd[p.id]=8;p._rt.anim=1;
         if(state.onEvent)state.onEvent("shield",r,p);
+      }else if(p.type==="balloon"&&pd<propDef("balloon").trig&&!(p._rt.spent>0)&&
+          !(r.pickupCd[p.id]>0)){
+        r.balloonT=3.5;r.pickupCd[p.id]=9;p._rt.spent=9;p._rt.anim=1;r.ground=false;
+        if(state.onEvent)state.onEvent("balloon",r,p);
       }else if(p.type==="bomb"&&pd<propDef("bomb").field&&!(p._rt.spent>0)){
-        p._rt.spent=6;p._rt.anim=1;
-        var bx=r.x-p.x,by=r.y-p.y,bd=Math.max(20,Math.hypot(bx,by));
-        var power=(980*Math.pow(Math.max(0,1-bd/propDef("bomb").field),1.5)+110)
-          /Math.sqrt(r.mass||1); /* 衝擊波隨距離快速衰減 */
-        r.vx+=bx/bd*power;r.vy+=by/bd*power-260;r.ground=false;
-        if(state.onEvent)state.onEvent("bomb",r,p);
-        if(bd<40)killRunner(state,r,"bomb");
+        explodeBomb(state,p,0);
       }
     }
     /* 檢查點（數字=x 門檻；物件=平台附近） */
@@ -951,8 +1153,10 @@ function canPlaceNow(){
   var idx=currentPlacer();
   return idx>=0&&!!players[idx]&&!players[idx].ready;
 }
-function cleanProp(p){return{id:p.id,owner:p.owner,type:p.type,x:Math.round(p.x),y:Math.round(p.y),
-  ang:+p.ang.toFixed(3),mode:p.mode||1,pair:p.pair||0};}
+function cleanProp(p){var rt=p._rt||{};
+  return{id:p.id,owner:p.owner,type:p.type,x:Math.round(p.x),y:Math.round(p.y),
+  ang:+p.ang.toFixed(3),mode:p.mode||1,pair:p.pair||0,
+  fx:(rt.broken>0?1:0)|(rt.melted?2:0)|(rt.frozen?4:0)|(rt.spent>0?8:0)|(rt.fuse>0?16:0)};}
 function publicPlayers(){
   return players.map(function(p,i){var r=runners[i];
     return{name:p.name,color:p.color,icon:p.icon,charId:p.charId,kind:p.kind,score:p.score,
@@ -1026,7 +1230,14 @@ function startRace(){
     crumble:{},finishCount:0,
     onEvent:function(type,r,p){
       if(type==="spring")sfx("spring");
-      else if(type==="bomb"){sfx("bomb");burst(p.x,p.y,"#f97316");}
+      else if(type==="bomb"||type==="bombChain"){sfx("bomb");burst(p.x,p.y,"#f97316");
+        if(type==="bombChain")toast("💥 連鎖引爆！");}
+      else if(type==="break"){burst(p.x,p.y,"#fbbf24");toast("💥 道具被炸碎，稍後復原");}
+      else if(type==="flare"){burst(p.x,p.y-40,"#fb923c");}
+      else if(type==="bombPortal"){sfx("portal");burst(p.x,p.y,"#c084fc");
+        toast("⛩️ 爆炸從傳送門另一邊噴出！");}
+      else if(type==="pop"){burst(p.x,p.y,"#f472b6");toast("🎈 氣球被戳破了！");}
+      else if(type==="balloon"){sfx("spring");burst(p.x,p.y,"#f9a8d4");}
       else if(type==="portal")sfx("portal");
       else if(type==="death"){sfx("death");
         toast(players[r.owner].icon+" "+players[r.owner].name+" 陣亡，回檢查點！");}
@@ -1095,7 +1306,7 @@ function refreshCoinLine(){
 }
 
 /* ===== 佈置意圖（host 權威驗證額度/階段/擁有者；手機只送意圖） ===== */
-var DEFAULT_ANG={fan:0,spring:-1.15,slope:-0.32,rocket:-1.05,boost:0};
+var DEFAULT_ANG={fan:0,spring:-1.15,slope:-0.32,rocket:-1.05,boost:0,jet:-0.5};
 function applyIntent(idx,it){
   if(phase!=="place"||!players[idx]||!it||!it.kind)return false;
   var pl=players[idx];
@@ -1175,8 +1386,8 @@ function aiPlace(idx){
       {type:"torch",p:at(0.42)},{type:"spring",p:at(0.55),ang:-1.0},
       {type:"shield",p:at(0.66)},{type:"portal",p:at(0.22)},
       {type:"portal",p:at(0.82)},{type:"bridge",p:at(0.48)},
-      {type:Math.random()<0.5?"glue":"ice",p:at(0.9)},
-      {type:Math.random()<0.5?"bomb":"rocket",p:at(0.74),ang:-1.0}];
+      {type:["glue","ice","water","snow"][(Math.random()*4)|0],p:at(0.9)},
+      {type:["bomb","rocket","tornado","balloon","ufo"][(Math.random()*5)|0],p:at(0.74),ang:-1.0}];
     planW.forEach(function(it){
       var offsets=[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]];
       for(var oi=0;oi<offsets.length;oi++){
@@ -1203,8 +1414,8 @@ function aiPlace(idx){
     {type:"portal",x:cps[1]+120,y:566},
     {type:"portal",x:Math.max(cps[2]+200,gx-720),y:566},
     {type:"bridge",x:(cps[1]+cps[2])/2,y:600},
-    {type:Math.random()<0.5?"glue":"ice",x:gx-330,y:604},
-    {type:Math.random()<0.5?"bomb":"rocket",x:cps[2]+260,y:580,ang:-1.0}
+    {type:["glue","ice","water","snow"][(Math.random()*4)|0],x:gx-330,y:604},
+    {type:["bomb","rocket","tornado","balloon","jet"][(Math.random()*5)|0],x:cps[2]+260,y:580,ang:-1.0}
   ];
   var shift=(idx%3)*150;
   plan.forEach(function(it){
@@ -1313,10 +1524,12 @@ function refreshToolbar(){
   $("readyBtn").onclick=function(){if(canPlaceNow())sendIntent({kind:"ready"});};
   var sp=selProp();
   if(sp){
+    var hints=interactionsFor(sp,props).map(function(x){return x.icon+x.label;});
     $("actName").textContent=PROP_DEFS[sp.type].icon+" "+
       (sp.type==="fan"?fanTier(sp).name:PROP_DEFS[sp.type].name)+
       (sp.type==="portal"?(sp.pair?"（已成對）":"（等另一個成對）"):"")+
-      "｜"+PROP_DEFS[sp.type].desc;
+      "｜"+PROP_DEFS[sp.type].desc+
+      (hints.length?"｜交互："+hints.join("、"):"");
     var rot=!!PROP_DEFS[sp.type].rot;
     $("actRotL").style.display=rot?"":"none";
     $("actRotR").style.display=rot?"":"none";
@@ -1720,8 +1933,12 @@ function drawProp(p,now){
     ctx.restore();
   }else if(p.type==="ice"||p.type==="glue"||p.type==="bridge"){
     var s=propSolid(p);
+    if(!s){ctx.globalAlpha=0.35;ctx.font="30px sans-serif";ctx.textAlign="center";
+      ctx.fillText("💥",0,10);ctx.globalAlpha=1;}
+    else{
     ctx.save();ctx.translate(-p.x,-p.y);
-    ctx.fillStyle=p.type==="ice"?"#bae6fd":(p.type==="glue"?"#f59e0b":"#b45309");
+    ctx.fillStyle=(p.type==="ice"&&rt.melted)?"rgba(14,165,233,.85)":
+      (p.type==="ice"?"#bae6fd":(p.type==="glue"?"#f59e0b":"#b45309"));
     rr(s.x,s.y,s.w,s.h,8);ctx.fill();
     ctx.fillStyle=p.type==="ice"?"#f0f9ff":(p.type==="glue"?"#fde68a":"#f59e0b");
     ctx.fillRect(s.x,s.y,s.w,6);
@@ -1733,7 +1950,7 @@ function drawProp(p,now){
     if(p.type==="glue"){ctx.fillStyle="rgba(146,64,14,.55)";
       for(var gb=s.x+22;gb<s.x+s.w-10;gb+=36){
         ctx.beginPath();ctx.ellipse(gb,s.y+s.h-4,11,4.5,0,0,Math.PI*2);ctx.fill();}}
-    ctx.restore();
+    ctx.restore();}
   }else if(p.type==="slope"||p.type==="seesaw"){
     var ang=p.type==="slope"?p.ang:(rt.ang||0),half=d.w/2;
     if(p.type==="seesaw"){ctx.fillStyle="#475569";ctx.beginPath();
@@ -1803,6 +2020,8 @@ function drawProp(p,now){
     ctx.moveTo(6,-20);ctx.quadraticCurveTo(16,-32,24,-30);ctx.stroke();
     ctx.fillStyle="#fbbf24";ctx.beginPath();
     ctx.arc(26,-30,4+Math.sin(now/60+seed)*1.4,0,Math.PI*2);ctx.fill();
+    if(rt.fuse>0){ctx.fillStyle="#ef4444";ctx.font="1000 26px sans-serif";
+      ctx.textAlign="center";ctx.fillText("💥",0,-52);}
   }else if(p.type==="gear"){
     ctx.save();ctx.rotate(rt.ang||0);
     ctx.fillStyle="#94a3b8";
@@ -1825,6 +2044,90 @@ function drawProp(p,now){
     ctx.beginPath();ctx.arc(0,0,d.w/2-3+Math.sin(now/260+seed)*2,0,Math.PI*2);
     ctx.fillStyle="rgba(125,211,252,.18)";ctx.fill();
     ctx.strokeStyle="rgba(186,230,253,.9)";ctx.lineWidth=3;ctx.stroke();
+  }else if(p.type==="tornado"){
+    var pow3=rt.power||1,flame=rt.flame;
+    ctx.beginPath();ctx.arc(0,0,d.field,0,Math.PI*2);
+    ctx.fillStyle="rgba(148,163,184,.05)";ctx.fill();
+    for(var tw=0;tw<7;tw++){
+      var ty2=84-tw*27,tw2=(16+tw*13)*Math.sqrt(pow3);
+      var off=Math.sin(now/90+seed+tw*1.3)*10;
+      ctx.beginPath();ctx.ellipse(off,ty2,tw2,10+tw*1.6,0,0,Math.PI*2);
+      ctx.fillStyle=flame?"rgba(249,115,22,"+(0.34-tw*0.03)+")":
+        "rgba(203,213,225,"+(0.4-tw*0.035)+")";ctx.fill();
+      ctx.strokeStyle=flame?"rgba(253,186,116,.8)":"rgba(241,245,249,.75)";
+      ctx.lineWidth=2.5;ctx.stroke();
+    }
+    if(pow3>1.2){ctx.fillStyle="#ffcf3f";ctx.font="1000 17px sans-serif";
+      ctx.textAlign="center";ctx.fillText((flame?"🔥":"🌪️")+"×"+pow3.toFixed(1),0,-112);}
+  }else if(p.type==="jet"){
+    ctx.save();ctx.rotate(p.ang);
+    var jg=ctx.createLinearGradient(0,0,d.field,0);
+    jg.addColorStop(0,"rgba(186,230,253,.5)");jg.addColorStop(1,"rgba(186,230,253,0)");
+    ctx.fillStyle=jg;ctx.beginPath();
+    ctx.moveTo(26,-13);ctx.lineTo(d.field,-(20+d.field*0.16));
+    ctx.lineTo(d.field,20+d.field*0.16);ctx.lineTo(26,13);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=3;ctx.lineCap="round";
+    for(var jl=0;jl<3;jl++){var joff=((now/4+jl*90)%270);
+      ctx.beginPath();ctx.moveTo(34+joff,(jl-1)*13*(1+joff/300));
+      ctx.lineTo(66+joff,(jl-1)*15*(1+joff/300));ctx.stroke();}
+    ctx.fillStyle="#0369a1";rr(-30,-24,58,48,10);ctx.fill();
+    ctx.fillStyle="#7dd3fc";ctx.beginPath();
+    ctx.moveTo(28,-15);ctx.lineTo(46,0);ctx.lineTo(28,15);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }else if(p.type==="balloon"){
+    ctx.globalAlpha=rt.spent>0?0.25:1;
+    var bob=Math.sin(now/420+seed)*7;
+    [["#f472b6",-20,-34],["#38bdf8",18,-40],["#facc15",0,-58]].forEach(function(bn){
+      ctx.beginPath();ctx.ellipse(bn[1],bn[2]+bob,21,26,0,0,Math.PI*2);
+      ctx.fillStyle=bn[0];ctx.fill();
+      ctx.fillStyle="rgba(255,255,255,.55)";ctx.beginPath();
+      ctx.ellipse(bn[1]-7,bn[2]-9+bob,6,9,-0.5,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.8;ctx.beginPath();
+      ctx.moveTo(bn[1],bn[2]+26+bob);ctx.lineTo(0,34);ctx.stroke();
+    });
+    ctx.globalAlpha=1;
+  }else if(p.type==="lowgrav"||p.type==="anchor"){
+    var low=p.type==="lowgrav";
+    ctx.fillStyle=low?"rgba(250,204,21,.13)":"rgba(100,116,139,.22)";
+    ctx.strokeStyle=low?"rgba(253,224,71,.85)":"rgba(148,163,184,.9)";
+    ctx.lineWidth=3;ctx.setLineDash([10,8]);rr(-d.w/2,-d.h/2,d.w,d.h,22);
+    ctx.fill();ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=low?"rgba(254,249,195,.95)":"rgba(226,232,240,.95)";
+    ctx.font="1000 24px sans-serif";ctx.textAlign="center";
+    for(var gu=-1;gu<=1;gu++)
+      ctx.fillText(low?"⬆":"⬇",gu*64,low?80-((now/10+gu*47+300)%160):
+        -70+((now/6+gu*47+300)%160));
+    ctx.font="1000 16px sans-serif";
+    ctx.fillText(low?"月球重力 ×0.34":"重力錨 ×2.3",0,d.h/2-12);
+  }else if(p.type==="water"||p.type==="snow"){
+    var s2=propSolid(p);
+    if(s2){ctx.save();ctx.translate(-p.x,-p.y);
+      var melted=p.type==="snow"&&rt.melted,frozen=p.type==="water"&&rt.frozen;
+      ctx.fillStyle=frozen?"#bae6fd":(p.type==="water"||melted?"rgba(14,165,233,.8)":"#f8fafc");
+      rr(s2.x,s2.y,s2.w,s2.h,9);ctx.fill();
+      ctx.strokeStyle=frozen?"#38bdf8":(p.type==="water"||melted?"#7dd3fc":"#cbd5e1");
+      ctx.lineWidth=2.5;ctx.beginPath();
+      for(var wx2=s2.x;wx2<=s2.x+s2.w;wx2+=22)
+        ctx.lineTo(wx2,s2.y+3+Math.sin(now/300+wx2/40)*2.5);
+      ctx.stroke();ctx.restore();}
+    else{ctx.globalAlpha=0.3;ctx.font="30px sans-serif";ctx.textAlign="center";
+      ctx.fillText("💨",0,10);ctx.globalAlpha=1;}
+  }else if(p.type==="ufo"){
+    var beam=ctx.createLinearGradient(0,20,0,350);
+    beam.addColorStop(0,"rgba(74,222,128,.4)");beam.addColorStop(1,"rgba(74,222,128,0)");
+    ctx.fillStyle=beam;ctx.beginPath();
+    ctx.moveTo(-34,24);ctx.lineTo(34,24);ctx.lineTo(58,350);ctx.lineTo(-58,350);
+    ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(187,247,208,.8)";ctx.lineWidth=2.5;
+    for(var ub=0;ub<3;ub++){var uy=50+((now/5+ub*110)%300);
+      ctx.beginPath();ctx.ellipse(0,uy,34+uy*0.07,8,0,0,Math.PI*2);ctx.stroke();}
+    ctx.beginPath();ctx.ellipse(0,8,60,20,0,0,Math.PI*2);
+    ctx.fillStyle="#94a3b8";ctx.fill();ctx.strokeStyle="#e2e8f0";ctx.lineWidth=3;ctx.stroke();
+    ctx.beginPath();ctx.ellipse(0,-12,30,20,0,Math.PI,Math.PI*2);
+    ctx.fillStyle="rgba(125,211,252,.9)";ctx.fill();
+    for(var ul=-2;ul<=2;ul++){ctx.beginPath();
+      ctx.arc(ul*24,14,5,0,Math.PI*2);
+      ctx.fillStyle=Math.floor(now/240+ul)%2?"#facc15":"#4ade80";ctx.fill();}
   }
   /* 主人色外框（跟本體同形同大）＋選取虛線 */
   var rotOutline=(p.type==="slope"||p.type==="boost"||p.type==="spring"||p.type==="seesaw");
@@ -1888,6 +2191,8 @@ function drawRunner(r,i,now){
   }
   if(r.rocketT>0){ctx.font="26px sans-serif";ctx.textAlign="center";
     ctx.fillText("🚀",-(r.face||1)*34,-8);}
+  if(r.balloonT>0){ctx.font="34px sans-serif";ctx.textAlign="center";
+    ctx.fillText("🎈",0,-96+Math.sin(now/300)*4);}
   if(r.finished){ctx.font="24px sans-serif";ctx.textAlign="center";ctx.fillText("⭐",0,-92);}
   ctx.restore();
   ctx.font="900 14px sans-serif";ctx.textAlign="center";
@@ -2011,10 +2316,31 @@ function render(now,dt){
   ctx.font="1000 22px sans-serif";ctx.fillStyle="#713f12";
   ctx.fillText("目的地",g.x+g.w/2,g.y-86);
   /* 道具（區域型先畫） */
-  props.filter(function(p){return["antigrav","torch","boost"].indexOf(p.type)>=0;})
+  props.filter(function(p){return["antigrav","torch","boost","lowgrav","anchor","ufo"].indexOf(p.type)>=0;})
     .forEach(function(p){drawProp(p,now);});
-  props.filter(function(p){return["antigrav","torch","boost"].indexOf(p.type)<0;})
+  props.filter(function(p){return["antigrav","torch","boost","lowgrav","anchor","ufo"].indexOf(p.type)<0;})
     .forEach(function(p){drawProp(p,now);});
+  /* 交互連線提示：佈置時看得見組合，開跑時淡顯 */
+  if(props.length>1){
+    var seenIx={};
+    propInteractions(props).forEach(function(x){
+      var key=[x.a.id,x.b.id].sort().join("-")+x.kind;
+      if(seenIx[key])return;seenIx[key]=1;
+      ctx.save();
+      ctx.globalAlpha=phase==="place"?0.9:0.35;
+      ctx.strokeStyle="#ffcf3f";ctx.lineWidth=2.5;ctx.setLineDash([7,7]);
+      ctx.lineDashOffset=-now/40;
+      ctx.beginPath();ctx.moveTo(x.a.x,x.a.y);ctx.lineTo(x.b.x,x.b.y);ctx.stroke();
+      ctx.setLineDash([]);
+      var mx=(x.a.x+x.b.x)/2,my=(x.a.y+x.b.y)/2;
+      ctx.beginPath();ctx.arc(mx,my,17,0,Math.PI*2);
+      ctx.fillStyle="rgba(8,16,40,.85)";ctx.fill();
+      ctx.strokeStyle="#ffcf3f";ctx.lineWidth=2;ctx.stroke();
+      ctx.font="18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(x.icon,mx,my+1);ctx.textBaseline="alphabetic";
+      ctx.restore();
+    });
+  }
   particles.forEach(function(pt){
     ctx.globalAlpha=clamp(pt.life*1.6,0,1);ctx.fillStyle=pt.color;
     ctx.beginPath();ctx.arc(pt.x,pt.y,pt.size,0,Math.PI*2);ctx.fill();
@@ -2453,8 +2779,11 @@ function applyGuestState(m){
   var oldRt={};
   props.forEach(function(p){oldRt[p.id]=p._rt;});
   props=(m.props||[]).map(function(p){
-    return{id:p.id,owner:p.owner,type:p.type,x:p.x,y:p.y,ang:p.ang,mode:p.mode,pair:p.pair||0,
-      _rt:oldRt[p.id]||{ang:0,vel:0,boost:1,anim:0,spent:0}};
+    var rt=oldRt[p.id]||{ang:0,vel:0,boost:1,anim:0,spent:0};
+    if(p.fx!==undefined){rt.broken=(p.fx&1)?2:0;rt.melted=!!(p.fx&2);
+      rt.frozen=!!(p.fx&4);if(p.fx&8)rt.spent=Math.max(rt.spent||0,1);
+      rt.fuse=(p.fx&16)?0.3:0;}
+    return{id:p.id,owner:p.owner,type:p.type,x:p.x,y:p.y,ang:p.ang,mode:p.mode,pair:p.pair||0,_rt:rt};
   });
   placeLeft=m.placeLeft||0;placeTurn=m.placeTurn||0;roundScores=m.roundScores||[];
   if(runners.length!==players.length||phase==="place"&&(prevPhase!=="place"||prevRound!==round)){
@@ -2611,7 +2940,7 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   stateMsg:stateMsg,sendIntent:sendIntent,PROP_DEFS:PROP_DEFS,PROP_ORDER:PROP_ORDER,
   propHitScore:propHitScore,clampPropPos:clampPropPos,propSolid:propSolid,
   CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,FAN_TIERS:FAN_TIERS,fanTier:fanTier,
-  PROP_CATS:PROP_CATS,propCatOf:propCatOf,openToolWheel:openToolWheel,refreshToolbar:refreshToolbar,
+  PROP_CATS:PROP_CATS,propCatOf:propCatOf,propInteractions:propInteractions,explodeBomb:explodeBomb,openToolWheel:openToolWheel,refreshToolbar:refreshToolbar,
   setMatchRunning:function(v){matchRunning=!!v;},
   getState:function(){return{mode:mode,phase:phase,round:round,players:players,
     runners:runners,props:props,myIdx:myIdx,placeLeft:placeLeft,level:level,
