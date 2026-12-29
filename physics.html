@@ -196,7 +196,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.9"></script>
+<script src="shared/milk-ui.js?v=1.4.10"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.5.0"></script>
 <script src="shared/milk-radial.js?v=1.0.0"></script>
@@ -352,6 +352,108 @@ function clampPropPos(type,x,y,level){
   var d=propDef(type),mx=Math.min(d.w/2,136);
   return{x:clamp(x,mx,level.w-mx),
     y:clamp(y,Math.min(d.h/2,100),level.h-Math.min(d.h/2,44))};
+}
+
+/* ===== 道具置放規則（使用者 2026-12-29 定：道具不是任何地方都能放，依屬性要有合理置放空間；
+   火一定在地上、凝膠要黏在平面上，以此類推）=====
+   kind: ground 底座站地面/平台 / surface 貼平面表面 / sticky 黏任意平面(地/牆/天花板，依面轉向) /
+   span 橋板至少一端搭平台跨空 / lean 斜坡低端落地 / mount 固定牆面或地面 / air 科幻氣流可懸空。
+   validatePlacement 純函式：回 {ok,x,y,ang,reason,hint}，靠近合法表面自動吸附對齊；
+   佈置預覽(綠/紅)、host 驗證、AI 佈置共用同一判定。支撐只認穩定平台(不認移動/崩塌平台)。 */
+var PLACE_RULES={
+  fan:{kind:"ground",hint:"底座要站在地上"},torch:{kind:"ground",hint:"火要在地上"},
+  tornado:{kind:"ground",hint:"龍捲風要接觸地面形成"},jet:{kind:"mount",hint:"噴氣口要裝在牆面或地面"},
+  balloon:{kind:"air",hint:"氣球飄在空中"},
+  magnet:{kind:"mount",hint:"磁鐵要固定在牆面或地面"},hole:{kind:"air",hint:"黑洞懸空（科幻）"},
+  antigrav:{kind:"air",hint:"反重力裝置懸空（科幻）"},lowgrav:{kind:"ground",hint:"月球重力裝置要放在地上"},
+  anchor:{kind:"ground",hint:"重力錨要錨在地上"},
+  gear:{kind:"mount",hint:"齒輪軸心要固定在牆面或地面支架"},spring:{kind:"ground",hint:"彈簧底座要站在地上"},
+  seesaw:{kind:"ground",hint:"蹺蹺板支點要站在地上"},slope:{kind:"lean",hint:"斜坡低端要落在地上"},
+  bridge:{kind:"span",hint:"橋板至少一端要搭在平台上"},
+  boost:{kind:"surface",hint:"加速區要貼在平面上"},ice:{kind:"surface",hint:"冰面要鋪在平面上"},
+  glue:{kind:"sticky",hint:"黏膠要黏在平面上（地/牆/天花板都可以）"},
+  water:{kind:"surface",hint:"水窪要在平面上"},snow:{kind:"surface",hint:"雪堆要堆在平面上"},
+  bomb:{kind:"ground",hint:"炸彈要放在地上"},portal:{kind:"mount",hint:"傳送門要立在地上或靠牆面"},
+  rocket:{kind:"ground",hint:"火箭發射架要站在地上"},shield:{kind:"air",hint:"護盾泡泡飄在空中（科幻）"},
+  ufo:{kind:"air",hint:"幽浮飛在空中（科幻）"}};
+function placeRule(type){return PLACE_RULES[type]||{kind:"air",hint:""}};
+function supportSolids(level){
+  return level.solids.filter(function(sp){return sp.kind!=="mover"&&sp.kind!=="crumble";});
+}
+function validatePlacement(type,x,y,level,ang){
+  var d=propDef(type),rule=placeRule(type),cp=clampPropPos(type,x,y,level);
+  x=cp.x;y=cp.y;ang=ang||0;
+  var solids=supportSolids(level),SNAP=112;
+  function fail(){return{ok:false,x:x,y:y,ang:ang,kind:rule.kind,hint:rule.hint,
+    reason:d.icon+" "+d.name+"："+rule.hint};}
+  function ok(nx,ny,nang){return{ok:true,x:nx,y:ny,ang:(nang===undefined?ang:nang),
+    kind:rule.kind,hint:rule.hint,reason:""};}
+  function overlapX(sp,hw){return Math.min(x+hw,sp.x+sp.w)-Math.max(x-hw,sp.x);}
+  if(rule.kind==="air"){
+    for(var i=0;i<solids.length;i++){var sp=solids[i];
+      if(x>sp.x+8&&x<sp.x+sp.w-8&&y>sp.y+8&&y<sp.y+sp.h-8)
+        return{ok:false,x:x,y:y,ang:ang,kind:rule.kind,hint:rule.hint,
+          reason:d.icon+" "+d.name+"：不能埋進平台裡"};}
+    return ok(x,y);
+  }
+  if(rule.kind==="ground"||rule.kind==="surface"||rule.kind==="mount"){
+    var minOv=rule.kind==="surface"?56:Math.min(46,d.w*0.35),best=null;
+    solids.forEach(function(sp){
+      var diff=Math.abs((y+d.h/2)-sp.y);
+      if(diff<=SNAP&&overlapX(sp,d.w/2)>=minOv&&(!best||diff<best.diff))
+        best={sp:sp,diff:diff};});
+    if(best)return ok(x,best.sp.y-d.h/2);
+    if(rule.kind!=="mount")return fail();
+    /* mount 牆面：左右邊貼實體側面，垂直重疊足夠 */
+    var bw=null;
+    solids.forEach(function(sp){
+      var vov=Math.min(y+d.h/2,sp.y+sp.h)-Math.max(y-d.h/2,sp.y);
+      if(vov<Math.min(44,d.h*0.4))return;
+      var dl=Math.abs((x-d.w/2)-(sp.x+sp.w)),dr=Math.abs((x+d.w/2)-sp.x);
+      if(dl<=84&&(!bw||dl<bw.diff))bw={diff:dl,nx:sp.x+sp.w+d.w/2};
+      if(dr<=84&&(!bw||dr<bw.diff))bw={diff:dr,nx:sp.x-d.w/2};});
+    if(bw)return ok(bw.nx,y);
+    return fail();
+  }
+  if(rule.kind==="sticky"){
+    var cands=[];
+    solids.forEach(function(sp){
+      if(overlapX(sp,d.w/2)>=56){
+        cands.push({x:x,y:sp.y-d.h/2,ang:0});               /* 地面 */
+        cands.push({x:x,y:sp.y+sp.h+d.h/2,ang:Math.PI});   /* 天花板 */
+      }
+      var vov=Math.min(y+d.w/2,sp.y+sp.h)-Math.max(y-d.w/2,sp.y);
+      if(vov>=56){
+        cands.push({x:sp.x-d.h/2,y:y,ang:-Math.PI/2});      /* 左牆面 */
+        cands.push({x:sp.x+sp.w+d.h/2,y:y,ang:Math.PI/2});  /* 右牆面 */
+      }});
+    var bc=null;
+    cands.forEach(function(c){var dist=Math.hypot(c.x-x,c.y-y);
+      if(dist<=SNAP&&(!bc||dist<bc.dist))bc={c:c,dist:dist};});
+    if(bc)return ok(bc.c.x,bc.c.y,bc.c.ang);
+    return fail();
+  }
+  if(rule.kind==="span"){
+    var ends=[x-d.w/2+16,x+d.w/2-16],sup=[];
+    ends.forEach(function(ex){solids.forEach(function(sp){
+      if(ex>=sp.x-6&&ex<=sp.x+sp.w+6&&Math.abs((y+d.h/2)-sp.y)<=SNAP)
+        sup.push({top:sp.y,diff:Math.abs((y+d.h/2)-sp.y)});});});
+    if(!sup.length)return fail();
+    sup.sort(function(a,b){return a.diff-b.diff;});
+    return ok(x,sup[0].top-d.h/2);
+  }
+  if(rule.kind==="lean"){
+    var hw2=d.w/2,ex1=x-Math.cos(ang)*hw2,ey1=y-Math.sin(ang)*hw2,
+        ex2=x+Math.cos(ang)*hw2,ey2=y+Math.sin(ang)*hw2;
+    var low=ey1>=ey2?{x:ex1,y:ey1}:{x:ex2,y:ey2},bl=null;
+    solids.forEach(function(sp){
+      if(low.x>=sp.x-10&&low.x<=sp.x+sp.w+10&&Math.abs(low.y-sp.y)<=SNAP){
+        var diff=Math.abs(low.y-sp.y);
+        if(!bl||diff<bl.diff)bl={top:sp.y,diff:diff};}});
+    if(!bl)return fail();
+    return ok(x,y+(bl.top-low.y));
+  }
+  return ok(x,y);
 }
 function clamp(v,a,b){return v<a?a:(v>b?b:v)}
 function rect(x,y,w,h,kind){return{x:x,y:y,w:w,h:h,kind:kind||"ground"}}
@@ -570,6 +672,8 @@ function propSolid(p){
   var d=propDef(p.type),kind=p.type;
   if((p.type==="ice"||p.type==="snow")&&rt.melted)kind="water"; /* 融化成水 */
   if(p.type==="water"&&rt.frozen)kind="ice"; /* 結冰變滑 */
+  if(p.type==="glue"&&Math.abs(Math.sin(p.ang||0))>0.7) /* 黏牆面：直立黏膠面 */
+    return{x:p.x-d.h/2,y:p.y-d.w/2,w:d.h,h:d.w,kind:kind};
   return{x:p.x-d.w/2,y:p.y-d.h/2,w:d.w,h:d.h,kind:kind};
 }
 function killRunner(state,r,cause){
@@ -612,6 +716,10 @@ function explodeBomb(state,p,depth){
   state.props.forEach(function(q){
     if(q===p)return;var d=propDist(p,q),qrt=q._rt||(q._rt={});
     if(q.type==="bomb"&&d<210&&!(qrt.spent>0)&&!(qrt.fuse>0))qrt.fuse=0.28; /* 連鎖引爆 */
+    if((q.type==="torch"||q.type==="bomb")&&d<190&&!(qrt.spent>0)){
+      /* 爆炸把火把/炸彈掀離地面：飛起後受重力落回平台（火不在空中停留） */
+      var ux=(q.x-p.x)/(d||1),uy=(q.y-p.y)/(d||1),imp=340*(1-d/220)+90;
+      qrt.loose=1;qrt.vx=(qrt.vx||0)+ux*imp;qrt.vy=Math.min(qrt.vy||0,uy*imp-300);}
     if(q.type==="torch"&&d<170){qrt.flare=1.2; /* 火把爆裂：短暫大火 */
       if(state.onEvent)state.onEvent("flare",null,q);}
     if(["bridge","ice","snow"].indexOf(q.type)>=0&&d<190){
@@ -693,6 +801,20 @@ function stepRace(state,dt){
       if(Math.abs(s)<116&&perp>-52&&perp<10)acc+=s*7.5*(r.mass||1); /* 力矩∝質量×力臂 */
     }
     rt.vel+=acc*dt;rt.vel*=Math.exp(-1.4*dt);rt.ang=clamp(rt.ang+rt.vel*dt,-0.5,0.5);
+  }
+  /* 被掀離地面的火把/炸彈：重力掉落、落回平台頂面才停（風吹只彎火焰、不移位火把本體） */
+  for(i=0;i<props.length;i++){p=props[i];
+    if(p.type!=="torch"&&p.type!=="bomb")continue;
+    var lrt=p._rt;if(!lrt.loose)continue;
+    if(lrt.homeX===undefined){lrt.homeX=p.x;lrt.homeY=p.y;}
+    lrt.vy=(lrt.vy||0)+GRAV*dt;p.x+=(lrt.vx||0)*dt;p.y+=lrt.vy*dt;
+    lrt.vx*=Math.exp(-0.6*dt);
+    var pd3=propDef(p.type),landed=false;
+    for(j=0;j<level.solids.length;j++){var ls=platformAt(level.solids[j],state.time);
+      if(p.x>ls.x-14&&p.x<ls.x+ls.w+14&&lrt.vy>=0&&
+         p.y+pd3.h/2>=ls.y&&p.y+pd3.h/2<=ls.y+Math.max(26,lrt.vy*dt+8)){
+        p.y=ls.y-pd3.h/2;lrt.vy=0;lrt.vx=0;lrt.loose=0;landed=true;break;}}
+    if(!landed&&p.y>level.h+80){p.x=lrt.homeX;p.y=lrt.homeY;lrt.vx=0;lrt.vy=0;lrt.loose=0;}
   }
   /* 崩塌地板狀態 */
   var solids=[];
@@ -816,6 +938,12 @@ function stepRace(state,dt){
     if(r.rocketT>0){r.rocketT-=dt;
       ax+=Math.cos(r.rocketAng)*2600*invSqrt;ay+=Math.sin(r.rocketAng)*2600*invSqrt-grav*0.55;}
     r.vx+=ax*dt;r.vy+=ay*dt;
+    /* 黏膠黏牆/天花板：貼上就黏住滑落變慢（地面黏膠走 groundKind 減速） */
+    for(i=0;i<props.length;i++){p=props[i];if(p.type!=="glue"||!p.ang)continue;
+      var gs=propSolid(p);if(!gs)continue;
+      if(r.x+r.w/2>gs.x-10&&r.x-r.w/2<gs.x+gs.w+10&&
+         r.y+r.h/2>gs.y-10&&r.y-r.h/2<gs.y+gs.h+10){
+        var gd=Math.exp(-7*dt);r.vx*=gd;if(r.vy>70)r.vy=70+(r.vy-70)*gd;}}
     if(inWater){var wd=Math.exp(-2.4*dt);r.vx*=wd;r.vy*=Math.exp(-1.6*dt);}
     r.vx=clamp(r.vx,-980,980);r.vy=clamp(r.vy,-1050,1150);
     /* 移動平台承載 */
@@ -1325,7 +1453,9 @@ function applyIntent(idx,it){
   if(it.kind==="place"){
     if(!PROP_DEFS[it.type])return false;
     if(placedCount(idx)>=PROP_QUOTA)return false;
-    var cp=clampPropPos(it.type,+it.x||0,+it.y||0,level),x=cp.x,y=cp.y;
+    var vp=validatePlacement(it.type,+it.x||0,+it.y||0,level,DEFAULT_ANG[it.type]||0);
+    if(!vp.ok){if(idx===currentPlacer())toast("🚫 "+vp.reason);return false;}
+    var x=vp.x,y=vp.y;
     for(var i=0;i<props.length;i++)
       if(propHitScore(props[i],x,y,0)<0.6)return false;
     var pair=0;
@@ -1337,7 +1467,7 @@ function applyIntent(idx,it){
       /* 第一個先放著等成對（pair=0 不啟動），第二個放下自動配對 */
     }
     props.push({id:++propSeq,owner:idx,type:it.type,x:x,y:y,
-      ang:DEFAULT_ANG[it.type]||0,mode:1,pair:pair,
+      ang:vp.ang,mode:1,pair:pair,
       _rt:{ang:0,vel:0,boost:1,anim:0,spent:0}});
     sfx("place");
     if(idx===currentPlacer())selPropId=propSeq;
@@ -1347,8 +1477,16 @@ function applyIntent(idx,it){
     var p=null;
     for(var k=0;k<props.length;k++)if(props[k].id===it.id)p=props[k];
     if(!p||p.owner!==idx)return false;
-    if(it.kind==="move"){var mp=clampPropPos(p.type,+it.x||p.x,+it.y||p.y,level);p.x=mp.x;p.y=mp.y;}
-    else if(it.kind==="rotate"){if(!PROP_DEFS[p.type].rot)return false;p.ang+=(+it.delta||0);}
+    if(it.kind==="move"){
+      var mv=validatePlacement(p.type,+it.x||p.x,+it.y||p.y,level,p.ang);
+      if(!mv.ok){if(idx===currentPlacer())toast("🚫 "+mv.reason);return false;}
+      p.x=mv.x;p.y=mv.y;p.ang=mv.ang;}
+    else if(it.kind==="rotate"){if(!PROP_DEFS[p.type].rot)return false;
+      var na=p.ang+(+it.delta||0);
+      if(p.type==="slope"){var rv=validatePlacement(p.type,p.x,p.y,level,na);
+        if(!rv.ok){if(idx===currentPlacer())toast("🚫 "+rv.reason);return false;}
+        p.y=rv.y;}
+      p.ang=na;}
     else if(it.kind==="mode"){if(!PROP_DEFS[p.type].mode)return false;
       if(p.type==="fan")p.mode=(p.mode||1)%3+1; /* 電扇→工業大風扇→手搖扇 */
       else p.mode=(p.mode||1)*-1;}
@@ -1375,6 +1513,18 @@ function applyControl(idx,ctrl){
 }
 
 /* ===== AI 佈置（合理＋抖動，10 個額度用滿） ===== */
+function aiFallbackPlace(idx,type,ang){
+  /* 計畫點不合法(懸空/缺口/崩塌平台)時掃穩定平台頂面找合法位置，AI 也遵守置放規則 */
+  var solids=supportSolids(level);
+  for(var si=0;si<solids.length;si++){var sp=solids[si];
+    for(var fx=0.25;fx<=0.76;fx+=0.17){
+      var x=sp.x+sp.w*fx,y=sp.y-propDef(type).h/2;
+      if(applyIntent(idx,{kind:"place",type:type,x:x,y:y})){
+        if(ang!==undefined){var p=props[props.length-1];
+          if(p)applyIntent(idx,{kind:"rotate",id:p.id,delta:ang-p.ang});}
+        return true;}}}
+  return false;
+}
 function aiPlace(idx){
   var pl=players[idx];if(!pl||pl.ready)return;
   function J(v,amt){return v+(Math.random()*2-1)*amt;}
@@ -1389,7 +1539,7 @@ function aiPlace(idx){
       {type:["glue","ice","water","snow"][(Math.random()*4)|0],p:at(0.9)},
       {type:["bomb","rocket","tornado","balloon","ufo"][(Math.random()*5)|0],p:at(0.74),ang:-1.0}];
     planW.forEach(function(it){
-      var offsets=[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]];
+      var offsets=[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]],done=false;
       for(var oi=0;oi<offsets.length;oi++){
         var before=propSeq;
         if(applyIntent(idx,{kind:"place",type:it.type,
@@ -1397,9 +1547,10 @@ function aiPlace(idx){
             y:J(it.p.y-36+offsets[oi][1],12)})){
           if(it.ang!==undefined){var p=props[props.length-1];
             if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});}
-          break;
+          done=true;break;
         }
       }
+      if(!done)aiFallbackPlace(idx,it.type,it.ang);
     });
     return;
   }
@@ -1419,7 +1570,7 @@ function aiPlace(idx){
   ];
   var shift=(idx%3)*150;
   plan.forEach(function(it){
-    var offsets=[0,70,-70,140,-140,210,-210];
+    var offsets=[0,70,-70,140,-140,210,-210],done=false;
     for(var oi=0;oi<offsets.length;oi++){
       var before=propSeq;
       if(applyIntent(idx,{kind:"place",type:it.type,
@@ -1428,9 +1579,10 @@ function aiPlace(idx){
           var p=props[props.length-1];
           if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});
         }
-        break;
+        done=true;break;
       }
     }
+    if(!done)aiFallbackPlace(idx,it.type,it.ang);
   });
 }
 
@@ -1528,7 +1680,7 @@ function refreshToolbar(){
     $("actName").textContent=PROP_DEFS[sp.type].icon+" "+
       (sp.type==="fan"?fanTier(sp).name:PROP_DEFS[sp.type].name)+
       (sp.type==="portal"?(sp.pair?"（已成對）":"（等另一個成對）"):"")+
-      "｜"+PROP_DEFS[sp.type].desc+
+      "｜"+PROP_DEFS[sp.type].desc+"｜置放："+placeRule(sp.type).hint+
       (hints.length?"｜交互："+hints.join("、"):"");
     var rot=!!PROP_DEFS[sp.type].rot;
     $("actRotL").style.display=rot?"":"none";
@@ -1559,13 +1711,13 @@ function openToolWheel(){
       return{id:c.id,icon:c.icon,label:c.label,color:c.color,desc:c.desc,
         items:c.items.map(function(t){
           var d=PROP_DEFS[t];
-          return{id:t,icon:d.icon,label:d.name,desc:d.desc,badge:left,
+          return{id:t,icon:d.icon,label:d.name,desc:d.desc+"｜置放："+placeRule(t).hint,badge:left,
             disabled:left<=0,disabledHint:"配額已用完（"+PROP_QUOTA+" 件）"};
         })};
     }),
     onPick:function(item){
       selTool=item.id;selPropId=null;sfx("click");refreshToolbar();
-      toast(PROP_DEFS[selTool].icon+" "+PROP_DEFS[selTool].name+"：點關卡放置");
+      toast(PROP_DEFS[selTool].icon+" "+PROP_DEFS[selTool].name+"：點關卡放置（"+placeRule(selTool).hint+"）");
     }
   });
 }
@@ -2320,6 +2472,25 @@ function render(now,dt){
     .forEach(function(p){drawProp(p,now);});
   props.filter(function(p){return["antigrav","torch","boost","lowgrav","anchor","ufo"].indexOf(p.type)<0;})
     .forEach(function(p){drawProp(p,now);});
+  /* 佈置預覽：綠框=可放(已吸附) 紅框=不可放＋原因 */
+  if(phase==="place"&&placePreview){
+    var pp=placePreview,pd4=propDef(pp.type);
+    ctx.save();ctx.translate(pp.x,pp.y);
+    if(pp.type==="glue"&&Math.abs(Math.sin(pp.ang||0))>0.7)ctx.rotate(pp.ang);
+    ctx.fillStyle=pp.ok?"rgba(74,222,128,.28)":"rgba(239,68,68,.3)";
+    ctx.strokeStyle=pp.ok?"#4ade80":"#ef4444";ctx.lineWidth=3.5;ctx.setLineDash([9,6]);
+    rr(-pd4.w/2,-pd4.h/2,pd4.w,pd4.h,10);ctx.fill();ctx.stroke();ctx.setLineDash([]);
+    ctx.font="34px sans-serif";ctx.textAlign="center";ctx.globalAlpha=0.9;
+    ctx.fillText(pd4.icon,0,12);ctx.globalAlpha=1;ctx.restore();
+    if(!pp.ok&&pp.reason){
+      ctx.font="1000 19px sans-serif";ctx.textAlign="center";
+      var tw=ctx.measureText(pp.reason).width+26;
+      ctx.fillStyle="rgba(69,10,10,.88)";rr(pp.x-tw/2,pp.y-pd4.h/2-46,tw,32,9);ctx.fill();
+      ctx.fillStyle="#fecaca";ctx.fillText(pp.reason,pp.x,pp.y-pd4.h/2-24);}
+    else if(pp.ok){
+      ctx.font="1000 17px sans-serif";ctx.textAlign="center";ctx.fillStyle="#bbf7d0";
+      ctx.fillText("✓ 可以放",pp.x,pp.y-pd4.h/2-16);}
+  }
   /* 交互連線提示：佈置時看得見組合，開跑時淡顯 */
   if(props.length>1){
     var seenIx={};
@@ -2483,6 +2654,14 @@ function worldPos(e){
   return{x:cam.cx+(p.x-view.w/2)/cam.scale,y:cam.cy+(p.y-view.h/2)/cam.scale,sx:p.x,sy:p.y};
 }
 var pointers={},dragProp=null,dragMoved=false,downInfo=null,pinchInfo=null;
+var placePreview=null,dragStartPos=null; /* 佈置預覽：{type,x,y,ang,ok,reason} 綠=可放 紅=不可放+原因 */
+function updatePlacePreview(wx,wy){
+  if(phase!=="place"||!canPlaceNow()){placePreview=null;return;}
+  if(dragProp){var dv=validatePlacement(dragProp.type,wx,wy,level,dragProp.ang);
+    placePreview={type:dragProp.type,x:dv.x,y:dv.y,ang:dv.ang,ok:dv.ok,reason:dv.reason};}
+  else{var nv=validatePlacement(selTool,wx,wy,level,DEFAULT_ANG[selTool]||0);
+    placePreview={type:selTool,x:nv.x,y:nv.y,ang:nv.ang,ok:nv.ok,reason:nv.reason};}
+}
 cv.addEventListener("pointerdown",function(e){
   if(phase!=="place")return;
   try{cv.setPointerCapture(e.pointerId);}catch(err){}
@@ -2493,7 +2672,7 @@ cv.addEventListener("pointerdown",function(e){
     var a=pointers[ids[0]],b=pointers[ids[1]];
     pinchInfo={d:Math.hypot(a.sx-b.sx,a.sy-b.sy),scale:camManual.scale,
       cx:camManual.cx,cy:camManual.cy,mx:(a.sx+b.sx)/2,my:(a.sy+b.sy)/2};
-    dragProp=null;downInfo=null;return;
+    dragProp=null;downInfo=null;placePreview=null;return;
   }
   dragMoved=false;dragProp=null;
   downInfo={wx:w.x,wy:w.y,sx:w.sx,sy:w.sy,camCx:camManual.cx,camCy:camManual.cy,t:performance.now()};
@@ -2505,7 +2684,8 @@ cv.addEventListener("pointerdown",function(e){
       var d=propHitScore(p,w.x,w.y,touchPad);
       if(d<bestD){bestD=d;best=p;}
     });
-    if(best){selPropId=best.id;dragProp=best;refreshToolbar();}
+    if(best){selPropId=best.id;dragProp=best;dragStartPos={x:best.x,y:best.y,ang:best.ang};refreshToolbar();}
+    updatePlacePreview(w.x,w.y);
   }
 });
 cv.addEventListener("pointermove",function(e){
@@ -2525,7 +2705,9 @@ cv.addEventListener("pointermove",function(e){
   if(Math.hypot(w.sx-downInfo.sx,w.sy-downInfo.sy)>9)dragMoved=true;
   if(!dragMoved)return;
   if(dragProp&&canPlaceNow()){
-    var dp=clampPropPos(dragProp.type,w.x,w.y,level);dragProp.x=dp.x;dragProp.y=dp.y;
+    updatePlacePreview(w.x,w.y);
+    if(placePreview&&placePreview.ok){dragProp.x=placePreview.x;dragProp.y=placePreview.y;}
+    else{var dp=clampPropPos(dragProp.type,w.x,w.y,level);dragProp.x=dp.x;dragProp.y=dp.y;}
   }else{
     camManual.cx=clamp(downInfo.camCx-(w.sx-downInfo.sx)/cam.scale,0,level.w);
     camManual.cy=clamp(downInfo.camCy-(w.sy-downInfo.sy)/cam.scale,80,level.h);
@@ -2539,9 +2721,13 @@ function pointerEnd(e,cancelled){
   if(phase!=="place"||!downInfo)return;
   var w=worldPos(e);
   if(dragProp){
-    if(dragMoved&&canPlaceNow())
-      sendIntent({kind:"move",id:dragProp.id,x:dragProp.x,y:dragProp.y});
-    dragProp=null;downInfo=null;return;
+    if(dragMoved&&canPlaceNow()){
+      var ev=validatePlacement(dragProp.type,dragProp.x,dragProp.y,level,dragProp.ang);
+      if(ev.ok)sendIntent({kind:"move",id:dragProp.id,x:ev.x,y:ev.y});
+      else{ /* 非法位置放開：彈回原位＋原因 */
+        if(dragStartPos){dragProp.x=dragStartPos.x;dragProp.y=dragStartPos.y;dragProp.ang=dragStartPos.ang;}
+        toast("🚫 "+ev.reason);placePreview=null;}}
+    dragProp=null;dragStartPos=null;downInfo=null;return;
   }
   var quick=performance.now()-downInfo.t<600;
   downInfo=null;
@@ -2552,10 +2738,16 @@ function pointerEnd(e,cancelled){
     toast("道具額度用完（"+PROP_QUOTA+" 個），移除一個再放");
     selPropId=null;refreshToolbar();return;
   }
-  sendIntent({kind:"place",type:selTool,x:w.x,y:w.y});
+  var pv=validatePlacement(selTool,w.x,w.y,level,DEFAULT_ANG[selTool]||0);
+  placePreview={type:selTool,x:pv.x,y:pv.y,ang:pv.ang,ok:pv.ok,reason:pv.reason};
+  if(!pv.ok){toast("🚫 "+pv.reason);return;}
+  sendIntent({kind:"place",type:selTool,x:pv.x,y:pv.y});
 }
 cv.addEventListener("pointerup",function(e){pointerEnd(e,false);});
 cv.addEventListener("pointercancel",function(e){pointerEnd(e,true);});
+cv.addEventListener("pointermove",function(e){
+  if(phase!=="place"||e.pointerType!=="mouse"||pointers[e.pointerId])return;
+  var w=worldPos(e);updatePlacePreview(w.x,w.y);});
 cv.addEventListener("wheel",function(e){
   if(phase!=="place")return;
   e.preventDefault();
@@ -2939,6 +3131,7 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   hostStartMatch:hostStartMatch,joinAsGuest:joinAsGuest,applyGuestState:applyGuestState,
   stateMsg:stateMsg,sendIntent:sendIntent,PROP_DEFS:PROP_DEFS,PROP_ORDER:PROP_ORDER,
   propHitScore:propHitScore,clampPropPos:clampPropPos,propSolid:propSolid,
+  PLACE_RULES:PLACE_RULES,placeRule:placeRule,validatePlacement:validatePlacement,
   CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,FAN_TIERS:FAN_TIERS,fanTier:fanTier,
   PROP_CATS:PROP_CATS,propCatOf:propCatOf,propInteractions:propInteractions,explodeBomb:explodeBomb,openToolWheel:openToolWheel,refreshToolbar:refreshToolbar,
   setMatchRunning:function(v){matchRunning=!!v;},
