@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>🎮 小遊戲大廳｜台灣超級大富翁</title>
-<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、明星格鬥大亂鬥、方塊世界、物理競技場、戰鬥陀螺、放置戰鬥。">
+<meta name="description" content="不用等大富翁觸發，隨時單獨玩文字魔法、足球、曲棍球、彈珠台、開心廚房、方塊流水線、台灣爭霸、明星格鬥大亂鬥、方塊世界、物理競技場、打磚塊、撞球、戰鬥陀螺、放置戰鬥。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -43,6 +43,8 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 .card.smash{background:linear-gradient(150deg,#7c1d4e,#db2777 55%,#f59e0b);grid-column:span 2}
 .card.blocks{background:linear-gradient(150deg,#166534,#65a30d 55%,#f59e0b);grid-column:span 2}
 .card.physics{background:linear-gradient(150deg,#4c1d95,#db2777 55%,#f59e0b);grid-column:span 2}
+.card.breakout{background:linear-gradient(150deg,#0ea5e9,#6366f1 60%,#f59e0b)}
+.card.billiards{background:linear-gradient(150deg,#065f46,#047857 55%,#b45309)}
 @media (max-width:720px){.card.kitchen,.card.flow,.card.taiwan,.card.smash,.card.blocks,.card.physics{grid-column:auto}}
 .more-title{margin:24px 0 10px;font-size:20px;font-weight:900;text-align:center;color:#ffe9a8}
 .cards.more{grid-template-columns:repeat(2,1fr)}
@@ -131,8 +133,20 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
     <button type="button" class="card physics" data-game="physics">
       <span class="icon">⚛️</span>
       <span class="name">物理競技場</span>
-      <span class="desc">賽前 45 秒佈置 10 個道具（電扇、黑洞、齒輪、火把、傳送門等 17 種），開跑操控人物由左跑到右邊終點——道具影響所有人，連鎖自己想。平板開房間、手機掃碼多人對戰＋語音，也能打電腦。</span>
+      <span class="desc">賽前 45 秒佈置 10 個道具（電扇、黑洞、齒輪、火把、傳送門等 25 種），開跑操控人物由左跑到右邊終點——道具影響所有人，連鎖自己想。平板開房間、手機掃碼多人對戰＋語音，也能打電腦。</span>
       <span class="coins">🪙 勝 +30・平手 +15・敗 +10・3 回合決勝</span>
+    </button>
+    <button type="button" class="card breakout" data-game="breakout">
+      <span class="icon">🧱</span>
+      <span class="name">打磚塊</span>
+      <span class="desc">滑動彈板接球打磚塊！磚塊有硬度，掉道具可加長彈板、多球、雷射、黏球，6 種版型關卡進階拚高分。</span>
+      <span class="coins">🪙 1,500 分 +10・4,000 +20・8,000 +30</span>
+    </button>
+    <button type="button" class="card billiards" data-game="billiards">
+      <span class="icon">🎱</span>
+      <span class="name">撞球</span>
+      <span class="desc">9 號球撞球：拉桿瞄準控制力度，先碰最小號、進 9 號獲勝。打電腦三種難度，或同裝置雙人輪流。</span>
+      <span class="coins">🪙 打電腦勝 +30・敗 +10・先贏 2 局</span>
     </button>
   </div>
 
@@ -163,7 +177,7 @@ h1{margin:6px 0 4px;font-size:clamp(30px,7vw,44px);font-weight:900;text-align:ce
 
 <!-- 共用設定齒輪＋版號角標（milk-ui，規格書 §1.4；齒輪全頁面常駐，
      回小遊戲大廳只放齒輪，overlay 不另放回大廳按鈕） -->
-<script src="shared/milk-ui.js?v=1.4.5"></script>
+<script src="shared/milk-ui.js?v=1.4.6"></script>
 <script>
 "use strict";
 /* 小遊戲大廳：單獨直接玩 magic/football/hockey 完整版。
@@ -188,6 +202,8 @@ var GAMES={
   smash:{name:"明星格鬥大亂鬥",icon:"⭐",file:"smash.html",allow:"microphone; autoplay; fullscreen"},
   blocks:{name:"方塊世界",icon:"🧱",file:"blocks.html",allow:"microphone; autoplay; fullscreen"},
   physics:{name:"物理競技場",icon:"⚛️",file:"physics.html",allow:"microphone; autoplay; fullscreen"},
+  breakout:{name:"打磚塊",icon:"🧱",file:"breakout.html",allow:"autoplay; fullscreen"},
+  billiards:{name:"撞球",icon:"🎱",file:"billiards.html",allow:"autoplay; fullscreen"},
   battletop:{name:"戰鬥陀螺掃碼對戰",icon:"🌀",url:"https://milkcoffeemilk.github.io/battle-top-qr/",allow:"autoplay; fullscreen; gyroscope; accelerometer"},
   idle:{name:"放置戰鬥",icon:"🏕️",url:"https://milkcoffeemilk.github.io/idle-battle/",allow:"autoplay; fullscreen"}
 };
@@ -293,7 +309,9 @@ window.addEventListener("message",function(e){
              d.source==="monopoly-taiwan"?"taiwan":
              d.source==="monopoly-smash"?"smash":
              d.source==="monopoly-blocks"?"blocks":
-             d.source==="monopoly-physics"?"physics":null;
+             d.source==="monopoly-physics"?"physics":
+             d.source==="monopoly-breakout"?"breakout":
+             d.source==="monopoly-billiards"?"billiards":null;
   if(!gameId)return;
   var g=GAMES[gameId];
   if(d.type===gameId+"-close"){
@@ -308,10 +326,10 @@ window.addEventListener("message",function(e){
     if(mGot>0)toast("🏅 "+mReason+" +"+mGot+" 🪙");
   }else if(d.type===gameId+"-result"&&current===gameId){
     var amount,reason;
-    if(gameId==="pinball"||gameId==="kitchen"||gameId==="flow"||gameId==="taiwan"){
+    if(gameId==="pinball"||gameId==="kitchen"||gameId==="flow"||gameId==="taiwan"||gameId==="breakout"||gameId==="billiards"){
       /* 彈珠台/開心廚房依分數、方塊流水線依里程碑、台灣爭霸依結算由子頁回報 coins，大廳發放（台灣爭霸上限 100，其餘 30） */
       amount=Math.max(0,Math.min(gameId==="taiwan"?100:30,coinNum(d.coins)));
-      reason=(gameId==="flow"||gameId==="taiwan")?(d.reason||g.name+"獎勵"):g.name+" "+(Array.isArray(d.score)?d.score[0]:0)+" 分";
+      reason=(gameId==="flow"||gameId==="taiwan"||gameId==="billiards")?(d.reason||g.name+"獎勵"):g.name+" "+(Array.isArray(d.score)?d.score[0]:0)+" 分";
     }else{
       if(d.humanWon!==true&&d.humanWon!==false&&d.humanWon!==null)return;
       amount=d.humanWon===true?30:(d.humanWon===false?10:15);

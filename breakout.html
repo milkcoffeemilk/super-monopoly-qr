@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🧱 打磚塊｜台灣超級大富翁</title>
+<meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具加長彈板/多球/雷射/黏球，過關拚高分賺金幣。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;
+  background:radial-gradient(120% 90% at 50% 0%,#123a6e 0%,#101736 55%,#3b1470 130%);
+  min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.mui-main{min-height:40px}.mui-item{min-height:36px}
+#wrap{max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,6vw,27px);font-weight:900;letter-spacing:.03em;
+  text-shadow:0 0 14px rgba(87,200,242,.8),0 2px 0 rgba(0,0,0,.35)}
+#hud{display:flex;gap:8px;margin-bottom:6px}
+.hud-chip{flex:1;background:rgba(8,10,38,.72);border:2px solid rgba(87,200,242,.55);border-radius:14px;
+  padding:6px 4px;text-align:center;box-shadow:inset 0 0 18px rgba(87,200,242,.16)}
+.hud-chip .lab{font-size:11.5px;font-weight:900;color:#bfe9ff;letter-spacing:.08em}
+.hud-chip .val{font-size:clamp(16px,5.2vw,22px);font-weight:900;color:#ffe9a8;line-height:1.15;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+#effects{min-height:26px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:2px}
+.fx-chip{background:rgba(255,207,63,.18);border:1.5px solid rgba(255,207,63,.65);color:#ffe9a8;
+  border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900}
+#msg{min-height:1.5em;text-align:center;font-weight:900;font-size:15.5px;color:#c9f7ff;margin:2px 0 6px;
+  text-shadow:0 1px 6px rgba(0,0,0,.6)}
+#stage{position:relative;margin:0 auto;width:min(100%,calc((100vh - 312px)*0.656));min-width:280px}
+@media (max-height:640px){#stage{width:min(100%,calc((100vh - 282px)*0.656))}}
+canvas{display:block;width:100%;height:auto;border-radius:20px;touch-action:none;
+  box-shadow:0 0 0 3px rgba(87,200,242,.65),0 0 34px rgba(87,200,242,.4),0 22px 44px rgba(0,0,0,.5)}
+#controls{display:flex;gap:10px;margin-top:10px}
+.ctl{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:16px;
+  padding:15px 6px;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
+.ctl:active{transform:translateY(3px)}
+#pauseBtn{flex:1;background:linear-gradient(150deg,#475569,#1e293b)}
+#primaryBtn{flex:2.2;background:linear-gradient(150deg,#f59e0b,#e8433f);color:#fff7e6}
+.hint{margin:9px 2px 0;text-align:center;color:#cfc6ff;font-size:13px;font-weight:700;line-height:1.65}
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(6,8,32,.74);padding:18px}
+.overlay.on{display:flex}
+.panel-card{width:min(420px,94vw);max-height:92vh;overflow:auto;text-align:center;border-radius:24px;
+  background:linear-gradient(165deg,#173a6e,#101736);border:3px solid rgba(87,200,242,.7);
+  box-shadow:0 0 40px rgba(87,200,242,.4),0 24px 50px rgba(0,0,0,.55);padding:24px 20px 20px}
+.panel-card h2{margin:0 0 8px;font-size:27px;font-weight:900}
+.panel-card p{margin:7px 0;font-weight:800;line-height:1.65;color:#e6deff}
+.panel-card .big{font-size:34px;font-weight:900;color:#ffe9a8;margin:6px 0}
+.panel-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.panel-btns button{border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:18px;
+  border-radius:999px;padding:14px 20px;color:#3a2200;
+  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);box-shadow:0 5px 0 #9a5a00}
+.panel-btns button.ghost{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;
+  border:2px solid rgba(255,255,255,.45)}
+.panel-btns button:active{transform:translateY(3px)}
+/* 強制橫式（設定→全螢幕被擋時 milk-ui 旋轉舞台）：左欄標題/HUD/訊息，
+   中間桌面全高，右欄按鈕直排。有效高度是 100dvw，不用 100vh。比照 pinball。 */
+body.force-land #wrap{max-width:none;height:100dvw;padding:10px 14px;
+  display:grid;gap:8px 14px;grid-template-columns:1fr auto 1fr;
+  grid-template-rows:auto auto auto 1fr;
+  grid-template-areas:"topbar stage controls" "hud stage controls" "effects stage controls" "msg stage controls"}
+body.force-land #topbar{grid-area:topbar;margin:0;align-self:end}
+body.force-land h1{font-size:25px}
+body.force-land #hud{grid-area:hud;margin:0;flex-wrap:wrap;align-content:start}
+body.force-land .hud-chip{flex:1 1 42%;padding:8px 4px}
+body.force-land .hud-chip .val{font-size:22px}
+body.force-land #effects{grid-area:effects;margin:0}
+body.force-land #msg{grid-area:msg;margin:0;align-self:start;font-size:15px}
+body.force-land #stage{grid-area:stage;align-self:center;min-width:0;
+  width:calc((100dvw - 20px)*0.656)}
+body.force-land #controls{grid-area:controls;flex-direction:column;margin:0;align-self:center}
+body.force-land .ctl{font-size:19px;padding:16px 6px}
+body.force-land .hint{display:none}
+body.force-land .overlay{padding:12px}
+body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw;padding:16px 20px 14px}
+body.force-land .panel-card h2{font-size:24px}
+body.force-land .panel-card .big{font-size:30px}
+body.force-land .panel-btns{flex-direction:row}
+body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar">
+    <h1>🧱 打磚塊</h1>
+  </div>
+  <div id="hud">
+    <div class="hud-chip"><div class="lab">分數</div><div class="val" id="hudScore">0</div></div>
+    <div class="hud-chip"><div class="lab">生命</div><div class="val" id="hudLives">❤️❤️❤️</div></div>
+    <div class="hud-chip"><div class="lab">關卡</div><div class="val" id="hudLevel">1</div></div>
+    <div class="hud-chip"><div class="lab">最高分</div><div class="val" id="hudHi">0</div></div>
+  </div>
+  <div id="effects" aria-live="polite"></div>
+  <div id="msg">拖曳移動彈板，點按或按空白鍵發射球！</div>
+  <div id="stage">
+    <canvas id="cv" width="420" height="640" aria-label="打磚塊"></canvas>
+  </div>
+  <div id="controls">
+    <button type="button" class="ctl" id="pauseBtn">⏸️ 暫停</button>
+    <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
+  </div>
+  <p class="hint">拖曳/滑動移動彈板，點按發射/放球；鍵盤 ←→ 移動、空白鍵發射、P 暫停。<br>
+  接道具：↔ 加長彈板、✦ 多球、⚡ 雷射、🧲 黏球、❤️ 加命；結算賺金幣 🪙。</p>
+</div>
+
+<div id="panel" class="overlay" role="dialog" aria-label="打磚塊結算">
+  <div class="panel-card">
+    <h2 id="panelTitle">🏁 結算</h2>
+    <div class="big" id="panelScore">0 分</div>
+    <p id="panelBody"></p>
+    <div class="panel-btns">
+      <button type="button" id="panelMain">🧱 再來一局</button>
+    </div>
+  </div>
+</div>
+
+<div id="pauseModal" class="overlay" role="dialog" aria-label="暫停">
+  <div class="panel-card">
+    <h2>⏸️ 暫停中</h2>
+    <p id="pauseBody">休息一下，球等你回來。</p>
+    <div class="panel-btns">
+      <button type="button" id="resumeBtn">▶️ 繼續玩</button>
+      <button type="button" id="restartBtn" class="ghost">🔄 重新開始</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpModal" class="overlay" role="dialog" aria-label="打磚塊說明">
+  <div class="panel-card">
+    <h2>🧱 打磚塊怎麼玩</h2>
+    <p>拖曳/滑動（觸控或滑鼠）移動彈板，鍵盤 ←→ 或 A/D 也可；點按畫面或按空白鍵發射球、放開黏住的球、發射雷射。</p>
+    <p>磚塊硬度：🟩 1 下、🟧 2 下、🟥 3 下，灰色鋼磚打不破。球打到彈板邊緣反彈角度越大，善用角度瞄準。</p>
+    <p>打碎磚塊有機會掉道具，用彈板接住：↔ 加長彈板 20 秒、✦ 多球、⚡ 雷射 15 秒（自動連射）、🧲 黏球（接住 3 次）、❤️ 加一條命。</p>
+    <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
+    <div class="panel-btns">
+      <button type="button" id="helpClose">懂了，開始打磚塊！</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.4.6"></script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+
+/* ===== BREAKOUT-CORE-BEGIN =====
+   純邏輯（不碰 DOM/localStorage），供 node 單元測試抽出驗證：
+   彈板反彈角度、磚塊碰撞、道具效果、版型、球速、發幣門檻。 */
+var BW=420,BH=640,BALL_R=8;
+var PADDLE_BASE_W=84,PADDLE_WIDE_W=132,PADDLE_H=14,PADDLE_Y=BH-54;
+var MAX_BOUNCE_ANGLE=1.13; /* 約 65°（自垂直起算） */
+var POWER_DROP_CHANCE=0.16;
+var POWER_DEFS={
+  wide:  {icon:"↔",label:"加長彈板",weight:30,color:"#2ee66b"},
+  multi: {icon:"✦",label:"多球",weight:25,color:"#57c8f2"},
+  laser: {icon:"⚡",label:"雷射",weight:20,color:"#ffcf3f"},
+  sticky:{icon:"🧲",label:"黏球",weight:20,color:"#ff6bcd"},
+  life:  {icon:"❤️",label:"加命",weight:5,color:"#ff4757"}
+};
+function clamp(v,lo,hi){return v<lo?lo:(v>hi?hi:v);}
+/* 分數門檻金幣：8,000+30、4,000+20、1,500+10、未達參加獎+5（比照 pinball/kitchen 30 上限；清完第 1 關約 1,750 分） */
+function coinsForScore(score){
+  if(score>=8000)return 30;
+  if(score>=4000)return 20;
+  if(score>=1500)return 10;
+  return 5;
+}
+function ballSpeedForLevel(level){
+  return Math.min(620,340+Math.max(0,level-1)*28);
+}
+function scoreForBrickHit(){return 10;}
+function scoreForBrickDestroy(maxHp){return maxHp*10;}
+function levelClearBonus(level){return 300+level*50;}
+/* 6 種版型輪替；字元：. 空、1/2/3 硬度、# 鋼磚（打不破、不計入過關） */
+var LEVEL_PATTERNS=[
+  {name:"經典階梯",rows:[
+    ".22222222.",
+    ".22222222.",
+    "1111111111",
+    "1111111111",
+    "1111111111",
+    ".11111111."]},
+  {name:"金字塔",rows:[
+    "....33....",
+    "...2222...",
+    "..221122..",
+    ".11111111.",
+    "1111111111",
+    "1111111111"]},
+  {name:"菱形棋盤",rows:[
+    "..1.22.1..",
+    ".1.2..2.1.",
+    "1.2.33.2.1",
+    ".1.2..2.1.",
+    "..1.22.1..",
+    "..111111.."]},
+  {name:"城堡",rows:[
+    "#..3333..#",
+    "#..3223..#",
+    "##.2222.##",
+    "...1111...",
+    ".11....11.",
+    "1111111111"]},
+  {name:"小侵略者",rows:[
+    "..1....1..",
+    "...1..1...",
+    "..222222..",
+    ".2233322..",
+    "2222222222",
+    "2.2.22.2.2"]},
+  {name:"愛心",rows:[
+    ".11....11.",
+    "1221..1221",
+    "1233223321",
+    ".12333321.",
+    "..122221..",
+    "...1111..."]}
+];
+function patternForLevel(level){
+  var idx=((level-1)%LEVEL_PATTERNS.length+LEVEL_PATTERNS.length)%LEVEL_PATTERNS.length;
+  var cycle=Math.floor(Math.max(0,level-1)/LEVEL_PATTERNS.length);
+  var pat=LEVEL_PATTERNS[idx],bricks=[];
+  pat.rows.forEach(function(row,r){
+    for(var c=0;c<row.length;c++){
+      var ch=row.charAt(c);
+      if(ch===".")continue;
+      if(ch==="#"){bricks.push({c:c,r:r,hp:Infinity,maxHp:Infinity,steel:true});continue;}
+      var hp=parseInt(ch,10);
+      /* 第二輪起部分磚塊 +1 硬度（上限 3），版型輪替但難度漸進 */
+      if(cycle>0&&(r+c)%3===0)hp=Math.min(3,hp+1);
+      bricks.push({c:c,r:r,hp:hp,maxHp:hp,steel:false});
+    }
+  });
+  return {name:pat.name,bricks:bricks};
+}
+/* 彈板反彈：offset -1（左緣）..1（右緣）→ 角度自垂直線性展開，速率不變、vy 必向上 */
+function paddleBounceVelocity(offset,speed){
+  var o=clamp(offset,-1,1);
+  var ang=o*MAX_BOUNCE_ANGLE;
+  return {vx:Math.sin(ang)*speed,vy:-Math.cos(ang)*speed};
+}
+/* 防水平鎖死：|vy| 至少為速率的 22%，保持方向與速率 */
+function enforceMinVertical(vx,vy,speed){
+  var minVy=speed*0.22;
+  if(Math.abs(vy)>=minVy)return {vx:vx,vy:vy};
+  var sy=vy<0?-1:1,sx=vx<0?-1:1;
+  var nvy=sy*minVy;
+  var nvx=sx*Math.sqrt(Math.max(0,speed*speed-nvy*nvy));
+  return {vx:nvx,vy:nvy};
+}
+function reflectVelocity(vx,vy,nx,ny){
+  var dot=vx*nx+vy*ny;
+  return {vx:vx-2*dot*nx,vy:vy-2*dot*ny};
+}
+/* 圓 vs 矩形碰撞：回傳法線（由矩形指向球）與穿透深度；未撞回 null。
+   球心在矩形內時取最小推出軸。 */
+function circleRectHit(ball,rect){
+  var r=ball.r!=null?ball.r:BALL_R;
+  var cx=clamp(ball.x,rect.x,rect.x+rect.w);
+  var cy=clamp(ball.y,rect.y,rect.y+rect.h);
+  var dx=ball.x-cx,dy=ball.y-cy;
+  var d2=dx*dx+dy*dy;
+  if(d2>r*r)return null;
+  if(d2>0){
+    var d=Math.sqrt(d2);
+    return {nx:dx/d,ny:dy/d,pen:r-d,px:cx,py:cy};
+  }
+  var left=ball.x-rect.x,right=rect.x+rect.w-ball.x;
+  var top=ball.y-rect.y,bottom=rect.y+rect.h-ball.y;
+  var m=Math.min(left,right,top,bottom);
+  if(m===top)return {nx:0,ny:-1,pen:r+top,px:ball.x,py:rect.y};
+  if(m===bottom)return {nx:0,ny:1,pen:r+bottom,px:ball.x,py:rect.y+rect.h};
+  if(m===left)return {nx:-1,ny:0,pen:r+left,px:rect.x,py:ball.y};
+  return {nx:1,ny:0,pen:r+right,px:rect.x+rect.w,py:ball.y};
+}
+function shouldDrop(rand01){return rand01<POWER_DROP_CHANCE;}
+function pickPowerType(rand01){
+  var total=0,k;
+  for(k in POWER_DEFS)total+=POWER_DEFS[k].weight;
+  var roll=clamp(rand01,0,0.999999)*total;
+  for(k in POWER_DEFS){
+    roll-=POWER_DEFS[k].weight;
+    if(roll<0)return k;
+  }
+  return "wide";
+}
+/* 道具效果（純狀態操作）：state={wideT,laserT,sticky,lives,maxLives}
+   multi 不在此改球陣列，回傳 spawn:true 由遊戲依 multiSpawns 生球。 */
+function applyPowerup(state,type){
+  var def=POWER_DEFS[type];
+  if(!def)return {applied:false,label:""};
+  if(type==="wide"){state.wideT=20;return {applied:true,label:def.label};}
+  if(type==="laser"){state.laserT=15;return {applied:true,label:def.label};}
+  if(type==="sticky"){state.sticky=(state.sticky||0)+3;return {applied:true,label:def.label};}
+  if(type==="life"){
+    if(state.lives<state.maxLives){state.lives++;return {applied:true,label:def.label};}
+    return {applied:false,label:def.label,full:true};
+  }
+  if(type==="multi")return {applied:true,label:def.label,spawn:true};
+  return {applied:false,label:def.label};
+}
+/* 多球：每顆現有球各生 2 顆（±0.45 rad 旋轉、速率不變），總數不超過 cap。
+   黏住/未發射的球（速率 0）以向上三方向生球。 */
+function multiSpawns(balls,cap,speed){
+  var out=[],room=Math.max(0,cap-balls.length);
+  for(var i=0;i<balls.length&&room>0;i++){
+    var b=balls[i];
+    var sp=Math.hypot(b.vx||0,b.vy||0);
+    var baseAng=sp>1?Math.atan2(b.vy,b.vx):-Math.PI/2;
+    var useSpeed=sp>1?sp:speed;
+    var deltas=[-0.45,0.45];
+    for(var j=0;j<deltas.length&&room>0;j++){
+      var a=baseAng+deltas[j];
+      var v=enforceMinVertical(Math.cos(a)*useSpeed,Math.sin(a)*useSpeed,useSpeed);
+      out.push({x:b.x,y:b.y,vx:v.vx,vy:v.vy});
+      room--;
+    }
+  }
+  return out;
+}
+/* ===== BREAKOUT-CORE-END ===== */
+
+/* ===== 大富翁合併版：嵌入契約 + 共用金幣錢包（比照 pinball.html） =====
+   ?embedded=monopoly（from=hall 時回程回大廳，否則回大富翁）
+   嵌入時金幣由母頁發（result 帶 coins 門檻金額）；直接開啟本頁自己發。
+   每日上限與其他小遊戲共用 textMagicCoinDailyV1（500），ledger game:"monopoly"。 */
+var EMBED={on:false,from:"",battleId:"",reported:false,coinIssued:false};
+try{
+  var _q=new URLSearchParams(location.search);
+  EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.battleId=_q.get("battleId")||"";
+}catch(e){}
+function escHtml(s){return String(s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §1.2） =====
+   本地只留薄封裝保留舊函式名；模組載入失敗時回預設值/no-op，不凍結遊戲。 */
+var MW=window.MilkWallet||null;
+var COIN_KEY=MW?MW.WALLET_KEY:"milkGamesCoinWalletV1";
+var COIN_DAILY_KEY=MW?MW.DAILY_KEY:"textMagicCoinDailyV1";
+var COIN_DAILY_CAP=MW?MW.DAILY_CAP:500;
+function coinNum(v){return MW?MW.num(v):(v=Math.floor(Number(v)),isFinite(v)&&v>0?v:0);}
+function coinLoad(){return MW?MW.load():{balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};}
+function coinSave(w){return MW?MW.save(w):w;}
+function coinToday(){return MW?MW.today():"";}
+function coinDailyLoad(){return MW?MW.dailyLoad():{date:"",earned:0};}
+function coinEarn(amount,reason){
+  if(!MW)return{requested:coinNum(amount),awarded:0,capped:true,balance:0,dailyEarned:0,dailyRemaining:0};
+  return MW.earn(amount,{game:"monopoly",reason:reason,defaultReason:"打磚塊獎勵"});
+}
+function embedPost(type,score,coins,forfeit){
+  if(!EMBED.on)return;
+  try{parent.postMessage({source:"monopoly-breakout",type:type,battleId:EMBED.battleId,
+    winner:null,
+    score:Array.isArray(score)?score:[0,0],
+    level:G?G.level:1,
+    coins:coinNum(coins),forfeit:!!forfeit},"*");}catch(e){}
+}
+function closeEmbedded(){
+  if(!EMBED.on)return;
+  embedPost("breakout-close",[G?G.score:0,0],0,false);
+}
+
+/* ===== 音效（WebAudio 合成，可靜音） ===== */
+var AC=null,muted=false;
+try{muted=localStorage.getItem("breakoutMutedV1")==="1";}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(freq,dur,type,vol,slideTo){
+  if(muted)return;
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||"square";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.05,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+var lastSfx={};
+function sfx(name){
+  var now=performance.now();
+  if(lastSfx[name]&&now-lastSfx[name]<45)return; /* 高頻碰撞節流 */
+  lastSfx[name]=now;
+  if(name==="paddle")beep(330,0.06,"square",0.055,440);
+  else if(name==="brick")beep(720,0.05,"square",0.045,960);
+  else if(name==="break")beep(980,0.1,"triangle",0.07,1470);
+  else if(name==="steel")beep(190,0.07,"square",0.04,150);
+  else if(name==="wall")beep(240,0.04,"square",0.025);
+  else if(name==="power"){[659,880,1175].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.11,"triangle",0.07);},i*70);});}
+  else if(name==="laser")beep(1560,0.09,"sawtooth",0.035,620);
+  else if(name==="launch")beep(420,0.18,"sawtooth",0.05,980);
+  else if(name==="stick")beep(520,0.09,"sine",0.06,340);
+  else if(name==="lose")beep(520,0.42,"sawtooth",0.06,110);
+  else if(name==="clear"){[523,659,784,1047].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.16,"triangle",0.08);},i*110);});}
+  else if(name==="over"){[392,330,262].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.22,"triangle",0.08);},i*170);});}
+}
+
+/* ===== 遊戲狀態（邏輯座標 420×640） ===== */
+var cv=$("cv"),ctx=cv.getContext("2d");
+var BRICK_TOP=84,BRICK_H=21,BRICK_GAP_X=4,BRICK_GAP_Y=5,BRICK_MARGIN=14;
+var BRICK_W=(BW-BRICK_MARGIN*2-BRICK_GAP_X*9)/10;
+var MAX_BALLS=7,MAX_LIVES=5;
+var G=null;
+function hiScore(){
+  try{return coinNum(localStorage.getItem("breakoutHiScoreV1"));}catch(e){return 0;}
+}
+function fmt(n){return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
+function newBallStuck(){
+  return {x:G.paddle.x,y:PADDLE_Y-BALL_R-1,vx:0,vy:0,r:BALL_R,stuck:true,offset:0,trail:[]};
+}
+function setupLevel(level){
+  var pat=patternForLevel(level);
+  G.level=level;
+  G.levelName=pat.name;
+  G.bricks=pat.bricks.map(function(b){
+    return {c:b.c,r:b.r,hp:b.hp,maxHp:b.maxHp,steel:b.steel,alive:true,flash:0,
+      x:BRICK_MARGIN+b.c*(BRICK_W+BRICK_GAP_X),
+      y:BRICK_TOP+b.r*(BRICK_H+BRICK_GAP_Y),
+      w:BRICK_W,h:BRICK_H};
+  });
+  G.speedBonus=0;
+  G.speed=ballSpeedForLevel(level);
+  G.balls=[newBallStuck()];
+  G.powerups=[];G.bolts=[];
+  G.pendingClear=false;
+}
+function resetEffects(){
+  G.wideT=0;G.laserT=0;G.sticky=0;G.laserCool=0;G.bolts=[];
+}
+function newGame(){
+  G={
+    state:"playing", /* playing|clear|over（暫停為獨立 paused 旗標） */
+    paused:false,score:0,lives:3,maxLives:MAX_LIVES,level:1,levelName:"",
+    bricks:[],balls:[],powerups:[],bolts:[],popups:[],particles:[],
+    paddle:{x:BW/2,w:PADDLE_BASE_W,targetX:BW/2,vx:0},
+    wideT:0,laserT:0,sticky:0,laserCool:0,
+    speed:ballSpeedForLevel(1),speedBonus:0,
+    clearT:0,pendingClear:false,settled:false,msg:"",fxCache:""
+  };
+  setupLevel(1);
+  EMBED.reported=false;EMBED.coinIssued=false;
+  $("panel").classList.remove("on");
+  $("pauseModal").classList.remove("on");
+  setMsg("第 1 關「"+G.levelName+"」：拖曳移動彈板，點按發射球！");
+  updateHUD(true);
+}
+function setMsg(t){if(G)G.msg=t;$("msg").textContent=t;}
+function addScore(pts,x,y,label){
+  G.score+=pts;
+  if(x!=null)G.popups.push({x:x,y:y,text:(label?label+" ":"")+"+"+fmt(pts),t:0});
+  if(G.popups.length>14)G.popups.shift();
+}
+function burst(x,y,color){
+  for(var i=0;i<12;i++){
+    var a=Math.random()*Math.PI*2,sp=70+Math.random()*220;
+    G.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,t:0,color:color});
+  }
+  if(G.particles.length>220)G.particles.splice(0,G.particles.length-220);
+}
+function brickColor(b){
+  if(b.steel)return "#94a3b8";
+  if(b.hp>=3)return "#ff4757";
+  if(b.hp===2)return "#ffa502";
+  return "#2ee66b";
+}
+function updateHUD(force){
+  if(!G)return;
+  $("hudScore").textContent=fmt(G.score);
+  var hearts="";
+  for(var i=0;i<G.lives;i++)hearts+="❤️";
+  $("hudLives").textContent=hearts||"—";
+  $("hudLevel").textContent=String(G.level);
+  $("hudHi").textContent=fmt(Math.max(hiScore(),G.score));
+  var fx=[];
+  if(G.wideT>0)fx.push("↔ 加長 "+Math.ceil(G.wideT)+"s");
+  if(G.laserT>0)fx.push("⚡ 雷射 "+Math.ceil(G.laserT)+"s");
+  if(G.sticky>0)fx.push("🧲 黏球 ×"+G.sticky);
+  if(G.balls.length>1)fx.push("✦ "+G.balls.length+" 顆球");
+  var fxText=fx.join("|");
+  if(force||fxText!==G.fxCache){
+    G.fxCache=fxText;
+    $("effects").innerHTML=fx.map(function(s){
+      return '<span class="fx-chip">'+escHtml(s)+"</span>";}).join("");
+  }
+  var stuck=G.balls.some(function(b){return b.stuck;});
+  $("primaryBtn").textContent=G.paused?"▶️ 繼續"
+    :stuck?"🚀 發射球"
+    :(G.laserT>0?"⚡ 發射雷射":"🧱 打磚塊中…");
+  $("pauseBtn").textContent=G.paused?"▶️ 繼續":"⏸️ 暫停";
+}
+
+/* ===== 磚塊傷害 / 道具 ===== */
+function damageBrick(b){
+  if(!b.alive)return;
+  b.flash=1;
+  if(b.steel){sfx("steel");return;}
+  b.hp--;
+  addScore(scoreForBrickHit(),null,null);
+  if(b.hp>0){sfx("brick");updateHUD();return;}
+  b.alive=false;
+  var bonus=scoreForBrickDestroy(b.maxHp);
+  addScore(bonus,b.x+b.w/2,b.y,"");
+  burst(b.x+b.w/2,b.y+b.h/2,brickColor(b));
+  sfx("break");
+  /* 球速隨打碎磚塊微升（每關上限 +70），飛行中的球等比加速 */
+  if(G.speedBonus<70){
+    var oldSpeed=G.speed;
+    G.speedBonus=Math.min(70,G.speedBonus+1.5);
+    G.speed=ballSpeedForLevel(G.level)+G.speedBonus;
+    var k=G.speed/oldSpeed;
+    G.balls.forEach(function(ball){if(!ball.stuck){ball.vx*=k;ball.vy*=k;}});
+  }
+  if(shouldDrop(Math.random())){
+    var type=pickPowerType(Math.random());
+    G.powerups.push({x:b.x+b.w/2,y:b.y+b.h/2,vy:165,type:type,t:0});
+  }
+  if(!G.bricks.some(function(x){return x.alive&&!x.steel;}))G.pendingClear=true;
+  updateHUD();
+}
+function catchPowerup(p){
+  var res=applyPowerup(G,p.type);
+  var def=POWER_DEFS[p.type];
+  burst(p.x,PADDLE_Y,def.color);
+  if(p.type==="multi"&&res.spawn){
+    var spawns=multiSpawns(G.balls,MAX_BALLS,G.speed);
+    var wasStuck=G.balls.some(function(b){return b.stuck;});
+    spawns.forEach(function(s){
+      G.balls.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,r:BALL_R,stuck:false,offset:0,trail:[]});
+    });
+    if(wasStuck)releaseStuckBalls();
+    addScore(50,p.x,PADDLE_Y-24,def.icon+" "+def.label);
+    setMsg("✦ 多球！現在 "+G.balls.length+" 顆球一起打！");
+  }else if(p.type==="life"&&!res.applied){
+    addScore(500,p.x,PADDLE_Y-24,"❤️ 生命全滿");
+    setMsg("❤️ 生命已全滿，改加 500 分！");
+  }else{
+    addScore(50,p.x,PADDLE_Y-24,def.icon+" "+def.label);
+    setMsg(def.icon+" "+def.label+"！"+
+      (p.type==="wide"?"彈板加長 20 秒":p.type==="laser"?"雷射自動連射 15 秒，點按也可射":
+       p.type==="sticky"?"球碰到彈板會黏住，點按放球（3 次）":"生命 +1"));
+  }
+  sfx("power");
+  updateHUD();
+}
+function releaseStuckBalls(){
+  var any=false;
+  G.balls.forEach(function(b){
+    if(!b.stuck)return;
+    any=true;
+    var ang=clamp(b.offset/(G.paddle.w/2),-1,1)*0.55
+      +clamp(G.paddle.vx/1600,-0.35,0.35);
+    b.vx=Math.sin(ang)*G.speed;
+    b.vy=-Math.cos(ang)*G.speed;
+    b.y=PADDLE_Y-BALL_R-2;
+    b.stuck=false;
+  });
+  if(any)sfx("launch");
+  return any;
+}
+function fireLaser(){
+  if(G.laserT<=0||G.laserCool>0)return false;
+  G.laserCool=0.38;
+  var half=G.paddle.w/2-7;
+  G.bolts.push({x:G.paddle.x-half,y:PADDLE_Y-6,vy:-760});
+  G.bolts.push({x:G.paddle.x+half,y:PADDLE_Y-6,vy:-760});
+  sfx("laser");
+  return true;
+}
+function primaryAction(){
+  audio();
+  if(!G||G.state==="over")return;
+  if(G.paused){togglePause(false);return;}
+  if(releaseStuckBalls()){setMsg("🚀 球出發！別讓它掉下去！");updateHUD();return;}
+  if(fireLaser())return;
+}
+
+/* ===== 關卡 / 生命 / 結算 ===== */
+function levelClear(){
+  G.pendingClear=false;
+  G.state="clear";G.clearT=1.7;
+  var bonus=levelClearBonus(G.level);
+  addScore(bonus,BW/2,300,"過關獎勵");
+  var extra="";
+  if(G.level%3===0&&G.lives<G.maxLives){G.lives++;extra="，❤️ 生命 +1";}
+  setMsg("🎉 第 "+G.level+" 關「"+G.levelName+"」過關！獎勵 +"+fmt(bonus)+" 分"+extra);
+  sfx("clear");
+  G.balls=[];G.bolts=[];G.powerups=[];
+  updateHUD();
+}
+function nextLevel(){
+  var lv=G.level+1;
+  setupLevel(lv);
+  G.state="playing";
+  setMsg("第 "+lv+" 關「"+G.levelName+"」：球速變快了，點按發射！");
+  updateHUD(true);
+}
+function loseLife(){
+  G.lives--;
+  resetEffects();
+  sfx("lose");
+  if(G.lives<=0){gameOver();return;}
+  G.balls=[newBallStuck()];
+  G.powerups=[];G.bolts=[];
+  setMsg("💨 球掉下去了！還剩 "+G.lives+" 條命，點按重新發射。");
+  updateHUD(true);
+}
+function gameOver(){
+  if(G.settled)return; /* 防重複結算：同 pinball 的 reported/coinIssued 雙旗標 */
+  G.settled=true;
+  G.state="over";
+  G.balls=[];G.bolts=[];G.powerups=[];
+  var score=G.score,coins=coinsForScore(score),coinText="";
+  var isHi=score>hiScore();
+  if(isHi){try{localStorage.setItem("breakoutHiScoreV1",String(score));}catch(e){}}
+  if(EMBED.on){
+    if(!EMBED.reported){
+      EMBED.reported=true;
+      embedPost("breakout-result",[score,0],coins,false);
+    }
+    coinText="🪙 本局金幣 +"+coins+"（依分數門檻，由"+(EMBED.from==="hall"?"大廳":"大富翁")+"發放，每日上限 500 與小遊戲共用）";
+  }else if(!EMBED.coinIssued){
+    EMBED.coinIssued=true;
+    var res=coinEarn(coins,"打磚塊 "+fmt(score)+" 分（第 "+G.level+" 關）");
+    coinText="🪙 本局金幣 +"+res.awarded+"（錢包餘額 "+res.balance+"）"
+      +(res.capped?"；今日賺幣已達上限 500，原應 +"+res.requested:"");
+  }
+  updateHUD(true);
+  sfx("over");
+  $("panelTitle").textContent=isHi?"🏆 新最高分！":"🏁 打磚塊結算";
+  $("panelScore").textContent=fmt(score)+" 分";
+  $("panelBody").innerHTML="打到第 <b>"+G.level+"</b> 關「"+escHtml(G.levelName)+"」。<br>"
+    +escHtml(coinText)+"<br>門檻：1,500 分 +10、4,000 +20、8,000 +30 🪙；最高分 "+fmt(hiScore())+" 分。"
+    +"<br>回大廳請按 ⚙️ 設定齒輪。";
+  $("panel").classList.add("on");
+}
+
+/* ===== 物理 ===== */
+function stepBall(b,dt){
+  b.x+=b.vx*dt;b.y+=b.vy*dt;
+  /* 牆 */
+  if(b.x<BALL_R){b.x=BALL_R;b.vx=Math.abs(b.vx);sfx("wall");}
+  else if(b.x>BW-BALL_R){b.x=BW-BALL_R;b.vx=-Math.abs(b.vx);sfx("wall");}
+  if(b.y<BALL_R){b.y=BALL_R;b.vy=Math.abs(b.vy);sfx("wall");}
+  /* 磚塊：取穿透最深的一塊處理，避免同一步連撞兩塊亂彈 */
+  var best=null,bestHit=null;
+  for(var i=0;i<G.bricks.length;i++){
+    var br=G.bricks[i];
+    if(!br.alive)continue;
+    var hit=circleRectHit(b,br);
+    if(hit&&(!bestHit||hit.pen>bestHit.pen)){best=br;bestHit=hit;}
+  }
+  if(best){
+    b.x+=bestHit.nx*bestHit.pen;
+    b.y+=bestHit.ny*bestHit.pen;
+    if(b.vx*bestHit.nx+b.vy*bestHit.ny<0){
+      var rv=reflectVelocity(b.vx,b.vy,bestHit.nx,bestHit.ny);
+      var ev=enforceMinVertical(rv.vx,rv.vy,G.speed);
+      b.vx=ev.vx;b.vy=ev.vy;
+    }
+    damageBrick(best);
+  }
+  /* 彈板（只接上緣） */
+  var p=G.paddle;
+  if(b.vy>0&&b.y+BALL_R>=PADDLE_Y&&b.y<PADDLE_Y+PADDLE_H
+     &&Math.abs(b.x-p.x)<=p.w/2+BALL_R*0.6){
+    var offset=clamp((b.x-p.x)/(p.w/2),-1,1);
+    if(G.sticky>0){
+      G.sticky--;
+      b.stuck=true;
+      b.offset=clamp(b.x-p.x,-(p.w/2-6),p.w/2-6);
+      b.vx=0;b.vy=0;b.y=PADDLE_Y-BALL_R-1;
+      setMsg("🧲 球黏住了！移動彈板瞄準，點按或空白鍵放球。");
+      sfx("stick");
+      updateHUD();
+    }else{
+      var v=paddleBounceVelocity(offset,G.speed);
+      v.vx+=p.vx*0.12; /* 彈板移動帶一點旋轉感，再正規化回球速 */
+      var sp=Math.hypot(v.vx,v.vy)||G.speed;
+      var ev2=enforceMinVertical(v.vx/sp*G.speed,v.vy/sp*G.speed,G.speed);
+      b.vx=ev2.vx;b.vy=ev2.vy;
+      b.y=PADDLE_Y-BALL_R-1;
+      sfx("paddle");
+    }
+  }
+}
+function stepPhysics(dt){
+  var i;
+  for(i=0;i<G.balls.length;i++){
+    if(!G.balls[i].stuck)stepBall(G.balls[i],dt);
+  }
+  var before=G.balls.length;
+  G.balls=G.balls.filter(function(b){return b.y<=BH+24;});
+  if(before>0&&G.balls.length===0&&G.state==="playing"&&!G.pendingClear){
+    loseLife();
+    return;
+  }
+  /* 雷射 */
+  for(i=G.bolts.length-1;i>=0;i--){
+    var bolt=G.bolts[i];
+    bolt.y+=bolt.vy*dt;
+    var dead=bolt.y<-12;
+    if(!dead){
+      for(var j=0;j<G.bricks.length;j++){
+        var br=G.bricks[j];
+        if(br.alive&&bolt.x>=br.x&&bolt.x<=br.x+br.w
+           &&bolt.y>=br.y&&bolt.y<=br.y+br.h){
+          damageBrick(br);
+          dead=true;
+          break;
+        }
+      }
+    }
+    if(dead)G.bolts.splice(i,1);
+  }
+  /* 道具掉落 */
+  var p=G.paddle;
+  for(i=G.powerups.length-1;i>=0;i--){
+    var pu=G.powerups[i];
+    pu.t+=dt;pu.y+=pu.vy*dt;
+    if(pu.y>=PADDLE_Y-8&&pu.y<=PADDLE_Y+PADDLE_H+10
+       &&Math.abs(pu.x-p.x)<=p.w/2+14){
+      G.powerups.splice(i,1);
+      catchPowerup(pu);
+    }else if(pu.y>BH+20){
+      G.powerups.splice(i,1);
+    }
+  }
+}
+
+/* ===== 輸入 ===== */
+var keysDown={};
+function pointerToGameX(e){
+  /* 強制橫式舞台旋轉 90° 時 clientX 是舞台上下方向，經 MilkUI.localPoint 換算（比照 pinball） */
+  if(window.MilkUI&&MilkUI.localPoint)
+    return MilkUI.localPoint(cv,e.clientX,e.clientY).fx*BW;
+  var r=cv.getBoundingClientRect();
+  return (e.clientX-r.left)/r.width*BW;
+}
+var pressInfo=null; /* {id,x,y,t,moved} 區分點按（發射）與拖曳（移彈板） */
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();audio();
+  pressInfo={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
+  if(G&&!G.paused)G.paddle.targetX=clamp(pointerToGameX(e),0,BW);
+});
+cv.addEventListener("pointermove",function(e){
+  if(!G||G.paused||G.state==="over")return;
+  if(e.pointerType==="mouse"||(pressInfo&&pressInfo.id===e.pointerId)){
+    G.paddle.targetX=clamp(pointerToGameX(e),0,BW);
+    if(pressInfo&&pressInfo.id===e.pointerId)
+      pressInfo.moved=Math.max(pressInfo.moved,
+        Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y));
+  }
+});
+function pressEnd(e){
+  if(!pressInfo||pressInfo.id!==e.pointerId)return;
+  var wasTap=pressInfo.moved<12&&performance.now()-pressInfo.t<400;
+  pressInfo=null;
+  if(wasTap)primaryAction();
+}
+cv.addEventListener("pointerup",function(e){e.preventDefault();pressEnd(e);});
+cv.addEventListener("pointercancel",function(){pressInfo=null;});
+cv.addEventListener("contextmenu",function(e){e.preventDefault();});
+window.addEventListener("keydown",function(e){
+  var k=e.key.toLowerCase();
+  if(k==="arrowleft"||k==="arrowright"||k==="a"||k==="d"){
+    keysDown[k]=true;audio();e.preventDefault();
+  }else if(k===" "){
+    if(!e.repeat){audio();primaryAction();}
+    e.preventDefault();
+  }else if(k==="p"||k==="escape"){
+    if(!e.repeat)togglePause();
+  }
+});
+window.addEventListener("keyup",function(e){
+  keysDown[e.key.toLowerCase()]=false;
+});
+$("primaryBtn").addEventListener("click",function(){primaryAction();});
+$("pauseBtn").addEventListener("click",function(){audio();togglePause();});
+$("resumeBtn").addEventListener("click",function(){togglePause(false);});
+$("restartBtn").addEventListener("click",function(){newGame();});
+$("panelMain").addEventListener("click",function(){newGame();});
+function togglePause(force){
+  if(!G||G.state==="over")return;
+  var next=typeof force==="boolean"?force:!G.paused;
+  if(next===G.paused)return;
+  G.paused=next;
+  $("pauseBody").textContent="第 "+G.level+" 關「"+G.levelName+"」・"+fmt(G.score)+" 分・生命 "+G.lives+"。休息一下，球等你回來。";
+  $("pauseModal").classList.toggle("on",next);
+  updateHUD(true);
+}
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden&&G&&G.state==="playing"&&!G.paused)togglePause(true);
+});
+var helpPausedGame=false;
+$("helpClose").addEventListener("click",function(){
+  $("helpModal").classList.remove("on");
+  if(helpPausedGame){helpPausedGame=false;togglePause(false);}
+});
+if(EMBED.on)document.body.classList.add("embedded");
+/* 系統設定鈕：共用模組 shared/milk-ui.js（回大廳/全螢幕/橫式/音效/說明，規格書 §1.4）；
+   齒輪常駐單顆、版號角標由模組自動顯示；模組載入失敗只少這顆鈕，遊戲照常不凍結。
+   頁面不放回大廳按鈕，back 只進齒輪。 */
+try{
+  if(window.MilkUI)MilkUI.settings({
+    posKey:"breakoutSettingsPosV1",
+    defaultPos:{x:9999,y:10},
+    back:{label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        if(EMBED.on)closeEmbedded();
+        else location.href="games.html";
+      }},
+    fullscreen:true,stage:true,orientation:true,
+    sound:{isOn:function(){return !muted;},onToggle:function(){
+      muted=!muted;
+      try{localStorage.setItem("breakoutMutedV1",muted?"1":"0");}catch(e){}
+      if(!muted)sfx("power");
+    }},
+    help:function(){
+      if(G&&G.state==="playing"&&!G.paused){helpPausedGame=true;togglePause(true);
+        $("pauseModal").classList.remove("on");}
+      $("helpModal").classList.add("on");
+    }
+  });
+}catch(e){}
+
+/* ===== 繪圖 ===== */
+var STARS=[];
+for(var si=0;si<70;si++)STARS.push({x:(si*97.3)%BW,y:(si*61.7)%BH,r:0.8+(si%3)*0.6});
+function roundRect(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function draw(){
+  var bg=ctx.createLinearGradient(0,0,0,BH);
+  bg.addColorStop(0,"#123a6e");bg.addColorStop(0.55,"#101736");bg.addColorStop(1,"#241047");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,BW,BH);
+  ctx.fillStyle="rgba(255,255,255,.55)";
+  STARS.forEach(function(s){
+    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+  });
+  /* 關卡名 */
+  ctx.save();
+  ctx.textAlign="center";ctx.font="900 19px system-ui,'Noto Sans TC',sans-serif";
+  ctx.shadowColor="#57c8f2";ctx.shadowBlur=12;ctx.fillStyle="#dff6ff";
+  ctx.fillText("🧱 第 "+G.level+" 關・"+G.levelName,BW/2,40);
+  ctx.shadowBlur=0;ctx.font="800 12.5px system-ui,'Noto Sans TC',sans-serif";
+  ctx.fillStyle="rgba(191,233,255,.85)";
+  ctx.fillText("🟩 1 下　🟧 2 下　🟥 3 下　⬜ 鋼磚打不破",BW/2,62);
+  ctx.restore();
+  /* 磚塊 */
+  G.bricks.forEach(function(b){
+    if(!b.alive)return;
+    ctx.save();
+    var col=brickColor(b);
+    ctx.shadowColor=col;ctx.shadowBlur=b.flash>0?22:8;
+    var g=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
+    g.addColorStop(0,b.flash>0?"#ffffff":col);
+    g.addColorStop(1,b.steel?"#64748b":"rgba(0,0,0,.35)");
+    ctx.fillStyle=g;
+    roundRect(b.x,b.y,b.w,b.h,5);ctx.fill();
+    ctx.shadowBlur=0;
+    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.6;ctx.stroke();
+    ctx.fillStyle="rgba(255,255,255,.5)";
+    roundRect(b.x+3,b.y+2.5,b.w-6,5,2.5);ctx.fill();
+    if(b.steel){
+      ctx.fillStyle="#334155";ctx.font="900 12px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("✕",b.x+b.w/2,b.y+b.h/2+0.5);
+    }else if(b.hp<b.maxHp){
+      /* 裂痕：打過但還沒碎 */
+      ctx.strokeStyle="rgba(20,10,30,.75)";ctx.lineWidth=1.8;ctx.lineCap="round";
+      ctx.beginPath();
+      ctx.moveTo(b.x+b.w*0.25,b.y+3);
+      ctx.lineTo(b.x+b.w*0.45,b.y+b.h*0.55);
+      ctx.lineTo(b.x+b.w*0.35,b.y+b.h-3);
+      ctx.moveTo(b.x+b.w*0.45,b.y+b.h*0.55);
+      ctx.lineTo(b.x+b.w*0.72,b.y+b.h*0.4);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if(b.flash>0)b.flash=Math.max(0,b.flash-0.08);
+  });
+  /* 道具膠囊 */
+  G.powerups.forEach(function(pu){
+    var def=POWER_DEFS[pu.type];
+    var bob=Math.sin(pu.t*7)*2;
+    ctx.save();
+    ctx.shadowColor=def.color;ctx.shadowBlur=16;
+    ctx.fillStyle=def.color;
+    roundRect(pu.x-21,pu.y-12+bob,42,24,12);ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#14213d";ctx.font="900 14px system-ui,'Noto Sans TC',sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(def.icon,pu.x,pu.y+bob+1);
+    ctx.restore();
+  });
+  /* 雷射 */
+  G.bolts.forEach(function(bolt){
+    ctx.save();
+    ctx.shadowColor="#ffcf3f";ctx.shadowBlur=12;
+    ctx.fillStyle="#fff3c4";
+    roundRect(bolt.x-2.5,bolt.y-13,5,15,2.5);ctx.fill();
+    ctx.restore();
+  });
+  /* 彈板 */
+  var p=G.paddle;
+  ctx.save();
+  var blink=G.wideT>0&&G.wideT<3&&Math.floor(performance.now()/180)%2===0;
+  ctx.shadowColor=G.laserT>0?"#ffcf3f":"#57c8f2";ctx.shadowBlur=16;
+  var pg=ctx.createLinearGradient(p.x-p.w/2,PADDLE_Y,p.x+p.w/2,PADDLE_Y);
+  pg.addColorStop(0,blink?"#fda4af":"#0284c7");
+  pg.addColorStop(0.5,"#e0f2fe");
+  pg.addColorStop(1,blink?"#fda4af":"#0284c7");
+  ctx.fillStyle=pg;
+  roundRect(p.x-p.w/2,PADDLE_Y,p.w,PADDLE_H,7);ctx.fill();
+  ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+  if(G.laserT>0){
+    ctx.fillStyle="#ffcf3f";
+    [-1,1].forEach(function(s){
+      ctx.beginPath();
+      ctx.arc(p.x+s*(p.w/2-7),PADDLE_Y-3,4.5,0,Math.PI*2);ctx.fill();
+    });
+  }
+  if(G.sticky>0){
+    ctx.fillStyle="#ff6bcd";ctx.font="900 12px system-ui,sans-serif";
+    ctx.textAlign="center";
+    ctx.fillText("🧲",p.x,PADDLE_Y+PADDLE_H+16);
+  }
+  ctx.restore();
+  /* 粒子 */
+  G.particles.forEach(function(pt){
+    ctx.save();ctx.globalAlpha=Math.max(0,1-pt.t*1.9);
+    ctx.fillStyle=pt.color;
+    ctx.beginPath();ctx.arc(pt.x,pt.y,3.2,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+  /* 球（含殘影） */
+  G.balls.forEach(function(b){
+    b.trail.forEach(function(t,i){
+      ctx.save();ctx.globalAlpha=0.05+i*0.035;
+      ctx.fillStyle="#c9f7ff";
+      ctx.beginPath();ctx.arc(t.x,t.y,BALL_R*(0.45+i*0.09),0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
+    ctx.save();
+    ctx.shadowColor="#fff";ctx.shadowBlur=15;
+    var bg2=ctx.createRadialGradient(b.x-3,b.y-4,2,b.x,b.y,BALL_R);
+    bg2.addColorStop(0,"#ffffff");bg2.addColorStop(0.55,"#c9d6ff");bg2.addColorStop(1,"#5a6bb0");
+    ctx.fillStyle=bg2;
+    ctx.beginPath();ctx.arc(b.x,b.y,BALL_R,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.95)";
+    ctx.beginPath();ctx.arc(b.x-3,b.y-4,2.8,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+  /* 待發射提示 */
+  if(G.state==="playing"&&G.balls.some(function(b){return b.stuck;})&&!G.paused){
+    ctx.save();
+    ctx.textAlign="center";ctx.font="900 17px system-ui,'Noto Sans TC',sans-serif";
+    ctx.shadowColor="#000";ctx.shadowBlur=9;ctx.fillStyle="#fff";
+    ctx.fillText("點按或空白鍵發射！",BW/2,PADDLE_Y-52);
+    ctx.restore();
+  }
+  if(G.state==="clear"){
+    ctx.save();
+    ctx.textAlign="center";ctx.font="900 34px system-ui,'Noto Sans TC',sans-serif";
+    ctx.shadowColor="#ffcf3f";ctx.shadowBlur=24;ctx.fillStyle="#ffe9a8";
+    ctx.fillText("🎉 過關！",BW/2,330);
+    ctx.restore();
+  }
+  /* 浮動分數 */
+  G.popups.forEach(function(pu){
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,1-pu.t*0.95);
+    ctx.textAlign="center";ctx.font="900 15.5px system-ui,'Noto Sans TC',sans-serif";
+    ctx.shadowColor="#000";ctx.shadowBlur=7;ctx.fillStyle="#ffe9a8";
+    ctx.fillText(pu.text,pu.x,pu.y-pu.t*42);
+    ctx.restore();
+  });
+}
+
+/* ===== 主迴圈 ===== */
+var lastTs=0,acc=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(!lastTs)lastTs=ts;
+  var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  if(!G)return;
+  if(!G.paused){
+    if(G.state==="clear"){
+      G.clearT-=dt;
+      if(G.clearT<=0)nextLevel();
+    }
+    if(G.state==="playing"){
+      /* 彈板移動：鍵盤直接速度、指標目標快速跟隨 */
+      var p=G.paddle,oldX=p.x;
+      var dir=(keysDown["arrowleft"]||keysDown["a"]?-1:0)
+             +(keysDown["arrowright"]||keysDown["d"]?1:0);
+      if(dir!==0){
+        p.x=clamp(p.x+dir*560*dt,p.w/2,BW-p.w/2);
+        p.targetX=p.x;
+      }else{
+        var dx=p.targetX-p.x,maxStep=2600*dt;
+        p.x=clamp(p.x+clamp(dx,-maxStep,maxStep),p.w/2,BW-p.w/2);
+      }
+      p.vx=dt>0?(p.x-oldX)/dt:0;
+      /* 加長彈板寬度平滑伸縮 */
+      var targetW=G.wideT>0?PADDLE_WIDE_W:PADDLE_BASE_W;
+      p.w+=(targetW-p.w)*Math.min(1,dt*10);
+      p.x=clamp(p.x,p.w/2,BW-p.w/2);
+      /* 黏住/待發射的球跟著彈板 */
+      G.balls.forEach(function(b){
+        if(b.stuck){b.x=p.x+b.offset;b.y=PADDLE_Y-BALL_R-1;b.trail.length=0;}
+      });
+      /* 道具計時 */
+      if(G.wideT>0)G.wideT=Math.max(0,G.wideT-dt);
+      if(G.laserT>0){
+        G.laserT=Math.max(0,G.laserT-dt);
+        G.laserCool-=dt;
+        if(G.laserCool<=0)fireLaser(); /* 雷射自動連射，點按可提前射 */
+      }
+      acc+=dt;
+      var h=1/240,guard=0;
+      while(acc>=h&&guard<40){
+        stepPhysics(h);
+        acc-=h;guard++;
+        if(!G||G.state!=="playing"){acc=0;break;}
+      }
+      if(G.pendingClear&&G.state==="playing")levelClear();
+      /* 球殘影 */
+      G.balls.forEach(function(b){
+        if(b.stuck)return;
+        b.trail.push({x:b.x,y:b.y});
+        if(b.trail.length>6)b.trail.shift();
+      });
+      updateHUD();
+    }
+    G.popups.forEach(function(pu){pu.t+=dt;});
+    G.popups=G.popups.filter(function(pu){return pu.t<1.05;});
+    G.particles.forEach(function(pt){
+      pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=560*dt;
+    });
+    G.particles=G.particles.filter(function(pt){return pt.t<0.55;});
+  }
+  draw();
+}
+newGame();
+requestAnimationFrame(frame);
+/* 供本地測試 */
+window.__breakout={
+  get G(){return G;},newGame:newGame,primaryAction:primaryAction,
+  togglePause:togglePause,coinsForScore:coinsForScore,
+  patternForLevel:patternForLevel,damageBrick:damageBrick,
+  catchPowerup:catchPowerup,setupLevel:setupLevel,EMBED:EMBED
+};
+</script>
+</body>
+</html>

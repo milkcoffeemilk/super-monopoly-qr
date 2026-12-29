@@ -1,0 +1,1282 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>🎱 撞球｜台灣超級大富翁</title>
+<meta name="description" content="9 號球撞球：拖曳拉桿瞄準擊球、先碰最小號、進 9 號獲勝，同裝置雙人或打電腦賺金幣。">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;
+  background:radial-gradient(120% 90% at 50% 0%,#14532d 0%,#0b2e1f 55%,#071a2e 130%);
+  min-height:100dvh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+#wrap{max-width:1180px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+#topbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,5vw,30px);font-weight:900;letter-spacing:.03em;
+  text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 16px rgba(74,222,128,.45)}
+#hud{display:flex;gap:8px;margin-bottom:6px;align-items:stretch}
+.player-chip{flex:1.4;background:rgba(6,24,16,.78);border:2px solid rgba(255,255,255,.28);border-radius:14px;
+  padding:5px 8px;text-align:center;transition:border-color .2s,box-shadow .2s}
+.player-chip.turn{border-color:#ffcf3f;box-shadow:0 0 14px rgba(255,207,63,.55)}
+.player-chip .lab{font-size:13px;font-weight:900;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player-chip .val{font-size:clamp(18px,4.6vw,25px);font-weight:900;color:#ffe9a8;line-height:1.15;font-variant-numeric:tabular-nums}
+.player-chip .sub{font-size:11.5px;font-weight:800;color:#b7f4cf}
+.hud-chip{flex:1;background:rgba(6,24,16,.78);border:2px solid rgba(74,222,128,.45);border-radius:14px;
+  padding:5px 4px;text-align:center}
+.hud-chip .lab{font-size:11.5px;font-weight:900;color:#b7f4cf;letter-spacing:.08em}
+.hud-chip .val{font-size:clamp(17px,4.6vw,23px);font-weight:900;color:#fff;line-height:1.25}
+#targetBall{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
+  background:#facc15;color:#111;font-weight:900;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);vertical-align:-8px}
+#msg{min-height:1.55em;text-align:center;font-weight:900;font-size:clamp(14px,3.8vw,17px);color:#d9fbe7;margin:2px 0 6px;
+  text-shadow:0 1px 6px rgba(0,0,0,.65)}
+#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+canvas{display:block;width:100%;height:auto;border-radius:18px;touch-action:none;cursor:crosshair;
+  box-shadow:0 0 0 3px rgba(255,207,63,.55),0 20px 42px rgba(0,0,0,.55)}
+#powerRow{display:flex;align-items:center;gap:9px;margin:9px auto 0;width:100%}
+#powerLab{font-weight:900;font-size:13px;color:#d9fbe7;white-space:nowrap}
+#powerWrap{flex:1;height:18px;border-radius:999px;background:rgba(0,0,0,.5);
+  border:2px solid rgba(255,255,255,.5);overflow:hidden}
+#powerFill{height:100%;width:0%;border-radius:999px;
+  background:linear-gradient(90deg,#2ee66b,#ffcf3f 60%,#ff4757)}
+#powerPct{font-weight:900;font-size:14px;color:#ffe9a8;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+#controls{display:flex;gap:10px;margin-top:9px;justify-content:center}
+.ctl{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:16px;
+  padding:13px 22px;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.4);display:none}
+.ctl:active{transform:translateY(3px)}
+#placeBtn{background:linear-gradient(150deg,#16a34a,#14532d)}
+#placeBtn:disabled{opacity:.45}
+.hint{margin:8px 2px 0;text-align:center;color:#b7d8c4;font-size:13px;font-weight:700;line-height:1.65}
+#rotateHint{display:none}
+@media (orientation:portrait){#rotateHint{display:block}}
+#panel,#helpModal,#modeModal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+  background:rgba(4,18,12,.74);padding:16px}
+#panel.on,#helpModal.on,#modeModal.on{display:flex}
+.panel-card{width:min(460px,94vw);max-height:92dvh;overflow:auto;text-align:center;border-radius:24px;
+  background:linear-gradient(165deg,#14532d,#08251a);border:3px solid rgba(255,207,63,.7);
+  box-shadow:0 24px 50px rgba(0,0,0,.55);padding:22px 20px 18px}
+.panel-card h2{margin:0 0 8px;font-size:27px;font-weight:900}
+.panel-card p{margin:7px 0;font-weight:800;line-height:1.65;color:#dcf7e7}
+.panel-card .big{font-size:34px;font-weight:900;color:#ffe9a8;margin:6px 0}
+.panel-btns{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.panel-btns button{border:none;cursor:pointer;font-family:inherit;font-weight:900;font-size:18px;
+  border-radius:999px;padding:14px 20px;color:#3a2200;
+  background:linear-gradient(135deg,#ffcf3f,#ff8a3d);box-shadow:0 5px 0 #9a5a00}
+.panel-btns button:active{transform:translateY(3px)}
+.mode-cards{display:flex;gap:12px;margin-top:14px}
+.mode-card{flex:1;border:3px solid rgba(255,255,255,.4);cursor:pointer;font-family:inherit;color:#fff;
+  border-radius:20px;padding:20px 8px 16px;background:rgba(255,255,255,.1);font-weight:900}
+.mode-card .icon{font-size:42px;line-height:1.15}
+.mode-card .name{font-size:20px;margin:4px 0}
+.mode-card .sub{font-size:12.5px;color:#b7f4cf;line-height:1.5;font-weight:800}
+.mode-card:active{transform:translateY(3px)}
+.diff-row{display:flex;gap:8px;justify-content:center;margin-top:14px;align-items:center;flex-wrap:wrap}
+.diff-row .lab{font-weight:900;color:#b7f4cf;font-size:14px}
+.diff-chip{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;
+  font-family:inherit;font-weight:900;font-size:15px;border-radius:999px;padding:8px 16px}
+.diff-chip.on{background:#ffcf3f;color:#3a2200;border-color:#ffcf3f}
+/* 強制橫式（milk-ui 旋轉舞台，有效高度=100dvw）：球桌吃滿高度 */
+body.force-land #wrap{max-width:none;height:100dvw;padding:8px 14px;display:flex;flex-direction:column}
+body.force-land h1{font-size:24px}
+body.force-land #powerRow{width:100%}
+body.force-land .hint{display:none}
+body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw}
+@media (max-height:520px) and (orientation:landscape){
+  .hint{display:none}
+  h1{font-size:18px}
+  #topbar{margin-bottom:2px}
+  #hud{margin-bottom:2px}
+  .player-chip,.hud-chip{padding:2px 6px}
+  .player-chip .lab{font-size:11.5px;display:inline}
+  .player-chip .val{font-size:16px;display:inline;margin-left:6px}
+  .player-chip .sub,.hud-chip .lab,#raceLab{display:none}
+  #targetBall{width:24px;height:24px;vertical-align:-6px}
+  #msg{font-size:13.5px;margin:0 0 3px;min-height:1.3em}
+  #powerRow{margin-top:5px}
+  #controls{margin-top:5px}
+  .ctl{padding:8px 20px;font-size:15px}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="topbar"><h1>🎱 撞球・9 號球</h1></div>
+  <div id="hud">
+    <div class="player-chip" id="chip0"><div class="lab" id="name0">玩家 1</div>
+      <div class="val" id="wins0">0 勝</div><div class="sub" id="sub0">本局進球 0</div></div>
+    <div class="hud-chip"><div class="lab">先碰這顆</div>
+      <div class="val"><span id="targetBall">1</span></div>
+      <div class="sub" id="raceLab" style="font-size:11.5px;font-weight:800;color:#b7f4cf">先贏 2 局</div></div>
+    <div class="player-chip" id="chip1"><div class="lab" id="name1">電腦</div>
+      <div class="val" id="wins1">0 勝</div><div class="sub" id="sub1">本局進球 0</div></div>
+  </div>
+  <div id="msg">選模式開始打撞球！</div>
+  <div id="stage">
+    <canvas id="cv" width="1600" height="896" aria-label="撞球桌"></canvas>
+  </div>
+  <div id="powerRow">
+    <div id="powerLab">💪 力度</div>
+    <div id="powerWrap"><div id="powerFill"></div></div>
+    <div id="powerPct">0%</div>
+  </div>
+  <div id="controls">
+    <button type="button" class="ctl" id="placeBtn">✓ 放好母球</button>
+  </div>
+  <p class="hint">按住球桌往後拉瞄準（拉越遠越強），放開擊球；先碰最小號球，進袋繼續打，合法進 9 號贏下這一局。
+  <span id="rotateHint">直式也能玩，橫式或 ⚙️ 全螢幕看得更清楚。</span></p>
+</div>
+
+<div id="modeModal" role="dialog" aria-label="撞球模式選擇">
+  <div class="panel-card">
+    <h2>🎱 撞球・9 號球</h2>
+    <p>先碰最小號球，進袋繼續打；合法進 9 號就贏。犯規（母球落袋／沒碰到球／先碰錯號）對手自由球。</p>
+    <div class="mode-cards">
+      <button type="button" class="mode-card" id="modeAi">
+        <div class="icon">🤖</div><div class="name">打電腦</div>
+        <div class="sub">先贏 2 局<br>贏了賺 +30 🪙</div>
+      </button>
+      <button type="button" class="mode-card" id="modeLocal">
+        <div class="icon">🎮</div><div class="name">同裝置雙人</div>
+        <div class="sub">輪流擊球<br>先贏 2 局</div>
+      </button>
+    </div>
+    <div class="diff-row"><span class="lab">電腦難度</span>
+      <button type="button" class="diff-chip" data-diff="easy">簡單</button>
+      <button type="button" class="diff-chip" data-diff="normal">普通</button>
+      <button type="button" class="diff-chip" data-diff="hard">高手</button>
+    </div>
+    <p id="statsLine" style="font-size:13px"></p>
+  </div>
+</div>
+
+<div id="panel" role="dialog" aria-label="撞球結算">
+  <div class="panel-card">
+    <h2 id="panelTitle">🏁 結算</h2>
+    <div class="big" id="panelScore">0 : 0</div>
+    <p id="panelBody"></p>
+    <div class="panel-btns">
+      <button type="button" id="panelMain">再來一場</button>
+    </div>
+  </div>
+</div>
+
+<div id="helpModal" role="dialog" aria-label="撞球說明">
+  <div class="panel-card">
+    <h2>🎱 撞球怎麼玩</h2>
+    <p>🖱️／👆 按住球桌<b>往後拉</b>瞄準（像拉弓：瞄準線在拉的反方向，拉越遠力度越強），放開擊球。拉太短放開＝取消。鍵盤 ←／→ 可微調角度。</p>
+    <p>🎯 每桿必須<b>先碰到桌上最小號球</b>（上方會標示）；碰到後任何球進袋都算，進袋繼續打，沒進換對手。</p>
+    <p>⚠️ 犯規：母球落袋、沒碰到任何球、先碰錯號 → 對手<b>自由球</b>（拖曳放母球到任意位置，按「✓ 放好母球」）。</p>
+    <p>🏆 合法進 <b>9 號</b>贏下這一局（組合球／借力打 9 號也可以）；犯規進 9 號，9 號重擺且換對手自由球。先贏 2 局贏整場。</p>
+    <p>🪙 打電腦贏整場 +30、輸 +10 金幣（每日上限 500 與小遊戲共用）；同裝置雙人不發幣。回大廳在 ⚙️ 設定裡。</p>
+    <div class="panel-btns">
+      <button type="button" id="helpClose">懂了，開始打！</button>
+    </div>
+  </div>
+</div>
+
+<script src="shared/milk-wallet.js?v=1.0.0"></script>
+<script src="shared/milk-ui.js?v=1.4.6"></script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+/* ===== 大富翁合併版：嵌入契約 + 共用金幣錢包（比照 pinball.html） =====
+   ?embedded=monopoly（from=hall 時回程回大廳）
+   &battle=1&mode=ai|local&red=&blue=&battleId=（同格速戰：1 局定勝負）
+   嵌入時金幣由母頁發（result 帶 coins/humanWon/mode）；直接開啟本頁自己發。
+   每日上限與其他小遊戲共用 textMagicCoinDailyV1（500），ledger game:"monopoly"。
+   結算防重複：EMBED.reported（embedded 只 post 一次）＋EMBED.coinIssued
+   （直接開只發一次）＋G.settled，每場 newMatch 才重置（照 pinball 模式）。 */
+var EMBED={on:false,from:"",battle:false,mode:"ai",names:["",""],
+  battleId:"",reported:false,coinIssued:false};
+try{
+  var _q=new URLSearchParams(location.search);
+  EMBED.on=_q.get("embedded")==="monopoly";
+  EMBED.from=_q.get("from")||"";
+  EMBED.battle=EMBED.on&&_q.get("battle")==="1";
+  EMBED.mode=_q.get("mode")==="local"?"local":"ai";
+  EMBED.battleId=_q.get("battleId")||"";
+  var _r=_q.get("red"),_b=_q.get("blue");
+  if(_r||_b)EMBED.names=[(_r||"").slice(0,12),(_b||"").slice(0,12)];
+}catch(e){}
+function escHtml(s){return String(s).replace(/[&<>\"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+/* ===== 共用金幣錢包：shared/milk-wallet.js（規格書 §1.2） =====
+   本地只留薄封裝保留舊函式名；模組載入失敗時回預設值/no-op，不凍結遊戲。 */
+var MW=window.MilkWallet||null;
+var COIN_KEY=MW?MW.WALLET_KEY:"milkGamesCoinWalletV1";
+var COIN_DAILY_KEY=MW?MW.DAILY_KEY:"textMagicCoinDailyV1";
+var COIN_DAILY_CAP=MW?MW.DAILY_CAP:500;
+function coinNum(v){return MW?MW.num(v):(v=Math.floor(Number(v)),isFinite(v)&&v>0?v:0);}
+function coinLoad(){return MW?MW.load():{balance:0,lifetimeEarned:0,lifetimeSpent:0,ledger:[]};}
+function coinSave(w){return MW?MW.save(w):w;}
+function coinToday(){return MW?MW.today():"";}
+function coinDailyLoad(){return MW?MW.dailyLoad():{date:"",earned:0};}
+function coinEarn(amount,reason){
+  if(!MW)return{requested:coinNum(amount),awarded:0,capped:true,balance:0,dailyEarned:0,dailyRemaining:0};
+  return MW.earn(amount,{game:"monopoly",reason:reason,defaultReason:"撞球獎勵"});
+}
+/* 打電腦整場結算：贏 +30／輸 +10；同裝置雙人不發幣（0） */
+function coinsForMatch(mode,humanWon){
+  if(mode!=="ai")return 0;
+  return humanWon?30:10;
+}
+function embedPost(type,winner,score,coins,forfeit,extra){
+  if(!EMBED.on)return;
+  var m={source:"monopoly-billiards",type:type,battleId:EMBED.battleId,
+    winner:(winner===0||winner===1)?winner:null,
+    score:Array.isArray(score)?score:[0,0],
+    coins:coinNum(coins),forfeit:!!forfeit,
+    mode:G?G.mode:EMBED.mode,
+    humanWon:(G&&G.mode==="ai")?(winner===0):null,
+    reason:"撞球"+((G&&G.mode==="ai")?(winner===0?"獲勝":"落敗參加獎"):"同裝置雙人")};
+  if(extra)for(var k in extra)m[k]=extra[k];
+  try{parent.postMessage(m,"*");}catch(e){}
+}
+
+/* ===== 音效（WebAudio 合成，可靜音） ===== */
+var AC=null,muted=false;
+try{muted=localStorage.getItem("billiardsMutedV1")==="1";}catch(e){}
+function audio(){
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();
+  return AC;
+}
+function beep(freq,dur,type,vol,slideTo){
+  if(muted)return;
+  var ac=audio();if(!ac)return;
+  try{
+    var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
+    o.type=type||"sine";o.frequency.setValueAtTime(freq,t);
+    if(slideTo)o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
+    g.gain.setValueAtTime(vol||0.06,t);
+    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.02);
+  }catch(e){}
+}
+var lastClickSfx=0;
+function sfx(name,vol){
+  var now=performance.now();
+  if(name==="click"||name==="cushion"){
+    if(now-lastClickSfx<45)return;
+    lastClickSfx=now;
+  }
+  if(name==="cue")beep(1400,0.05,"triangle",0.08,900);
+  else if(name==="click")beep(2100,0.045,"sine",Math.min(0.14,0.03+(vol||0)*0.00012),1500);
+  else if(name==="cushion")beep(320,0.06,"sine",Math.min(0.09,0.02+(vol||0)*0.00008),210);
+  else if(name==="pocket"){beep(520,0.12,"sine",0.1,180);
+    setTimeout(function(){beep(880,0.14,"triangle",0.09,1320);},90);}
+  else if(name==="foul")beep(392,0.22,"sawtooth",0.05,233);
+  else if(name==="place")beep(660,0.07,"triangle",0.07,880);
+  else if(name==="win"){[523,659,784,1047].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.18,"triangle",0.09);},i*130);});}
+}
+
+
+/* ===== 撞球物理核心（純邏輯，可抽出 node 單元測試；邏輯座標 1000×560） ===== */
+/* BILLIARDS-CORE-START */
+var B_W=1000,B_H=560,B_R=13;
+var B_TABLE={l:54,t:54,r:946,b:506};
+var B_HEAD_X=277;            /* 開球線（母球放置上限） */
+var B_FOOT={x:700,y:280};    /* 置球點（1 號頂點／9 號重擺） */
+var B_POCKETS=[
+  {x:B_TABLE.l,y:B_TABLE.t,r:24,corner:true},
+  {x:500,y:B_TABLE.t,r:22,corner:false},
+  {x:B_TABLE.r,y:B_TABLE.t,r:24,corner:true},
+  {x:B_TABLE.l,y:B_TABLE.b,r:24,corner:true},
+  {x:500,y:B_TABLE.b,r:22,corner:false},
+  {x:B_TABLE.r,y:B_TABLE.b,r:24,corner:true}
+];
+var B_BALL_REST=0.96;        /* 球球碰撞恢復係數（近彈性） */
+var B_WALL_REST=0.76;        /* 庫邊反彈恢復係數 */
+var B_FRICTION=115;          /* 滾動摩擦減速度 px/s^2（另加速度比例項） */
+var B_STOP_SPEED=7;
+var B_MAX_SPEED=1750;
+function bClamp(v,a,b){return Math.max(a,Math.min(b,v));}
+function bDist(ax,ay,bx,by){return Math.hypot(bx-ax,by-ay);}
+function bCue(balls){
+  for(var i=0;i<balls.length;i++)if(balls[i].num===0)return balls[i];
+  return null;
+}
+function bLowest(balls){
+  var best=null;
+  for(var i=0;i<balls.length;i++){
+    var b=balls[i];
+    if(b.num>0&&b.active&&(!best||b.num<best.num))best=b;
+  }
+  return best;
+}
+function bPocketAt(x,y){
+  for(var i=0;i<B_POCKETS.length;i++){
+    var p=B_POCKETS[i];
+    if(bDist(x,y,p.x,p.y)<p.r)return p;
+  }
+  return null;
+}
+/* 9 號球菱形排球：1 號頂點、9 號正中央、其餘隨機（rng 可注入供測試） */
+function bRack(rng){
+  rng=rng||Math.random;
+  var rest=[2,3,4,5,6,7,8],i,j,t;
+  for(i=rest.length-1;i>0;i--){j=Math.floor(rng()*(i+1));t=rest[i];rest[i]=rest[j];rest[j]=t;}
+  var dx=B_R*2*0.87,dy=B_R*2+0.6;
+  var slots=[ /* [col,rowOffset] 菱形 1-2-3-2-1 */
+    [0,0],[1,-0.5],[1,0.5],[2,-1],[2,0],[2,1],[3,-0.5],[3,0.5],[4,0]
+  ];
+  var nums=[1,rest[0],rest[1],rest[2],9,rest[3],rest[4],rest[5],rest[6]];
+  var balls=[{num:0,x:250,y:280,vx:0,vy:0,active:true}];
+  for(i=0;i<9;i++){
+    balls.push({num:nums[i],
+      x:B_FOOT.x+slots[i][0]*dx,
+      y:B_FOOT.y+slots[i][1]*dy,
+      vx:0,vy:0,active:true});
+  }
+  return balls;
+}
+function bAllStopped(balls){
+  for(var i=0;i<balls.length;i++){
+    var b=balls[i];
+    if(b.active&&(b.vx!==0||b.vy!==0))return false;
+  }
+  return true;
+}
+/* 母球放置是否合法：桌內、不壓球、不在袋口；opts.maxX 開球線限制 */
+function bValidPlacement(balls,x,y,opts){
+  opts=opts||{};
+  if(x<B_TABLE.l+B_R||x>B_TABLE.r-B_R||y<B_TABLE.t+B_R||y>B_TABLE.b-B_R)return false;
+  if(opts.maxX!=null&&x>opts.maxX)return false;
+  if(bPocketAt(x,y))return false;
+  for(var i=0;i<balls.length;i++){
+    var b=balls[i];
+    if(b.num===0||!b.active)continue;
+    if(bDist(x,y,b.x,b.y)<B_R*2+1)return false;
+  }
+  return true;
+}
+/* 找一個合法放母球位置（重擺/自由球預設）：由 (x,y) 向外螺旋搜尋 */
+function bFindSpot(balls,x,y,opts){
+  if(bValidPlacement(balls,x,y,opts))return{x:x,y:y};
+  for(var rad=14;rad<=420;rad+=14){
+    for(var k=0;k<16;k++){
+      var a=k/16*Math.PI*2;
+      var nx=x+Math.cos(a)*rad,ny=y+Math.sin(a)*rad;
+      if(bValidPlacement(balls,nx,ny,opts))return{x:nx,y:ny};
+    }
+  }
+  return{x:250,y:280};
+}
+/* 物理一步：摩擦減速→移動→進袋→庫邊→球球彈性碰撞。
+   shot（可選）記錄 firstContact/potted/cuePotted；回傳事件供音效。 */
+function bStepOnce(balls,dt,shot){
+  var ev={click:0,cushion:0,potted:[]};
+  var i,j,b;
+  for(i=0;i<balls.length;i++){
+    b=balls[i];
+    if(!b.active)continue;
+    var sp=Math.hypot(b.vx,b.vy);
+    if(sp>0){
+      var ns=sp-(B_FRICTION+sp*0.18)*dt;
+      if(ns<B_STOP_SPEED){b.vx=0;b.vy=0;}
+      else{b.vx*=ns/sp;b.vy*=ns/sp;}
+    }
+    b.x+=b.vx*dt;b.y+=b.vy*dt;
+  }
+  /* 進袋判定（中心進入袋口捕捉半徑） */
+  for(i=0;i<balls.length;i++){
+    b=balls[i];
+    if(!b.active)continue;
+    if(bPocketAt(b.x,b.y)){
+      b.active=false;b.vx=0;b.vy=0;
+      ev.potted.push(b.num);
+      if(shot){
+        if(b.num===0)shot.cuePotted=true;
+        else shot.potted.push(b.num);
+      }
+    }
+  }
+  /* 庫邊反彈 */
+  for(i=0;i<balls.length;i++){
+    b=balls[i];
+    if(!b.active)continue;
+    if(b.x<B_TABLE.l+B_R){b.x=B_TABLE.l+B_R;
+      if(b.vx<0){ev.cushion=Math.max(ev.cushion,-b.vx);b.vx=-b.vx*B_WALL_REST;b.vy*=0.92;}}
+    else if(b.x>B_TABLE.r-B_R){b.x=B_TABLE.r-B_R;
+      if(b.vx>0){ev.cushion=Math.max(ev.cushion,b.vx);b.vx=-b.vx*B_WALL_REST;b.vy*=0.92;}}
+    if(b.y<B_TABLE.t+B_R){b.y=B_TABLE.t+B_R;
+      if(b.vy<0){ev.cushion=Math.max(ev.cushion,-b.vy);b.vy=-b.vy*B_WALL_REST;b.vx*=0.92;}}
+    else if(b.y>B_TABLE.b-B_R){b.y=B_TABLE.b-B_R;
+      if(b.vy>0){ev.cushion=Math.max(ev.cushion,b.vy);b.vy=-b.vy*B_WALL_REST;b.vx*=0.92;}}
+  }
+  /* 球球碰撞：等質量，沿連心線交換法向速度分量（恢復係數） */
+  for(i=0;i<balls.length;i++){
+    var a=balls[i];
+    if(!a.active)continue;
+    for(j=i+1;j<balls.length;j++){
+      var c=balls[j];
+      if(!c.active)continue;
+      var dx=c.x-a.x,dy=c.y-a.y,minD=B_R*2;
+      var d2=dx*dx+dy*dy;
+      if(d2>=minD*minD||d2===0)continue;
+      var d=Math.sqrt(d2),nx=dx/d,ny=dy/d,overlap=(minD-d)/2;
+      a.x-=nx*overlap;a.y-=ny*overlap;
+      c.x+=nx*overlap;c.y+=ny*overlap;
+      var rvx=c.vx-a.vx,rvy=c.vy-a.vy;
+      var vn=rvx*nx+rvy*ny;
+      if(vn<0){
+        var imp=-(1+B_BALL_REST)/2*vn;
+        a.vx-=imp*nx;a.vy-=imp*ny;
+        c.vx+=imp*nx;c.vy+=imp*ny;
+        ev.click=Math.max(ev.click,-vn);
+        if(shot&&shot.firstContact==null){
+          if(a.num===0&&c.num>0)shot.firstContact=c.num;
+          else if(c.num===0&&a.num>0)shot.firstContact=a.num;
+        }
+      }
+    }
+  }
+  return ev;
+}
+
+/* 物理一步（含子步進）：高速時自動細分，每子步移動 ≤3px，
+   避免切球碰撞法線因步進過大而偏差（瞄準了卻打偏袋口） */
+function bStep(balls,dt,shot){
+  var maxSp=0,i;
+  for(i=0;i<balls.length;i++){
+    if(!balls[i].active)continue;
+    var sp=Math.hypot(balls[i].vx,balls[i].vy);
+    if(sp>maxSp)maxSp=sp;
+  }
+  var n=Math.max(1,Math.min(24,Math.ceil(maxSp*dt/3)));
+  var ev={click:0,cushion:0,potted:[]};
+  for(i=0;i<n;i++){
+    var e=bStepOnce(balls,dt/n,shot);
+    if(e.click>ev.click)ev.click=e.click;
+    if(e.cushion>ev.cushion)ev.cushion=e.cushion;
+    for(var j=0;j<e.potted.length;j++)ev.potted.push(e.potted[j]);
+  }
+  return ev;
+}
+/* 一桿判定（簡化 9 號球）：先碰最小號、進袋續打、犯規自由球、
+   合法進 9 號勝局、犯規進 9 號重擺 */
+function bEvaluateShot(input){
+  var potted=input.potted||[];
+  var reasons=[];
+  if(input.cuePotted)reasons.push("scratch");
+  if(input.firstContact==null)reasons.push("no-contact");
+  else if(input.targetNum!=null&&input.firstContact!==input.targetNum)
+    reasons.push("wrong-first");
+  var foul=reasons.length>0;
+  var nine=potted.indexOf(9)>=0;
+  return{
+    foul:foul,reasons:reasons,
+    win:nine&&!foul,
+    respot9:nine&&foul,
+    continueTurn:!foul&&potted.length>0&&!nine
+  };
+}
+/* 線段 (x1,y1)-(x2,y2) 是否被其他球擋住（中心距 < 2R-clear） */
+function bSegmentBlocked(balls,x1,y1,x2,y2,excludeNums,clear){
+  var dx=x2-x1,dy=y2-y1,len2=dx*dx+dy*dy||1;
+  for(var i=0;i<balls.length;i++){
+    var b=balls[i];
+    if(!b.active||excludeNums.indexOf(b.num)>=0)continue;
+    var t=bClamp(((b.x-x1)*dx+(b.y-y1)*dy)/len2,0,1);
+    var px=x1+dx*t,py=y1+dy*t;
+    if(bDist(b.x,b.y,px,py)<B_R*2-(clear||2))return true;
+  }
+  return false;
+}
+/* AI 選球：瞄最小號，逐袋評估切球角度/距離/遮擋，估力度，加難度誤差。
+   opts: {errorDeg, powerErr, rng, breakShot}；rng()=0.5 時誤差為 0（供測試） */
+function bAiChooseShot(balls,opts){
+  opts=opts||{};
+  var rng=opts.rng||Math.random;
+  var cue=bCue(balls),target=bLowest(balls);
+  if(!cue||!target)return null;
+  var best=null;
+  for(var i=0;i<B_POCKETS.length;i++){
+    var p=B_POCKETS[i];
+    var pdx=p.x-target.x,pdy=p.y-target.y,pd=Math.hypot(pdx,pdy)||1;
+    var ux=pdx/pd,uy=pdy/pd;
+    var gx=target.x-ux*B_R*2,gy=target.y-uy*B_R*2; /* 假想母球位置 */
+    var cdx=gx-cue.x,cdy=gy-cue.y,cd=Math.hypot(cdx,cdy)||1;
+    var cos=(cdx/cd)*ux+(cdy/cd)*uy;
+    if(cos<0.15)continue; /* 切太薄或方向相反 */
+    var blockedCue=bSegmentBlocked(balls,cue.x,cue.y,gx,gy,[0,target.num],2);
+    var blockedObj=bSegmentBlocked(balls,target.x,target.y,p.x,p.y,[0,target.num],4);
+    var score=cos*2-cd/900-pd/750-(blockedCue?1.6:0)-(blockedObj?1.6:0);
+    if(!best||score>best.score){
+      best={score:score,pocket:p,ghostX:gx,ghostY:gy,cos:cos,
+        distCue:cd,distPocket:pd,blocked:blockedCue||blockedObj,
+        angle:Math.atan2(cdy,cdx),
+        power:bClamp(0.30+(cd+pd)/1700+(1-cos)*0.20,0.26,0.92)};
+    }
+  }
+  var shot;
+  if(opts.breakShot){
+    shot={angle:Math.atan2(target.y-cue.y,target.x-cue.x),power:0.95,
+      target:target.num,pocket:null,score:0,breakShot:true};
+  }else if(best&&best.score>-0.55){
+    shot={angle:best.angle,power:best.power,target:target.num,
+      pocket:best.pocket,score:best.score,blocked:best.blocked};
+  }else{
+    /* 沒好球：直接打最小號（先求合法碰到），中等力度 */
+    shot={angle:Math.atan2(target.y-cue.y,target.x-cue.x),power:0.45,
+      target:target.num,pocket:null,score:best?best.score:-9,safety:true};
+  }
+  var errDeg=opts.errorDeg!=null?opts.errorDeg:1.15;
+  var err=(rng()+rng()-1)*errDeg*Math.PI/180;
+  shot.angle+=err;
+  var pErr=opts.powerErr!=null?opts.powerErr:0.10;
+  shot.power=bClamp(shot.power*(1+(rng()*2-1)*pErr),0.12,1);
+  return shot;
+}
+/* AI 自由球放置：站在最小號與最佳袋口的延長線後方，好打直球 */
+function bAiPlaceCue(balls){
+  var target=bLowest(balls);
+  if(!target)return{x:250,y:280};
+  var best=null;
+  for(var i=0;i<B_POCKETS.length;i++){
+    var p=B_POCKETS[i];
+    if(bSegmentBlocked(balls,target.x,target.y,p.x,p.y,[0,target.num],4))continue;
+    var d=bDist(target.x,target.y,p.x,p.y);
+    if(!best||d<best.d)best={p:p,d:d};
+  }
+  var p2=best?best.p:B_POCKETS[2];
+  var dx=target.x-p2.x,dy=target.y-p2.y,len=Math.hypot(dx,dy)||1;
+  var want={x:target.x+dx/len*190,y:target.y+dy/len*190};
+  return bFindSpot(balls,want.x,want.y,{});
+}
+/* BILLIARDS-CORE-END */
+
+/* ===== 遊戲狀態 ===== */
+var BALL_COLORS={1:"#facc15",2:"#2563eb",3:"#dc2626",4:"#7c3aed",5:"#f97316",
+  6:"#16a34a",7:"#991b1b",8:"#111827",9:"#facc15"};
+var DIFFS={
+  easy:{label:"簡單",errorDeg:2.4,powerErr:0.18},
+  normal:{label:"普通",errorDeg:1.15,powerErr:0.10},
+  hard:{label:"高手",errorDeg:0.5,powerErr:0.05}
+};
+var diffKey="normal";
+try{
+  var _d=localStorage.getItem("billiardsDiffV1");
+  if(DIFFS[_d])diffKey=_d;
+}catch(e){}
+var G=null;
+var cv=$("cv"),ctx=cv.getContext("2d");
+function playerNames(mode){
+  if(EMBED.names[0]||EMBED.names[1])
+    return[EMBED.names[0]||"玩家 1",EMBED.names[1]||(mode==="ai"?"電腦":"玩家 2")];
+  return mode==="ai"?["你","電腦"]:["玩家 1","玩家 2"];
+}
+function loadStats(){
+  try{
+    var s=JSON.parse(localStorage.getItem("billiardsStatsV1")||"null");
+    if(s&&typeof s==="object")
+      return{aiWins:coinNum(s.aiWins),aiLosses:coinNum(s.aiLosses)};
+  }catch(e){}
+  return{aiWins:0,aiLosses:0};
+}
+function saveStats(){
+  try{localStorage.setItem("billiardsStatsV1",JSON.stringify(G.stats));}catch(e){}
+}
+function setMsg(t){if(G)G.msg=t;$("msg").textContent=t;}
+function isAiTurn(){return G&&G.mode==="ai"&&G.current===1;}
+function updateHUD(){
+  if(!G)return;
+  $("name0").textContent=(G.current===0?"🎯 ":"")+G.names[0];
+  $("name1").textContent=(G.current===1?"🎯 ":"")+G.names[1];
+  $("wins0").textContent=G.wins[0]+" 勝";
+  $("wins1").textContent=G.wins[1]+" 勝";
+  $("sub0").textContent="本局進球 "+G.pottedBy[0];
+  $("sub1").textContent="本局進球 "+G.pottedBy[1];
+  $("chip0").classList.toggle("turn",G.current===0&&G.state!=="over");
+  $("chip1").classList.toggle("turn",G.current===1&&G.state!=="over");
+  $("raceLab").textContent="先贏 "+G.raceTo+" 局";
+  var low=bLowest(G.balls);
+  var tb=$("targetBall");
+  tb.textContent=low?low.num:"–";
+  tb.style.background=low?BALL_COLORS[low.num]:"#888";
+  tb.style.color=(low&&(low.num===1||low.num===9))?"#111":"#fff";
+  $("placeBtn").style.display=(G.state==="place"&&!isAiTurn())?"block":"none";
+  $("placeBtn").disabled=!G.placeValid;
+}
+function setPower(p){
+  p=bClamp(p,0,1);
+  $("powerFill").style.width=Math.round(p*100)+"%";
+  $("powerPct").textContent=Math.round(p*100)+"%";
+}
+function newMatch(mode){
+  G={
+    mode:mode,names:playerNames(mode),
+    state:"place", /* place|aim|rolling|settling|panel|over */
+    balls:bRack(),current:0,breaker:0,wins:[0,0],pottedBy:[0,0],
+    raceTo:EMBED.battle?1:2,rackNo:1,breakShot:true,
+    shot:null,aimAngle:0,aimPower:0,aiming:false,hoverAngle:null,
+    aimAdjust:0,placeMaxX:B_HEAD_X,placeValid:true,
+    settled:false,aiToken:0,particles:[],msg:"",stats:loadStats()
+  };
+  EMBED.reported=false;EMBED.coinIssued=false;
+  $("panel").classList.remove("on");
+  $("modeModal").classList.remove("on");
+  setPower(0);
+  startRack(0,true);
+}
+function startRack(breaker,first){
+  G.breaker=breaker;G.current=breaker;
+  G.balls=bRack();G.pottedBy=[0,0];G.breakShot=true;G.shot=null;
+  G.aiming=false;G.aimPower=0;G.aimAdjust=0;G.hoverAngle=null;
+  G.placeMaxX=B_HEAD_X;G.state="place";G.aiToken++;
+  setPower(0);
+  $("panel").classList.remove("on");
+  updateHUD();
+  if(isAiTurn()){
+    setMsg("🤖 "+G.names[1]+" 開球中…");
+    scheduleAi(650);
+  }else{
+    setMsg((first?"🎱 開球！":"第 "+G.rackNo+" 局，")+G.names[breaker]
+      +" 開球：拖曳放母球（開球線左邊），按「✓ 放好母球」。");
+  }
+  updateHUD();
+}
+function beginAim(msg){
+  G.state="aim";G.aiming=false;G.aimPower=0;G.aimAdjust=0;G.hoverAngle=null;
+  setPower(0);
+  if(msg)setMsg(msg);
+  updateHUD();
+  if(isAiTurn())scheduleAi(600);
+}
+function scheduleAi(delay){
+  var token=++G.aiToken;
+  setTimeout(function(){
+    if(!G||token!==G.aiToken||!isAiTurn())return;
+    if(G.state==="place"){
+      var cue=bCue(G.balls);
+      if(G.breakShot){cue.x=250;cue.y=280+(Math.random()*36-18);}
+      else{
+        var spot=bAiPlaceCue(G.balls);
+        cue.x=spot.x;cue.y=spot.y;
+      }
+      cue.active=true;cue.vx=0;cue.vy=0;
+      sfx("place");
+      G.state="aim";updateHUD();
+      setMsg("🤖 "+G.names[1]+" 自由球放好，瞄準中…");
+      scheduleAi(550);
+      return;
+    }
+    if(G.state!=="aim")return;
+    var d=DIFFS[diffKey];
+    var shot=bAiChooseShot(G.balls,{errorDeg:d.errorDeg,powerErr:d.powerErr,
+      breakShot:G.breakShot});
+    if(!shot)return;
+    G.aimAngle=shot.angle;G.aimPower=shot.power;G.aiming=true;
+    setPower(shot.power);
+    setMsg("🤖 "+G.names[1]+" 瞄準 "+shot.target+" 號球…");
+    setTimeout(function(){
+      if(!G||token!==G.aiToken||G.state!=="aim")return;
+      shoot(shot.angle,shot.power);
+    },620);
+  },delay);
+}
+function shoot(angle,power){
+  if(!G||G.state!=="aim")return false;
+  var cue=bCue(G.balls);
+  if(!cue||!cue.active)return false;
+  var low=bLowest(G.balls);
+  G.shot={firstContact:null,potted:[],cuePotted:false,
+    targetNum:low?low.num:null,shooter:G.current,breakShot:G.breakShot};
+  var speed=280+bClamp(power,0,1)*(B_MAX_SPEED-280);
+  cue.vx=Math.cos(angle)*speed;
+  cue.vy=Math.sin(angle)*speed;
+  G.state="rolling";G.aiming=false;G.breakShot=false;
+  setPower(0);
+  sfx("cue");
+  setMsg("🎱 "+G.names[G.current]+" 擊球！先碰 "+G.shot.targetNum+" 號球。");
+  updateHUD();
+  return true;
+}
+function burst(x,y,color){
+  for(var i=0;i<16;i++){
+    var a=Math.random()*Math.PI*2,sp=70+Math.random()*220;
+    G.particles.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-40,t:0,color:color});
+  }
+  if(G.particles.length>200)G.particles.splice(0,G.particles.length-200);
+}
+function respotNine(){
+  var nine=null;
+  G.balls.forEach(function(b){if(b.num===9)nine=b;});
+  if(!nine)return;
+  var spot=bFindSpot(G.balls,B_FOOT.x,B_FOOT.y,{});
+  nine.x=spot.x;nine.y=spot.y;nine.vx=0;nine.vy=0;nine.active=true;
+}
+function foulText(reasons){
+  var map={"scratch":"母球落袋","no-contact":"沒碰到任何球","wrong-first":"先碰錯號"};
+  return reasons.map(function(r){return map[r]||r;}).join("＋");
+}
+function resolveShot(){
+  var shot=G.shot;
+  if(!shot)return;
+  G.shot=null;
+  var res=bEvaluateShot(shot);
+  var shooter=shot.shooter,other=1-shooter;
+  var pottedObjs=shot.potted.slice();
+  if(res.respot9){
+    respotNine();
+    pottedObjs=pottedObjs.filter(function(n){return n!==9;});
+  }
+  G.pottedBy[shooter]+=pottedObjs.length;
+  if(res.win){
+    G.pottedBy[shooter]+=0; /* 9 號已計入 pottedObjs */
+    rackWon(shooter,shot);
+    return;
+  }
+  if(res.foul){
+    sfx("foul");
+    G.current=other;
+    var cue=bCue(G.balls);
+    cue.active=true;cue.vx=0;cue.vy=0;
+    if(shot.cuePotted||!bValidPlacement(G.balls,cue.x,cue.y,{})){
+      var spot=bFindSpot(G.balls,250,280,{});
+      cue.x=spot.x;cue.y=spot.y;
+    }
+    G.placeMaxX=null;G.state="place";G.placeValid=true;
+    setMsg("⚠️ "+G.names[shooter]+" 犯規（"+foulText(res.reasons)
+      +(res.respot9?"，9 號重擺":"")+"）！"+G.names[other]+" 自由球"
+      +(isAiTurn()?"，電腦放球中…":"：拖曳放母球到任意位置。"));
+    updateHUD();
+    if(isAiTurn())scheduleAi(650);
+    return;
+  }
+  if(res.continueTurn){
+    setMsg("🎉 "+G.names[shooter]+" 進了 "+shot.potted.join("、")
+      +" 號球，繼續打！下一顆先碰 "+(bLowest(G.balls)||{}).num+" 號。");
+    beginAim();
+    return;
+  }
+  G.current=other;
+  setMsg("換 "+G.names[other]+" 打，先碰 "+(bLowest(G.balls)||{}).num+" 號球。"
+    +(isAiTurn()?"電腦瞄準中…":"按住往後拉瞄準，放開擊球。"));
+  beginAim();
+}
+function rackWon(winner,shot){
+  G.wins[winner]++;
+  updateHUD();
+  sfx("win");
+  var cue=bCue(G.balls);
+  if(cue)burst(cue.x,cue.y,"#ffcf3f");
+  if(G.wins[winner]>=G.raceTo){matchOver(winner);return;}
+  G.state="panel";
+  var nextBreaker=1-G.breaker;
+  showPanel("🏆 "+G.names[winner]+" 贏下第 "+G.rackNo+" 局！",
+    G.wins[0]+" : "+G.wins[1],
+    escHtml(G.names[winner])+" 合法進 9 號球！先贏 "+G.raceTo+" 局贏整場。<br>下一局由 "
+      +escHtml(G.names[nextBreaker])+" 開球。",
+    "▶ 下一局");
+  $("panelMain").onclick=function(){
+    G.rackNo++;
+    startRack(nextBreaker,false);
+    $("panelMain").onclick=panelMainDefault;
+  };
+  setMsg("🏆 "+G.names[winner]+" 贏下這一局！");
+  updateHUD();
+}
+function matchOver(winner){
+  G.state="over";
+  var humanWon=G.mode==="ai"?(winner===0):null;
+  var coins=coinsForMatch(G.mode,humanWon===true);
+  var coinText="";
+  if(G.mode==="ai"){
+    if(humanWon)G.stats.aiWins++;else G.stats.aiLosses++;
+    saveStats();
+  }
+  if(!G.settled){
+    G.settled=true;
+    if(EMBED.on){
+      if(!EMBED.reported){
+        EMBED.reported=true;
+        embedPost("billiards-result",winner,[G.wins[0],G.wins[1]],coins,false);
+      }
+      coinText=G.mode==="ai"
+        ?"🪙 本場金幣 +"+coins+"（由"+(EMBED.from==="hall"?"大廳":"大富翁")
+          +"發放，每日上限 500 與小遊戲共用）"
+        :"同裝置雙人不發幣。";
+    }else if(!EMBED.coinIssued){
+      EMBED.coinIssued=true;
+      if(coins>0){
+        var res=coinEarn(coins,"撞球"+(humanWon?"獲勝":"落敗參加獎"));
+        coinText="🪙 本場金幣 +"+res.awarded+"（錢包餘額 "+res.balance+"）"
+          +(res.capped?"；今日賺幣已達上限 500，原應 +"+res.requested:"");
+      }else coinText="同裝置雙人不發幣，打電腦贏了 +30 🪙。";
+    }
+  }
+  updateHUD();
+  showPanel("🏆 "+G.names[winner]+" 贏得整場！",
+    G.wins[0]+" : "+G.wins[1],
+    escHtml(coinText)
+      +(G.mode==="ai"?"<br>對電腦戰績："+G.stats.aiWins+" 勝 "+G.stats.aiLosses+" 敗（"+DIFFS[diffKey].label+"）":"")
+      +"<br>按 ⚙️ 設定可回大廳／重選模式。",
+    EMBED.battle?"":"🎱 再來一場");
+  /* battle 結算不放回程按鈕（照 pinball）：出口只走常駐齒輪 back */
+  setMsg("🏆 "+G.names[winner]+" 贏得整場！");
+}
+function showPanel(title,scoreText,bodyHtml,mainLabel){
+  $("panelTitle").textContent=title;
+  $("panelScore").textContent=scoreText;
+  $("panelBody").innerHTML=bodyHtml;
+  $("panelMain").textContent=mainLabel||"";
+  $("panelMain").style.display=mainLabel?"":"none";
+  $("panel").classList.add("on");
+}
+function panelMainDefault(){
+  if(EMBED.battle){closeEmbedded();return;}
+  newMatch(G?G.mode:"ai");
+}
+$("panelMain").onclick=panelMainDefault;
+function closeEmbedded(){
+  if(!EMBED.on)return;
+  var unfinished=EMBED.battle&&!EMBED.reported;
+  embedPost("billiards-close",null,G?[G.wins[0],G.wins[1]]:[0,0],0,unfinished);
+}
+function showModeModal(){
+  if(G)G.aiToken++;
+  var s=loadStats();
+  $("statsLine").textContent=(s.aiWins||s.aiLosses)
+    ?"對電腦戰績："+s.aiWins+" 勝 "+s.aiLosses+" 敗":"";
+  document.querySelectorAll(".diff-chip").forEach(function(ch){
+    ch.classList.toggle("on",ch.getAttribute("data-diff")===diffKey);
+  });
+  $("modeModal").classList.add("on");
+}
+$("modeAi").addEventListener("click",function(){audio();sfx("place");newMatch("ai");});
+$("modeLocal").addEventListener("click",function(){audio();sfx("place");newMatch("local");});
+document.querySelectorAll(".diff-chip").forEach(function(ch){
+  ch.addEventListener("click",function(){
+    diffKey=ch.getAttribute("data-diff");
+    try{localStorage.setItem("billiardsDiffV1",diffKey);}catch(e){}
+    showModeModal();sfx("place");
+  });
+});
+$("placeBtn").addEventListener("click",function(){
+  if(!G||G.state!=="place"||isAiTurn()||!G.placeValid)return;
+  audio();sfx("place");
+  var low=bLowest(G.balls);
+  beginAim("🎯 "+G.names[G.current]+"：按住往後拉瞄準（先碰 "
+    +(low?low.num:"–")+" 號），拉越遠越強，放開擊球！");
+});
+$("helpClose").addEventListener("click",function(){
+  $("helpModal").classList.remove("on");sfx("place");
+});
+
+/* ===== 輸入：拖曳拉桿瞄準（觸控＋滑鼠）／自由球放置 ===== */
+function pointerLogical(e){
+  if(window.MilkUI&&MilkUI.localPoint){
+    var p=MilkUI.localPoint(cv,e.clientX,e.clientY);
+    return{x:p.fx*B_W,y:p.fy*B_H};
+  }
+  var r=cv.getBoundingClientRect();
+  return{x:(e.clientX-r.left)/r.width*B_W,y:(e.clientY-r.top)/r.height*B_H};
+}
+var drag=null; /* {id,mode:"aim"|"place",sx,sy} */
+cv.addEventListener("pointerdown",function(e){
+  e.preventDefault();audio();
+  if(!G||isAiTurn())return;
+  var p=pointerLogical(e);
+  try{cv.setPointerCapture(e.pointerId);}catch(err){}
+  if(G.state==="place"){
+    drag={id:e.pointerId,mode:"place"};
+    moveCueTo(p);
+  }else if(G.state==="aim"){
+    drag={id:e.pointerId,mode:"aim",sx:p.x,sy:p.y};
+    G.aiming=false;G.aimPower=0;setPower(0);
+  }
+});
+cv.addEventListener("pointermove",function(e){
+  if(!G)return;
+  var p=pointerLogical(e);
+  if(drag&&drag.id===e.pointerId){
+    if(drag.mode==="place"){moveCueTo(p);return;}
+    var dx=p.x-drag.sx,dy=p.y-drag.sy;
+    var len=Math.hypot(dx,dy);
+    if(len>=18){
+      G.aiming=true;
+      G.aimAngle=Math.atan2(-dy,-dx)+G.aimAdjust;
+      G.aimPower=bClamp((len-24)/276,0,1);
+      setPower(G.aimPower);
+    }else{
+      G.aiming=false;G.aimPower=0;setPower(0);
+    }
+    return;
+  }
+  /* 滑鼠懸停預覽瞄準方向（觸控無懸停，不影響拉桿操作） */
+  if(e.pointerType==="mouse"&&G.state==="aim"&&!isAiTurn()){
+    var cue=bCue(G.balls);
+    if(cue)G.hoverAngle=Math.atan2(p.y-cue.y,p.x-cue.x)+G.aimAdjust;
+  }
+});
+function endDrag(e,cancelled){
+  if(!drag||drag.id!==e.pointerId)return;
+  var wasAim=drag.mode==="aim";
+  drag=null;
+  if(!G)return;
+  if(wasAim&&G.state==="aim"&&!isAiTurn()){
+    if(!cancelled&&G.aiming&&G.aimPower>=0.04){
+      shoot(G.aimAngle,G.aimPower);
+      return;
+    }
+    G.aiming=false;G.aimPower=0;setPower(0);
+    if(!cancelled)setMsg("拉太短取消了：按住往後拉遠一點，放開擊球。");
+  }
+}
+cv.addEventListener("pointerup",function(e){endDrag(e,false);});
+cv.addEventListener("pointercancel",function(e){endDrag(e,true);});
+cv.addEventListener("contextmenu",function(e){e.preventDefault();});
+function moveCueTo(p){
+  var cue=bCue(G.balls);
+  if(!cue)return;
+  cue.active=true;cue.vx=0;cue.vy=0;
+  cue.x=bClamp(p.x,B_TABLE.l+B_R,B_TABLE.r-B_R);
+  cue.y=bClamp(p.y,B_TABLE.t+B_R,B_TABLE.b-B_R);
+  if(G.placeMaxX!=null)cue.x=Math.min(cue.x,G.placeMaxX);
+  G.placeValid=bValidPlacement(G.balls,cue.x,cue.y,{maxX:G.placeMaxX});
+  updateHUD();
+}
+window.addEventListener("keydown",function(e){
+  if(!G)return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowRight"){
+    if(G.state==="aim"&&!isAiTurn()){
+      G.aimAdjust+=(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.0006:0.0022);
+      if(G.aiming)G.aimAngle+=(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.0006:0.0022);
+      else if(G.hoverAngle!=null)G.hoverAngle+=(e.key==="ArrowLeft"?-1:1)*(e.shiftKey?0.0006:0.0022);
+      e.preventDefault();
+    }
+  }else if(e.key===" "&&G.state==="place"&&!isAiTurn()&&G.placeValid){
+    $("placeBtn").click();e.preventDefault();
+  }
+});
+if(EMBED.on)document.body.classList.add("embedded");
+/* 系統設定鈕：共用模組 shared/milk-ui.js（齒輪常駐單顆、版號角標自動；
+   回大廳只放齒輪，頁面不放回程按鈕——規格書 §1.4）。模組缺失不凍結。 */
+try{
+  if(window.MilkUI)MilkUI.settings({
+    posKey:"billiardsSettingsPosV1",
+    defaultPos:{x:9999,y:10},
+    back:{label:EMBED.on?(EMBED.from==="hall"?"回小遊戲大廳":"回大富翁"):"回小遊戲大廳",
+      onClick:function(){
+        if(EMBED.on){
+          if(EMBED.battle&&!EMBED.reported){
+            if(!confirm("撞球速戰還沒打完，現在離開算挑戰者放棄，確定嗎？"))return;
+          }
+          closeEmbedded();
+        }else location.href="games.html";
+      }},
+    fullscreen:true,stage:true,orientation:true,
+    sound:{isOn:function(){return !muted;},onToggle:function(){
+      muted=!muted;
+      try{localStorage.setItem("billiardsMutedV1",muted?"1":"0");}catch(e){}
+      if(!muted)sfx("place");
+    }},
+    help:function(){sfx("place");$("helpModal").classList.add("on");},
+    extra:[
+      {id:"restart",icon:"🔄",label:"重開一場",onClick:function(){
+        if(G)newMatch(G.mode);
+      }},
+      {id:"mode",icon:"🎮",label:"重選模式",
+        visible:function(){return !EMBED.on;},
+        onClick:function(){showModeModal();}}
+    ]
+  });
+}catch(e){}
+
+/* ===== 繪圖 ===== */
+function roundRectPath(x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function drawTable(){
+  /* 木框 */
+  var wood=ctx.createLinearGradient(0,0,0,B_H);
+  wood.addColorStop(0,"#8a5a2b");wood.addColorStop(0.5,"#6b3f16");wood.addColorStop(1,"#4a2a0e");
+  ctx.fillStyle=wood;
+  roundRectPath(6,6,B_W-12,B_H-12,34);ctx.fill();
+  ctx.strokeStyle="rgba(255,207,63,.5)";ctx.lineWidth=2.5;ctx.stroke();
+  /* 庫邊 */
+  ctx.fillStyle="#0e6b3a";
+  roundRectPath(B_TABLE.l-22,B_TABLE.t-22,
+    (B_TABLE.r-B_TABLE.l)+44,(B_TABLE.b-B_TABLE.t)+44,26);ctx.fill();
+  /* 檯面 */
+  var cloth=ctx.createRadialGradient(500,280,120,500,280,640);
+  cloth.addColorStop(0,"#1d9e57");cloth.addColorStop(0.7,"#14804a");cloth.addColorStop(1,"#0d6b3c");
+  ctx.fillStyle=cloth;
+  ctx.fillRect(B_TABLE.l,B_TABLE.t,B_TABLE.r-B_TABLE.l,B_TABLE.b-B_TABLE.t);
+  /* 開球線與置球點 */
+  ctx.save();
+  ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;ctx.setLineDash([8,8]);
+  ctx.beginPath();ctx.moveTo(B_HEAD_X,B_TABLE.t);ctx.lineTo(B_HEAD_X,B_TABLE.b);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle="rgba(255,255,255,.5)";
+  ctx.beginPath();ctx.arc(B_FOOT.x,B_FOOT.y,4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  /* 框邊菱形記號 */
+  ctx.fillStyle="#ffe9a8";
+  var i,x,y;
+  for(i=1;i<8;i++){
+    if(i===4)continue;
+    x=B_TABLE.l+(B_TABLE.r-B_TABLE.l)*i/8;
+    diamond(x,26);diamond(x,B_H-26);
+  }
+  for(i=1;i<4;i++){
+    y=B_TABLE.t+(B_TABLE.b-B_TABLE.t)*i/4;
+    diamond(26,y);diamond(B_W-26,y);
+  }
+  /* 袋口 */
+  B_POCKETS.forEach(function(p){
+    ctx.save();
+    ctx.fillStyle="#2a1a08";
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r+7,0,Math.PI*2);ctx.fill();
+    var g=ctx.createRadialGradient(p.x-5,p.y-5,3,p.x,p.y,p.r+2);
+    g.addColorStop(0,"#3a3a3a");g.addColorStop(0.55,"#050505");g.addColorStop(1,"#000");
+    ctx.fillStyle=g;
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r+2,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="rgba(255,233,168,.65)";ctx.lineWidth=2.5;ctx.stroke();
+    ctx.restore();
+  });
+}
+function diamond(x,y){
+  ctx.save();ctx.translate(x,y);ctx.rotate(Math.PI/4);
+  ctx.fillRect(-5,-5,10,10);ctx.restore();
+}
+function drawBall(b){
+  ctx.save();
+  /* 影子 */
+  ctx.fillStyle="rgba(0,0,0,.35)";
+  ctx.beginPath();ctx.ellipse(b.x+3,b.y+5,B_R*0.95,B_R*0.72,0,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(b.x,b.y,B_R,0,Math.PI*2);ctx.clip();
+  if(b.num===0){
+    ctx.fillStyle="#f8fafc";ctx.fillRect(b.x-B_R,b.y-B_R,B_R*2,B_R*2);
+    ctx.fillStyle="#dc2626";
+    [[-5,-4],[6,3],[-1,7]].forEach(function(o){
+      ctx.beginPath();ctx.arc(b.x+o[0],b.y+o[1],2.1,0,Math.PI*2);ctx.fill();
+    });
+  }else if(b.num===9){
+    ctx.fillStyle="#f8fafc";ctx.fillRect(b.x-B_R,b.y-B_R,B_R*2,B_R*2);
+    ctx.fillStyle=BALL_COLORS[9];
+    ctx.fillRect(b.x-B_R,b.y-B_R*0.62,B_R*2,B_R*1.24);
+  }else{
+    ctx.fillStyle=BALL_COLORS[b.num];
+    ctx.fillRect(b.x-B_R,b.y-B_R,B_R*2,B_R*2);
+  }
+  /* 球面明暗 */
+  var g=ctx.createRadialGradient(b.x-5,b.y-6,2,b.x,b.y,B_R+3);
+  g.addColorStop(0,"rgba(255,255,255,.55)");
+  g.addColorStop(0.45,"rgba(255,255,255,0)");
+  g.addColorStop(1,"rgba(0,0,0,.38)");
+  ctx.fillStyle=g;ctx.fillRect(b.x-B_R,b.y-B_R,B_R*2,B_R*2);
+  ctx.restore();
+  if(b.num>0){
+    ctx.save();
+    ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(b.x,b.y,7.6,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#111";ctx.font="900 10.5px system-ui,sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(String(b.num),b.x,b.y+0.5);
+    ctx.restore();
+  }
+  /* 最小號球標記（輪到誰打都看得清先碰哪顆） */
+  var low=G?bLowest(G.balls):null;
+  if(low&&b.num===low.num&&G.state!=="rolling"&&G.state!=="over"){
+    ctx.save();
+    ctx.strokeStyle="rgba(255,207,63,.95)";ctx.lineWidth=2.6;
+    ctx.setLineDash([5,4]);
+    ctx.beginPath();ctx.arc(b.x,b.y,B_R+6,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+  }
+}
+/* 瞄準預測：母球路徑＋假想球＋目標球方向＋母球偏轉 */
+function aimPrediction(angle){
+  var cue=bCue(G.balls);
+  if(!cue)return null;
+  var dx=Math.cos(angle),dy=Math.sin(angle);
+  var bestT=1e9,bestBall=null;
+  G.balls.forEach(function(b){
+    if(b.num===0||!b.active)return;
+    var ox=b.x-cue.x,oy=b.y-cue.y;
+    var proj=ox*dx+oy*dy;
+    if(proj<=0)return;
+    var perp2=ox*ox+oy*oy-proj*proj,rr=B_R*2;
+    if(perp2>=rr*rr)return;
+    var t=proj-Math.sqrt(rr*rr-perp2);
+    if(t<bestT){bestT=t;bestBall=b;}
+  });
+  var wallT=1e9;
+  if(dx>0.0001)wallT=Math.min(wallT,(B_TABLE.r-B_R-cue.x)/dx);
+  if(dx<-0.0001)wallT=Math.min(wallT,(B_TABLE.l+B_R-cue.x)/dx);
+  if(dy>0.0001)wallT=Math.min(wallT,(B_TABLE.b-B_R-cue.y)/dy);
+  if(dy<-0.0001)wallT=Math.min(wallT,(B_TABLE.t+B_R-cue.y)/dy);
+  if(bestBall&&bestT<wallT){
+    var gx=cue.x+dx*bestT,gy=cue.y+dy*bestT;
+    var tx=bestBall.x-gx,ty=bestBall.y-gy,tl=Math.hypot(tx,ty)||1;
+    return{cue:cue,gx:gx,gy:gy,target:bestBall,
+      tdx:tx/tl,tdy:ty/tl,hit:true};
+  }
+  return{cue:cue,gx:cue.x+dx*wallT,gy:cue.y+dy*wallT,target:null,hit:false};
+}
+function drawAim(angle,power,strong){
+  var pred=aimPrediction(angle);
+  if(!pred)return;
+  var cue=pred.cue;
+  ctx.save();
+  ctx.globalAlpha=strong?1:0.55;
+  ctx.strokeStyle="#ffffff";ctx.lineWidth=2.6;ctx.setLineDash([10,8]);
+  ctx.beginPath();ctx.moveTo(cue.x,cue.y);ctx.lineTo(pred.gx,pred.gy);ctx.stroke();
+  ctx.setLineDash([]);
+  if(pred.hit){
+    ctx.strokeStyle=pred.target.num===(bLowest(G.balls)||{}).num
+      ?"rgba(255,207,63,.95)":"rgba(255,120,120,.95)";
+    ctx.lineWidth=2.4;
+    ctx.beginPath();ctx.arc(pred.gx,pred.gy,B_R,0,Math.PI*2);ctx.stroke();
+    /* 目標球預測方向 */
+    ctx.strokeStyle="#ffe9a8";ctx.lineWidth=3.4;ctx.lineCap="round";
+    ctx.beginPath();
+    ctx.moveTo(pred.target.x,pred.target.y);
+    ctx.lineTo(pred.target.x+pred.tdx*78,pred.target.y+pred.tdy*78);
+    ctx.stroke();
+    /* 母球偏轉（切線方向） */
+    var dx=Math.cos(angle),dy=Math.sin(angle);
+    var dot=dx*pred.tdx+dy*pred.tdy;
+    var fx=dx-dot*pred.tdx,fy=dy-dot*pred.tdy,fl=Math.hypot(fx,fy);
+    if(fl>0.08){
+      ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2.4;
+      ctx.beginPath();ctx.moveTo(pred.gx,pred.gy);
+      ctx.lineTo(pred.gx+fx/fl*52,pred.gy+fy/fl*52);ctx.stroke();
+    }
+  }
+  /* 球桿：拉越遠桿退越後 */
+  var pull=14+power*86;
+  var bx=cue.x-Math.cos(angle)*(B_R+pull),by=cue.y-Math.sin(angle)*(B_R+pull);
+  var ex=cue.x-Math.cos(angle)*(B_R+pull+300),ey=cue.y-Math.sin(angle)*(B_R+pull+300);
+  ctx.lineCap="round";
+  ctx.strokeStyle="#5b3a17";ctx.lineWidth=9;
+  ctx.beginPath();ctx.moveTo(bx,by);ctx.lineTo(ex,ey);ctx.stroke();
+  ctx.strokeStyle="#d9a45b";ctx.lineWidth=5.5;
+  ctx.beginPath();ctx.moveTo(bx,by);
+  ctx.lineTo(bx+(ex-bx)*0.72,by+(ey-by)*0.72);ctx.stroke();
+  ctx.fillStyle="#57c8f2";
+  ctx.beginPath();ctx.arc(bx,by,4.4,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function draw(){
+  ctx.setTransform(1.6,0,0,1.6,0,0);
+  ctx.clearRect(0,0,B_W,B_H);
+  drawTable();
+  if(!G)return;
+  /* 自由球放置區提示 */
+  if(G.state==="place"&&!isAiTurn()){
+    ctx.save();
+    ctx.fillStyle="rgba(255,207,63,.10)";
+    if(G.placeMaxX!=null)
+      ctx.fillRect(B_TABLE.l,B_TABLE.t,G.placeMaxX-B_TABLE.l,B_TABLE.b-B_TABLE.t);
+    else
+      ctx.fillRect(B_TABLE.l,B_TABLE.t,B_TABLE.r-B_TABLE.l,B_TABLE.b-B_TABLE.t);
+    ctx.restore();
+  }
+  var sorted=G.balls.slice().sort(function(a,b){return a.y-b.y;});
+  sorted.forEach(function(b){if(b.active)drawBall(b);});
+  if(G.state==="place"&&!isAiTurn()){
+    var cue=bCue(G.balls);
+    if(cue){
+      ctx.save();
+      ctx.strokeStyle=G.placeValid?"rgba(74,222,128,.95)":"rgba(255,90,90,.95)";
+      ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(cue.x,cue.y,B_R+7,0,Math.PI*2);ctx.stroke();
+      ctx.restore();
+    }
+  }
+  if(G.state==="aim"){
+    if(G.aiming)drawAim(G.aimAngle,G.aimPower,true);
+    else if(G.hoverAngle!=null&&!isAiTurn())drawAim(G.hoverAngle,0,false);
+  }
+  G.particles.forEach(function(p){
+    ctx.save();ctx.globalAlpha=Math.max(0,1-p.t*1.7);
+    ctx.fillStyle=p.color;
+    ctx.beginPath();ctx.arc(p.x,p.y,3.4,0,Math.PI*2);ctx.fill();
+    ctx.restore();
+  });
+}
+
+
+/* ===== Canvas 等比縮放：吃滿 stage 可用空間（橫式大、直式縮小也能玩） ===== */
+function fitCanvas(){
+  var stage=$("stage");
+  var aw=stage.clientWidth,ah=stage.clientHeight;
+  if(!aw||!ah)return;
+  var w=Math.min(aw,ah*(B_W/B_H));
+  cv.style.width=Math.floor(w)+"px";
+  cv.style.height=Math.floor(w*(B_H/B_W))+"px";
+  $("powerRow").style.width=Math.floor(w)+"px";
+}
+window.addEventListener("resize",fitCanvas);
+window.addEventListener("orientationchange",function(){setTimeout(fitCanvas,60);});
+
+/* ===== 主迴圈 ===== */
+var lastTs=0,acc=0,settleT=0;
+function frame(ts){
+  requestAnimationFrame(frame);
+  if(!lastTs)lastTs=ts;
+  var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  if(!G){draw();return;}
+  if(G.state==="rolling"){
+    acc+=dt;
+    var h=1/240,guard=0;
+    while(acc>=h&&guard<48){
+      var ev=bStep(G.balls,h,G.shot);
+      if(ev.click>60)sfx("click",ev.click);
+      if(ev.cushion>90)sfx("cushion",ev.cushion);
+      ev.potted.forEach(function(num){
+        sfx("pocket");
+        var p=B_POCKETS[0];
+        burst(500,280,num===0?"#ffffff":(BALL_COLORS[num]||"#ffcf3f"));
+      });
+      acc-=h;guard++;
+      if(bAllStopped(G.balls))break;
+    }
+    if(bAllStopped(G.balls)){
+      G.state="settling";settleT=0.38;acc=0;
+    }
+  }else if(G.state==="settling"){
+    settleT-=dt;
+    if(settleT<=0)resolveShot();
+  }
+  G.particles.forEach(function(p){
+    p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=420*dt;
+  });
+  G.particles=G.particles.filter(function(p){return p.t<0.6;});
+  draw();
+}
+/* ===== 啟動：embedded 直接依 mode 開打；直接開先選模式（第一層） ===== */
+G={mode:EMBED.mode,names:playerNames(EMBED.mode),state:"panel",
+  balls:bRack(),current:0,breaker:0,wins:[0,0],pottedBy:[0,0],
+  raceTo:EMBED.battle?1:2,rackNo:1,breakShot:true,shot:null,
+  aimAngle:0,aimPower:0,aiming:false,hoverAngle:null,aimAdjust:0,
+  placeMaxX:B_HEAD_X,placeValid:true,settled:false,aiToken:0,
+  particles:[],msg:"",stats:loadStats()};
+updateHUD();
+if(EMBED.on){
+  newMatch(EMBED.mode);
+}else{
+  setMsg("選模式開始打撞球！");
+  showModeModal();
+}
+fitCanvas();
+setTimeout(fitCanvas,80);
+requestAnimationFrame(frame);
+/* 供本地測試 */
+window.__billiards={
+  get G(){return G;},newMatch:newMatch,shoot:shoot,resolveShot:resolveShot,
+  coinsForMatch:coinsForMatch,EMBED:EMBED,
+  core:{rack:bRack,step:bStep,evaluate:bEvaluateShot,aiChoose:bAiChooseShot,
+    aiPlace:bAiPlaceCue,lowest:bLowest,validPlacement:bValidPlacement,
+    pocketAt:bPocketAt,allStopped:bAllStopped}
+};
+</script>
+</body>
+</html>
