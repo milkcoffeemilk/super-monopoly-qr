@@ -255,9 +255,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.7"></script>
+<script src="shared/milk-ui.js?v=1.4.8"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
-<script src="shared/milk-char.js?v=1.3.0"></script>
+<script src="shared/milk-char.js?v=1.4.0"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -302,10 +302,21 @@ var ROSTER=[
  {id:"ghost",name:"幽靈王子",icon:"👻",attr:"闇",role:"幽靈",atk:"wave",spd:8,pow:6,skill:"穿牆瞬移",ult:"百鬼夜行",color:"#a5b4fc",tags:"幽靈 鬼 透明 飄"},
  {id:"bunny",name:"拳擊兔",icon:"🐰",attr:"風",role:"拳擊兔",atk:"kick",spd:9,pow:6,skill:"蘿蔔飛踢",ult:"月兔搗藥連踢",color:"#f472b6",tags:"兔子 可愛 踢 速度快"},
  {id:"rocker",name:"搖滾歌手",icon:"🎸",attr:"雷",role:"搖滾歌手",atk:"wave",spd:6,pow:7,skill:"電吉他音波",ult:"安可全場大合唱",color:"#8b5cf6",tags:"搖滾 吉他 音樂 唱歌 明星"},
- {id:"chickknight",name:"咕咕冒險者",icon:"🐓",attr:"土",role:"冒險者",atk:"charge",spd:6,pow:8,skill:"持盾跳衝",ult:"歡呼噴氣大衝鋒",color:"#ea580c",tags:"雞 咕咕 盾 冒險者 圍巾 持盾衝鋒 歡呼 噴氣 公雞 動物"}
+ {id:"chickknight",name:"咕咕冒險者",icon:"🐓",attr:"土",role:"冒險者",atk:"charge",spd:6,pow:8,skill:"持盾跳衝",ult:"歡呼噴氣大衝鋒",color:"#ea580c",tags:"雞 咕咕 盾 冒險者 圍巾 持盾衝鋒 歡呼 噴氣 公雞 動物"},
+ {id:"mouseadv",name:"鼠鼠冒險者",icon:"🐭",attr:"風",role:"冒險者",atk:"projectile",spd:10,pow:4,skill:"彈弓連射",ult:"寶箱大爆發",color:"#d99a4e",tags:"老鼠 鼠 彈弓 冒險者 圍巾 生肖 動物 快"},
+ {id:"cowadv",name:"小牛冒險者",icon:"🐮",attr:"土",role:"冒險者",atk:"charge",spd:4,pow:10,skill:"火焰握拳衝",ult:"蠻牛火焰衝鋒",color:"#a9743f",tags:"牛 小牛 冒險者 圍巾 生肖 動物 力量"},
+ {id:"tigeradv",name:"老虎冒險者",icon:"🐯",attr:"火",role:"冒險者",atk:"punch",spd:9,pow:9,skill:"火焰怒吼爪",ult:"猛虎火焰咆哮",color:"#f39c2c",tags:"老虎 虎 冒險者 圍巾 生肖 動物 火焰"},
+ {id:"bunnyadv",name:"小兔冒險者",icon:"🐰",attr:"風",role:"冒險者",atk:"kick",spd:10,pow:4,skill:"月影飛踢",ult:"蓄勢連環踢",color:"#e3b77e",tags:"兔 小兔 冒險者 圍巾 生肖 動物 跳"},
+ {id:"dragonadv",name:"小龍冒險者",icon:"🐲",attr:"火",role:"冒險者",atk:"projectile",spd:6,pow:8,skill:"火焰吐息",ult:"金龍火焰風暴",color:"#f2b63c",tags:"龍 小龍 冒險者 圍巾 生肖 動物 火焰 翅膀"},
+ {id:"snakeadv",name:"小蛇冒險者",icon:"🐍",attr:"闇",role:"冒險者",atk:"charge",spd:8,pow:6,skill:"盤身彈射",ult:"火焰盤身絞殺",color:"#e8a33d",tags:"蛇 小蛇 冒險者 圍巾 生肖 動物 盤身"},
+ {id:"horseadv",name:"小馬冒險者",icon:"🐴",attr:"風",role:"冒險者",atk:"roll",spd:10,pow:6,skill:"火焰疾馳",ult:"萬馬火焰奔騰",color:"#e0aa63",tags:"馬 小馬 冒險者 圍巾 生肖 動物 快 疾馳"},
+ {id:"goatadv",name:"小羊冒險者",icon:"🐑",attr:"土",role:"冒險者",atk:"charge",spd:6,pow:8,skill:"蓄勢頭槌",ult:"羊毛雲朵大衝撞",color:"#f3e3c2",tags:"羊 小羊 冒險者 圍巾 生肖 動物 頭槌"},
+ {id:"monkeyadv",name:"小猴冒險者",icon:"🐵",attr:"風",role:"冒險者",atk:"kick",spd:10,pow:6,skill:"火焰盪躍",ult:"齊天火焰連環踢",color:"#d99a4e",tags:"猴 小猴 冒險者 圍巾 生肖 動物 敏捷 跳"},
+ {id:"dogadv",name:"小狗冒險者",icon:"🐶",attr:"火",role:"冒險者",atk:"charge",spd:8,pow:6,skill:"火焰衝刺",ult:"忠誠火焰大衝鋒",color:"#e0aa63",tags:"狗 小狗 冒險者 圍巾 生肖 動物 衝刺"},
+ {id:"pigadv",name:"小豬冒險者",icon:"🐷",attr:"土",role:"冒險者",atk:"charge",spd:4,pow:10,skill:"火焰衝撞",ult:"福氣火焰大衝撞",color:"#f6c39a",tags:"豬 小豬 冒險者 圍巾 生肖 動物 力量 體力"}
 ];
 /* 共用立體人物（shared/milk-char.js）：每位明星對應一位共用人物繪製 */
-var MILK_MAP={hedgehog:"fox",fireboxer:"bunny",ninja:"ninja",swordsman:"knight",mage:"wizard",robot:"robot",pirate:"pirate",wrestler:"hero",archer:"cat",flash:"skater",icequeen:"witch",vampire:"witch",panda:"panda",chef:"chef",baseball:"skater",skater:"skater",gorilla:"dino",witch:"witch",gunner:"pirate",sumo:"panda",dragon:"dino",ghost:"astro",bunny:"bunny",rocker:"hero",chickknight:"chickknight"};
+var MILK_MAP={hedgehog:"fox",fireboxer:"bunny",ninja:"ninja",swordsman:"knight",mage:"wizard",robot:"robot",pirate:"pirate",wrestler:"hero",archer:"cat",flash:"skater",icequeen:"witch",vampire:"witch",panda:"panda",chef:"chef",baseball:"skater",skater:"skater",gorilla:"dino",witch:"witch",gunner:"pirate",sumo:"panda",dragon:"dino",ghost:"astro",bunny:"bunny",rocker:"hero",chickknight:"chickknight",mouseadv:"mouseadv",cowadv:"cowadv",tigeradv:"tigeradv",bunnyadv:"bunnyadv",dragonadv:"dragonadv",snakeadv:"snakeadv",horseadv:"horseadv",goatadv:"goatadv",monkeyadv:"monkeyadv",dogadv:"dogadv",pigadv:"pigadv"};
 ROSTER.forEach(function(c){c.milkCharId=MILK_MAP[c.id]||"hero";});
 var ATTR_ICON={"火":"🔥","水":"💧","風":"🌪️","土":"🪨","雷":"⚡","冰":"❄️","光":"✨","闇":"🌑"};
 var ATK_NAME={punch:"拳擊連段",kick:"飛踢",slash:"武器揮砍",projectile:"投射攻擊",roll:"滾動衝撞",charge:"肩撞衝鋒",wave:"音波衝擊"};

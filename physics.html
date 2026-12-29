@@ -196,9 +196,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.7"></script>
+<script src="shared/milk-ui.js?v=1.4.8"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
-<script src="shared/milk-char.js?v=1.3.0"></script>
+<script src="shared/milk-char.js?v=1.4.0"></script>
 <script src="shared/milk-radial.js?v=1.0.0"></script>
 <script>
 /*PHYS-CORE-START*/
@@ -323,7 +323,7 @@ var CHAR_PHYS={
   penguin:{mass:0.75,metal:0},dino:{mass:0.9,metal:0},hero:{mass:1.05,metal:0},
   witch:{mass:0.9,metal:0},chicken:{mass:0.45,metal:0},squirrel:{mass:0.35,metal:0},
   kitty:{mass:0.55,metal:0},puppy:{mass:0.7,metal:0},rabbit:{mass:0.5,metal:0},
-  bear:{mass:1.65,metal:0},foxy:{mass:0.8,metal:0},piglet:{mass:0.95,metal:0},chickknight:{mass:0.65,metal:0.35}};
+  bear:{mass:1.65,metal:0},foxy:{mass:0.8,metal:0},piglet:{mass:0.95,metal:0},chickknight:{mass:0.65,metal:0.35},mouseadv:{mass:0.4,metal:0.1},cowadv:{mass:1.5,metal:0.1},tigeradv:{mass:1.1,metal:0.1},bunnyadv:{mass:0.55,metal:0.1},dragonadv:{mass:0.9,metal:0.1},snakeadv:{mass:0.7,metal:0.1},horseadv:{mass:1.3,metal:0.1},goatadv:{mass:1.0,metal:0.1},monkeyadv:{mass:0.65,metal:0.1},dogadv:{mass:0.85,metal:0.1},pigadv:{mass:1.4,metal:0.1}};
 function charPhys(id){return CHAR_PHYS[id]||{mass:1,metal:0}}
 /* 風扇分級：mode 1=電扇（預設）2=工業大風扇 3=手搖扇。
    手搖扇風力只夠吹紙片級輕物，對人物幾乎無效；電扇緩推；工業扇強力吹人。 */
