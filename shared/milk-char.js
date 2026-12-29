@@ -1,8 +1,12 @@
-/* milk-char.js 1.2.0 — 共用立體人物模組（2026-12-28 本地完成待部署）
+/* milk-char.js 1.3.0 — 共用立體人物模組（2026-12-29 本地完成待部署）
    使用者定案：所有小遊戲人物抽成同一份共用 function、從同一人物選單挑、
    人物要有立體感（不要平面 emoji）、不要整齊得像圓筒——要活潑：
    每位角色有專屬體型/不對稱姿勢/情緒臉/招牌動作，idle 呼吸律動並
    週期輪播招牌動作；選角選單最上方大預覽（動態動作＋情緒＋能力條）。
+   1.3.0：新增「咕咕冒險者」（使用者提供雞冒險者四格情緒圖）：黃橙羽毛、
+   紅雞冠肉垂、棕圍巾、斜背帶＋腰帶小包、橙紅尾羽；招牌動作持盾衝鋒，
+   情緒姿勢對應圖面——開心歡呼雙翼舉起＋星星、憤怒握拳鼻孔噴氣、
+   驚訝張翅跳起（總數 25，舊 24 位 id/順序不變）。
    1.2.0：新增 8 隻動物角色（咕咕雞/松鼠小果/小貓/小狗/小兔子/小熊/
    小狐狸/小豬仔，kind:"animal"＋species，總數 24，舊 16 位 id 不變），
    每隻有專屬體型/情緒臉/招牌動作，draw/svg/preview 同 API 支援；
@@ -10,7 +14,7 @@
    害羞→俏皮→專注→平靜），標籤同步，換角重置；pose.emotion 覆寫
    對所有角色（含動物）真的換臉，pose.action:"none" 只呼吸不演招牌。
    API（window.MilkChar）：
-     VERSION / LIST（24 位原創角色 {id,name,skin,hair,hairStyle,shirt,pants,acc,icon,
+     VERSION / LIST（25 位原創角色 {id,name,skin,hair,hairStyle,shirt,pants,acc,icon,
         kind?:"animal",species?,emotion,emotionLabel,move,moveName,trait,
         stats{spd,pow,jump,special:1..5},build{h,w,head},
         stance{lean,armL,armR,legL,legR,headTilt}}）/ EMOTIONS（可切換情緒清單）
@@ -30,7 +34,7 @@
    模組缺失時各遊戲 guard window.MilkChar、退回原繪製，不凍結。 */
 (function(global){
 "use strict";
-var VERSION="1.2.0",KEY="milkCharV1";
+var VERSION="1.3.0",KEY="milkCharV1";
 /* picker 點圖循環展示的情緒（招牌動作排最前，由 picker 組合） */
 var EMOTIONS=[
  {key:"happy",label:"😊 開心"},{key:"angry",label:"😠 憤怒"},
@@ -112,7 +116,15 @@ var LIST=[
   stats:{spd:5,pow:2,jump:4,special:4},build:{h:0.90,w:0.94,head:1.02},stance:{lean:0.07,armL:-0.55,armR:0.40,legL:0.36,legR:-0.24,headTilt:-0.12}},
  {id:"piglet",name:"小豬仔",icon:"🐷",kind:"animal",species:"pig",skin:"#f9a8d4",hair:"#ec4899",hairStyle:"pig",shirt:"#fce7f3",pants:"#db2777",acc:"none",
   emotion:"laugh",emotionLabel:"🤣 豪邁大笑",move:"snuffle",moveName:"🐽 拱拱鼻子",trait:"捲尾巴配大鼻子，拱到寶物就哼哼笑。",
-  stats:{spd:3,pow:3,jump:3,special:4},build:{h:0.85,w:1.22,head:1.08},stance:{lean:-0.03,armL:-0.40,armR:0.55,legL:-0.28,legR:0.32,headTilt:0.11}}
+  stats:{spd:3,pow:3,jump:3,special:4},build:{h:0.85,w:1.22,head:1.08},stance:{lean:-0.03,armL:-0.40,armR:0.55,legL:-0.28,legR:0.32,headTilt:0.11}},
+ /* ===== 1.3.0 新增：咕咕冒險者（使用者提供雞冒險者四格情緒圖，skin=黃橙羽毛
+    hair=紅雞冠 shirt=奶油肚皮 pants=橙腳掌；招牌持盾、情緒姿勢照圖） ===== */
+ {id:"chickknight",name:"咕咕冒險者",icon:"🐓",kind:"animal",species:"chickknight",
+  skin:"#f6a93b",hair:"#e5322d",hairStyle:"chickknight",shirt:"#fff3d6",pants:"#d97706",acc:"shield",
+  emotion:"determined",emotionLabel:"🛡️ 堅毅冒險",move:"shieldguard",moveName:"🛡️ 持盾衝鋒",
+  trait:"圍巾一甩、盾牌一舉，咕咕叫著衝在最前面。",
+  stats:{spd:3,pow:4,jump:4,special:4},build:{h:0.94,w:1.08,head:1.04},
+  stance:{lean:0.07,armL:-1.15,armR:1.25,legL:-0.42,legR:0.38,headTilt:-0.05}}
 ];
 function byId(id){for(var i=0;i<LIST.length;i++)if(LIST[i].id===id)return LIST[i];return LIST[0];}
 function isValid(id){return LIST.some(function(c){return c.id===id;});}
@@ -321,6 +333,7 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
   var st=c.stance,bd=c.build,lean=st.lean,headTilt=st.headTilt;
   var armL=st.armL,armR=st.armR,legL=st.legL,legR=st.legR;
   var bodyY=0,headDx=0,headDy=0,tailAmp=1,tailSpeed=3,earFlop=0,tongue=0,beakOpen=0,snuffle=0,sparkles=0;
+  var emo=pose.emotion||c.emotion,shieldEnv=0,steam=0,wingSpread=0;
   if(!moving&&!slide&&pose.idle!==false){
     var br=Math.sin(t*2.2+off*3);
     bodyY+=br*1.5*s;lean+=Math.sin(t*1.4+off*2)*0.03;
@@ -345,10 +358,27 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
       headTilt-=osc*0.10*A;bodyY-=Math.abs(osc2)*3*s*A;}
     else if(actName==="snuffle"){var sn=Math.max(0,osc);headDy+=sn*9*s*A;headDx+=sn*5*s*A;
       lean+=sn*0.20*A;earFlop=osc*A;snuffle=A;tailSpeed=3+10*A;}
+    else if(actName==="shieldguard"){ /* 持盾衝鋒：跳起張左翼、右翼舉盾前頂、張喙喊 */
+      bodyY-=Math.sin(actP*Math.PI)*15*s*A;lean+=0.16*A;headTilt-=0.08*A;
+      armL=-2.05*A+st.armL*(1-A)+osc*0.25*A;armR=1.35*A+st.armR*(1-A);
+      legL-=0.45*A;legR+=0.45*A;shieldEnv=A;beakOpen=A;sparkles=A*0.5;wingSpread=A;}
     else if(actName==="jump"){bodyY-=Math.sin(actP*Math.PI)*20*s*A;armL-=1.6*A;armR+=1.6*A;}
     else if(actName==="dance"||actName==="wave"){lean+=osc*0.15*A;armL+=osc*0.9*A;armR-=osc*0.9*A;
       bodyY-=Math.abs(osc2)*4*s*A;headTilt+=osc*0.13*A;}
     else{/* 未知動作名退回招牌姿勢幅度，避免靜止 */lean+=osc*0.10*A;bodyY-=Math.abs(osc2)*3*s*A;}
+  }
+  /* 咕咕冒險者情緒姿勢（照使用者四格圖；picker 點圖切情緒時 action:"none" 也演） */
+  if(sp==="chickknight"&&!moving&&!slide){
+    var eb=Math.abs(Math.sin(t*5.2+off));
+    if(emo==="happy"||emo==="laugh"){ /* 開心歡呼：雙翼舉拳、跳起、星星 */
+      armL=-2.75;armR=2.75;bodyY-=eb*9*s;lean-=0.05;headTilt+=Math.sin(t*5.2+off)*0.08;
+      legL-=0.35;legR+=0.30;beakOpen=1;sparkles=1;wingSpread=0.7;}
+    else if(emo==="angry"){ /* 憤怒：握拳前傾、鼻孔噴氣 */
+      armL=-0.55;armR=1.18;lean+=0.15;headTilt-=0.06;legL-=0.30;legR+=0.30;steam=1;}
+    else if(emo==="surprised"){ /* 驚訝：張翅跳起、張喙 */
+      armL=-2.25;armR=2.25;bodyY-=eb*11*s;lean-=0.06;headTilt+=0.07;
+      legL-=0.40;legR+=0.35;beakOpen=1;wingSpread=1;}
+    else if(!acting){shieldEnv=Math.max(shieldEnv,0.55);} /* 平時盾在手邊 */
   }
   /* 物種體型參數 */
   var P={chicken:{brx:27,bry:26,by:-40,hr:19,hy:-76,legW:5,legL:19,armW:9,armL:19},
@@ -358,7 +388,8 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
     rabbit:{brx:23,bry:27,by:-42,hr:21,hy:-79,legW:10,legL:19,armW:8.5,armL:19},
     bear:{brx:30,bry:29,by:-43,hr:23,hy:-83,legW:13,legL:20,armW:12,armL:23},
     fox:{brx:23,bry:27,by:-42,hr:21,hy:-80,legW:10,legL:21,armW:9,armL:21},
-    pig:{brx:29,bry:27,by:-41,hr:22,hy:-79,legW:11,legL:18,armW:9.5,armL:19}}[sp]
+    pig:{brx:29,bry:27,by:-41,hr:22,hy:-79,legW:11,legL:18,armW:9.5,armL:19},
+    chickknight:{brx:28,bry:27,by:-41,hr:20,hy:-78,legW:6,legL:20,armW:10,armL:20}}[sp]
     ||{brx:24,bry:27,by:-42,hr:21,hy:-79,legW:10,legL:20,armW:9,armL:20};
   ctx.save();ctx.translate(x,y);
   if(pose.alpha!=null)ctx.globalAlpha=pose.alpha;
@@ -396,6 +427,11 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
   else if(sp==="chicken"){[-0.5,0,0.5].forEach(function(a,i){
     ctx.save();ctx.translate(-22*s,-52*s);ctx.rotate(-0.9+a+sway*0.08);
     ell(ctx,0,-13*s,6.5*s,15*s,i===1?col("#fde68a"):fur);ctx.restore();});}
+  else if(sp==="chickknight"){ /* 橙紅尾羽四片扇開 */
+    ["#d94f16","#e86a17","#f59e0b","#e86a17"].forEach(function(tc,i){
+      ctx.save();ctx.translate(-23*s,-50*s);
+      ctx.rotate(-1.15+i*0.34+sway*0.07);
+      ell(ctx,0,-16*s,7*s,18*s,col(tc));ctx.restore();});}
   ctx.restore();
   /* 腿＋腳掌 */
   var lAngL=moving?walk*0.62:legL,lAngR=moving?-walk*0.62:legR,hipY=-26*s;
@@ -403,19 +439,34 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
   var footR=limb(ctx,10*s,hipY,P.legL*s,P.legW*s,lAngR,feet,s);
   [[footL,lAngL],[footR,lAngR]].forEach(function(f){
     ctx.save();ctx.translate(f[0].x,f[0].y);ctx.rotate(-f[1]*0.5);
-    if(sp==="chicken"){ctx.strokeStyle=feet;ctx.lineWidth=3.4*s;ctx.lineCap="round";
+    if(sp==="chicken"||sp==="chickknight"){ctx.strokeStyle=feet;ctx.lineWidth=3.6*s;ctx.lineCap="round";
       [-0.5,0,0.5].forEach(function(a){ctx.beginPath();ctx.moveTo(0,0);
-        ctx.lineTo(Math.sin(a+1.2)*11*s,Math.cos(a+1.2)*5*s+2*s);ctx.stroke();});}
+        ctx.lineTo(Math.sin(a+1.2)*12*s,Math.cos(a+1.2)*5*s+2*s);ctx.stroke();});
+      if(sp==="chickknight"){ctx.strokeStyle=col("#8a5a2b");ctx.lineWidth=4.6*s;
+        ctx.beginPath();ctx.moveTo(-3.4*s,-4.5*s);ctx.lineTo(3.4*s,-4.5*s);ctx.stroke();}}
     else if(sp==="rabbit")ell(ctx,5*s,0,14*s,6*s,feet);
     else if(sp==="bear")ell(ctx,4*s,0,11*s,7*s,feet);
     else ell(ctx,4*s,0,10*s,6*s,feet);
     ctx.restore();});
+  /* 咕咕冒險者大翼：三層羽毛扇形（side -1 左 +1 右，ang=手臂角） */
+  function bigWing(side,ang,shadeF){
+    ctx.save();ctx.translate(side*shX+Math.sin(ang)*12*s,shY+3*s+Math.cos(ang)*12*s);ctx.rotate(side*0.45-ang*0.92);
+    var cols=[shade(fur,0.82*shadeF),shade(fur,0.95*shadeF),shade(col("#ffd9a0"),shadeF)];
+    for(var i=0;i<3;i++){ctx.save();ctx.rotate(side*(0.34-i*0.30));
+      ell(ctx,side*(5+i*2)*s,(10-i*2)*s,(7.5-i*0.8)*s,(17-i*2.4)*s,cols[i],side*0.30);
+      ctx.restore();}
+    ctx.strokeStyle="rgba(146,64,14,.45)";ctx.lineWidth=1.6*s;ctx.lineCap="round";
+    [-6,0,6].forEach(function(dy){ctx.beginPath();
+      ctx.moveTo(side*2*s,dy*s);ctx.quadraticCurveTo(side*10*s,(dy+7)*s,side*13*s,(dy+14)*s);ctx.stroke();});
+    ctx.restore();
+  }
   /* 上半身傾斜 */
   ctx.save();ctx.translate(0,hipY);ctx.rotate(lean);ctx.translate(0,-hipY);
   /* 後手臂/翅膀 */
   var aAngL=moving?-walk*0.55:armL,aAngR=moving?walk*0.55:armR;
   var shY=(P.by-13)*s,shX=(P.brx-5)*s;
-  if(sp==="chicken"){
+  if(sp==="chickknight"){bigWing(-1,aAngL,0.92);}
+  else if(sp==="chicken"){
     ctx.save();ctx.translate(-shX,shY+4*s);ctx.rotate(0.5-aAngL*0.7);
     ell(ctx,-4*s,9*s,8*s,16*s,shade(fur,0.9),0.35);ctx.restore();
   }else{
@@ -431,13 +482,70 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
     [-14,-4].forEach(function(dy){ctx.beginPath();
       ctx.moveTo(-P.brx*0.82*s,(P.by+dy)*s);
       ctx.quadraticCurveTo(-P.brx*0.55*s,(P.by+dy+3)*s,-P.brx*0.34*s,(P.by+dy)*s);ctx.stroke();});}
+  if(sp==="chickknight"){ /* 棕圍巾＋斜背帶＋腰帶小包＋側背包（照圖） */
+    var leather=col("#8a5a2b"),leatherD=col("#6b4423"),scarfC=col("#9a7b52");
+    ctx.strokeStyle=leatherD;ctx.lineWidth=7*s;ctx.lineCap="round"; /* 斜背帶 */
+    ctx.beginPath();ctx.moveTo(-15*s,-60*s);ctx.lineTo(17*s,-30*s);ctx.stroke();
+    ctx.strokeStyle=shade(leather,1.15);ctx.lineWidth=2*s;
+    ctx.beginPath();ctx.moveTo(-15*s,-62*s);ctx.lineTo(17*s,-32*s);ctx.stroke();
+    ctx.fillStyle=leather;rr(ctx,-21*s,-31*s,42*s,8*s,3.5*s);ctx.fill(); /* 腰帶 */
+    ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1.3*s;ctx.stroke();
+    ctx.fillStyle=col("#cbd5e1");rr(ctx,-4*s,-30.4*s,8.6*s,6.8*s,1.8*s);ctx.fill(); /* 帶扣 */
+    ctx.fillStyle=leatherD;rr(ctx,-1.6*s,-28.6*s,4*s,3.2*s,1*s);ctx.fill();
+    [-17,-8].forEach(function(px){ /* 腰帶小包 */
+      ctx.fillStyle=leather;rr(ctx,px*s,-24*s,8.4*s,9.5*s,2.4*s);ctx.fill();
+      ctx.fillStyle=leatherD;rr(ctx,px*s,-24*s,8.4*s,4.2*s,2.4*s);ctx.fill();
+      ctx.fillStyle=col("#e7c98a");ctx.beginPath();ctx.arc((px+4.2)*s,-19.6*s,1.5*s,0,7);ctx.fill();});
+    ctx.fillStyle=leather;rr(ctx,15*s,-27*s,15*s,16*s,3.5*s);ctx.fill(); /* 側背包 */
+    ctx.strokeStyle="rgba(0,0,0,.3)";ctx.lineWidth=1.3*s;ctx.stroke();
+    ctx.fillStyle=leatherD;rr(ctx,15*s,-27*s,15*s,6.5*s,3.5*s);ctx.fill();
+    ctx.fillStyle=col("#cbd5e1");rr(ctx,20.6*s,-21.6*s,3.8*s,4.6*s,1.2*s);ctx.fill();
+    /* 圍巾：頸圈＋左側結＋飄尾 */
+    ctx.fillStyle=scarfC;ctx.beginPath();
+    ctx.moveTo(-19*s,-63*s);ctx.quadraticCurveTo(0,-54*s,19*s,-63*s);
+    ctx.lineTo(16*s,-52*s);ctx.quadraticCurveTo(0,-45*s,-16*s,-52*s);ctx.closePath();ctx.fill();
+    ctx.strokeStyle="rgba(0,0,0,.28)";ctx.lineWidth=1.4*s;ctx.stroke();
+    ctx.strokeStyle=shade(scarfC,0.78);ctx.lineWidth=2*s;
+    ctx.beginPath();ctx.moveTo(-13*s,-57*s);ctx.quadraticCurveTo(0,-50*s,13*s,-57*s);ctx.stroke();
+    ctx.save();ctx.translate(-18*s,-58*s);ctx.rotate(0.5+sway2*0.18);
+    ctx.fillStyle=scarfC;ctx.beginPath();
+    ctx.moveTo(0,0);ctx.lineTo(-11*s,-4*s);ctx.lineTo(-9*s,5*s);ctx.closePath();ctx.fill();
+    ctx.restore();
+  }
   if(opts.number!=null){ctx.save();ctx.scale(face,1);ctx.fillStyle="#fff";
     ctx.font="900 "+Math.round(23*s)+"px sans-serif";ctx.textAlign="center";
     ctx.strokeStyle="rgba(0,0,0,.45)";ctx.lineWidth=3*s;
     ctx.strokeText(String(opts.number),2*s,(P.by+10)*s);
     ctx.fillText(String(opts.number),2*s,(P.by+10)*s);ctx.restore();}
   /* 前手臂/翅膀＋松鼠堅果 */
-  if(sp==="chicken"){
+  if(sp==="chickknight"){
+    bigWing(1,aAngR,1);
+    var showShield=!(emo==="happy"||emo==="laugh"||emo==="angry"||emo==="surprised");
+    if(showShield){ /* 木盾：金屬邊＋木紋板＋中央凸飾，隨招牌動作前頂放大 */
+      var shScale=0.86+shieldEnv*0.30,shCx=(33+shieldEnv*7)*s,shCy=(-50-shieldEnv*4)*s;
+      ctx.save();ctx.translate(shCx,shCy);ctx.rotate(-0.10+shieldEnv*0.10);ctx.scale(shScale,shScale);
+      function shieldPath(inset){ctx.beginPath();
+        ctx.moveTo((-15+inset)*s,(-19+inset)*s);
+        ctx.quadraticCurveTo(0,(-23+inset)*s,(15-inset)*s,(-19+inset)*s);
+        ctx.quadraticCurveTo((15-inset)*s,6*s,0,(21-inset)*s);
+        ctx.quadraticCurveTo((-15+inset)*s,6*s,(-15+inset)*s,(-19+inset)*s);
+        ctx.closePath();}
+      shieldPath(0);ctx.fillStyle=col("#94a3b8");ctx.fill();
+      ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=1.6*s;ctx.stroke();
+      shieldPath(3.2);var wg=ctx.createLinearGradient(-12*s,-20*s,12*s,20*s);
+      wg.addColorStop(0,col("#a9743f"));wg.addColorStop(0.55,col("#8a5a2b"));wg.addColorStop(1,col("#6b4423"));
+      ctx.fillStyle=wg;ctx.fill();
+      ctx.strokeStyle="rgba(60,36,12,.65)";ctx.lineWidth=1.8*s;
+      [-6,0,6].forEach(function(px){ctx.beginPath();
+        ctx.moveTo(px*s,-17*s);ctx.lineTo(px*0.55*s,15*s);ctx.stroke();});
+      ctx.fillStyle=col("#cbd5e1");
+      [[-11,-15],[11,-15],[-11,2],[11,2]].forEach(function(q){
+        ctx.beginPath();ctx.arc(q[0]*s,q[1]*s,1.9*s,0,7);ctx.fill();});
+      ell(ctx,0,-4*s,5.2*s,6.4*s,col("#b45309"));
+      ctx.restore();
+    }
+  }
+  else if(sp==="chicken"){
     ctx.save();ctx.translate(shX,shY+4*s);ctx.rotate(-0.5+aAngR*0.7);
     ell(ctx,4*s,9*s,8.5*s,17*s,fur,-0.35);ctx.restore();
   }else{
@@ -507,15 +615,33 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
       ell(ctx,dx*s,-hr-(4+(i===1?4:0))*s,7*s,(i===1?10:8)*s,dark);});
     ell(ctx,7*s,15*s,4.6*s,7*s,dark);
   }
+  if(sp==="chickknight"){ /* 大紅雞冠四瓣＋雙肉垂＋奶油頰羽 */
+    ell(ctx,-14*s,10*s,6*s,8*s,belly,0.3);ell(ctx,16*s,10*s,5.4*s,7.4*s,belly,-0.3);
+    [[-11,7,9],[-3.5,8,12],[4,8,11],[11,6.5,8]].forEach(function(q){
+      ell(ctx,q[0]*s,-hr-(q[2]-4)*s,q[1]*s,q[2]*s,dark);});
+    ell(ctx,3*s,16*s,4.4*s,7.5*s,dark);ell(ctx,10*s,15*s,4*s,6.6*s,dark);
+    if(steam>0){ /* 憤怒鼻孔噴氣：兩團白氣 puff */
+      var pu=0.8+Math.abs(Math.sin(t*6))*0.45;
+      [-1,1].forEach(function(sd){
+        ctx.save();ctx.translate(sd*27*s,-14*s);ctx.scale(pu,pu);
+        ctx.fillStyle="rgba(255,255,255,.92)";
+        [[0,0,7],[-6,2,5],[6,2,5],[0,-5,5.4]].forEach(function(q){
+          ctx.beginPath();ctx.arc(q[0]*s,q[1]*s,q[2]*s,0,7);ctx.fill();});
+        ctx.strokeStyle="rgba(120,130,150,.5)";ctx.lineWidth=1.4*s;
+        ctx.beginPath();ctx.arc(0,0,7.6*s,0.4,2.4);ctx.stroke();ctx.restore();});
+    }
+  }
   if(sp==="cat"){ctx.strokeStyle=dark;ctx.lineWidth=3.2*s;ctx.lineCap="round";
     [-7,0,7].forEach(function(dx){ctx.beginPath();
       ctx.moveTo(dx*s,-hr*0.92);ctx.lineTo(dx*s,-hr*0.62);ctx.stroke();});}
   /* 口鼻部 */
-  var emotion=pose.emotion||c.emotion;
-  if(sp==="chicken"){
-    var bo=(beakOpen>0.15||emotion==="happy"||emotion==="laugh"||emotion==="surprised")?5:0;
+  var emotion=emo;
+  if(sp==="chicken"||sp==="chickknight"){
+    var bo=(beakOpen>0.15||emotion==="happy"||emotion==="laugh"||emotion==="surprised")?(sp==="chickknight"?8:5):0;
     ctx.fillStyle=col("#f59e0b");ctx.beginPath();
-    ctx.moveTo(2*s,4*s);ctx.lineTo(24*s,9*s);ctx.lineTo(2*s,12*s);ctx.closePath();ctx.fill();
+    if(sp==="chickknight"){ctx.moveTo(-1*s,3*s);ctx.lineTo(24*s,9*s);ctx.lineTo(-1*s,13.5*s);}
+    else{ctx.moveTo(2*s,4*s);ctx.lineTo(24*s,9*s);ctx.lineTo(2*s,12*s);}
+    ctx.closePath();ctx.fill();
     ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=Math.max(1,1.2*s);ctx.stroke();
     if(bo){ctx.fillStyle=col("#d97706");ctx.beginPath();
       ctx.moveTo(3*s,12*s);ctx.lineTo(19*s,(12+bo)*s);ctx.lineTo(3*s,(15+bo)*s);
@@ -876,6 +1002,9 @@ function svgAnimal(c,base){
   else if(sp==="pig")tail='<path d="M26 58 a7 7 0 1 1 7 7 a4 4 0 1 0 -4 -4" stroke="'+dark+'" stroke-width="4" fill="none" stroke-linecap="round"/>';
   else if(sp==="chicken")tail='<ellipse cx="25" cy="48" rx="6" ry="14" fill="#fde68a" transform="rotate(42 25 48)"/>'
     +'<ellipse cx="29" cy="44" rx="6" ry="15" fill="'+fur+'" transform="rotate(18 29 44)"/>';
+  else if(sp==="chickknight")tail='<ellipse cx="20" cy="46" rx="6.5" ry="16" fill="#d94f16" transform="rotate(48 20 46)"/>'
+    +'<ellipse cx="25" cy="42" rx="6.5" ry="17" fill="#e86a17" transform="rotate(28 25 42)"/>'
+    +'<ellipse cx="30" cy="41" rx="6" ry="16" fill="#f59e0b" transform="rotate(10 30 41)"/>';
   if(sp==="cat"||sp==="fox"||sp==="squirrel"){
     var eh=sp==="fox"?22:sp==="squirrel"?15:18;
     ears='<polygon points="36,16 40,'+(16-eh)+' 48,14" fill="'+fur+'" stroke="rgba(0,0,0,.22)"/>'
@@ -894,6 +1023,10 @@ function svgAnimal(c,base){
     +'<polygon points="68,14 56,10 60,22" fill="'+dark+'"/>';
   else if(sp==="chicken")ears='<circle cx="42" cy="6" r="6.4" fill="'+dark+'"/>'
     +'<circle cx="51" cy="2" r="7.4" fill="'+dark+'"/><circle cx="60" cy="6" r="6.4" fill="'+dark+'"/>';
+  else if(sp==="chickknight")ears='<ellipse cx="40" cy="7" rx="6.4" ry="8.6" fill="'+dark+'"/>'
+    +'<ellipse cx="48" cy="3" rx="7.2" ry="10.6" fill="'+dark+'"/>'
+    +'<ellipse cx="56" cy="4" rx="7" ry="10" fill="'+dark+'"/>'
+    +'<ellipse cx="63" cy="8" rx="5.8" ry="7.6" fill="'+dark+'"/>';
   var e=c.emotion,face="";
   var eyeY=27;
   if(e==="happy"||e==="laugh")face='<path d="M40 28 Q44 23 48 28 M56 28 Q60 23 64 28" stroke="#20242b" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
@@ -905,9 +1038,11 @@ function svgAnimal(c,base){
     +'<path d="M56 28 Q60 23 64 28" stroke="#20242b" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
   else face='<circle cx="44" cy="'+eyeY+'" r="2.9" fill="#20242b"/><circle cx="60" cy="'+eyeY+'" r="2.9" fill="#20242b"/>'
     +'<circle cx="45" cy="26" r="1" fill="#fff"/><circle cx="61" cy="26" r="1" fill="#fff"/>';
-  if(sp==="chicken"){
+  if(sp==="chicken"||sp==="chickknight"){
     muzzle='<polygon points="48,31 70,36 48,41" fill="#f59e0b" stroke="rgba(0,0,0,.22)"/>'
       +'<ellipse cx="55" cy="44" rx="4" ry="6" fill="'+dark+'"/>';
+    if(sp==="chickknight")muzzle+='<ellipse cx="48" cy="43" rx="3.6" ry="5.6" fill="'+dark+'"/>'
+      +'<polygon points="48,41 64,42 48,46" fill="#d97706"/>';
   }else if(sp==="pig"){
     muzzle='<ellipse cx="52" cy="37" rx="11" ry="8" fill="'+dark+'"/>'
       +'<ellipse cx="47.6" cy="37" rx="2.3" ry="3.5" fill="'+shade(dark,0.55)+'"/>'
@@ -927,14 +1062,31 @@ function svgAnimal(c,base){
   }
   if(sp==="squirrel")extra='<ellipse cx="54" cy="62" rx="10" ry="12" fill="#b45309"/>'
     +'<path d="M44 58 a10 6 0 0 1 20 0 Z" fill="#7c2d12"/>';
+  if(sp==="chickknight")extra= /* 圍巾＋斜背帶＋腰帶小包＋側背包＋木盾 */
+    '<path d="M36 46 L66 70" stroke="#6b4423" stroke-width="6" stroke-linecap="round"/>'
+    +'<rect x="30" y="68" width="40" height="7" rx="3" fill="#8a5a2b"/>'
+    +'<rect x="47" y="68.6" width="8" height="5.8" rx="1.6" fill="#cbd5e1"/>'
+    +'<rect x="33" y="74" width="8" height="9" rx="2.2" fill="#8a5a2b"/>'
+    +'<rect x="33" y="74" width="8" height="4" rx="2.2" fill="#6b4423"/>'
+    +'<rect x="62" y="70" width="14" height="15" rx="3.4" fill="#8a5a2b" stroke="rgba(0,0,0,.3)"/>'
+    +'<rect x="62" y="70" width="14" height="6" rx="3.4" fill="#6b4423"/>'
+    +'<path d="M32 44 Q50 52 68 44 L65 52 Q50 58 35 52 Z" fill="#9a7b52" stroke="rgba(0,0,0,.28)"/>'
+    +'<g transform="rotate(-6 82 58)"><path d="M70 42 Q82 37 94 42 Q94 62 82 76 Q70 62 70 42 Z" fill="#94a3b8" stroke="rgba(0,0,0,.35)"/>'
+    +'<path d="M73 45 Q82 41 91 45 Q91 60 82 72 Q73 60 73 45 Z" fill="#8a5a2b"/>'
+    +'<path d="M78 44 L79 68 M86 44 L85 68" stroke="rgba(60,36,12,.65)" stroke-width="1.8"/>'
+    +'<ellipse cx="82" cy="54" rx="4.6" ry="5.6" fill="#b45309"/></g>';
   var armLx=50+Math.sin(st.armL)*22,armLy=58+Math.cos(st.armL)*22;
   var armRx=50+Math.sin(st.armR)*22,armRy=58+Math.cos(st.armR)*22;
-  var arms=sp==="chicken"
+  var arms=sp==="chickknight"
+    ?'<ellipse cx="26" cy="58" rx="8" ry="18" fill="'+shade(fur,0.88)+'" transform="rotate(38 26 58)"/>'
+     +'<ellipse cx="30" cy="54" rx="7" ry="16" fill="'+fur+'" transform="rotate(18 30 54)"/>'
+     +'<ellipse cx="72" cy="56" rx="7.4" ry="16" fill="'+fur+'" transform="rotate(-30 72 56)"/>'
+    :sp==="chicken"
     ?'<ellipse cx="30" cy="62" rx="8" ry="15" fill="'+shade(fur,0.9)+'" transform="rotate(24 30 62)"/>'
      +'<ellipse cx="72" cy="62" rx="8" ry="15" fill="'+fur+'" transform="rotate(-24 72 62)"/>'
     :'<line x1="32" y1="58" x2="'+(32+(armLx-50)).toFixed(1)+'" y2="'+armLy.toFixed(1)+'" stroke="'+shade(fur,0.88)+'" stroke-width="10" stroke-linecap="round"/>'
      +'<line x1="70" y1="58" x2="'+(70+(armRx-50)).toFixed(1)+'" y2="'+armRy.toFixed(1)+'" stroke="'+fur+'" stroke-width="10" stroke-linecap="round"/>';
-  var feetSvg=sp==="chicken"
+  var feetSvg=(sp==="chicken"||sp==="chickknight")
     ?'<path d="M42 84 L36 92 M42 84 L42 93 M42 84 L49 92 M62 84 L56 92 M62 84 L62 93 M62 84 L69 92" stroke="'+c.pants+'" stroke-width="3.4" stroke-linecap="round"/>'
     :'<ellipse cx="40" cy="90" rx="'+(sp==="rabbit"?14:10)+'" ry="6" fill="'+c.pants+'"/>'
      +'<ellipse cx="64" cy="90" rx="'+(sp==="rabbit"?14:10)+'" ry="6" fill="'+c.pants+'"/>';
