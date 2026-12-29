@@ -1,8 +1,13 @@
-/* milk-char.js 1.4.0 — 共用立體人物模組（2026-12-29 本地完成待部署）
+/* milk-char.js 1.5.0 — 共用立體人物模組（2026-12-29 本地完成待部署）
    使用者定案：所有小遊戲人物抽成同一份共用 function、從同一人物選單挑、
    人物要有立體感（不要平面 emoji）、不要整齊得像圓筒——要活潑：
    每位角色有專屬體型/不對稱姿勢/情緒臉/招牌動作，idle 呼吸律動並
    週期輪播招牌動作；選角選單最上方大預覽（動態動作＋情緒＋能力條）。
+   1.5.0：十二生肖改用使用者原圖 sprite（使用者定：要原圖風格、不要程序模仿）——
+   生肖 11 位八狀態＋咕咕冒險者四格由 shared/milk-zodiac.js（§1.9，懶載入）
+   提供原圖切圖去背 sprite，draw/preview/svg 優先畫 sprite（移動用蓄勢格
+   ＋bobbing/傾斜/翻面、跳躍 squash、picker 點圖循環＝原圖八格）；
+   資料檔未載入/失敗退回下方程序繪圖、不凍結。其他 24 位維持程序繪圖。
    1.4.0：生肖冒險者系列（使用者陸續提供八狀態圖）：鼠/牛/虎/兔/龍/蛇/馬/羊/猴/狗/豬（雞由咕咕冒險者代表，十二生肖齊）
    冒險者（紅領巾＋腰帶側包統一冒險裝），情緒系統擴充八狀態——思考/疑惑、
    發呆/睡意、獲得寶物、暈眩/戰敗、挑釁/鬼臉、愛心/感謝、拜託/求求你、
@@ -39,7 +44,7 @@
    模組缺失時各遊戲 guard window.MilkChar、退回原繪製，不凍結。 */
 (function(global){
 "use strict";
-var VERSION="1.4.0",KEY="milkCharV1";
+var VERSION="1.5.0",KEY="milkCharV1";
 /* picker 點圖循環展示的情緒（招牌動作排最前，由 picker 組合） */
 var EMOTIONS=[
  {key:"happy",label:"😊 開心"},{key:"angry",label:"😠 憤怒"},
@@ -464,6 +469,111 @@ function animalFace(ctx,emotion,s,t,mouth){
 /* ===== 1.4.0 生肖冒險者共用：八狀態符號 FX（全角色通用版）＋冒險裝 ===== */
 var ADV={mouseadv:1,cowadv:1,tigeradv:1,bunnyadv:1,dragonadv:1,snakeadv:1,
   horseadv:1,goatadv:1,monkeyadv:1,dogadv:1,pigadv:1};
+/* ===== 1.5.0 生肖原圖 sprite（milk-zodiac.js 懶載入，§1.9） =====
+   使用者定：十二生肖要用他提供的原圖風格，不要程序繪圖模仿。
+   生肖 11 位＋咕咕冒險者優先畫原圖 sprite；資料檔未載入/載入失敗
+   退回程序繪圖（drawAnimal），不凍結。 */
+var SPRITE_IDS={chickknight:1,mouseadv:1,cowadv:1,tigeradv:1,bunnyadv:1,
+  dragonadv:1,snakeadv:1,horseadv:1,goatadv:1,monkeyadv:1,dogadv:1,pigadv:1};
+/* 情緒→原圖格：八狀態直對原圖八格，其餘情緒對到最接近的一格 */
+var EMO2SPRITE={think:"think",sleepy:"sleepy",treasure:"treasure",dizzy:"dizzy",
+  tease:"tease",love:"love",beg:"beg",ready:"ready",happy:"treasure",
+  angry:"ready",surprised:"dizzy",proud:"tease",shy:"beg",wink:"tease",
+  focus:"ready",calm:"sleepy",determined:"ready",laugh:"treasure",cool:"tease"};
+/* 咕咕原圖只有四格：持盾衝鋒 ready／歡呼 happy／憤怒 angry／驚訝 surprised */
+var CHICK2SPRITE={ready:"ready",happy:"happy",angry:"angry",surprised:"surprised",
+  treasure:"happy",tease:"happy",love:"happy",proud:"happy",wink:"happy",
+  laugh:"happy",calm:"happy",think:"surprised",dizzy:"surprised",beg:"surprised",
+  shy:"surprised",sleepy:"angry",cool:"angry",focus:"ready",determined:"ready"};
+var zodState=0,zodWaiters=[],spriteImgs={};
+var SCRIPT_SRC=(typeof document!=="undefined"&&document.currentScript&&
+  document.currentScript.src)||"";
+function zodiacReady(){return zodState===2&&!!global.MilkZodiac;}
+function flushZod(){var w=zodWaiters;zodWaiters=[];
+  w.forEach(function(f){try{f(zodState===2);}catch(e){}});}
+function ensureZodiac(cb){
+  if(global.MilkZodiac){zodState=2;if(cb)cb(true);return;}
+  if(cb)zodWaiters.push(cb);
+  if(zodState===1||zodState===3)return;
+  zodState=1;
+  var url=SCRIPT_SRC?SCRIPT_SRC.replace(/milk-char\.js[^/]*$/,"milk-zodiac.js?v=1.0.0")
+    :"shared/milk-zodiac.js?v=1.0.0";
+  var sc=document.createElement("script");sc.src=url;sc.async=true;
+  sc.onload=function(){zodState=global.MilkZodiac?2:3;flushZod();};
+  sc.onerror=function(){zodState=3;flushZod();};
+  (document.head||document.documentElement).appendChild(sc);
+}
+function spriteStateFor(c,pose){
+  if(pose.moving||pose.slide)return "ready"; /* 移動/滑鏟用蓄勢格＋律動 */
+  var map=c.id==="chickknight"?CHICK2SPRITE:EMO2SPRITE;
+  if(pose.emotion)return map[pose.emotion]||"ready";
+  return "ready"; /* 招牌動作/idle 預設蓄勢格（咕咕＝持盾衝鋒格） */
+}
+function spriteImg(id,state){
+  if(!zodiacReady())return null;
+  var d=global.MilkZodiac.DATA[id]&&global.MilkZodiac.DATA[id][state];
+  if(!d)return null;
+  var k=id+"/"+state,img=spriteImgs[k];
+  if(!img){img=new Image();img.src=d[0];spriteImgs[k]=img;}
+  return (img.complete&&img.naturalWidth)?img:null;
+}
+function drawSprite(ctx,c,x,y,size,pose,opts){
+  if(!SPRITE_IDS[c.id])return false;
+  ensureZodiac();
+  var img=spriteImg(c.id,spriteStateFor(c,pose));
+  if(!img)return false; /* 未載入完成：退回程序繪圖，下一幀自動換原圖 */
+  var t=pose.t!=null?pose.t:Date.now()/1000,off=hashId(c.id)*6.5;
+  var face=pose.face<0?-1:1,moving=!!pose.moving;
+  var h=size*1.10,w=h*img.naturalWidth/img.naturalHeight;
+  if(w>size*1.40){w=size*1.40;h=w*img.naturalHeight/img.naturalWidth;}
+  var bob=0,tilt=0;
+  if(moving){bob=Math.abs(Math.cos((pose.walk||0)*Math.PI*2))*size*0.05;
+    tilt=Math.sin((pose.walk||0)*Math.PI*2)*0.06;}
+  else if(pose.idle!==false){bob=Math.sin(t*2.2+off*3)*size*0.012;
+    tilt=Math.sin(t*1.4+off*2)*0.02;}
+  if(pose.action&&pose.action!=="none"&&!moving&&!pose.slide){
+    var ph=((t+off)%2.4+2.4)%2.4;
+    if(ph<1.5){var pp=ph/1.5;bob+=Math.sin(pp*Math.PI)*size*0.07;
+      tilt+=Math.sin(pp*Math.PI*2)*0.05;}}
+  ctx.save();ctx.translate(x,y);
+  if(pose.alpha!=null)ctx.globalAlpha=pose.alpha;
+  if(opts.shadow!==false){ctx.fillStyle="rgba(0,0,0,.30)";ctx.beginPath();
+    ctx.ellipse(0,2,size*0.30,size*0.075,0,0,7);ctx.fill();}
+  ctx.translate(0,-bob);
+  if(pose.slide)ctx.rotate(-0.5);
+  ctx.rotate(tilt*face);
+  var squash=pose.squash||0;
+  ctx.scale(face*(1+squash*0.22),1-squash*0.28);
+  if(opts.night)ctx.filter="brightness("+(1-opts.night*0.35)+")";
+  ctx.drawImage(img,-w/2,-h,w,h);
+  ctx.filter="none";
+  ctx.restore();
+  if(opts.number!=null){ /* 足球背號：原圖無球衣，號碼改小徽章 */
+    ctx.save();ctx.translate(x+size*0.30*face,y-size*0.16);
+    ctx.fillStyle="#fff";ctx.strokeStyle="rgba(0,0,0,.45)";
+    ctx.lineWidth=Math.max(1,size*0.02);ctx.beginPath();
+    ctx.arc(0,0,size*0.13,0,7);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#1f2937";ctx.font="900 "+Math.round(size*0.17)+"px sans-serif";
+    ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(String(opts.number),0,size*0.01);ctx.restore();}
+  return true;
+}
+function svgSprite(c,base){
+  if(!SPRITE_IDS[c.id])return null;
+  ensureZodiac();
+  if(!zodiacReady())return null;
+  var d=global.MilkZodiac.DATA[c.id]&&global.MilkZodiac.DATA[c.id].ready;
+  if(!d)return null;
+  var h=90,w=h*d[1]/d[2];
+  if(w>96){w=96;h=w*d[2]/d[1];}
+  return '<svg viewBox="0 0 100 100" style="display:block;width:100%;height:100%;overflow:visible" aria-hidden="true">'
+    +'<ellipse cx="52" cy="94" rx="30" ry="6" fill="rgba(0,0,0,.35)"/>'
+    +'<ellipse cx="50" cy="91" rx="30" ry="7.5" fill="'+shade(base,0.55)+'"/>'
+    +'<ellipse cx="50" cy="88" rx="30" ry="7.5" fill="'+base+'"/>'
+    +'<image href="'+d[0]+'" x="'+((100-w)/2).toFixed(1)+'" y="'+(92-h).toFixed(1)
+    +'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/></svg>';
+}
+
 function heartShape(ctx,x,y,r,color){
   ctx.save();ctx.translate(x,y);ctx.fillStyle=color;ctx.beginPath();
   ctx.moveTo(0,r*0.85);
@@ -1243,6 +1353,7 @@ function drawAnimal(ctx,c,x,y,size,pose,opts){
 }
 function draw(ctx,id,x,y,size,pose,opts){
   var c=byId(id);pose=pose||{};opts=opts||{};
+  if(drawSprite(ctx,c,x,y,size,pose,opts))return; /* 生肖原圖優先 */
   if(c.kind==="animal")return drawAnimal(ctx,c,x,y,size,pose,opts);
   var s=size/100,face=pose.face<0?-1:1,night=opts.night||0;
   var dim=1-night*0.35;
@@ -1532,14 +1643,25 @@ function preview(id,size,opts){
   var dpr=Math.min(2,global.devicePixelRatio||1);
   cv.width=size*dpr;cv.height=size*dpr;
   cv.style.width=size+"px";cv.style.height=size+"px";cv.style.display="block";
-  var ctx=cv.getContext("2d");ctx.scale(dpr,dpr);
+  var ctx=cv.getContext("2d");
   /* 定格在招牌動作中段，人物牆每位姿勢都不同、不整齊 */
   var cc=byId(id);
   var t=opts.t!=null?opts.t:(-hashId(cc.id)*6.5+
     ((cc.move==="spin"||cc.move==="twirl")?0.2:0.75));
-  draw(ctx,id,size/2,size*0.97,size*0.72,
-    {face:opts.face||1,action:opts.action==null?true:(opts.action===false?"none":opts.action),
-     t:t,emotion:opts.emotion},{});
+  var pose={face:opts.face||1,
+    action:opts.action==null?true:(opts.action===false?"none":opts.action),
+    t:t,emotion:opts.emotion};
+  function render(){ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,size,size);
+    draw(ctx,id,size/2,size*0.97,size*0.72,pose,{});}
+  render();
+  if(SPRITE_IDS[cc.id]){ /* 原圖未到先畫程序版，到貨後原地重畫換原圖 */
+    ensureZodiac();
+    var tries=0;
+    (function again(){
+      if(spriteImg(cc.id,spriteStateFor(cc,pose))){render();return;}
+      if(zodState===3||tries++>60)return;
+      setTimeout(again,150);})();}
   return cv;
 }
 /* 動物 SVG（大富翁 DOM 場合）：底座＋側面暗邊＋肚皮＋物種耳/尾/口鼻＋情緒臉 */
@@ -1711,6 +1833,7 @@ function svgAnimal(c,base){
 }
 function svg(id,color){
   var c=byId(id),base=color||c.shirt,st=c.stance;
+  var spr=svgSprite(c,base);if(spr)return spr; /* 生肖原圖優先 */
   if(c.kind==="animal")return svgAnimal(c,base);
   var lean=(st.lean*57).toFixed(1),ht=(st.headTilt*57).toFixed(1);
   function bx(x,y,w,h,col){var d=7;
@@ -1817,7 +1940,7 @@ function injectCSS(){
 }
 var STAT_ROWS=[["spd","速度"],["pow","力量"],["jump","跳躍"],["special","特殊"]];
 function picker(opts){
-  opts=opts||{};injectCSS();
+  opts=opts||{};injectCSS();ensureZodiac(); /* 人物牆含生肖，先懶載原圖 */
   var slot=opts.slot||"",cur=isValid(opts.current)?opts.current:get(slot);
   /* 大預覽展示循環：0=招牌動作，1..=EMOTIONS 情緒；點圖切換、換角重置 */
   var showIdx=0;
@@ -1918,5 +2041,6 @@ function mountButton(el,opts){
 }
 global.MilkChar={VERSION:VERSION,MILK_CHAR_VERSION:VERSION,LIST:LIST,EMOTIONS:EMOTIONS,byId:byId,
   isValid:isValid,defaultFor:defaultFor,info:info,get:get,set:set,random:random,
-  draw:draw,preview:preview,svg:svg,picker:picker,mountButton:mountButton,shade:shade};
+  draw:draw,preview:preview,svg:svg,picker:picker,mountButton:mountButton,shade:shade,
+  ensureZodiac:ensureZodiac,zodiacReady:zodiacReady};
 })(typeof window!=="undefined"?window:this);
