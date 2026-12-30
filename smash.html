@@ -255,7 +255,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.10"></script>
+<script src="shared/milk-ui.js?v=1.4.11"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.5.0"></script>
 <script>
@@ -274,7 +274,7 @@ function postParent(type,extra){
 }
 function toast(t){var el=$("toast");el.textContent=t;el.style.display="block";
   clearTimeout(toast._t);toast._t=setTimeout(function(){el.style.display="none"},3000);}
-/* ===== 角色陣容：25 位原創明星，普攻依職業區分 =====
+/* ===== 角色陣容：36 位原創明星（含十二生肖冒險者），普攻依職業區分 =====
    atk: punch 拳 / kick 腳 / slash 揮砍 / projectile 投射 / roll 滾動衝撞 /
         charge 肩撞 / wave 音波。spd 速度、pow 力量（1-10）。 */
 var ROSTER=[

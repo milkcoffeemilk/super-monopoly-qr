@@ -168,6 +168,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
       <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，衝向目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場 3 回合至少 2 張新地形。</li>
       <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——內環五大類（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻）、外環選道具，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；選好點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
+      <li><b>置放規則</b>：道具要放在合理的地方——🔥火把／🌀風扇／💣炸彈等要站地面或平台、🍯黏膠要黏在平面上（地／牆／天花板都可以）、⚡加速區／🧊冰面／💧水窪／❄️雪堆貼地面、🌉橋板至少一端搭著平台、🕳️黑洞／🛸幽浮等科幻道具可以懸空。靠近合法表面會自動吸附；綠框「✓可以放」、紅框會寫原因，放不下就換個位置。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
       <li><b>道具（五大類每類 5 件、共 25 件）</b>：🌬️風與氣流（🌀風扇三級：手搖只吹紙片、電扇緩推人、工業扇強力吹人／🔥火把熱氣流／🌪️龍捲風捲人上升／💨噴氣口窄而強／🎈氣球束抓著緩升）；🧲磁力與重力（🧲磁鐵只吸金屬裝備／🕳️黑洞／🌍反重力科幻／🌙月球重力跳高落慢／⚓重力錨跳不高落快）；⚙️機械（⚙️齒輪／🪀彈簧／⚖️蹺蹺板／📐斜坡／🌉橋板）；🔥元素（⚡閃電加速區／🧊冰面／🍯黏膠／💧水窪／❄️雪堆緩衝）；💣爆裂與科幻（💣炸彈／⛩️傳送門放兩個成對／🚀火箭／🫧護盾泡泡／🛸幽浮牽引光束）。角色有質量：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。</li>
       <li><b>道具交互（佈置時黃色虛線＋圖示就是組合提示）</b>：💥炸彈連鎖引爆鄰近炸彈、點燃火把、炸碎橋板/冰面/雪堆、戳破氣球，護盾旁邊會悶爆縮小範圍，爆炸還能從傳送門另一邊噴出；🕳️黑洞把炸彈吸過去、📐斜坡讓炸彈滾下去；🧲磁鐵讓齒輪電磁加速甩更遠、吸動金屬橋板；🌪️龍捲風遇風扇合併變強、遇火把變火焰龍捲、遇水變水龍捲；💧水窪澆火冒蒸氣托人、導電讓閃電超級加速、遇冰面結冰，🔥火把融化冰面/雪堆成水，💨強風吹乾黏膠、工業扇吹散雪；⚙️齒輪帶動旁邊彈簧旋轉方向；🌙月球重力與⚓重力錨重疊互相抵消；🛸牽引光束與黑洞搶人軌跡拉彎。組合自己想像！</li>
@@ -196,7 +197,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.10"></script>
+<script src="shared/milk-ui.js?v=1.4.11"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.5.0"></script>
 <script src="shared/milk-radial.js?v=1.0.0"></script>
