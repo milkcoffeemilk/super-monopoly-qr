@@ -35,7 +35,8 @@
      byId(id) / isValid(id) / defaultFor(i) / info(id)（能力/情緒/招牌動作摘要）
      get(slot?) / set(id,slot?) / random(slot?)  選擇存 localStorage milkCharV1（slot 附加 _p2 等）
      draw(ctx,id,x,y,size,pose,opts)  canvas 偽3D：x,y=腳底中心，size=身高 px；
-        pose {face:1|-1,walk:0..1相位,moving,jump,squash,armSwing,slide,alpha,
+        pose {face:1|-1,walk:步伐循環相位,moving,run:0..1.7速度比(跑感幅度),
+              jump,squash,armSwing,slide,alpha,
               emotion:覆寫情緒,action:true=連續招牌動作|動作名,t:秒(動畫時鐘),
               idle:false=關閉呼吸與自動招牌動作,amp:動作幅度}
         opts {shirt,pants,skin,hair,number,shadow:false,night:0..1,iso:true}
@@ -49,7 +50,7 @@
    模組缺失時各遊戲 guard window.MilkChar、退回原繪製，不凍結。 */
 (function(global){
 "use strict";
-var VERSION="1.6.0",KEY="milkCharV1";
+var VERSION="1.6.1",KEY="milkCharV1";
 /* picker 點圖循環展示的情緒（招牌動作排最前，由 picker 組合） */
 var EMOTIONS=[
  {key:"happy",label:"😊 開心"},{key:"angry",label:"😠 憤怒"},
@@ -552,8 +553,13 @@ function drawSprite(ctx,c,x,y,size,pose,opts){
   var h=size*1.10,w=h*img.naturalWidth/img.naturalHeight;
   if(w>size*1.40){w=size*1.40;h=w*img.naturalHeight/img.naturalWidth;}
   var bob=0,tilt=0;
-  if(moving){bob=Math.abs(Math.cos((pose.walk||0)*Math.PI*2))*size*0.05;
-    tilt=Math.sin((pose.walk||0)*Math.PI*2)*0.06;}
+  if(moving){ /* 跑感：bob/搖擺/步伐 squash 隨速度比放大（pose.run，預設 0.7）；
+       只做位移/傾斜/壓縮模擬步伐，原圖 sprite 風格與造型不變 */
+    var runK=Math.max(0.25,Math.min(1.7,pose.run==null?0.7:pose.run));
+    var ph=(pose.walk||0)*Math.PI*2;
+    bob=Math.abs(Math.cos(ph))*size*(0.035+0.052*runK);
+    tilt=Math.sin(ph)*(0.05+0.085*runK);
+    pose._stepSquash=Math.sin(ph)*0.10*runK;}
   else if(pose.idle!==false){bob=Math.sin(t*2.2+off*3)*size*0.012;
     tilt=Math.sin(t*1.4+off*2)*0.02;}
   if(pose.action&&pose.action!=="none"&&!moving&&!pose.slide){
@@ -567,7 +573,7 @@ function drawSprite(ctx,c,x,y,size,pose,opts){
   ctx.translate(0,-bob);
   if(pose.slide)ctx.rotate(-0.5);
   ctx.rotate(tilt*face);
-  var squash=pose.squash||0;
+  var squash=(pose.squash||0)+(moving?(pose._stepSquash||0):0);
   ctx.scale(face*(1+squash*0.22),1-squash*0.28);
   var zc=ZODIAC_COLORS[c.id];
   ctx.filter=((zc?zc.filter+" ":"")+(opts.night?"brightness("+(1-opts.night*0.35)+")":"")).trim()||"none";
