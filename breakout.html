@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>🏓 打磚塊｜台灣超級大富翁</title>
-<meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具加長彈板/多球/雷射/黏球，過關拚高分賺金幣。">
+<meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，過關拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0}
@@ -101,7 +101,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
   </div>
   <p class="hint">拖曳/滑動移動彈板，點按發射/放球；鍵盤 ←→ 移動、空白鍵發射、P 暫停。<br>
-  接道具：↔ 加長彈板、✦ 多球、⚡ 雷射、🧲 黏球、❤️ 加命；結算賺金幣 🪙。</p>
+  接道具：🧲 磁力吸附瞄準發射、🌍 重力加速、🔱 分裂、🔥🌩️❄️ 魔法彈珠、🕳️ 黑洞、⏳ 時間緩慢；結算賺金幣 🪙。</p>
 </div>
 
 <div id="panel" class="overlay" role="dialog" aria-label="打磚塊結算">
@@ -131,7 +131,10 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <h2>🏓 打磚塊怎麼玩</h2>
     <p>拖曳/滑動（觸控或滑鼠）移動彈板，鍵盤 ←→ 或 A/D 也可；點按畫面或按空白鍵發射球、放開黏住的球、發射雷射。</p>
     <p>磚塊硬度：🟩 1 下、🟧 2 下、🟥 3 下，灰色鋼磚打不破。球打到彈板邊緣反彈角度越大，善用角度瞄準。</p>
-    <p>打碎磚塊有機會掉道具，用彈板接住：↔ 加長彈板 20 秒、✦ 多球、⚡ 雷射 15 秒（自動連射）、🧲 黏球（接住 3 次）、❤️ 加一條命。</p>
+    <p>打碎磚塊有機會掉道具，用彈板接住（圖示就是效果）：↔ 加長彈板、✦ 多球、⚡ 雷射、❤️ 加命。</p>
+    <p>🧲 磁力吸附：球吸在彈板上，移動彈板看箭頭瞄準，自由決定何時點按發射（3 次）。🌍 重力加速：撞到彈板瞬間加速衝出。🔱 分裂：一顆球變三顆。</p>
+    <p>魔法彈珠（12 秒，接新元素會換掉舊的）：🔥 火彈珠穿透磚塊＋燒傷旁邊的磚、🌩️ 雷彈珠打中時連鎖閃電劈鄰近磚、❄️ 冰彈珠把磚凍脆（剩 1 下就碎）、球速變慢好控制。</p>
+    <p>🕳️ 黑洞重力井會把球吸彎軌跡、⏳ 時間緩慢讓球變慢、🔴 巨大彈珠變大打 2 下、🛡️ 護盾在底部擋住掉下去的球一次。</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打磚塊！</button>
@@ -140,7 +143,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.26"></script>
+<script src="shared/milk-ui.js?v=1.4.27"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -151,13 +154,27 @@ var $=function(id){return document.getElementById(id);};
 var BW=420,BH=640,BALL_R=8;
 var PADDLE_BASE_W=84,PADDLE_WIDE_W=132,PADDLE_H=14,PADDLE_Y=BH-54;
 var MAX_BOUNCE_ANGLE=1.13; /* 約 65°（自垂直起算） */
-var POWER_DROP_CHANCE=0.16;
+var POWER_DROP_CHANCE=0.18;
 var POWER_DEFS={
-  wide:  {icon:"↔",label:"加長彈板",weight:30,color:"#2ee66b"},
-  multi: {icon:"✦",label:"多球",weight:25,color:"#57c8f2"},
-  laser: {icon:"⚡",label:"雷射",weight:20,color:"#ffcf3f"},
-  sticky:{icon:"🧲",label:"黏球",weight:20,color:"#ff6bcd"},
-  life:  {icon:"❤️",label:"加命",weight:5,color:"#ff4757"}
+  wide:  {icon:"↔",label:"加長彈板",weight:22,color:"#2ee66b",plain:"彈板加長 20 秒"},
+  multi: {icon:"✦",label:"多球",weight:16,color:"#57c8f2",plain:"每顆球多生 2 顆"},
+  laser: {icon:"⚡",label:"雷射",weight:14,color:"#ffcf3f",plain:"雷射自動連射 15 秒"},
+  sticky:{icon:"🧲",label:"磁力吸附",weight:14,color:"#ff6bcd",plain:"球吸在彈板上，瞄準後自由發射（3 次）"},
+  split: {icon:"🔱",label:"分裂",weight:10,color:"#c084fc",plain:"一顆球分裂成三顆"},
+  gravity:{icon:"🌍",label:"重力加速",weight:8,color:"#38bdf8",plain:"撞到彈板瞬間加速衝出（15 秒）"},
+  fire:  {icon:"🔥",label:"火彈珠",weight:8,color:"#ff7a1a",plain:"穿透磚塊＋燒傷旁邊的磚（12 秒）"},
+  thunder:{icon:"🌩️",label:"雷彈珠",weight:8,color:"#ffe93f",plain:"打中磚時連鎖閃電劈鄰近磚（12 秒）"},
+  ice:   {icon:"❄️",label:"冰彈珠",weight:8,color:"#7dd3fc",plain:"把磚凍脆剩 1 下、球速變慢（12 秒）"},
+  well:  {icon:"🕳️",label:"黑洞",weight:5,color:"#a78bfa",plain:"重力井把球吸彎軌跡（8 秒）"},
+  slow:  {icon:"⏳",label:"時間緩慢",weight:6,color:"#f9a8d4",plain:"球速變慢好控制（8 秒）"},
+  giant: {icon:"🔴",label:"巨大彈珠",weight:6,color:"#fb7185",plain:"球變大、打磚 2 下傷害（12 秒）"},
+  shield:{icon:"🛡️",label:"護盾",weight:6,color:"#34d399",plain:"底部護盾擋住掉球一次"},
+  life:  {icon:"❤️",label:"加命",weight:4,color:"#ff4757",plain:"生命 +1"}
+};
+var ELEMENT_DEFS={
+  fire:{icon:"🔥",label:"火彈珠",color:"#ff7a1a"},
+  thunder:{icon:"🌩️",label:"雷彈珠",color:"#ffe93f"},
+  ice:{icon:"❄️",label:"冰彈珠",color:"#7dd3fc"}
 };
 function clamp(v,lo,hi){return v<lo?lo:(v>hi?hi:v);}
 /* 分數門檻金幣：8,000+30、4,000+20、1,500+10、未達參加獎+5（比照 pinball/kitchen 30 上限；清完第 1 關約 1,750 分） */
@@ -294,12 +311,75 @@ function applyPowerup(state,type){
   if(type==="wide"){state.wideT=20;return {applied:true,label:def.label};}
   if(type==="laser"){state.laserT=15;return {applied:true,label:def.label};}
   if(type==="sticky"){state.sticky=(state.sticky||0)+3;return {applied:true,label:def.label};}
+  if(type==="gravity"){state.gravT=15;return {applied:true,label:def.label};}
+  if(type==="well"){state.wellT=8;return {applied:true,label:def.label};}
+  if(type==="slow"){state.slowT=8;return {applied:true,label:def.label};}
+  if(type==="giant"){state.giantT=12;return {applied:true,label:def.label};}
+  if(type==="shield"){state.shield=(state.shield||0)+1;return {applied:true,label:def.label};}
+  if(ELEMENT_DEFS[type]){state.element=type;state.elementT=12;
+    return {applied:true,label:def.label,element:type};}
   if(type==="life"){
     if(state.lives<state.maxLives){state.lives++;return {applied:true,label:def.label};}
     return {applied:false,label:def.label,full:true};
   }
   if(type==="multi")return {applied:true,label:def.label,spawn:true};
+  if(type==="split")return {applied:true,label:def.label,split:true};
   return {applied:false,label:def.label};
+}
+/* 分裂：一顆變三顆——原球方向保留，另生 ±0.5 rad 兩顆，總數不超過 cap。
+   黏住/未發射的球以向上三方向分裂。 */
+function splitSpawns(balls,cap,speed){
+  var out=[],room=Math.max(0,cap-balls.length);
+  for(var i=0;i<balls.length&&room>0;i++){
+    var b=balls[i];
+    var sp=Math.hypot(b.vx||0,b.vy||0);
+    var baseAng=sp>1?Math.atan2(b.vy,b.vx):-Math.PI/2;
+    var useSpeed=sp>1?sp:speed;
+    var deltas=[-0.5,0.5];
+    for(var j=0;j<deltas.length&&room>0;j++){
+      var a=baseAng+deltas[j];
+      var v=enforceMinVertical(Math.cos(a)*useSpeed,Math.sin(a)*useSpeed,useSpeed);
+      out.push({x:b.x,y:b.y,vx:v.vx,vy:v.vy});
+      room--;
+    }
+  }
+  return out;
+}
+/* 重力加速：撞彈板瞬間速率；之後在飛行中衰減回基礎速（遊戲端處理） */
+function gravityBounceSpeed(baseSpeed,active){
+  return active?baseSpeed*1.4:baseSpeed;
+}
+/* 目標球速：基礎速受時間緩慢/冰彈珠影響（重力加速是瞬間超速、衰減回此值） */
+function targetBallSpeed(baseSpeed,slowActive,element){
+  var k=1;
+  if(slowActive)k*=0.55;
+  if(element==="ice")k*=0.85;
+  return baseSpeed*k;
+}
+/* 雷彈珠連鎖：離命中磚中心 radius 內、最近的 count 塊活磚（不含命中磚與鋼磚） */
+function chainTargets(bricks,from,radius,count){
+  var fx=from.x+from.w/2,fy=from.y+from.h/2,cands=[];
+  bricks.forEach(function(b){
+    if(b===from||!b.alive||b.steel)return;
+    var d=Math.hypot(b.x+b.w/2-fx,b.y+b.h/2-fy);
+    if(d<=radius)cands.push({b:b,d:d});
+  });
+  cands.sort(function(a,b2){return a.d-b2.d;});
+  return cands.slice(0,count).map(function(c){return c.b;});
+}
+/* 冰彈珠凍結：磚凍脆剩 1 下（鋼磚不受影響），回傳是否凍結成功 */
+function freezeBrick(b){
+  if(!b.alive||b.steel)return false;
+  b.hp=Math.min(b.hp,1);b.frozen=true;
+  return true;
+}
+/* 黑洞重力井：朝井心的加速度（距離越近越強、封頂），太近不吸避免繞圈卡死 */
+function wellAccel(ball,well){
+  var dx=well.x-ball.x,dy=well.y-ball.y;
+  var d=Math.hypot(dx,dy);
+  if(d<26||d>240)return {ax:0,ay:0};
+  var a=Math.min(1500,90000/Math.max(60,d));
+  return {ax:dx/d*a,ay:dy/d*a};
 }
 /* 多球：每顆現有球各生 2 顆（±0.45 rad 旋轉、速率不變），總數不超過 cap。
    黏住/未發射的球（速率 0）以向上三方向生球。 */
@@ -404,13 +484,22 @@ function sfx(name){
     setTimeout(function(){beep(f,0.16,"triangle",0.08);},i*110);});}
   else if(name==="over"){[392,330,262].forEach(function(f,i){
     setTimeout(function(){beep(f,0.22,"triangle",0.08);},i*170);});}
+  else if(name==="fire")beep(180,0.16,"sawtooth",0.05,90);
+  else if(name==="thunder")beep(2400,0.12,"sawtooth",0.045,300);
+  else if(name==="ice")beep(1800,0.14,"sine",0.05,2400);
+  else if(name==="split"){[880,660,1100].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.09,"triangle",0.06);},i*55);});}
+  else if(name==="gravity")beep(220,0.2,"sine",0.07,880);
+  else if(name==="well")beep(600,0.35,"sine",0.05,120);
+  else if(name==="shield")beep(1047,0.18,"triangle",0.07,1568);
+  else if(name==="slow")beep(880,0.3,"sine",0.05,330);
 }
 
 /* ===== 遊戲狀態（邏輯座標 420×640） ===== */
 var cv=$("cv"),ctx=cv.getContext("2d");
 var BRICK_TOP=84,BRICK_H=21,BRICK_GAP_X=4,BRICK_GAP_Y=5,BRICK_MARGIN=14;
 var BRICK_W=(BW-BRICK_MARGIN*2-BRICK_GAP_X*9)/10;
-var MAX_BALLS=7,MAX_LIVES=5;
+var MAX_BALLS=9,MAX_LIVES=5;
 var G=null;
 function hiScore(){
   try{return coinNum(localStorage.getItem("breakoutHiScoreV1"));}catch(e){return 0;}
@@ -432,11 +521,13 @@ function setupLevel(level){
   G.speedBonus=0;
   G.speed=ballSpeedForLevel(level);
   G.balls=[newBallStuck()];
-  G.powerups=[];G.bolts=[];
+  G.powerups=[];G.bolts=[];G.zaps=[];
   G.pendingClear=false;
 }
 function resetEffects(){
-  G.wideT=0;G.laserT=0;G.sticky=0;G.laserCool=0;G.bolts=[];
+  G.wideT=0;G.laserT=0;G.sticky=0;G.laserCool=0;G.bolts=[];G.zaps=[];
+  G.gravT=0;G.wellT=0;G.well=null;G.slowT=0;G.giantT=0;G.shield=0;
+  G.element=null;G.elementT=0;G.shieldFlash=0;
 }
 function newGame(){
   G={
@@ -445,6 +536,8 @@ function newGame(){
     bricks:[],balls:[],powerups:[],bolts:[],popups:[],particles:[],
     paddle:{x:BW/2,w:PADDLE_BASE_W,targetX:BW/2,vx:0},
     wideT:0,laserT:0,sticky:0,laserCool:0,
+    gravT:0,wellT:0,well:null,slowT:0,giantT:0,shield:0,shieldFlash:0,
+    element:null,elementT:0,zaps:[],
     speed:ballSpeedForLevel(1),speedBonus:0,
     clearT:0,pendingClear:false,settled:false,msg:"",fxCache:""
   };
@@ -485,7 +578,14 @@ function updateHUD(force){
   var fx=[];
   if(G.wideT>0)fx.push("↔ 加長 "+Math.ceil(G.wideT)+"s");
   if(G.laserT>0)fx.push("⚡ 雷射 "+Math.ceil(G.laserT)+"s");
-  if(G.sticky>0)fx.push("🧲 黏球 ×"+G.sticky);
+  if(G.sticky>0)fx.push("🧲 磁力吸附 ×"+G.sticky);
+  if(G.gravT>0)fx.push("🌍 重力加速 "+Math.ceil(G.gravT)+"s");
+  if(G.element&&G.elementT>0)fx.push(ELEMENT_DEFS[G.element].icon+" "
+    +ELEMENT_DEFS[G.element].label+" "+Math.ceil(G.elementT)+"s");
+  if(G.wellT>0)fx.push("🕳️ 黑洞 "+Math.ceil(G.wellT)+"s");
+  if(G.slowT>0)fx.push("⏳ 時間緩慢 "+Math.ceil(G.slowT)+"s");
+  if(G.giantT>0)fx.push("🔴 巨大彈珠 "+Math.ceil(G.giantT)+"s");
+  if(G.shield>0)fx.push("🛡️ 護盾 ×"+G.shield);
   if(G.balls.length>1)fx.push("✦ "+G.balls.length+" 顆球");
   var fxText=fx.join("|");
   if(force||fxText!==G.fxCache){
@@ -501,11 +601,11 @@ function updateHUD(force){
 }
 
 /* ===== 磚塊傷害 / 道具 ===== */
-function damageBrick(b){
+function damageBrick(b,dmg){
   if(!b.alive)return;
   b.flash=1;
   if(b.steel){sfx("steel");return;}
-  b.hp--;
+  b.hp-=(dmg||1);
   addScore(scoreForBrickHit(),null,null);
   if(b.hp>0){sfx("brick");updateHUD();return;}
   b.alive=false;
@@ -532,34 +632,45 @@ function catchPowerup(p){
   var res=applyPowerup(G,p.type);
   var def=POWER_DEFS[p.type];
   burst(p.x,PADDLE_Y,def.color);
-  if(p.type==="multi"&&res.spawn){
-    var spawns=multiSpawns(G.balls,MAX_BALLS,G.speed);
+  if((p.type==="multi"&&res.spawn)||(p.type==="split"&&res.split)){
+    var spawns=p.type==="split"?splitSpawns(G.balls,MAX_BALLS,G.speed)
+                                :multiSpawns(G.balls,MAX_BALLS,G.speed);
     var wasStuck=G.balls.some(function(b){return b.stuck;});
     spawns.forEach(function(s){
       G.balls.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,r:BALL_R,stuck:false,offset:0,trail:[]});
     });
     if(wasStuck)releaseStuckBalls();
     addScore(50,p.x,PADDLE_Y-24,def.icon+" "+def.label);
-    setMsg("✦ 多球！現在 "+G.balls.length+" 顆球一起打！");
+    setMsg(def.icon+" "+def.label+"！現在 "+G.balls.length+" 顆球一起打！");
+    if(p.type==="split")sfx("split");
   }else if(p.type==="life"&&!res.applied){
     addScore(500,p.x,PADDLE_Y-24,"❤️ 生命全滿");
     setMsg("❤️ 生命已全滿，改加 500 分！");
   }else{
     addScore(50,p.x,PADDLE_Y-24,def.icon+" "+def.label);
-    setMsg(def.icon+" "+def.label+"！"+
-      (p.type==="wide"?"彈板加長 20 秒":p.type==="laser"?"雷射自動連射 15 秒，點按也可射":
-       p.type==="sticky"?"球碰到彈板會黏住，點按放球（3 次）":"生命 +1"));
+    setMsg(def.icon+" "+def.label+"："+def.plain+"！");
+    if(p.type==="well"){
+      G.well={x:70+Math.random()*(BW-140),y:300+Math.random()*90};
+      sfx("well");
+    }
+    if(p.type==="gravity")sfx("gravity");
+    if(p.type==="slow")sfx("slow");
+    if(p.type==="shield")sfx("shield");
+    if(res.element)sfx(res.element);
   }
   sfx("power");
   updateHUD();
+}
+function stuckAimAngle(b){
+  return clamp(b.offset/(G.paddle.w/2),-1,1)*0.55
+    +clamp(G.paddle.vx/1600,-0.35,0.35);
 }
 function releaseStuckBalls(){
   var any=false;
   G.balls.forEach(function(b){
     if(!b.stuck)return;
     any=true;
-    var ang=clamp(b.offset/(G.paddle.w/2),-1,1)*0.55
-      +clamp(G.paddle.vx/1600,-0.35,0.35);
+    var ang=stuckAimAngle(b);
     b.vx=Math.sin(ang)*G.speed;
     b.vy=-Math.cos(ang)*G.speed;
     b.y=PADDLE_Y-BALL_R-2;
@@ -647,11 +758,12 @@ function gameOver(){
 
 /* ===== 物理 ===== */
 function stepBall(b,dt){
+  b.r=G.giantT>0?15:BALL_R;
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   /* 牆 */
-  if(b.x<BALL_R){b.x=BALL_R;b.vx=Math.abs(b.vx);sfx("wall");}
-  else if(b.x>BW-BALL_R){b.x=BW-BALL_R;b.vx=-Math.abs(b.vx);sfx("wall");}
-  if(b.y<BALL_R){b.y=BALL_R;b.vy=Math.abs(b.vy);sfx("wall");}
+  if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);sfx("wall");}
+  else if(b.x>BW-b.r){b.x=BW-b.r;b.vx=-Math.abs(b.vx);sfx("wall");}
+  if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy);sfx("wall");}
   /* 磚塊：取穿透最深的一塊處理，避免同一步連撞兩塊亂彈 */
   var best=null,bestHit=null;
   for(var i=0;i<G.bricks.length;i++){
@@ -661,44 +773,99 @@ function stepBall(b,dt){
     if(hit&&(!bestHit||hit.pen>bestHit.pen)){best=br;bestHit=hit;}
   }
   if(best){
-    b.x+=bestHit.nx*bestHit.pen;
-    b.y+=bestHit.ny*bestHit.pen;
-    if(b.vx*bestHit.nx+b.vy*bestHit.ny<0){
-      var rv=reflectVelocity(b.vx,b.vy,bestHit.nx,bestHit.ny);
-      var ev=enforceMinVertical(rv.vx,rv.vy,G.speed);
-      b.vx=ev.vx;b.vy=ev.vy;
+    var curSp=Math.hypot(b.vx,b.vy)||G.speed;
+    if(G.element==="fire"&&G.elementT>0&&!best.steel){
+      /* 火彈珠：穿透不反彈＋燒傷鄰近磚；同一磚 0.25 秒冷卻防連打 */
+      if(!(best.burnCd>0)){
+        best.burnCd=0.25;
+        burst(best.x+best.w/2,best.y+best.h/2,"#ff7a1a");
+        damageBrick(best,G.giantT>0?2:1);
+        chainTargets(G.bricks,best,52,4).forEach(function(nb){
+          if(!(nb.burnCd>0)){nb.burnCd=0.25;damageBrick(nb,1);}
+        });
+        sfx("fire");
+      }
+    }else{
+      b.x+=bestHit.nx*bestHit.pen;
+      b.y+=bestHit.ny*bestHit.pen;
+      if(b.vx*bestHit.nx+b.vy*bestHit.ny<0){
+        var rv=reflectVelocity(b.vx,b.vy,bestHit.nx,bestHit.ny);
+        var ev=enforceMinVertical(rv.vx,rv.vy,curSp);
+        b.vx=ev.vx;b.vy=ev.vy;
+      }
+      var wasAlive=best.alive&&!best.steel;
+      damageBrick(best,G.giantT>0?2:1);
+      if(wasAlive&&G.elementT>0&&G.element==="thunder"){
+        chainTargets(G.bricks,best,115,2).forEach(function(nb){
+          G.zaps.push({x1:best.x+best.w/2,y1:best.y+best.h/2,
+            x2:nb.x+nb.w/2,y2:nb.y+nb.h/2,t:0});
+          damageBrick(nb,1);
+        });
+        sfx("thunder");
+      }else if(wasAlive&&G.elementT>0&&G.element==="ice"&&best.alive){
+        if(freezeBrick(best)){sfx("ice");
+          burst(best.x+best.w/2,best.y+best.h/2,"#7dd3fc");}
+      }
     }
-    damageBrick(best);
   }
   /* 彈板（只接上緣） */
   var p=G.paddle;
-  if(b.vy>0&&b.y+BALL_R>=PADDLE_Y&&b.y<PADDLE_Y+PADDLE_H
-     &&Math.abs(b.x-p.x)<=p.w/2+BALL_R*0.6){
+  if(b.vy>0&&b.y+b.r>=PADDLE_Y&&b.y<PADDLE_Y+PADDLE_H
+     &&Math.abs(b.x-p.x)<=p.w/2+b.r*0.6){
     var offset=clamp((b.x-p.x)/(p.w/2),-1,1);
     if(G.sticky>0){
       G.sticky--;
       b.stuck=true;
       b.offset=clamp(b.x-p.x,-(p.w/2-6),p.w/2-6);
-      b.vx=0;b.vy=0;b.y=PADDLE_Y-BALL_R-1;
-      setMsg("🧲 球黏住了！移動彈板瞄準，點按或空白鍵放球。");
+      b.vx=0;b.vy=0;b.y=PADDLE_Y-b.r-1;
+      setMsg("🧲 磁力吸附！移動彈板看箭頭瞄準，自由決定何時點按發射。");
       sfx("stick");
       updateHUD();
     }else{
-      var v=paddleBounceVelocity(offset,G.speed);
-      v.vx+=p.vx*0.12; /* 彈板移動帶一點旋轉感，再正規化回球速 */
-      var sp=Math.hypot(v.vx,v.vy)||G.speed;
-      var ev2=enforceMinVertical(v.vx/sp*G.speed,v.vy/sp*G.speed,G.speed);
+      /* 重力加速：撞彈板瞬間加速衝出，飛行中衰減回目標速（stepPhysics） */
+      var bounceSp=gravityBounceSpeed(
+        targetBallSpeed(G.speed,G.slowT>0,G.elementT>0?G.element:null),G.gravT>0);
+      var v=paddleBounceVelocity(offset,bounceSp);
+      v.vx+=p.vx*0.12; /* 彈板移動帶一點旋轉感，再正規化回彈出速率 */
+      var sp=Math.hypot(v.vx,v.vy)||bounceSp;
+      var ev2=enforceMinVertical(v.vx/sp*bounceSp,v.vy/sp*bounceSp,bounceSp);
       b.vx=ev2.vx;b.vy=ev2.vy;
-      b.y=PADDLE_Y-BALL_R-1;
-      sfx("paddle");
+      b.y=PADDLE_Y-b.r-1;
+      if(G.gravT>0){burst(b.x,PADDLE_Y,"#38bdf8");sfx("gravity");}
+      else sfx("paddle");
     }
   }
 }
 function stepPhysics(dt){
   var i;
+  var target=targetBallSpeed(G.speed,G.slowT>0,G.elementT>0?G.element:null);
   for(i=0;i<G.balls.length;i++){
-    if(!G.balls[i].stuck)stepBall(G.balls[i],dt);
+    var b=G.balls[i];
+    if(b.stuck)continue;
+    if(G.wellT>0&&G.well){
+      var acc2=wellAccel(b,G.well);
+      b.vx+=acc2.ax*dt;b.vy+=acc2.ay*dt;
+    }
+    /* 速率朝目標衰減/回復：重力加速的超速慢慢退、緩慢結束慢慢回 */
+    var sp2=Math.hypot(b.vx,b.vy);
+    if(sp2>1&&Math.abs(sp2-target)>1){
+      var rate=sp2>target?0.9:1.6;
+      var ns=sp2+(target-sp2)*Math.min(1,rate*dt);
+      b.vx*=ns/sp2;b.vy*=ns/sp2;
+    }
+    stepBall(b,dt);
+    /* 護盾：底部擋住掉下去的球一次 */
+    if(G.shield>0&&b.vy>0&&b.y+b.r>=BH-16){
+      G.shield--;G.shieldFlash=0.5;
+      b.y=BH-16-b.r;
+      var ev3=enforceMinVertical(b.vx,-Math.abs(b.vy),target);
+      b.vx=ev3.vx;b.vy=ev3.vy;
+      burst(b.x,BH-16,"#34d399");
+      setMsg("🛡️ 護盾擋住了！球彈回來了。");
+      sfx("shield");updateHUD();
+    }
   }
+  G.bricks.forEach(function(br){if(br.burnCd>0)br.burnCd-=dt;});
   var before=G.balls.length;
   G.balls=G.balls.filter(function(b){return b.y<=BH+24;});
   if(before>0&&G.balls.length===0&&G.state==="playing"&&!G.pendingClear){
@@ -889,6 +1056,13 @@ function draw(){
       ctx.lineTo(b.x+b.w*0.72,b.y+b.h*0.4);
       ctx.stroke();
     }
+    if(b.frozen){
+      ctx.fillStyle="rgba(125,211,252,.55)";
+      roundRect(b.x,b.y,b.w,b.h,5);ctx.fill();
+      ctx.font="900 12px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("❄️",b.x+b.w/2,b.y+b.h/2+0.5);
+    }
     ctx.restore();
     if(b.flash>0)b.flash=Math.max(0,b.flash-0.08);
   });
@@ -914,11 +1088,52 @@ function draw(){
     roundRect(bolt.x-2.5,bolt.y-13,5,15,2.5);ctx.fill();
     ctx.restore();
   });
+  /* 黑洞重力井 */
+  if(G.wellT>0&&G.well){
+    ctx.save();
+    var wt=performance.now()/300;
+    for(var wi=3;wi>=1;wi--){
+      ctx.beginPath();
+      ctx.strokeStyle="rgba(167,139,250,"+(0.16+wi*0.14)+")";
+      ctx.lineWidth=3;
+      ctx.arc(G.well.x,G.well.y,wi*17,wt+wi,wt+wi+4.4);
+      ctx.stroke();
+    }
+    ctx.shadowColor="#a78bfa";ctx.shadowBlur=22;
+    ctx.fillStyle="#160a2e";
+    ctx.beginPath();ctx.arc(G.well.x,G.well.y,15,0,Math.PI*2);ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle="#c4b5fd";ctx.lineWidth=2.5;ctx.stroke();
+    ctx.font="900 15px system-ui,sans-serif";ctx.textAlign="center";
+    ctx.fillText("🕳️",G.well.x,G.well.y-24);
+    ctx.restore();
+  }
+  /* 雷彈珠連鎖閃電 */
+  G.zaps.forEach(function(z){
+    ctx.save();
+    ctx.globalAlpha=Math.max(0,1-z.t/0.22);
+    ctx.strokeStyle="#ffe93f";ctx.lineWidth=2.6;
+    ctx.shadowColor="#ffe93f";ctx.shadowBlur=10;
+    ctx.beginPath();ctx.moveTo(z.x1,z.y1);
+    var mx=(z.x1+z.x2)/2+(Math.random()*22-11),my=(z.y1+z.y2)/2+(Math.random()*22-11);
+    ctx.lineTo(mx,my);ctx.lineTo(z.x2,z.y2);ctx.stroke();
+    ctx.restore();
+  });
+  /* 護盾底線 */
+  if(G.shield>0||G.shieldFlash>0){
+    ctx.save();
+    ctx.shadowColor="#34d399";ctx.shadowBlur=G.shieldFlash>0?26:12;
+    ctx.fillStyle=G.shieldFlash>0?"#a7f3d0":"rgba(52,211,153,.75)";
+    roundRect(8,BH-16,BW-16,7,3.5);ctx.fill();
+    ctx.shadowBlur=0;ctx.font="900 13px system-ui,sans-serif";ctx.textAlign="center";
+    ctx.fillText("🛡️",BW/2,BH-22);
+    ctx.restore();
+  }
   /* 彈板 */
   var p=G.paddle;
   ctx.save();
   var blink=G.wideT>0&&G.wideT<3&&Math.floor(performance.now()/180)%2===0;
-  ctx.shadowColor=G.laserT>0?"#ffcf3f":"#57c8f2";ctx.shadowBlur=16;
+  ctx.shadowColor=G.gravT>0?"#38bdf8":G.sticky>0?"#ff6bcd"
+    :G.laserT>0?"#ffcf3f":"#57c8f2";ctx.shadowBlur=16;
   var pg=ctx.createLinearGradient(p.x-p.w/2,PADDLE_Y,p.x+p.w/2,PADDLE_Y);
   pg.addColorStop(0,blink?"#fda4af":"#0284c7");
   pg.addColorStop(0.5,"#e0f2fe");
@@ -936,7 +1151,7 @@ function draw(){
   if(G.sticky>0){
     ctx.fillStyle="#ff6bcd";ctx.font="900 12px system-ui,sans-serif";
     ctx.textAlign="center";
-    ctx.fillText("🧲",p.x,PADDLE_Y+PADDLE_H+16);
+    ctx.fillText("🧲 磁力吸附",p.x,PADDLE_Y+PADDLE_H+16);
   }
   ctx.restore();
   /* 粒子 */
@@ -947,29 +1162,56 @@ function draw(){
     ctx.restore();
   });
   /* 球（含殘影） */
+  var elem=(G.element&&G.elementT>0)?G.element:null;
+  var elemCol=elem?ELEMENT_DEFS[elem].color:"#c9f7ff";
   G.balls.forEach(function(b){
+    var br2=b.r||BALL_R;
     b.trail.forEach(function(t,i){
       ctx.save();ctx.globalAlpha=0.05+i*0.035;
-      ctx.fillStyle="#c9f7ff";
-      ctx.beginPath();ctx.arc(t.x,t.y,BALL_R*(0.45+i*0.09),0,Math.PI*2);ctx.fill();
+      ctx.fillStyle=elemCol;
+      ctx.beginPath();ctx.arc(t.x,t.y,br2*(0.45+i*0.09),0,Math.PI*2);ctx.fill();
       ctx.restore();
     });
     ctx.save();
-    ctx.shadowColor="#fff";ctx.shadowBlur=15;
-    var bg2=ctx.createRadialGradient(b.x-3,b.y-4,2,b.x,b.y,BALL_R);
-    bg2.addColorStop(0,"#ffffff");bg2.addColorStop(0.55,"#c9d6ff");bg2.addColorStop(1,"#5a6bb0");
+    ctx.shadowColor=elem?elemCol:"#fff";ctx.shadowBlur=elem?22:15;
+    var bg2=ctx.createRadialGradient(b.x-3,b.y-4,2,b.x,b.y,br2);
+    if(elem==="fire"){bg2.addColorStop(0,"#fff7cc");bg2.addColorStop(0.45,"#ffb020");bg2.addColorStop(1,"#e63c00");}
+    else if(elem==="thunder"){bg2.addColorStop(0,"#ffffff");bg2.addColorStop(0.5,"#ffe93f");bg2.addColorStop(1,"#d9a400");}
+    else if(elem==="ice"){bg2.addColorStop(0,"#ffffff");bg2.addColorStop(0.5,"#bae6fd");bg2.addColorStop(1,"#0284c7");}
+    else{bg2.addColorStop(0,"#ffffff");bg2.addColorStop(0.55,"#c9d6ff");bg2.addColorStop(1,"#5a6bb0");}
     ctx.fillStyle=bg2;
-    ctx.beginPath();ctx.arc(b.x,b.y,BALL_R,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc(b.x,b.y,br2,0,Math.PI*2);ctx.fill();
     ctx.shadowBlur=0;ctx.fillStyle="rgba(255,255,255,.95)";
     ctx.beginPath();ctx.arc(b.x-3,b.y-4,2.8,0,Math.PI*2);ctx.fill();
+    if(elem){
+      ctx.font="900 "+Math.round(br2*1.15)+"px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText(ELEMENT_DEFS[elem].icon,b.x,b.y+1);
+    }
     ctx.restore();
   });
   /* 待發射提示 */
   if(G.state==="playing"&&G.balls.some(function(b){return b.stuck;})&&!G.paused){
+    /* 磁力吸附瞄準箭頭：移動彈板改變角度，自由決定何時發射 */
+    G.balls.forEach(function(b){
+      if(!b.stuck)return;
+      var ang=stuckAimAngle(b);
+      ctx.save();
+      ctx.strokeStyle=G.sticky>0?"#ff6bcd":"#ffe9a8";ctx.lineWidth=3;
+      ctx.setLineDash([7,7]);ctx.lineCap="round";
+      ctx.shadowColor="#000";ctx.shadowBlur=6;
+      ctx.beginPath();ctx.moveTo(b.x,b.y);
+      ctx.lineTo(b.x+Math.sin(ang)*86,b.y-Math.cos(ang)*86);ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle=G.sticky>0?"#ff6bcd":"#ffe9a8";
+      ctx.beginPath();
+      ctx.arc(b.x+Math.sin(ang)*92,b.y-Math.cos(ang)*92,5,0,Math.PI*2);ctx.fill();
+      ctx.restore();
+    });
     ctx.save();
     ctx.textAlign="center";ctx.font="900 17px system-ui,'Noto Sans TC',sans-serif";
     ctx.shadowColor="#000";ctx.shadowBlur=9;ctx.fillStyle="#fff";
-    ctx.fillText("點按或空白鍵發射！",BW/2,PADDLE_Y-52);
+    ctx.fillText(G.sticky>0?"🧲 瞄準好再點按發射！":"點按或空白鍵發射！",BW/2,PADDLE_Y-118);
     ctx.restore();
   }
   if(G.state==="clear"){
@@ -1021,10 +1263,20 @@ function frame(ts){
       p.x=clamp(p.x,p.w/2,BW-p.w/2);
       /* 黏住/待發射的球跟著彈板 */
       G.balls.forEach(function(b){
-        if(b.stuck){b.x=p.x+b.offset;b.y=PADDLE_Y-BALL_R-1;b.trail.length=0;}
+        if(b.stuck){b.r=G.giantT>0?15:BALL_R;
+          b.x=p.x+b.offset;b.y=PADDLE_Y-b.r-1;b.trail.length=0;}
       });
       /* 道具計時 */
       if(G.wideT>0)G.wideT=Math.max(0,G.wideT-dt);
+      if(G.gravT>0)G.gravT=Math.max(0,G.gravT-dt);
+      if(G.wellT>0){G.wellT=Math.max(0,G.wellT-dt);if(G.wellT<=0)G.well=null;}
+      if(G.slowT>0)G.slowT=Math.max(0,G.slowT-dt);
+      if(G.giantT>0)G.giantT=Math.max(0,G.giantT-dt);
+      if(G.elementT>0){G.elementT=Math.max(0,G.elementT-dt);
+        if(G.elementT<=0)G.element=null;}
+      if(G.shieldFlash>0)G.shieldFlash=Math.max(0,G.shieldFlash-dt);
+      G.zaps.forEach(function(z){z.t+=dt;});
+      G.zaps=G.zaps.filter(function(z){return z.t<0.22;});
       if(G.laserT>0){
         G.laserT=Math.max(0,G.laserT-dt);
         G.laserCool-=dt;
