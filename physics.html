@@ -54,6 +54,8 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #readyBtn{flex:0 0 auto;border:0;border-radius:12px;padding:0 16px;font-weight:1000;font-size:17px;
  background:linear-gradient(150deg,#22c55e,#15803d);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.35)}
 #readyBtn.done{background:rgba(255,255,255,.25)}
+#readyBtn:disabled{opacity:.45}
+.pchip.turn{outline:2px solid #ffcf3f;outline-offset:1px}
 #toolWheelBtn{flex:0 0 auto;border:3px solid #ffcf3f;border-radius:14px;padding:4px 16px;
  background:linear-gradient(150deg,#7c3aed,#db2777);color:#fff;font-weight:1000;font-size:16px;
  display:flex;align-items:center;gap:7px;min-height:52px}
@@ -113,13 +115,13 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 <div id="stage">
   <section id="scr-mode" class="wrap">
     <h1>⚛️ 物理競技場</h1>
-    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">輪流佈置：每手只能放 1 個道具（15 秒），每人共 10 件，全部放完才開跑——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
     <div id="charBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0"></div>
     <div class="modes">
       <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 開房間（平板）<small>平板顯示全場，手機掃 QR Code 加入佈置＋開跑（平板也能參賽，最多共 4 人）</small></button>
       <div id="qrExpand" class="hidden"><button type="button" id="physicsQrToggle" class="ml-qr-toggle" aria-expanded="true">📱 收合 QR</button><div id="lobbyMount"></div></div>
       <button type="button" class="mode join" id="modeJoin">📲 加入房間（手機）<small>掃平板的 QR Code，或輸入房間碼加入比賽</small></button>
-      <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>同一台裝置輪流佈置：P1 放完換 P2；開跑 P1 觸控、P2 鍵盤方向鍵</small></button>
+      <button type="button" class="mode local" id="modeLocal">🎮 同裝置雙人<small>同一台裝置輪流佈置：每手放 1 件，P1、P2 交替；開跑 P1 觸控、P2 鍵盤方向鍵</small></button>
       <button type="button" class="mode ai" id="modeAi">🤖 打電腦<small>跟兩位電腦選手比佈置＋跑酷，3 回合決勝</small></button>
     </div>
     <div id="guestJoinMount" class="hidden"></div>
@@ -157,19 +159,20 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
     <h1>⚛️ 物理競技場</h1>
     <div id="padCharBar" style="display:flex;gap:8px;justify-content:center;margin:6px 0"></div>
     <div id="padLobbyMount"></div>
-    <p class="sub">先花 45 秒在長關卡上佈置 10 個道具——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">輪流佈置：每手只能放 1 個道具（15 秒），每人共 10 件，全部放完才開跑——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。3 回合總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
   </section>
 
   <div id="toast"></div>
   <div class="modal" id="helpModal"><div class="box">
     <h2>⚛️ 物理競技場說明</h2>
     <ul>
-      <li><b>回合流程</b>：每回合先 45 秒佈置（每人 10 個道具），按「✓ 完成」或時間到就開跑。共 3 回合，名次＋時間計分，總分最高獲勝。</li>
+      <li><b>回合流程</b>：佈置是回合制——玩家輪流、每手只能放 1 個道具（限時 15 秒），放下後可調整剛放的那件（拖曳/旋轉/切換/移除重放），按「✓ 確認換手」換下一位；不想放可「⏭ 跳過」少放一件；逾時會自動隨機放一件。全部玩家的道具都放完（每人 10 件）後倒數開跑。共 3 回合，名次＋時間計分，總分最高獲勝。</li>
       <li><b>開跑</b>：左搖桿跑、右邊按鈕（或搖桿上推）跳躍，衝向目的地。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場 3 回合至少 2 張新地形。</li>
-      <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——五大類排成一圈（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻），點類別後道具在該類別圓鈕旁邊放射展開，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；選好點關卡放置；拖自己的道具移動、左轉右轉、切換模式或移除。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
+      <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——五大類排成一圈（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻），點類別後道具在該類別圓鈕旁邊放射展開，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；輪到你時選好點關卡放置 1 件；放下後可拖曳/左轉右轉/切換模式/移除重放剛放的那件，確認後換手（之前放的不能再改）。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>置放規則</b>：道具要放在合理的地方——🔥火把／🌀風扇／💣炸彈等要站地面或平台、🍯黏膠要黏在平面上（地／牆／天花板都可以）、⚡加速區／🧊冰面／💧水窪／❄️雪堆貼地面、🌉橋板至少一端搭著平台、🕳️黑洞／🛸幽浮等科幻道具可以懸空。靠近合法表面會自動吸附；綠框「✓可以放」、紅框會寫原因，放不下就換個位置。</li>
       <li><b>危險</b>：掉坑、岩漿、尖刺、齒輪、擺錘、落石會陣亡，回最近檢查點🚩復活（短暫無敵）。護盾泡泡可擋一次死亡。</li>
+      <li><b>防跳關</b>：檢查點🚩要依序一個一個通過（畫面會標「下一個🚩」），飛過頭不算；沒過完檢查點進終點不算完賽。位移道具（彈簧／火箭／抓鉤／氣球／幽浮等）不能放在起點與終點附近（紅色禁區），連鎖加速有速度上限與冷卻，在天上飛太高太久推力會衰減——道具是幫你過關，不是跳過整張關卡。</li>
       <li><b>電影調色與特效</b>：每關有自己的電影色調（草原暖陽、工廠橘紅、溪谷青綠、遺跡冷月、101 夕陽、雪山冷藍、太空深藍）＋暗角與輕量膠片顆粒；爆炸有衝擊波與鏡頭震動，高速移動有速度線，落地有塵土。⚙️ 齒輪裡「🎬 電影特效開/關」可關閉（效能或暈眩時）。</li>
       <li><b>道具（五大類每類 10 件、共 50 件）</b>：🌬️風與氣流（🌀風扇三級／🔥火把／🌪️龍捲風／💨噴氣口／🎈氣球束／🪁風箏／🎡風車／♨️蒸氣噴口／🪗風箱陣風／🪂降落傘）；🧲磁力與重力（🧲磁鐵只吸金屬裝備／🕳️黑洞／🌍反重力／🌙月球重力／⚓重力錨／🛰️軌道衛星彈弓／🥾鉛靴變重／🧭磁極門只推金屬／🌐重力波脈衝／🛹磁浮板）；⚙️機械（⚙️齒輪／🪀彈簧／⚖️蹺蹺板／📐斜坡／🌉橋板／🏭輸送帶／🤸彈跳床／🛗滑輪吊籃配重／🏹投石機／🪜梯子爬牆）；🔥元素（⚡閃電加速區／🧊冰面／🍯黏膠／💧水窪／❄️雪堆／🌋熔岩墊彈起／🛢️油面超滑可燃／🏜️沙堆陷腳／🌧️雨雲澆火／🧪酸液溶解黏膠）；💣爆裂與科幻（💣炸彈／🛤️電磁加速軌金屬加速／🚀火箭／🫧護盾泡泡／🛸幽浮牽引／📡電磁脈衝癱瘓機械／⏳時間泡泡變慢／🪝抓鉤拉人／🎒噴射背包／🛼滑輪鞋加速）。角色有質量與金屬裝備比例：小動物輕、熊與機器人重，風/彈簧/火箭/炸彈對輕角色效果較大；選中道具會顯示物理說明。點類別後 10 件道具在類別圓鈕旁邊雙層扇形放射展開。</li>
       <li><b>道具交互（佈置時黃色虛線＋圖示就是組合提示）</b>：💥炸彈連鎖引爆鄰近炸彈、點燃火把、炸碎橋板/冰面/雪堆、戳破氣球，護盾旁邊會悶爆縮小範圍，爆炸還會震壞電磁加速軌；🕳️黑洞把炸彈吸過去、📐斜坡讓炸彈滾下去；🧲磁鐵讓齒輪電磁加速甩更遠、吸動金屬橋板；🌪️龍捲風遇風扇合併變強、遇火把變火焰龍捲、遇水變水龍捲；💧水窪澆火冒蒸氣托人、導電讓閃電超級加速、遇冰面結冰，🔥火把融化冰面/雪堆成水，💨強風吹乾黏膠、工業扇吹散雪；⚙️齒輪帶動旁邊彈簧旋轉方向；🌙月球重力與⚓重力錨重疊互相抵消；🛸牽引光束與黑洞搶人軌跡拉彎。組合自己想像！</li>
@@ -198,7 +201,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.13"></script>
+<script src="shared/milk-ui.js?v=1.4.14"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.5.0"></script>
 <script src="shared/milk-radial.js?v=1.1.0"></script>
@@ -206,7 +209,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /*PHYS-CORE-START*/
 /* ===== 物理競技場 v2 核心（純邏輯，無 DOM；host 權威模擬，node 單元測試直接載入這段） =====
    玩法：賽前佈置道具 → 開跑操控人物由最左跑到最右目的地，長關卡＋平滑 zoom 鏡頭。 */
-var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_QUOTA=10,PLACE_SEC=45,RACE_SEC=90,ROUNDS=3;
+var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_QUOTA=10,PLACE_SEC=15,TURN_SEC=15,RACE_SEC=90,ROUNDS=3;
 /* 道具尺寸表（世界座標 px；人物碰撞箱 30x46）：w/h=本體視覺與佈置判定範圍，
    field=力場作用半徑（畫面同步畫出同半徑的淡色場圈，看得到多大就影響多大），
    trig=觸發半徑（與本體大小一致）。繪圖／物理判定／拖曳命中全部讀這張表，不再各寫一份。 */
@@ -461,6 +464,25 @@ var PLACE_RULES={
   grapple:{kind:"mount",hint:"抓鉤錨點要固定在牆面或地面"},jetpack:{kind:"ground",hint:"噴射背包要放在地上"},
   rollers:{kind:"ground",hint:"滑輪鞋要放在地上"}};
 function placeRule(type){return PLACE_RULES[type]||{kind:"air",hint:""}};
+/* 防跳關（使用者 2026-12-31 定：道具不應該讓玩家一開始就直接走到最後面）：
+   位移類道具（彈射/推力/牽引/加速等能把人送走的）不能放在起點區與終點區，
+   免得起點一彈直達、或終點前放牽引直接吸進去。非位移道具（橋板/黏膠/冰面等）不受限。 */
+var DISPLACE_PROPS={fan:1,torch:1,tornado:1,jet:1,balloon:1,kite:1,windmill:1,steamvent:1,
+  bellows:1,magnet:1,hole:1,antigrav:1,lowgrav:1,orbit:1,polargate:1,gravwave:1,
+  gear:1,spring:1,conveyor:1,trampoline:1,catapult:1,magma:1,maglev:1,
+  bomb:1,railtrack:1,rocket:1,ufo:1,emp:1,grapple:1,jetpack:1,boost:1,rollers:1};
+function displaceZones(level){
+  var sx=Math.min.apply(null,level.starts),sy=level.startY||560,g=level.goal;
+  return[{x:sx-70,y:sy-150,w:240,h:230,label:"起點"},
+         {x:g.x-120,y:g.y-140,w:g.w+180,h:g.h+200,label:"終點"}];
+}
+function displaceZoneHit(type,x,y,level){
+  if(!DISPLACE_PROPS[type])return null;
+  var zones=displaceZones(level);
+  for(var i=0;i<zones.length;i++){var z=zones[i];
+    if(x>z.x&&x<z.x+z.w&&y>z.y&&y<z.y+z.h)return z.label;}
+  return null;
+}
 function supportSolids(level){
   return level.solids.filter(function(sp){return sp.kind!=="mover"&&sp.kind!=="crumble"&&sp.kind!=="springpad";});
 }
@@ -468,9 +490,15 @@ function validatePlacement(type,x,y,level,ang){
   var d=propDef(type),rule=placeRule(type),cp=clampPropPos(type,x,y,level);
   x=cp.x;y=cp.y;ang=ang||0;
   var solids=supportSolids(level),SNAP=112;
+  function zoneFail(label){return{ok:false,x:x,y:y,ang:ang,kind:rule.kind,hint:rule.hint,
+    reason:d.icon+" "+d.name+"："+label+"附近不能放位移道具（防跳關）"};}
+  var zone0=displaceZoneHit(type,x,y,level);
+  if(zone0)return zoneFail(zone0);
   function fail(){return{ok:false,x:x,y:y,ang:ang,kind:rule.kind,hint:rule.hint,
     reason:d.icon+" "+d.name+"："+rule.hint};}
-  function ok(nx,ny,nang){return{ok:true,x:nx,y:ny,ang:(nang===undefined?ang:nang),
+  function ok(nx,ny,nang){var zl=displaceZoneHit(type,nx,ny,level); /* 吸附後也不能進禁區 */
+    if(zl)return zoneFail(zl);
+    return{ok:true,x:nx,y:ny,ang:(nang===undefined?ang:nang),
     kind:rule.kind,hint:rule.hint,reason:""};}
   function overlapX(sp,hw){return Math.min(x+hw,sp.x+sp.w)-Math.max(x-hw,sp.x);}
   if(rule.kind==="air"){
@@ -557,14 +585,23 @@ function cpPoint(level,i){
   if(cp&&typeof cp==="object")return{x:cp.x,topY:cp.y,respawnY:cp.y-30,wp:cp.wp||0};
   return{x:cp||70,topY:620,respawnY:540,wp:0};
 }
-/* 推進進度 0..1：垂直關看爬到的最高處（minY），其餘看最右 maxX */
+/* 推進進度 0..1（防跳關）：依「已依序通過的檢查點」分段計算——
+   飛到很前面但沒過中間檢查點，進度只算到該檢查點那一段，不會灌水。
+   垂直關段內看高度、其餘看 x；用目前位置（掉回去進度會退，反映真實路線進度）。 */
 function progressOf(r,level){
+  if(r.finished)return 1;
+  var cps=level.checkpoints,ci=clamp(r.checkpoint||0,0,cps.length-1);
+  var cur=cpPoint(level,ci);
+  var next=(ci<cps.length-1)?cpPoint(level,ci+1):null;
+  var frac;
   if(level.vertical){
-    var startY=level.startY||560;
-    return clamp((startY-(r.minY===undefined?r.y:r.minY))/
-      Math.max(200,startY-level.goal.y),0,1);
+    var endY=next?next.topY:level.goal.y+level.goal.h/2;
+    frac=clamp((cur.topY-23-r.y)/Math.max(60,cur.topY-endY),0,1);
+  }else{
+    var endX=next?next.x:level.goal.x+level.goal.w/2;
+    frac=clamp((r.x-cur.x)/Math.max(60,endX-cur.x),0,1);
   }
-  return clamp((r.maxX-70)/Math.max(200,level.goal.x-70),0,1);
+  return clamp((ci+frac)/cps.length,0,1);
 }
 /* 🏙️ 台北101：垂直攀登大樓外牆陽台，目標在最高點避雷針尖端；電梯移動平台＋高空風區 */
 function level101(){
@@ -738,6 +775,7 @@ function newRunner(owner,level,charId){
     x:sx,y:sy,minY:sy,wp:0,vx:0,vy:0,w:30,h:46,face:1,ground:false,groundKind:"",
     coyote:0,prevJump:false,deadT:0,invulnT:0,shield:false,finished:false,finishT:0,rank:0,
     checkpoint:0,deaths:0,maxX:sx,rocketT:0,rocketAng:0,springCd:0,balloonT:0,
+    boostCd:0,airT:0,goalWarnT:0,
     kiteT:0,chuteT:0,bootsT:0,jetT:0,skateT:0,
     pickupCd:{},animT:0,stuckT:0};
 }
@@ -782,7 +820,7 @@ function killRunner(state,r,cause){
 function respawnRunner(state,r){
   var cp=cpPoint(state.level,r.checkpoint);
   r.x=cp.x;r.y=cp.respawnY;r.wp=cp.wp;r.vx=0;r.vy=0;r.deadT=0;r.invulnT=1.6;r.rocketT=0;
-  r.kiteT=0;r.chuteT=0;r.bootsT=0;r.jetT=0;r.skateT=0;
+  r.kiteT=0;r.chuteT=0;r.bootsT=0;r.jetT=0;r.skateT=0;r.balloonT=0;r.boostCd=0;r.airT=0;
   if(state.onEvent)state.onEvent("respawn",r);
 }
 /* 炸彈爆炸（含交互：連鎖引爆鄰近炸彈/火把、炸碎橋板冰雪、戳破氣球、
@@ -800,6 +838,8 @@ function explodeBomb(state,p,depth){
       if(bd>field+30)return;
       var power=(980*Math.pow(Math.max(0,1-bd/field),1.5)+110)/Math.sqrt(r.mass||1);
       r.vx+=bx/bd*power;r.vy+=by/bd*power-260;r.ground=false;
+      var bsp=Math.hypot(r.vx,r.vy); /* 防跳關：爆炸連鎖總速封頂 */
+      if(bsp>880){r.vx*=880/bsp;r.vy*=880/bsp;}
       if(bd<40&&!contained)killRunner(state,r,"bomb");
     });
   }
@@ -957,6 +997,9 @@ function stepRace(state,dt){
     if(r.deadT>0){r.deadT-=dt;if(r.deadT<=0)respawnRunner(state,r);continue;}
     if(r.invulnT>0)r.invulnT-=dt;
     if(r.springCd>0)r.springCd-=dt;
+    if(r.boostCd>0)r.boostCd-=dt; /* 位移道具共用冷卻：連鎖不能瞬間疊滿 */
+    if(r.goalWarnT>0)r.goalWarnT-=dt;
+    if(r.ground)r.airT=0;else r.airT=(r.airT||0)+dt;
     for(var pk in r.pickupCd)if(r.pickupCd[pk]>0)r.pickupCd[pk]-=dt;
     var feet=r.y+r.h/2;
     var inWater=false,windAx=0,windAy=0;
@@ -976,16 +1019,27 @@ function stepRace(state,dt){
     if(r.bootsT>0)r.bootsT-=dt;
     var mass=(r.mass||1)*(r.bootsT>0?2.15:1),invSqrt=1/Math.sqrt(mass); /* 鉛靴質量變兩倍多 */
     var grav=GRAV*(level.grav||1)*gravMul; /* 太空站低重力＋重力道具 */
+    /* 防跳關：高空/長時間滯空時道具推力衰減——離路線太高太久，風阻把人拉回來，
+       不能靠連鎖在天上一直飛完整張關卡。att 乘在道具力（氣球/風箏/噴射/力場/火箭）上，
+       重力、跑跳、關卡風區不受影響。 */
+    var routeTop=null;
+    for(i=0;i<level.solids.length;i++){var rsp=platformAt(level.solids[i],state.time);
+      if(r.x>rsp.x-70&&r.x<rsp.x+rsp.w+70&&rsp.y>=r.y-30&&
+         (routeTop===null||rsp.y<routeTop))routeTop=rsp.y;}
+    var heightAbove=routeTop===null?0:Math.max(0,routeTop-r.y);
+    var att=1;
+    if(r.airT>1.6)att=Math.min(att,clamp(1-(r.airT-1.6)*0.38,0.22,1));
+    if(heightAbove>430)att=Math.min(att,clamp(1-(heightAbove-430)/520,0.2,1));
     var ax=windAx*invSqrt,ay=(inAnti?-grav*0.92:grav)+windAy*invSqrt; /* 自然風：輕角色受影響較大 */
-    if(r.balloonT>0){r.balloonT-=dt;ay-=1250/Math.max(0.45,mass); /* 氣球浮力：輕升快 */
-      if(r.vy<-230)r.vy=-230;}
+    if(r.balloonT>0){r.balloonT-=dt;ay-=1250*att/Math.max(0.45,mass); /* 氣球浮力：輕升快（高空衰減） */
+      if(r.vy<-210)r.vy=-210;}
     if(r.kiteT>0){r.kiteT-=dt;
       var kiteWind=0;
       for(i=0;i<props.length;i++)if(props[i].type==="fan")
         kiteWind=Math.max(kiteWind,fanWindAt(props[i],r.x,r.y));
-      ay-=(980+900*kiteWind)/Math.max(0.45,mass);
-      ax+=(r.face||1)*(240+420*kiteWind)/mass;
-      if(r.vy<-265)r.vy=-265;}
+      ay-=(980+900*kiteWind)*att/Math.max(0.45,mass);
+      ax+=(r.face||1)*(240+420*kiteWind)*att/mass;
+      if(r.vy<-240)r.vy=-240;}
     if(r.chuteT>0){r.chuteT-=dt;
       if(r.ground)r.chuteT=0;
       else if(r.vy>125)r.vy+=(125-r.vy)*Math.min(1,dt*5); /* 張傘緩降 */
@@ -993,11 +1047,12 @@ function stepRace(state,dt){
     if(r.jetT>0&&input.jump){r.jetT-=dt;
       var jetBoost=props.some(function(q){return q.type==="torch"&&
         Math.hypot(q.x-r.x,q.y-r.y)<280;})?1.35:1;
-      ay-=2550*invSqrt*jetBoost;ax+=(r.face||1)*260*invSqrt;
+      ay-=2550*invSqrt*jetBoost*att;ax+=(r.face||1)*260*invSqrt*att;
       if(state.onEvent&&Math.random()<dt*9)state.onEvent("jetFlame",r);
     }
     if(inWater)ay=grav*0.22;
-    /* 道具力場 */
+    /* 道具力場（整體乘 att：高空/久滯空推力衰減） */
+    var axPre=ax,ayPre=ay;
     for(i=0;i<props.length;i++){p=props[i];
       if(p.type==="fan"){var w=fanWindAt(p,r.x,r.y);
         if(w>0){var ff=fanTier(p).person*w/mass; /* 電扇吹不動人；工業扇推人∝1/質量 */
@@ -1111,6 +1166,7 @@ function stepRace(state,dt){
         }
       }
     }
+    ax=axPre+(ax-axPre)*att;ay=ayPre+(ay-ayPre)*att;
     /* 移動控制 */
     var move=clamp(+input.move||0,-1,1);
     if(move!==0)r.face=move>0?1:-1;
@@ -1168,7 +1224,9 @@ function stepRace(state,dt){
     if(inWater&&input.jump)ay-=1500;
     /* 火箭推力 */
     if(r.rocketT>0){r.rocketT-=dt;
-      ax+=Math.cos(r.rocketAng)*2600*invSqrt;ay+=Math.sin(r.rocketAng)*2600*invSqrt-grav*0.55;}
+      var rspd=Math.hypot(r.vx,r.vy),rScale=att*clamp((900-rspd)/160,0,1); /* 越快推力越小、總速封頂 */
+      ax+=Math.cos(r.rocketAng)*2600*invSqrt*rScale;
+      ay+=Math.sin(r.rocketAng)*2600*invSqrt*rScale-grav*0.55;}
     r.vx+=ax*dt;r.vy+=ay*dt;
     /* 黏膠黏牆/天花板：貼上就黏住滑落變慢（地面黏膠走 groundKind 減速） */
     for(i=0;i<props.length;i++){p=props[i];if(p.type!=="glue"||!p.ang)continue;
@@ -1177,7 +1235,17 @@ function stepRace(state,dt){
          r.y+r.h/2>gs.y-10&&r.y-r.h/2<gs.y+gs.h+10){
         var gd=Math.exp(-7*dt);r.vx*=gd;if(r.vy>70)r.vy=70+(r.vy-70)*gd;}}
     if(inWater){var wd=Math.exp(-2.4*dt);r.vx*=wd;r.vy*=Math.exp(-1.6*dt);}
-    r.vx=clamp(r.vx,-980,980);r.vy=clamp(r.vy,-1050,1150);
+    if(r.jetT>0&&input.jump&&r.vy<-360)r.vy=-360; /* 噴射背包上升速度封頂 */
+    /* 防跳關：連鎖加速總速封頂＋高速阻力（空中超過 500、地面超過 600 開始衰減，
+       冰面/油面/加速軌/輸送帶/磁浮等滑行面除外） */
+    if(!r.ground&&Math.abs(r.vx)>500)
+      r.vx*=Math.exp(-(Math.abs(r.vx)-500)/380*dt);
+    if(r.ground&&Math.abs(r.vx)>600&&
+       ["ice","oil","acid","railtrack","conveyor","maglev"].indexOf(surf)<0)
+      r.vx*=Math.exp(-0.55*dt);
+    r.vx=clamp(r.vx,-860,860);r.vy=clamp(r.vy,-880,1150);
+    var totSp=Math.hypot(r.vx,r.vy);
+    if(totSp>880){r.vx*=880/totSp;r.vy*=880/totSp;}
     /* 移動平台承載 */
     if(r.ground&&r.groundPlat){r.x+=(r.groundPlat.vx||0)*dt;
       if(r.groundPlat.vy)r.y+=(r.groundPlat.vy||0)*dt;}
@@ -1202,14 +1270,16 @@ function stepRace(state,dt){
             var trampPow=props.some(function(q){return q.type==="spring"&&
               Math.hypot(q.x-r.x,q.y-r.y)<280;})?1.25:1;
             r.y=s.y-r.h/2;
-            r.vy=-clamp((540+r.vy*0.74)*trampPow,640,1120)/Math.sqrt(mass);
+            r.vy=-Math.max(640,Math.min(880,clamp((540+r.vy*0.74)*trampPow,640,1120)/Math.sqrt(mass)));
+            r.boostCd=Math.max(r.boostCd||0,0.6);
             r.ground=false;
             if(state.onEvent)state.onEvent("trampoline",r);
           }else if(s.kind==="springpad"){ /* 關卡固定彈簧墊：補償正常跳高、彈上上一層（重角色彈較低） */
             r.y=s.y-r.h/2;r.vy=-560; /* 強力彈簧墊固定彈力，剛好上一層不撞兩層上陽台 */r.ground=false;
             if(state.onEvent)state.onEvent("spring",r);
           }else if(s.kind==="magma"){
-            r.y=s.y-r.h/2;r.vy=-800/Math.sqrt(mass);r.ground=false;
+            r.y=s.y-r.h/2;r.vy=-Math.min(880,800/Math.sqrt(mass));r.ground=false;
+            r.boostCd=Math.max(r.boostCd||0,0.6);
             r.invulnT=Math.max(r.invulnT,0.7);
             if(state.onEvent)state.onEvent("magma",r);
           }else{
@@ -1258,10 +1328,10 @@ function stepRace(state,dt){
     /* 觸發型道具 */
     for(i=0;i<props.length;i++){p=props[i];
       var pd=Math.hypot(r.x-p.x,r.y-p.y);
-      if(p.type==="spring"&&r.springCd<=0&&pd<propDef("spring").trig){
-        var sv=clamp(860/Math.sqrt(r.mass||1),620,1180); /* 同能量：輕彈高、重彈低 */
+      if(p.type==="spring"&&r.springCd<=0&&!(r.boostCd>0)&&pd<propDef("spring").trig){
+        var sv=clamp(860/Math.sqrt(r.mass||1),600,880); /* 同能量：輕彈高、重彈低（單次封頂） */
         r.vx=Math.cos(p.ang)*sv;r.vy=Math.sin(p.ang)*sv;
-        r.springCd=0.5;p._rt.anim=1;r.ground=false;
+        r.springCd=0.5;r.boostCd=0.9;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("spring",r,p);
       }else if(p.type==="rollers"&&pd<propDef("rollers").trig&&!(p._rt.spent>0)&&
           !(r.pickupCd[p.id]>0)){
@@ -1269,21 +1339,21 @@ function stepRace(state,dt){
           Math.hypot(q.x-r.x,q.y-r.y)<280;})?11:8; /* 冰面旁滑更久 */
         r.pickupCd[p.id]=10;p._rt.spent=10;p._rt.anim=1;
         if(state.onEvent)state.onEvent("rollers",r,p);
-      }else if(p.type==="rocket"&&pd<propDef("rocket").trig&&!(r.pickupCd[p.id]>0)){
-        r.rocketT=1.15;r.rocketAng=p.ang;r.pickupCd[p.id]=7;p._rt.anim=1;
+      }else if(p.type==="rocket"&&pd<propDef("rocket").trig&&!(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        r.rocketT=0.9;r.rocketAng=p.ang;r.pickupCd[p.id]=7;r.boostCd=0.9;p._rt.anim=1;
         if(state.onEvent)state.onEvent("rocket",r,p);
       }else if(p.type==="shield"&&pd<propDef("shield").trig&&!r.shield&&!(r.pickupCd[p.id]>0)){
         r.shield=true;r.pickupCd[p.id]=8;p._rt.anim=1;
         if(state.onEvent)state.onEvent("shield",r,p);
       }else if(p.type==="balloon"&&pd<propDef("balloon").trig&&!(p._rt.spent>0)&&
-          !(r.pickupCd[p.id]>0)){
-        r.balloonT=3.5;r.pickupCd[p.id]=9;p._rt.spent=9;p._rt.anim=1;r.ground=false;
+          !(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        r.balloonT=2.6;r.pickupCd[p.id]=9;r.boostCd=0.9;p._rt.spent=9;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("balloon",r,p);
       }else if(p.type==="bomb"&&pd<propDef("bomb").field&&!(p._rt.spent>0)){
         explodeBomb(state,p,0);
       }else if(p.type==="kite"&&pd<propDef("kite").trig&&!(p._rt.spent>0)&&
-          !(r.pickupCd[p.id]>0)){
-        r.kiteT=4;r.pickupCd[p.id]=9;p._rt.spent=9;p._rt.anim=1;r.ground=false;
+          !(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        r.kiteT=3.0;r.pickupCd[p.id]=9;r.boostCd=0.9;p._rt.spent=9;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("kite",r,p);
       }else if(p.type==="parachute"&&pd<propDef("parachute").trig&&!(p._rt.spent>0)&&
           !(r.pickupCd[p.id]>0)){
@@ -1294,31 +1364,34 @@ function stepRace(state,dt){
         r.bootsT=8;r.pickupCd[p.id]=10;p._rt.spent=10;p._rt.anim=1;
         if(state.onEvent)state.onEvent("boots",r,p);
       }else if(p.type==="jetpack"&&pd<propDef("jetpack").trig&&!(p._rt.spent>0)&&
-          !(r.pickupCd[p.id]>0)){
-        r.jetT=3.2;r.pickupCd[p.id]=10;p._rt.spent=10;p._rt.anim=1;
+          !(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        r.jetT=2.4;r.pickupCd[p.id]=10;r.boostCd=0.9;p._rt.spent=10;p._rt.anim=1;
         if(state.onEvent)state.onEvent("jetpack",r,p);
       }else if(p.type==="catapult"&&pd<propDef("catapult").trig&&
-          !(r.pickupCd[p.id]>0)){
-        var catSp=clamp(950/Math.sqrt(mass),700,1280)*((p._rt&&p._rt.power)||1);
+          !(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        var catSp=Math.min(880,clamp(880/Math.sqrt(mass),640,880)*((p._rt&&p._rt.power)||1));
         r.vx=Math.cos(p.ang)*catSp;r.vy=Math.sin(p.ang)*catSp;
-        r.pickupCd[p.id]=2.2;p._rt.anim=1;r.ground=false;
+        r.pickupCd[p.id]=2.2;r.boostCd=0.9;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("catapult",r,p);
       }else if(p.type==="grapple"&&pd<propDef("grapple").trig&&pd>36&&
-          !(r.pickupCd[p.id]>0)){
-        var grSp=clamp(760/Math.sqrt(mass),560,1020)*((p._rt&&p._rt.power)||1);
+          !(r.boostCd>0)&&!(r.pickupCd[p.id]>0)){
+        var grSp=Math.min(840,clamp(700/Math.sqrt(mass),520,840)*((p._rt&&p._rt.power)||1));
         r.vx=(p.x-r.x)/pd*grSp;r.vy=(p.y-r.y)/pd*grSp-190;
-        r.pickupCd[p.id]=2.6;p._rt.anim=1;r.ground=false;
+        r.pickupCd[p.id]=2.6;r.boostCd=0.9;p._rt.anim=1;r.ground=false;
         if(state.onEvent)state.onEvent("grapple",r,p);
       }
     }
     if(r.skateT>0){r.skateT-=dt;
       if(r.ground&&(r.groundKind==="glue"||r.groundKind==="sand"))r.skateT=0;} /* 輪子被卡住 */
-    /* 檢查點（數字=x 門檻；物件=平台附近） */
-    for(i=0;i<level.checkpoints.length;i++){
-      var cpv=level.checkpoints[i],cpHit=(cpv&&typeof cpv==="object")
-        ?(Math.abs(r.x-cpv.x)<95&&Math.abs(r.y-(cpv.y-23))<115)
-        :(r.x>=cpv);
-      if(cpHit&&i>r.checkpoint){r.checkpoint=i;
+    /* 檢查點（防跳關）：只能依序通過下一個——飛過頭/跳過中間檢查點不算，
+       數字型還要在地面附近高度（y>350）經過，高空飛越不登記。 */
+    var nextCp=(r.checkpoint||0)+1;
+    if(nextCp<level.checkpoints.length){
+      var cpv=level.checkpoints[nextCp];
+      var cpHit=(cpv&&typeof cpv==="object")
+        ?(Math.abs(r.x-cpv.x)<150&&Math.abs(r.y-(cpv.y-23))<190)
+        :(r.x>=cpv&&r.x<cpv+300&&r.y>350);
+      if(cpHit){r.checkpoint=nextCp;
         if(state.onEvent)state.onEvent("checkpoint",r);}
     }
     if(r.x>r.maxX)r.maxX=r.x;
@@ -1337,13 +1410,18 @@ function stepRace(state,dt){
         if(Math.hypot(r.x-hp.x,r.y-hp.y)<hp.r+16)killRunner(state,r,"rock");
       }
     }
-    /* 到達目的地 */
+    /* 到達目的地（防跳關）：檢查點沒依序過完，進終點不算完賽，提示回去補過 */
     var g=level.goal;
     if(!r.finished&&r.x>=g.x+10&&r.x<=g.x+g.w+34&&r.y>g.y-70&&r.y<g.y+g.h+40){
-      r.finished=true;r.finishT=state.time;
-      state.finishCount=(state.finishCount||0)+1;r.rank=state.finishCount;
-      r.vx=0;r.vy=-320;
-      if(state.onEvent)state.onEvent("finish",r);
+      if((r.checkpoint||0)>=level.checkpoints.length-1){
+        r.finished=true;r.finishT=state.time;
+        state.finishCount=(state.finishCount||0)+1;r.rank=state.finishCount;
+        r.vx=0;r.vy=-320;
+        if(state.onEvent)state.onEvent("finish",r);
+      }else if(!(r.goalWarnT>0)){
+        r.goalWarnT=2.5;
+        if(state.onEvent)state.onEvent("goalLocked",r);
+      }
     }
     r.animT+=dt*(r.ground?Math.abs(r.vx)/46:2);
     if(r.ground&&Math.abs(r.vx)<24&&move!==0)r.stuckT+=dt;else r.stuckT=0;
@@ -1555,19 +1633,22 @@ function myCharId(slot){return window.MilkChar?MilkChar.get(slot):"astro";}
 function defChar(i){return window.MilkChar?MilkChar.defaultFor(i):"astro";}
 var mode="menu"; /* menu|host|guest|local|solo */
 var players=[],runners=[],props=[],level=makeLevel(0),levelOrder=[4,5,6,0,1,2,3];
-var phase="lobby",round=1,placeLeft=PLACE_SEC,placeTurn=0,propSeq=0,matchGen=0;
+var phase="lobby",round=1,placeLeft=TURN_SEC,placeTurn=0,propSeq=0,matchGen=0;
+var turnPlacedId=null,countLeft=0,aiPlans={},camFocus=null; /* 回合制佈置:本手已放道具id/開跑倒數/AI計畫佇列/鏡頭追焦點 */
 var myIdx=-1,selTool="fan",selPropId=null,settled=false,roundScores=[];
 var simState=null,simAcc=0,simBroadcastAt=0,stateBroadcastAt=0;
 var inputs=[]; /* host 權威：每位玩家目前操控意圖 */
 var guestTargets=null,guestCrumble={};
 var cam={cx:400,cy:420,scale:0.6},camManual={cx:1300,cy:400,scale:0.35},camSnap=true;
 function isAuthority(){return mode==="solo"||mode==="local"||mode==="host";}
-function currentPlacer(){return mode==="local"?placeTurn:myIdx;}
+function currentPlacer(){return placeTurn;}
 function placedCount(idx){return props.filter(function(p){return p.owner===idx;}).length;}
+function remainCount(idx){var pl=players[idx];if(!pl)return 0;
+  return Math.max(0,PROP_QUOTA-placedCount(idx)-(pl.passed||0));}
 function canPlaceNow(){
-  if(phase!=="place")return false;
-  var idx=currentPlacer();
-  return idx>=0&&!!players[idx]&&!players[idx].ready;
+  if(phase!=="place"||!players[placeTurn])return false;
+  if(mode==="local")return true;
+  return myIdx>=0&&myIdx===placeTurn;
 }
 function cleanProp(p){var rt=p._rt||{};
   return{id:p.id,owner:p.owner,type:p.type,x:Math.round(p.x),y:Math.round(p.y),
@@ -1577,13 +1658,13 @@ function cleanProp(p){var rt=p._rt||{};
 function publicPlayers(){
   return players.map(function(p,i){var r=runners[i];
     return{name:p.name,color:p.color,icon:p.icon,charId:p.charId,kind:p.kind,score:p.score,
-      ready:!!p.ready,placed:placedCount(i),
+      ready:!!p.ready,placed:placedCount(i),passed:p.passed||0,
       finished:r?!!r.finished:false,rank:r?r.rank:0};});
 }
 function stateMsg(){
   return{t:"state",phase:phase,round:round,layoutIdx:levelOrder[round-1],
     layoutName:level.name,players:publicPlayers(),props:props.map(cleanProp),
-    placeLeft:Math.ceil(placeLeft),placeTurn:placeTurn,roundScores:roundScores,
+    placeLeft:Math.ceil(placeLeft),placeTurn:placeTurn,turnPlacedId:turnPlacedId,countLeft:Math.ceil(countLeft),roundScores:roundScores,
     simTime:simState?+simState.time.toFixed(2):0};
 }
 function broadcastState(){
@@ -1607,7 +1688,7 @@ function defaultManualCam(){
 function setupMatch(defs){
   matchGen++;
   players=defs.map(function(d,i){return{name:d.name,color:PLAYER_COLORS[i],icon:PLAYER_ICONS[i],charId:d.charId||defChar(i),
-    kind:d.kind,conn:d.conn||null,token:d.token||"",score:0,ready:false};});
+    kind:d.kind,conn:d.conn||null,token:d.token||"",score:0,ready:false,passed:0};});
   /* 7 關輪替：前 3 回合至少 2 張新地形（101/高山/太空站），其餘隨機 */
   function shuffled(a){a=a.slice();
     for(var i=a.length-1;i>0;i--){var j=(Math.random()*(i+1))|0;
@@ -1622,21 +1703,16 @@ function setupMatch(defs){
 function startRound(){
   level=makeLevel(levelOrder[round-1]);
   props=[];propSeq=0;roundScores=[];
-  players.forEach(function(p){p.ready=false;});
+  players.forEach(function(p){p.ready=false;p.passed=0;});
   runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
   inputs=players.map(function(){return{move:0,jump:false};});
-  phase="place";placeLeft=PLACE_SEC;placeTurn=0;selPropId=null;simState=null;
+  phase="place";placeLeft=TURN_SEC;placeTurn=0;turnPlacedId=null;countLeft=0;aiPlans={};camFocus=null;
+  selPropId=null;simState=null;
   defaultManualCam();camSnap=true;updatePadVisibility();
-  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>先佈置 10 個道具（45 秒），"+(level.goalText||"再跑到右邊目的地 🏁"),2800);
+  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>輪流佈置：每手放 1 件（15 秒），每人 10 件全放完才開跑<br>先由 "+players[0].icon+" "+players[0].name+" 開始",2800);
   sfx("whistle");
-  var gen=matchGen;
-  players.forEach(function(p,i){
-    if(p.kind==="ai")setTimeout(function(){
-      if(gen!==matchGen||phase!=="place")return;
-      aiPlace(i);applyIntent(i,{kind:"ready"});
-    },900+Math.random()*1600);
-  });
   refreshHud();refreshToolbar();broadcastState();
+  scheduleAiTurn();
 }
 function startRace(){
   phase="race";selPropId=null;
@@ -1663,6 +1739,8 @@ function startRace(){
         addShock(level.goal.x+level.goal.w/2,level.goal.y+70,players[r.owner].color,true);
         toast("🏁 "+players[r.owner].icon+" "+players[r.owner].name+" 第 "+r.rank+" 名到達！");}
       else if(type==="checkpoint"&&r.owner===myIdx)sfx("click");
+      else if(type==="goalLocked"&&r){sfx("click");
+        toast("🚩 "+players[r.owner].icon+" "+players[r.owner].name+" 還沒依序過完檢查點，先回去過 🚩 再進終點！");}
     }};
   camSnap=true;updatePadVisibility();
   banner("🏃 開跑！","左搖桿跑、右邊跳躍，"+(level.goalText||"先到右邊目的地！"),1600);sfx("whistle");
@@ -1726,24 +1804,66 @@ function refreshCoinLine(){
 /* ===== 佈置意圖（host 權威驗證額度/階段/擁有者；手機只送意圖） ===== */
 var DEFAULT_ANG={fan:0,spring:-1.15,slope:-0.32,rocket:-1.05,boost:0,jet:-0.5,
   bellows:0,catapult:-0.95,grapple:-0.7};
+/* 回合制佈置引擎（使用者 2026-12-31 定：每回合只能用一個道具，道具都放完之後就開始該回合）
+   輪流每手放 1 件；放下可調整剛放的那件，確認換手；跳過=少放一件；逾時自動隨機放。
+   全部放完→倒數 3 秒開跑。host 權威：非當前回合玩家意圖一律拒絕。 */
+function advanceTurn(){
+  turnPlacedId=null;selPropId=null;
+  for(var k=1;k<=players.length;k++){
+    var nx=(placeTurn+k)%players.length;
+    if(remainCount(nx)>0){
+      placeTurn=nx;placeLeft=TURN_SEC;
+      var pl=players[nx];
+      toast("👉 輪到 "+pl.icon+" "+pl.name+" 佈置（剩 "+remainCount(nx)+" 件）");
+      refreshHud();refreshToolbar();broadcastState();
+      scheduleAiTurn();
+      return;
+    }
+  }
+  players.forEach(function(p){p.ready=true;});
+  phase="countdown";countLeft=3;
+  banner("🧩 道具都放完了！","3 秒後開跑…",2400);sfx("whistle");
+  refreshHud();refreshToolbar();broadcastState();
+}
+function scheduleAiTurn(){
+  if(!isAuthority()||phase!=="place")return;
+  var idx=placeTurn,pl=players[idx];
+  if(!pl||pl.kind!=="ai")return;
+  var gen=matchGen;
+  setTimeout(function(){
+    if(gen!==matchGen||phase!=="place"||placeTurn!==idx)return;
+    if(!players[idx]||players[idx].kind!=="ai")return; /* 已重連回真人 */
+    if(turnPlacedId===null)aiPlaceOne(idx);
+    setTimeout(function(){
+      if(gen!==matchGen||phase!=="place"||placeTurn!==idx)return;
+      applyIntent(idx,{kind:"confirm"});
+    },650);
+  },750+Math.random()*650);
+}
+function turnTimeout(){
+  /* 逾時：已放未確認→自動確認；未放→自動隨機放一件再確認，避免卡死 */
+  var idx=placeTurn;
+  if(turnPlacedId===null){
+    toast("⏰ "+players[idx].icon+" "+players[idx].name+" 逾時，自動隨機放一件");
+    aiPlaceOne(idx);
+  }
+  applyIntent(idx,{kind:"confirm"});
+}
 function applyIntent(idx,it){
   if(phase!=="place"||!players[idx]||!it||!it.kind)return false;
   var pl=players[idx];
-  if(pl.ready)return false;
-  if(mode==="local"&&idx!==placeTurn)return false;
-  if(it.kind==="ready"){
-    pl.ready=true;sfx("click");
-    if(mode==="local"&&placeTurn===0){
-      placeTurn=1;placeLeft=PLACE_SEC;selPropId=null;defaultManualCam();
-      banner("🔵 P2 佈置道具","P1 已完成，換 P2 佈置 45 秒",1800);
-    }else if(players.every(function(p){return p.ready;})){
-      startRace();return true;
-    }
-    refreshHud();refreshToolbar();broadcastState();return true;
+  if(idx!==placeTurn)return false; /* 非回合玩家不能放（host 權威） */
+  if(remainCount(idx)<=0)return false;
+  if(it.kind==="confirm"||it.kind==="ready"){
+    if(turnPlacedId===null)pl.passed=(pl.passed||0)+1; /* 跳過=少放一件 */
+    sfx("click");
+    advanceTurn();
+    return true;
   }
   if(it.kind==="place"){
+    if(turnPlacedId!==null){if(idx===myIdx||mode==="local")toast("🧩 這手已放 1 件，調整後按「✓ 確認換手」");return false;}
     if(!PROP_DEFS[it.type])return false;
-    if(placedCount(idx)>=PROP_QUOTA)return false;
+    if(remainCount(idx)<=0)return false;
     var vp=validatePlacement(it.type,+it.x||0,+it.y||0,level,DEFAULT_ANG[it.type]||0);
     if(!vp.ok){if(idx===currentPlacer())toast("🚫 "+vp.reason);return false;}
     var x=vp.x,y=vp.y;
@@ -1753,11 +1873,12 @@ function applyIntent(idx,it){
       ang:vp.ang,mode:1,
       _rt:{ang:0,vel:0,boost:1,anim:0,spent:0}});
     sfx("place");
-    if(idx===currentPlacer())selPropId=propSeq;
+    turnPlacedId=propSeq;selPropId=propSeq;
+    if(players[idx].kind==="ai"||idx!==myIdx)camFocus={x:x,y:y}; /* 看別人放哪 */
   }else if(it.kind==="move"||it.kind==="rotate"||it.kind==="mode"||it.kind==="remove"){
     var p=null;
     for(var k=0;k<props.length;k++)if(props[k].id===it.id)p=props[k];
-    if(!p||p.owner!==idx)return false;
+    if(!p||p.owner!==idx||p.id!==turnPlacedId)return false; /* 只能調整本手剛放的 */
     if(it.kind==="move"){
       var mv=validatePlacement(p.type,+it.x||p.x,+it.y||p.y,level,p.ang);
       if(!mv.ok){if(idx===currentPlacer())toast("🚫 "+mv.reason);return false;}
@@ -1774,6 +1895,7 @@ function applyIntent(idx,it){
     else if(it.kind==="remove"){
       props=props.filter(function(q){return q!==p;});
       if(selPropId===p.id)selPropId=null;
+      turnPlacedId=null; /* 移除後本手可重放一件 */
     }
     sfx("click");
   }else return false;
@@ -1781,7 +1903,7 @@ function applyIntent(idx,it){
   return true;
 }
 function sendIntent(it){
-  if(isAuthority())applyIntent(currentPlacer(),it);
+  if(isAuthority()){if(canPlaceNow())applyIntent(placeTurn,it);}
   else if(padConn&&window.MilkNet)MilkNet.send(padConn,{t:"intent",intent:it});
 }
 /* 操控意圖（host 驗證階段/座位，數值夾範圍） */
@@ -1804,8 +1926,8 @@ function aiFallbackPlace(idx,type,ang){
         return true;}}}
   return false;
 }
-function aiPlace(idx){
-  var pl=players[idx];if(!pl||pl.ready)return;
+function aiPlanItems(idx){
+  var pl=players[idx];if(!pl)return[];
   function J(v,amt){return v+(Math.random()*2-1)*amt;}
   if(level.waypoints&&level.waypoints.length){
     var wps=level.waypoints,at=function(f){return wps[Math.min(wps.length-1,
@@ -1817,21 +1939,9 @@ function aiPlace(idx){
       {type:"rollers",p:at(0.82)},{type:"bridge",p:at(0.48)},
       {type:["glue","ice","water","snow","magma","oil","sand","acid","conveyor","maglev","railtrack"][(Math.random()*11)|0],p:at(0.9)},
       {type:["bomb","rocket","tornado","balloon","ufo","kite","parachute","jetpack","catapult","grapple","trampoline","steamvent"][(Math.random()*12)|0],p:at(0.74),ang:-1.0}];
-    planW.forEach(function(it){
-      var offsets=[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]],done=false;
-      for(var oi=0;oi<offsets.length;oi++){
-        var before=propSeq;
-        if(applyIntent(idx,{kind:"place",type:it.type,
-            x:J(it.p.x+offsets[oi][0]+(idx%3)*60,20),
-            y:J(it.p.y-36+offsets[oi][1],12)})){
-          if(it.ang!==undefined){var p=props[props.length-1];
-            if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});}
-          done=true;break;
-        }
-      }
-      if(!done)aiFallbackPlace(idx,it.type,it.ang);
-    });
-    return;
+    return planW.map(function(it){return{type:it.type,ang:it.ang,
+      x:J(it.p.x+(idx%3)*60,20),y:J(it.p.y-36,12),
+      offsets:[[0,0],[80,0],[-80,0],[0,-90],[140,0],[-140,0],[0,80]]};});
   }
   var cps=level.checkpoints.map(function(c){return cpPoint(level,
     level.checkpoints.indexOf(c)).x;}),gx=level.goal.x;
@@ -1848,21 +1958,34 @@ function aiPlace(idx){
     {type:["bomb","rocket","tornado","balloon","jet","kite","parachute","jetpack","catapult","grapple","trampoline","steamvent","bellows"][(Math.random()*13)|0],x:cps[2]+260,y:580,ang:-1.0}
   ];
   var shift=(idx%3)*150;
-  plan.forEach(function(it){
-    var offsets=[0,70,-70,140,-140,210,-210],done=false;
-    for(var oi=0;oi<offsets.length;oi++){
-      var before=propSeq;
-      if(applyIntent(idx,{kind:"place",type:it.type,
-          x:J(it.x+shift+offsets[oi],22),y:J(it.y,14)})){
-        if(it.ang!==undefined){
-          var p=props[props.length-1];
-          if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});
-        }
-        done=true;break;
-      }
+  return plan.map(function(it){return{type:it.type,ang:it.ang,
+    x:J(it.x+shift,22),y:J(it.y,14),
+    offsets:[[0,0],[70,0],[-70,0],[140,0],[-140,0],[210,0],[-210,0]]};});
+}
+function aiPlaceOne(idx){
+  /* AI/逾時自動：依計畫佇列放下一件（計畫用完隨機挑一件），遵守置放規則 */
+  if(phase!=="place"||idx!==placeTurn||turnPlacedId!==null)return false;
+  if(!aiPlans[idx])aiPlans[idx]=aiPlanItems(idx);
+  var it=aiPlans[idx].shift();
+  if(!it){
+    var types=PROP_ORDER.filter(function(t){return true;});
+    it={type:types[(Math.random()*types.length)|0],
+      x:300+Math.random()*(level.w-600),y:level.h*0.55,offsets:[[0,0],[120,0],[-120,0],[0,-120],[240,0]]};
+  }
+  var offs=it.offsets||[[0,0]];
+  for(var oi=0;oi<offs.length;oi++){
+    var before=propSeq;
+    if(applyIntent(idx,{kind:"place",type:it.type,x:it.x+offs[oi][0],y:it.y+offs[oi][1]})){
+      if(it.ang!==undefined){var p=props[props.length-1];
+        if(p&&p.id>before)applyIntent(idx,{kind:"rotate",id:p.id,delta:it.ang-p.ang});}
+      return true;
     }
-    if(!done)aiFallbackPlace(idx,it.type,it.ang);
-  });
+  }
+  return aiFallbackPlace(idx,it.type,it.ang);
+}
+function aiPlace(idx){
+  /* 相容舊測試介面：輪到該玩家時放一件（回合制下不再一次放滿） */
+  return aiPlaceOne(idx);
 }
 
 /* ===== 單人 / 同裝置雙人 ===== */
@@ -1873,7 +1996,7 @@ function startSolo(){
 function startLocal(){
   mode="local";myIdx=0;showScreen("game");
   setupMatch([{name:"P1",kind:"local",charId:myCharId()},{name:"P2",kind:"local",charId:myCharId("p2")}]);
-  banner("🔴 P1 先佈置道具","放完按「✓ 完成」換 P2；開跑 P1 觸控、P2 鍵盤方向鍵",2600);
+  banner("🔴 P1 先佈置","每手放 1 件、確認換手，P1/P2 輪流各放 10 件；開跑 P1 觸控、P2 鍵盤方向鍵",2600);
 }
 $("againBtn").onclick=function(){
   sfx("click");
@@ -1894,10 +2017,13 @@ function backToMenu(){
 /* ===== HUD / 道具列 ===== */
 function refreshHud(){
   var chip=$("phaseChip"),txt="";
-  if(phase==="place"){
-    var who=mode==="local"?(placeTurn===0?"🔴 P1":"🔵 P2")+" 佈置":"佈置道具";
+  if(phase==="place"&&players[placeTurn]){
+    var tp=players[placeTurn];
+    var who="輪到 "+tp.icon+" "+tp.name+(canPlaceNow()?"（你）":"")+" 放 1 件・剩"+remainCount(placeTurn);
     txt=innerWidth<560?("第 "+round+"/"+ROUNDS+" 回合・"+who+" "+Math.ceil(placeLeft)+"s")
       :("第 "+round+"/"+ROUNDS+" 回合・"+level.name+"・"+who+" "+Math.ceil(placeLeft)+"s");
+  }else if(phase==="countdown"){
+    txt="🧩 道具放完・"+Math.ceil(countLeft)+" 秒後開跑";
   }else if(phase==="race"){
     var left=simState?Math.max(0,RACE_SEC-simState.time):RACE_SEC;
     txt="第 "+round+"/"+ROUNDS+" 回合・🏃 "+Math.ceil(left)+"s";
@@ -1908,22 +2034,25 @@ function refreshHud(){
   chip.textContent=txt;
   $("scoreChips").innerHTML=players.map(function(p,i){
     var r=runners[i],extra="";
-    if(phase==="place")extra=" 🧩"+placedCount(i)+"/"+PROP_QUOTA+(p.ready?" ✓":"");
+    if(phase==="place"||phase==="countdown")extra=" 🧩"+placedCount(i)+"/"+PROP_QUOTA+(i===placeTurn&&phase==="place"?" 👉":"");
     else if(r&&r.finished)extra=" 🏁"+r.rank;
     else if(phase==="race"&&r)extra=" "+Math.round(progressOf(r,level)*100)+"%";
-    return '<span class="pchip'+(i===myIdx?" me":"")+'"><span class="dot" style="background:'+
+    return '<span class="pchip'+(i===myIdx?" me":"")+(phase==="place"&&i===placeTurn?" turn":"")+'"><span class="dot" style="background:'+
       p.color+'"></span>'+p.icon+" "+p.name+" "+p.score+extra+"</span>";
   }).join(" ");
 }
 function refreshToolbar(){
   var bar=$("toolbar");
-  var idx=currentPlacer();
+  var idx=placeTurn;
   var show=phase==="place"&&idx>=0&&players[idx];
   bar.style.display=show?"flex":"none";
-  $("actbar").classList.toggle("hidden",!(show&&selProp()));
+  $("actbar").classList.toggle("hidden",!(show&&canPlaceNow()&&selProp()&&selPropId===turnPlacedId));
   if(!show)return;
-  var left=PROP_QUOTA-placedCount(idx);
-  var html='<div id="pointsChip">'+left+'<small>剩餘道具</small></div>';
+  var mine=canPlaceNow();
+  var left=remainCount(idx);
+  var html='<div id="pointsChip">'+left+'<small>'+(mine?"你剩餘道具":players[idx].icon+" 剩餘")+'</small></div>';
+  html+='<button type="button" id="readyBtn" '+(mine?"":"disabled")+'>'+
+    (!mine?"⏳ 等 "+players[idx].icon+" 佈置":(turnPlacedId!==null?"✓ 確認換手":"⏭ 跳過這手"))+"</button>";
   if(window.MilkRadial){
     var sd=PROP_DEFS[selTool]||PROP_DEFS.fan,sc=propCatOf(selTool);
     html+='<button type="button" id="toolWheelBtn" class="'+(left<=0?"poor":"")+
@@ -1941,18 +2070,16 @@ function refreshToolbar(){
   html+='<button type="button" class="tool" id="camFit"><span class="ic">🗺️</span><span class="nm">全關</span></button>';
   html+='<button type="button" class="tool" id="camIn"><span class="ic">＋</span><span class="nm">放大</span></button>';
   html+='<button type="button" class="tool" id="camOut"><span class="ic">－</span><span class="nm">縮小</span></button>';
-  html+='<button type="button" id="readyBtn" class="'+(players[idx].ready?"done":"")+'">'+
-    (players[idx].ready?"✓ 已完成":"✓ 完成")+"</button>";
   bar.innerHTML=html;
   bar.querySelectorAll("[data-tool]").forEach(function(b){
     b.onclick=function(){selTool=b.getAttribute("data-tool");selPropId=null;sfx("click");refreshToolbar();};
   });
   var wb=$("toolWheelBtn");
-  if(wb)wb.onclick=function(){openToolWheel();};
+  if(wb)wb.onclick=function(){if(!canPlaceNow()){toast("⏳ 現在輪到 "+players[placeTurn].icon+" "+players[placeTurn].name+" 佈置");return;}openToolWheel();};
   $("camFit").onclick=function(){fitManualCam();sfx("click");};
   $("camIn").onclick=function(){camManual.scale=clamp(camManual.scale*1.3,0.12,1.6);};
   $("camOut").onclick=function(){camManual.scale=clamp(camManual.scale/1.3,0.12,1.6);};
-  $("readyBtn").onclick=function(){if(canPlaceNow())sendIntent({kind:"ready"});};
+  $("readyBtn").onclick=function(){if(canPlaceNow())sendIntent({kind:"confirm"});};
   var sp=selProp();
   if(sp){
     var hints=interactionsFor(sp,props).map(function(x){return x.icon+x.label;});
@@ -1983,9 +2110,9 @@ function refreshToolbar(){
 /* 道具環狀選單：五大類成環、道具在選中類別圓鈕旁邊放射展開，中央名稱＋物理說明＋剩餘配額；
    配額用完灰階不可選。點選或按住滑到道具放開皆可（共用 milk-radial）。 */
 function openToolWheel(){
-  if(!window.MilkRadial||phase!=="place")return;
-  var idx=currentPlacer();if(idx<0)return;
-  var left=PROP_QUOTA-placedCount(idx);
+  if(!window.MilkRadial||phase!=="place"||!canPlaceNow())return;
+  var idx=placeTurn;if(idx<0)return;
+  var left=remainCount(idx);
   sfx("click");
   MilkRadial.open({
     title:"🎡 道具環狀選單（剩餘 "+left+" 件）",
@@ -3729,6 +3856,8 @@ function render(now,dt){
   var startCx=level.starts[0]+10,startTop=(level.startY||560)+23;
   ctx.fillStyle="rgba(8,16,40,.8)";rr(startCx-48,startTop-168,96,28,14);ctx.fill();
   ctx.fillStyle="#fff";ctx.fillText("🏁 起點",startCx,startTop-148);
+  var myRunner=runners[myIdx>=0?myIdx:0];
+  var nextCpIdx=myRunner?(myRunner.checkpoint||0)+1:-1;
   level.checkpoints.forEach(function(cpv,ci){
     if(ci===0)return;
     var cp=cpPoint(level,ci);
@@ -3737,7 +3866,22 @@ function render(now,dt){
     ctx.beginPath();ctx.moveTo(cp.x,cp.topY);ctx.lineTo(cp.x,cp.topY-80);ctx.stroke();
     ctx.font="26px sans-serif";ctx.globalAlpha=lit?1:0.45;
     ctx.fillText(lit?"🚩":"🏳️",cp.x+14,cp.topY-68);ctx.globalAlpha=1;
+    if(ci===nextCpIdx&&phase==="race"){ /* 下一個檢查點：脈動圈＋標籤，依序通過 */
+      ctx.strokeStyle="rgba(74,222,128,"+(0.55+0.35*Math.sin(now/220))+")";ctx.lineWidth=4;
+      ctx.beginPath();ctx.arc(cp.x,cp.topY-46,34+5*Math.sin(now/220),0,Math.PI*2);ctx.stroke();
+      ctx.font="1000 16px sans-serif";ctx.fillStyle="#bbf7d0";
+      ctx.fillText("下一個🚩",cp.x,cp.topY-96);}
   });
+  if(phase==="place"){ /* 位移道具禁區（起點/終點附近） */
+    displaceZones(level).forEach(function(z){
+      ctx.fillStyle="rgba(239,68,68,.13)";ctx.fillRect(z.x,z.y,z.w,z.h);
+      ctx.strokeStyle="rgba(239,68,68,.55)";ctx.lineWidth=2.5;ctx.setLineDash([10,8]);
+      ctx.strokeRect(z.x,z.y,z.w,z.h);ctx.setLineDash([]);
+      ctx.font="1000 16px sans-serif";
+      var zlabel="🚫 "+z.label+"禁放位移道具",zw=ctx.measureText(zlabel).width+22;
+      ctx.fillStyle="rgba(69,10,10,.85)";rr(z.x+z.w/2-zw/2,z.y+6,zw,28,9);ctx.fill();
+      ctx.fillStyle="#fecaca";ctx.fillText(zlabel,z.x+z.w/2,z.y+26);});
+  }
   var g=level.goal;
   ctx.fillStyle="rgba(255,207,63,"+(0.16+0.08*Math.sin(now/300))+")";
   ctx.fillRect(g.x,g.y-120,g.w,g.h+120);
@@ -3746,7 +3890,8 @@ function render(now,dt){
   ctx.lineTo(g.x+g.w,g.y-120);ctx.lineTo(g.x+g.w,g.y+g.h);ctx.stroke();
   ctx.font="44px sans-serif";ctx.fillText("🏆",g.x+g.w/2,g.y-132);
   ctx.font="1000 22px sans-serif";ctx.fillStyle="#713f12";
-  ctx.fillText("目的地",g.x+g.w/2,g.y-86);
+  var goalLockedMe=myRunner&&(myRunner.checkpoint||0)<level.checkpoints.length-1;
+  ctx.fillText(goalLockedMe?"🔒 目的地（先過檢查點）":"目的地",g.x+g.w/2,g.y-86);
   /* 地面倒影（平台之上、道具與角色之下） */
   drawReflections(now,vb,t);
   /* 道具（區域型先畫） */
@@ -3858,12 +4003,12 @@ function loop(ts){
   if(isAuthority()&&players.length){
     if(phase==="place"){
       placeLeft-=dt;
-      if(placeLeft<=0){
-        placeLeft=0;
-        if(mode==="local"&&placeTurn===0)applyIntent(0,{kind:"ready"});
-        else startRace();
-      }
+      if(placeLeft<=0){placeLeft=0;turnTimeout();}
       if(ts-placeUiAt>240){placeUiAt=ts;refreshHud();broadcastState();}
+    }else if(phase==="countdown"){
+      countLeft-=dt;
+      if(countLeft<=0)startRace();
+      else if(ts-placeUiAt>240){placeUiAt=ts;refreshHud();broadcastState();}
     }else if(phase==="race"&&simState){
       assembleInputs();
       simAcc+=dt;
@@ -3876,6 +4021,8 @@ function loop(ts){
   }
   if(mode==="guest"){
     if(phase==="place"&&placeLeft>0){placeLeft=Math.max(0,placeLeft-dt);
+      if(ts-placeUiAt>240){placeUiAt=ts;refreshHud();}}
+    if(phase==="countdown"&&countLeft>0){countLeft=Math.max(0,countLeft-dt);
       if(ts-placeUiAt>240){placeUiAt=ts;refreshHud();}}
     guestInterpolate(dt);
     /* 操控意圖節流送出：變化即送，否則每 90ms 保活 */
@@ -3896,12 +4043,17 @@ function loop(ts){
     if(p._rt.anim>0)p._rt.anim=Math.max(0,p._rt.anim-dt*3);
     if(p._rt.spent>0)p._rt.spent=Math.max(0,p._rt.spent-dt);
   });
+  if(camFocus&&(phase==="place"||phase==="countdown")){
+    camManual.cx+=(clamp(camFocus.x,300,level.w-200)-camManual.cx)*Math.min(1,dt*3.2);
+    camManual.cy+=(clamp(camFocus.y,160,level.h-80)-camManual.cy)*Math.min(1,dt*3.2);
+  }
   spawnAmbient(dt);stepParticles(dt);
   if(fxOn)runners.forEach(function(r){
     if(r.ground&&(r._pv||0)>390)dust(r.x,r.y+r.h/2,Math.min(16,6+(r._pv/60|0)));
     r._pv=r.vy;});
   var bar=$("timerBar");
-  if(phase==="place")bar.style.width=clamp(placeLeft/PLACE_SEC*100,0,100)+"%";
+  if(phase==="place")bar.style.width=clamp(placeLeft/TURN_SEC*100,0,100)+"%";
+  else if(phase==="countdown")bar.style.width=clamp(countLeft/3*100,0,100)+"%";
   else if(phase==="race"&&simState)bar.style.width=clamp((RACE_SEC-simState.time)/RACE_SEC*100,0,100)+"%";
   else bar.style.width="0%";
   render(ts,dt);
@@ -3987,7 +4139,7 @@ cv.addEventListener("pointerdown",function(e){
     var idx=currentPlacer(),best=null,bestD=1.001;
     var touchPad=clamp(26/cam.scale,10,44);
     props.forEach(function(p){
-      if(p.owner!==idx)return;
+      if(p.owner!==idx||p.id!==turnPlacedId)return; /* 只拖本手剛放的 */
       var d=propHitScore(p,w.x,w.y,touchPad);
       if(d<bestD){bestD=d;best=p;}
     });
@@ -4040,10 +4192,8 @@ function pointerEnd(e,cancelled){
   downInfo=null;
   if(dragMoved||!quick||!canPlaceNow())return;
   if(w.x<10||w.x>level.w-10||w.y<20||w.y>level.h-8)return;
-  var idx=currentPlacer();
-  if(placedCount(idx)>=PROP_QUOTA){
-    toast("道具額度用完（"+PROP_QUOTA+" 個），移除一個再放");
-    selPropId=null;refreshToolbar();return;
+  if(turnPlacedId!==null){
+    toast("🧩 這手已放 1 件，調整後按「✓ 確認換手」");return;
   }
   var pv=validatePlacement(selTool,w.x,w.y,level,DEFAULT_ANG[selTool]||0);
   placePreview={type:selTool,x:pv.x,y:pv.y,ang:pv.ang,ok:pv.ok,reason:pv.reason};
@@ -4129,7 +4279,7 @@ function openHostRoom(){
     title:"物理競技場",icon:"⚛️",accent:"#ffcf3f",
     subtitle:"手機掃 QR Code 加入：佈置道具再開跑（最多共 4 人）<br>房間設定可切換平板參賽／電腦補位",
     startLabel:"⚛️ 開始比賽",
-    startHint:"3 回合：佈置 45 秒 → 開跑到目的地",
+    startHint:"3 回合：輪流每手放 1 件道具，放完倒數開跑到目的地",
     backLabel:"← 重選模式",
     onStart:function(){hostStartMatch();},
     onInvite:function(btn,url,code){MilkNet.shareInvite(url||MilkNet.inviteUrl(PUBLIC_URL,code||hostRoom),"物理競技場邀請",btn);},
@@ -4185,7 +4335,7 @@ function hostStartMatch(){
     phoneIdx++;
   });
   setupMatch(defs);
-  toast("⚛️ 比賽開始！先佈置 10 個道具");
+  toast("⚛️ 比賽開始！輪流佈置，每手放 1 件");
 }
 function hostSeatLeft(conn){
   var i=seats.indexOf(conn);
@@ -4195,11 +4345,7 @@ function hostSeatLeft(conn){
   if(matchRunning&&idx!==undefined&&idx>=0&&players[idx]&&players[idx].kind==="phone"){
     players[idx].kind="ai";
     toast(players[idx].icon+" "+players[idx].name+" 離開了，電腦接手跑");
-    if(phase==="place"&&!players[idx].ready){
-      var gen=matchGen,pi=idx;
-      setTimeout(function(){if(gen===matchGen&&phase==="place"&&!players[pi].ready){
-        aiPlace(pi);applyIntent(pi,{kind:"ready"});}},600);
-    }
+    if(phase==="place"&&placeTurn===idx)scheduleAiTurn(); /* 輪到離開者時電腦接手放 */
     broadcastState();
   }
   renderLobby();
@@ -4274,7 +4420,7 @@ function applyGuestState(m){
   level=makeLevel(m.layoutIdx||0);
   levelOrder[round-1]=m.layoutIdx||0;
   players=(m.players||[]).map(function(p){return{name:p.name,color:p.color,icon:p.icon,charId:p.charId,
-    kind:p.kind,score:p.score,ready:p.ready};});
+    kind:p.kind,score:p.score,ready:p.ready,passed:p.passed||0};});
   var oldRt={};
   props.forEach(function(p){oldRt[p.id]=p._rt;});
   props=(m.props||[]).map(function(p){
@@ -4284,13 +4430,19 @@ function applyGuestState(m){
       rt.fuse=(p.fx&16)?0.3:0;rt.ignited=!!(p.fx&32);rt.cooled=!!(p.fx&64);}
     return{id:p.id,owner:p.owner,type:p.type,x:p.x,y:p.y,ang:p.ang,mode:p.mode,_rt:rt};
   });
-  placeLeft=m.placeLeft||0;placeTurn=m.placeTurn||0;roundScores=m.roundScores||[];
+  placeLeft=m.placeLeft||0;placeTurn=m.placeTurn||0;turnPlacedId=(m.turnPlacedId===undefined?null:m.turnPlacedId);countLeft=m.countLeft||0;roundScores=m.roundScores||[];
+  if(phase==="place"&&turnPlacedId!==null&&placeTurn!==myIdx){
+    var fp=props.filter(function(q){return q.id===turnPlacedId;})[0];
+    if(fp)camFocus={x:fp.x,y:fp.y};
+  }
   if(runners.length!==players.length||phase==="place"&&(prevPhase!=="place"||prevRound!==round)){
     runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
     guestTargets=null;selPropId=null;defaultManualCam();camSnap=true;
   }
   if(phase==="place"&&prevPhase!=="place")
-    banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>佈置 10 個道具，拖空白捲動看全關",2400);
+    banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>輪流佈置：每手放 1 件（15 秒），全放完才開跑",2400);
+  if(phase==="countdown"&&prevPhase!=="countdown")
+    banner("🧩 道具都放完了！","3 秒後開跑…",2400);
   if(phase==="race"&&prevPhase!=="race"){
     runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
     guestTargets=null;camSnap=true;
@@ -4437,13 +4589,14 @@ if(window.MilkChar){MilkChar.mountButton($("charBar"),{label:"🧑 我的人物"
 window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   raceRoundScore:raceRoundScore,fanWindAt:fanWindAt,torchBoost:torchBoost,
   computeCamera:computeCamera,aiInput:aiInput,progressOf:progressOf,LEVEL_COUNT:LEVEL_COUNT,applyIntent:applyIntent,applyControl:applyControl,
-  aiPlace:aiPlace,startSolo:startSolo,startLocal:startLocal,
+  aiPlace:aiPlace,aiPlaceOne:aiPlaceOne,advanceTurn:advanceTurn,turnTimeout:turnTimeout,remainCount:remainCount,canPlaceNow:canPlaceNow,startSolo:startSolo,startLocal:startLocal,
   setupMatch:setupMatch,startRound:startRound,startRace:startRace,endRound:endRound,
   hostOnData:hostOnData,openHostRoom:openHostRoom,closeHostRoom:closeHostRoom,
   hostStartMatch:hostStartMatch,joinAsGuest:joinAsGuest,applyGuestState:applyGuestState,
   stateMsg:stateMsg,sendIntent:sendIntent,PROP_DEFS:PROP_DEFS,PROP_ORDER:PROP_ORDER,
   propHitScore:propHitScore,clampPropPos:clampPropPos,propSolid:propSolid,
   PLACE_RULES:PLACE_RULES,placeRule:placeRule,validatePlacement:validatePlacement,
+  DISPLACE_PROPS:DISPLACE_PROPS,displaceZones:displaceZones,displaceZoneHit:displaceZoneHit,
   makeTexture:makeTexture,texPattern:texPattern,THEME_MATS:THEME_MATS,drawParallax:drawParallax,
   reflStrength:reflStrength,surfaceBelow:surfaceBelow,drawReflections:drawReflections,GRADES:GRADES,drawFilmGrade:drawFilmGrade,addShock:addShock,
   renderFrame:function(now){render(now||performance.now(),0.016);},
@@ -4452,7 +4605,7 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   setMatchRunning:function(v){matchRunning=!!v;},
   getState:function(){return{mode:mode,phase:phase,round:round,players:players,
     runners:runners,props:props,myIdx:myIdx,placeLeft:placeLeft,level:level,
-    cam:cam,camManual:camManual,simTime:simState?simState.time:0};}};
+    cam:cam,camManual:camManual,placeTurn:placeTurn,turnPlacedId:turnPlacedId,countLeft:countLeft,simTime:simState?simState.time:0};}};
 
 </script>
 </body>
