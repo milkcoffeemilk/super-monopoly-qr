@@ -1,8 +1,12 @@
-/* milk-char.js 1.5.0 — 共用立體人物模組（2026-12-29 本地完成待部署）
+/* milk-char.js 1.6.0 — 共用立體人物模組（2026-12-29 本地完成待部署）
    使用者定案：所有小遊戲人物抽成同一份共用 function、從同一人物選單挑、
    人物要有立體感（不要平面 emoji）、不要整齊得像圓筒——要活潑：
    每位角色有專屬體型/不對稱姿勢/情緒臉/招牌動作，idle 呼吸律動並
    週期輪播招牌動作；選角選單最上方大預覽（動態動作＋情緒＋能力條）。
+   1.6.0：picker/mountButton 支援 onlyIds 過濾（物理競技場只留 12 生肖，
+   其他遊戲不受影響、LIST 不刪角色）＋noStore/current 自訂存檔；
+   十二生肖代表色校正（原圖 sprite 風格/造型不變，只做飽和/對比/微色相
+   校正＋選單卡底色/描邊/名字色，每隻一代表色好分辨）。
    1.5.0：十二生肖改用使用者原圖 sprite（使用者定：要原圖風格、不要程序模仿）——
    生肖 11 位八狀態＋咕咕冒險者四格由 shared/milk-zodiac.js（§1.9，懶載入）
    提供原圖切圖去背 sprite，draw/preview/svg 優先畫 sprite（移動用蓄勢格
@@ -37,14 +41,15 @@
         opts {shirt,pants,skin,hair,number,shadow:false,night:0..1,iso:true}
      preview(id,size,opts?) -> <canvas>（DOM 預覽，招牌動作定格＋投影）
      svg(id,color) -> 立體玩偶 SVG 字串（大富翁等 DOM 場合，含姿勢/情緒臉）
-     picker(opts{title,current,slot,onPick}) 開人物選單：最上方大預覽
-        （動態招牌動作＋情緒標籤＋能力條＋特性）＋下方人物牆點選即時更新
-     mountButton(el,opts{label,slot,onPick}) 在 el 放「換人物」鈕＋目前人物預覽
+     picker(opts{title,current,slot,onPick,onlyIds,noStore}) 開人物選單：
+        onlyIds 只列指定角色、noStore 不寫共用存檔（遊戲自管選擇）
+     mountButton(el,opts{label,slot,onPick,onlyIds,noStore,current}) 換人物鈕
+     ZODIAC_IDS（12 生肖順序）/ ZODIAC_COLORS（每隻代表色＋校正 filter）
    能力數值純展示（選角預覽用），不改各遊戲平衡；smash 戰鬥數值仍以其明星資料為準。
    模組缺失時各遊戲 guard window.MilkChar、退回原繪製，不凍結。 */
 (function(global){
 "use strict";
-var VERSION="1.5.0",KEY="milkCharV1";
+var VERSION="1.6.0",KEY="milkCharV1";
 /* picker 點圖循環展示的情緒（招牌動作排最前，由 picker 組合） */
 var EMOTIONS=[
  {key:"happy",label:"😊 開心"},{key:"angry",label:"😠 憤怒"},
@@ -475,6 +480,26 @@ var ADV={mouseadv:1,cowadv:1,tigeradv:1,bunnyadv:1,dragonadv:1,snakeadv:1,
    退回程序繪圖（drawAnimal），不凍結。 */
 var SPRITE_IDS={chickknight:1,mouseadv:1,cowadv:1,tigeradv:1,bunnyadv:1,
   dragonadv:1,snakeadv:1,horseadv:1,goatadv:1,monkeyadv:1,dogadv:1,pigadv:1};
+/* 十二生肖順序（鼠牛虎兔龍蛇馬羊猴雞狗豬） */
+var ZODIAC_IDS=["mouseadv","cowadv","tigeradv","bunnyadv","dragonadv","snakeadv",
+  "horseadv","goatadv","monkeyadv","chickknight","dogadv","pigadv"];
+/* 代表色校正（2026-12-31 使用者定：顏色調整、風格不可以變）：
+   原圖 sprite 造型/畫風完全不動，只以 canvas filter 微調飽和/對比/色相
+   讓每隻主色更鮮明好分辨；color＝選單卡描邊/名字色，bg＝卡片底色。 */
+var ZODIAC_COLORS={
+ mouseadv:{color:"#a78bfa",bg:"rgba(139,92,246,.20)",filter:"saturate(1.35) hue-rotate(-10deg) contrast(1.05)"},
+ cowadv:{color:"#38bdf8",bg:"rgba(56,189,248,.18)",filter:"saturate(1.25) hue-rotate(6deg) contrast(1.06) brightness(1.02)"},
+ tigeradv:{color:"#fb923c",bg:"rgba(249,115,22,.22)",filter:"saturate(1.40) contrast(1.06)"},
+ bunnyadv:{color:"#f9a8d4",bg:"rgba(244,114,182,.20)",filter:"saturate(1.32) hue-rotate(-6deg) brightness(1.04)"},
+ dragonadv:{color:"#facc15",bg:"rgba(234,179,8,.20)",filter:"saturate(1.42) brightness(1.05) contrast(1.04)"},
+ snakeadv:{color:"#4ade80",bg:"rgba(34,197,94,.20)",filter:"saturate(1.35) hue-rotate(30deg) contrast(1.05)"},
+ horseadv:{color:"#f87171",bg:"rgba(185,28,28,.22)",filter:"saturate(1.30) hue-rotate(-8deg) contrast(1.07)"},
+ goatadv:{color:"#5eead4",bg:"rgba(45,212,191,.18)",filter:"saturate(1.28) hue-rotate(12deg) brightness(1.03)"},
+ monkeyadv:{color:"#a3e635",bg:"rgba(132,204,22,.18)",filter:"saturate(1.34) hue-rotate(14deg) contrast(1.05)"},
+ chickknight:{color:"#ef4444",bg:"rgba(220,38,38,.20)",filter:"saturate(1.36) contrast(1.06) brightness(1.02)"},
+ dogadv:{color:"#60a5fa",bg:"rgba(59,130,246,.20)",filter:"saturate(1.30) hue-rotate(10deg) contrast(1.05)"},
+ pigadv:{color:"#e879f9",bg:"rgba(217,70,239,.18)",filter:"saturate(1.34) hue-rotate(-8deg) brightness(1.03)"}};
+function zodiacColor(id){return ZODIAC_COLORS[id]||null;}
 /* 情緒→原圖格：八狀態直對原圖八格，其餘情緒對到最接近的一格 */
 var EMO2SPRITE={think:"think",sleepy:"sleepy",treasure:"treasure",dizzy:"dizzy",
   tease:"tease",love:"love",beg:"beg",ready:"ready",happy:"treasure",
@@ -544,7 +569,8 @@ function drawSprite(ctx,c,x,y,size,pose,opts){
   ctx.rotate(tilt*face);
   var squash=pose.squash||0;
   ctx.scale(face*(1+squash*0.22),1-squash*0.28);
-  if(opts.night)ctx.filter="brightness("+(1-opts.night*0.35)+")";
+  var zc=ZODIAC_COLORS[c.id];
+  ctx.filter=((zc?zc.filter+" ":"")+(opts.night?"brightness("+(1-opts.night*0.35)+")":"")).trim()||"none";
   ctx.drawImage(img,-w/2,-h,w,h);
   ctx.filter="none";
   ctx.restore();
@@ -570,7 +596,7 @@ function svgSprite(c,base){
     +'<ellipse cx="52" cy="94" rx="30" ry="6" fill="rgba(0,0,0,.35)"/>'
     +'<ellipse cx="50" cy="91" rx="30" ry="7.5" fill="'+shade(base,0.55)+'"/>'
     +'<ellipse cx="50" cy="88" rx="30" ry="7.5" fill="'+base+'"/>'
-    +'<image href="'+d[0]+'" x="'+((100-w)/2).toFixed(1)+'" y="'+(92-h).toFixed(1)
+    +'<image href="'+d[0]+'" style="filter:'+(ZODIAC_COLORS[c.id]?ZODIAC_COLORS[c.id].filter:"none")+'" x="'+((100-w)/2).toFixed(1)+'" y="'+(92-h).toFixed(1)
     +'" width="'+w.toFixed(1)+'" height="'+h.toFixed(1)+'"/></svg>';
 }
 
@@ -1941,7 +1967,12 @@ function injectCSS(){
 var STAT_ROWS=[["spd","速度"],["pow","力量"],["jump","跳躍"],["special","特殊"]];
 function picker(opts){
   opts=opts||{};injectCSS();ensureZodiac(); /* 人物牆含生肖，先懶載原圖 */
-  var slot=opts.slot||"",cur=isValid(opts.current)?opts.current:get(slot);
+  var slot=opts.slot||"";
+  var pool=(opts.onlyIds&&opts.onlyIds.length)
+    ?opts.onlyIds.map(byId).filter(function(c,i,a){return a.indexOf(c)===i;})
+    :LIST;
+  var cur=(isValid(opts.current)&&pool.some(function(c){return c.id===opts.current;}))
+    ?opts.current:(pool.some(function(c){return c.id===get(slot);})?get(slot):pool[0].id);
   /* 大預覽展示循環：0=招牌動作，1..=EMOTIONS 情緒；點圖切換、換角重置 */
   var showIdx=0;
   function showOf(){return showIdx===0?{key:"action",label:byId(cur).moveName}
@@ -1983,13 +2014,20 @@ function picker(opts){
       html+="</span></div>";});
     html+='<div class="mc-trait" data-mc-trait>'+c.trait+"</div>";
     infoEl.innerHTML=html;
-    LIST.forEach(function(cc){if(cells[cc.id])cells[cc.id].classList.toggle("sel",cc.id===cur);});
+    pool.forEach(function(cc){if(cells[cc.id])cells[cc.id].classList.toggle("sel",cc.id===cur);});
+    var zc=ZODIAC_COLORS[cur];
+    prev.style.borderColor=zc?zc.color:"";
+    stage.style.background=zc?("radial-gradient(circle at 50% 82%,"+zc.bg+",rgba(255,255,255,.07) 62%)"):"";
+    var nmEl=infoEl.querySelector("[data-mc-name]");if(nmEl&&zc)nmEl.style.color=zc.color;
   }
-  LIST.forEach(function(c){
+  pool.forEach(function(c){
     var b=document.createElement("button");b.type="button";b.className="mc-cell";
     b.setAttribute("data-mc-id",c.id);
+    var zc=ZODIAC_COLORS[c.id];
+    if(zc){b.style.background=zc.bg;b.style.boxShadow="inset 0 0 0 2px "+zc.color;}
     b.appendChild(preview(c.id,58));
-    var t=document.createElement("span");t.textContent=c.name;b.appendChild(t);
+    var t=document.createElement("span");t.textContent=c.name;
+    if(zc)t.style.color=zc.color;b.appendChild(t);
     var em=document.createElement("span");em.className="emo";
     em.textContent=c.emotionLabel;b.appendChild(em);
     b.onclick=function(){cur=c.id;showIdx=0;renderInfo();};
@@ -1999,9 +2037,9 @@ function picker(opts){
   function mkBtn(cls,label,fn){var b=document.createElement("button");b.type="button";
     b.className="mc-btn "+cls;b.textContent=label;b.onclick=fn;btns.appendChild(b);return b;}
   mkBtn("mc-rand","🎲 隨機",function(){
-    var id=cur;while(id===cur)id=LIST[Math.floor(Math.random()*LIST.length)].id;
+    var id=cur;while(pool.length>1&&id===cur)id=pool[Math.floor(Math.random()*pool.length)].id;
     cur=id;showIdx=0;renderInfo();});
-  mkBtn("mc-ok","✓ 就選他",function(){set(cur,slot);close();if(opts.onPick)opts.onPick(cur);});
+  mkBtn("mc-ok","✓ 就選他",function(){if(!opts.noStore)set(cur,slot);close();if(opts.onPick)opts.onPick(cur);});
   mkBtn("mc-cancel","取消",function(){close();});
   box.appendChild(btns);ov.appendChild(box);document.body.appendChild(ov);
   /* 大預覽動畫迴圈（招牌動作＋情緒臉律動），關閉時取消 */
@@ -2028,13 +2066,22 @@ function mountButton(el,opts){
   if(!el)return null;
   var slot=opts.slot||"";
   var b=document.createElement("button");b.type="button";b.className="mc-mount";
+  function curId(){
+    var v=typeof opts.current==="function"?opts.current():opts.current;
+    if(isValid(v))return v;
+    v=get(slot);
+    if(opts.onlyIds&&opts.onlyIds.indexOf(v)<0)return opts.onlyIds[0];
+    return v;}
   function render(){
-    b.innerHTML="";b.appendChild(preview(get(slot),38));
+    var id=curId(),zc=ZODIAC_COLORS[id];
+    b.innerHTML="";b.appendChild(preview(id,38));
     var t=document.createElement("span");
-    t.textContent=(opts.label||"🧑 人物")+"："+byId(get(slot)).name+"（換）";
+    t.textContent=(opts.label||"🧑 人物")+"："+byId(id).name+"（換）";
+    if(zc){t.style.color=zc.color;b.style.boxShadow="inset 0 0 0 2px "+zc.color;}
     b.appendChild(t);
   }
   b.onclick=function(){picker({title:opts.title||"🧑 選人物",slot:slot,
+    onlyIds:opts.onlyIds,noStore:opts.noStore,current:curId(),
     onPick:function(id){render();if(opts.onPick)opts.onPick(id);}});};
   el.appendChild(b);render();
   return{el:b,refresh:render};
@@ -2042,5 +2089,6 @@ function mountButton(el,opts){
 global.MilkChar={VERSION:VERSION,MILK_CHAR_VERSION:VERSION,LIST:LIST,EMOTIONS:EMOTIONS,byId:byId,
   isValid:isValid,defaultFor:defaultFor,info:info,get:get,set:set,random:random,
   draw:draw,preview:preview,svg:svg,picker:picker,mountButton:mountButton,shade:shade,
-  ensureZodiac:ensureZodiac,zodiacReady:zodiacReady};
+  ensureZodiac:ensureZodiac,zodiacReady:zodiacReady,
+  ZODIAC_IDS:ZODIAC_IDS,ZODIAC_COLORS:ZODIAC_COLORS,zodiacColor:zodiacColor};
 })(typeof window!=="undefined"?window:this);
