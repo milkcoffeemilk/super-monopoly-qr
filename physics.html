@@ -201,9 +201,9 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.18"></script>
+<script src="shared/milk-ui.js?v=1.4.19"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
-<script src="shared/milk-char.js?v=1.5.0"></script>
+<script src="shared/milk-char.js?v=1.6.0"></script>
 <script src="shared/milk-radial.js?v=1.1.0"></script>
 <script>
 /*PHYS-CORE-START*/
@@ -1684,9 +1684,32 @@ function sfx(name){
 /* ===== 遊戲狀態 ===== */
 var PLAYER_COLORS=["#ef4444","#3b82f6","#22c55e","#f59e0b"];
 var PLAYER_ICONS=["🔴","🔵","🟢","🟠"];
-/* 共用立體人物（shared/milk-char.js）：選單挑人物、id 隨 hello/state 同步 */
-function myCharId(slot){return window.MilkChar?MilkChar.get(slot):"astro";}
-function defChar(i){return window.MilkChar?MilkChar.defaultFor(i):"astro";}
+/* 共用立體人物（shared/milk-char.js）：物理競技場只保留 12 生肖冒險者
+   （使用者 2026-12-31 定：保留那12支12生肖、其他的都拿掉；其他遊戲
+   不受影響、共用 LIST 不刪角色，只在本遊戲選單過濾）。
+   本遊戲自有存檔鍵 physicsCharV1(_p2)，不動共用 milkCharV1；
+   已存舊角色（非生肖）自動換成生肖。 */
+var ZODIAC_IDS=(window.MilkChar&&MilkChar.ZODIAC_IDS)||
+  ["mouseadv","cowadv","tigeradv","bunnyadv","dragonadv","snakeadv",
+   "horseadv","goatadv","monkeyadv","chickknight","dogadv","pigadv"];
+function isZodiac(id){return ZODIAC_IDS.indexOf(id)>=0;}
+function defChar(i){return ZODIAC_IDS[((i%12)+12)%12];}
+function sanitizeChar(id,i){return isZodiac(id)?id:defChar(i||0);}
+function myCharId(slot){
+  var key="physicsCharV1"+(slot?"_"+slot:""),v=null;
+  try{v=localStorage.getItem(key);}catch(e){}
+  if(isZodiac(v))return v;
+  /* 遷移：共用存檔若已是生肖就沿用，舊角色自動換生肖預設並寫回 */
+  var shared=window.MilkChar?MilkChar.get(slot):null;
+  v=isZodiac(shared)?shared:(slot==="p2"?defChar(2):defChar(0));
+  try{localStorage.setItem(key,v);}catch(e){}
+  return v;
+}
+function setMyChar(id,slot){
+  if(!isZodiac(id))id=defChar(slot==="p2"?2:0);
+  try{localStorage.setItem("physicsCharV1"+(slot?"_"+slot:""),id);}catch(e){}
+  return id;
+}
 var mode="menu"; /* menu|host|guest|local|solo */
 var players=[],runners=[],props=[],level=makeLevel(0),levelOrder=[4,5,6,0,1,2,3];
 var phase="lobby",round=1,placeLeft=TURN_SEC,placeTurn=0,propSeq=0,matchGen=0;
@@ -1745,7 +1768,14 @@ function defaultManualCam(){
 /* ===== 比賽流程（authority） ===== */
 function setupMatch(defs){
   matchGen++;
-  players=defs.map(function(d,i){return{name:d.name,color:PLAYER_COLORS[i],icon:PLAYER_ICONS[i],charId:d.charId||defChar(i),
+  var usedChars={};
+  players=defs.map(function(d,i){
+    var cid=sanitizeChar(d.charId,i*3);
+    if(d.kind==="ai"&&usedChars[cid]){ /* AI 不跟別人撞同一隻生肖 */
+      for(var k=0;k<12;k++){var cand=defChar(i*3+k+1);
+        if(!usedChars[cand]){cid=cand;break;}}}
+    usedChars[cid]=1;
+    return{name:d.name,color:PLAYER_COLORS[i],icon:PLAYER_ICONS[i],charId:cid,
     kind:d.kind,conn:d.conn||null,token:d.token||"",score:0,ready:false,passed:0,acted:false};});
   /* 7 關隨機一張，同一關卡打滿5回合累積道具 */
   function shuffled(a){a=a.slice();
@@ -4643,7 +4673,7 @@ function hostOnData(conn,m){
     }
     seats[seat]=conn;conn._seat=seat;
     conn._name=String(m.name||"物理玩家").slice(0,8);
-    conn._charId=(window.MilkChar&&MilkChar.isValid(m.charId))?m.charId:defChar(seat+1);
+    conn._charId=isZodiac(m.charId)?m.charId:defChar((seat+1)*3);
     conn._token=m.token||"";
     if(m.token)seatTokens[m.token]=seat;
     conn._playerIdx=-1;
@@ -4700,7 +4730,7 @@ function applyGuestState(m){
   phase=m.phase;round=m.round;
   level=makeLevel(m.layoutIdx||0);
   levelOrder[round-1]=m.layoutIdx||0;
-  players=(m.players||[]).map(function(p){return{name:p.name,color:p.color,icon:p.icon,charId:p.charId,
+  players=(m.players||[]).map(function(p,pi){return{name:p.name,color:p.color,icon:p.icon,charId:sanitizeChar(p.charId,pi*3),
     kind:p.kind,score:p.score,ready:p.ready,passed:p.passed||0,acted:!!p.acted};});
   var oldRt={};
   props.forEach(function(p){oldRt[p.id]=p._rt;});
@@ -4866,7 +4896,15 @@ ensurePad();
 var roomParam=(Q.get("room")||"").trim().toUpperCase();
 if(roomParam)joinAsGuest(roomParam);
 else showScreen("mode");
-if(window.MilkChar){MilkChar.mountButton($("charBar"),{label:"🧑 我的人物"});MilkChar.mountButton($("charBar"),{label:"🧑 P2 人物",slot:"p2"});MilkChar.mountButton($("padCharBar"),{label:"🧑 我的人物"});}
+if(window.MilkChar){
+  var charOpts=function(slot,label){return{label:label,slot:slot,
+    onlyIds:ZODIAC_IDS,noStore:true,
+    current:function(){return myCharId(slot);},
+    onPick:function(id){setMyChar(id,slot);}};};
+  MilkChar.mountButton($("charBar"),charOpts("","🐭 我的生肖"));
+  MilkChar.mountButton($("charBar"),charOpts("p2","🐯 P2 生肖"));
+  MilkChar.mountButton($("padCharBar"),charOpts("","🐭 我的生肖"));
+}
 window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   raceRoundScore:raceRoundScore,fanWindAt:fanWindAt,torchBoost:torchBoost,
   computeCamera:computeCamera,aiInput:aiInput,progressOf:progressOf,LEVEL_COUNT:LEVEL_COUNT,applyIntent:applyIntent,applyControl:applyControl,
@@ -4881,6 +4919,8 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   makeTexture:makeTexture,texPattern:texPattern,THEME_MATS:THEME_MATS,drawParallax:drawParallax,
   reflStrength:reflStrength,surfaceBelow:surfaceBelow,drawReflections:drawReflections,GRADES:GRADES,drawFilmGrade:drawFilmGrade,addShock:addShock,
   renderFrame:function(now){render(now||performance.now(),0.016);},
+  ZODIAC_IDS:ZODIAC_IDS,isZodiac:isZodiac,defChar:defChar,sanitizeChar:sanitizeChar,
+  myCharId:myCharId,setMyChar:setMyChar,
   CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,depthNear:depthNear,depthOff:depthOff,project:project,unproject:unproject,isoVec:isoVec,worldPos:worldPos,
   ACTION_CD:{roll:ROLL_CD,pounce:POUNCE_CD,turn:TURN_CD},
   getViewYaw:function(){return viewYaw;},FAN_TIERS:FAN_TIERS,fanTier:fanTier,
