@@ -66,11 +66,13 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #actbar .aname{font-weight:700;font-size:12px;padding:0 4px;max-width:46vw;line-height:1.35}
 .act{border:0;border-radius:999px;padding:8px 13px;font-weight:1000;font-size:15px;background:rgba(255,255,255,.88);color:#122;white-space:nowrap}
 .act.danger{background:#fecaca}
-#banner{position:absolute;left:50%;top:15%;transform:translateX(-50%);z-index:15;text-align:center;pointer-events:none;
- background:rgba(8,16,40,.88);border-radius:20px;padding:16px 26px;opacity:0;transition:opacity .25s;max-width:94vw}
-#banner.on{opacity:1}
-#banner .big{font-size:30px;font-weight:1000;color:#ffe9a8;line-height:1.25}
-#banner .small{font-size:16px;font-weight:800;line-height:1.6;margin-top:4px}
+/* 提示不擋畫面(2026-12-31使用者):頂部小條/半透明/短淡出/不擋操作 */
+#banner{position:absolute;left:50%;top:40px;transform:translateX(-50%);z-index:15;text-align:center;pointer-events:none;
+ background:rgba(8,16,40,.55);border-radius:12px;padding:5px 14px 6px;opacity:0;transition:opacity .3s;max-width:min(540px,92vw)}
+#banner.on{opacity:.95}
+#banner .big{font-size:17px;font-weight:1000;color:#ffe9a8;line-height:1.3;display:inline}
+#banner .small{font-size:12.5px;font-weight:700;line-height:1.4;opacity:.92;display:inline}
+#banner .small:not(:empty)::before{content:"　"}
 #podium{position:absolute;inset:0;z-index:18;display:none;align-items:center;justify-content:center;
  background:rgba(4,8,24,.62);padding:14px}
 #podium.on{display:flex}
@@ -83,10 +85,10 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #podium .btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
 #podium .btns button{border:0;border-radius:999px;padding:12px 24px;font-weight:1000;font-size:17px}
 #againBtn{background:#ffcf3f;color:#122}
-#toast{position:absolute;left:50%;top:9%;transform:translateX(-50%);z-index:20;background:rgba(8,16,40,.9);
- color:#ffe9a8;font-weight:900;font-size:16px;border-radius:16px;padding:11px 18px;opacity:0;pointer-events:none;
- transition:opacity .25s;max-width:92vw;text-align:center}
-#toast.on{opacity:1}
+#toast{position:absolute;left:8px;top:76px;z-index:20;background:rgba(8,16,40,.62);
+ color:#ffe9a8;font-weight:800;font-size:13px;border-radius:10px;padding:5px 10px;opacity:0;pointer-events:none;
+ transition:opacity .3s;max-width:min(340px,64vw);text-align:left;line-height:1.4}
+#toast.on{opacity:.95}
 .modal{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:#14224d;border-radius:20px;max-width:560px;width:100%;max-height:86dvh;overflow-y:auto;padding:20px 22px;line-height:1.65}
@@ -96,7 +98,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 #padLobbyMount{max-width:560px;margin:10px auto}
 #padMount{position:absolute;inset:0;z-index:7;pointer-events:none}
 #actbar{bottom:96px}
-@media (max-width:520px){h1{font-size:28px}.tool{width:50px}#banner .big{font-size:24px}.pchip{font-size:12px;padding:4px 8px}#phaseChip{font-size:13px}}
+@media (max-width:520px){h1{font-size:28px}.tool{width:50px}#banner .big{font-size:15px}#banner .small{font-size:11.5px}.pchip{font-size:12px;padding:4px 8px}#phaseChip{font-size:13px}}
 /* 矮橫式（手機打橫）：道具列改右側直欄，競技場吃滿高度 */
 @media (orientation:landscape) and (max-height:520px){
  #toolbar{left:auto;right:6px;transform:none;top:44px;bottom:6px;flex-direction:column;
@@ -115,7 +117,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
 <div id="stage">
   <section id="scr-mode" class="wrap">
     <h1>⚛️ 物理競技場</h1>
-    <p class="sub">每回合每位選手只能放 1 個道具（8 秒），所有選手都放完就開始該回合比賽；道具保留累積，下一回合再各加 1 件——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。共 5 回合、每人累積最多 5 件道具，總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">每回合每位選手只能放 1 個道具（30 秒），所有選手都放完就開始該回合比賽；道具保留累積，下一回合再各加 1 件——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。共 5 回合、每人累積最多 5 件道具，總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
     <div id="charBar" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:6px 0"></div>
     <div class="modes">
       <button type="button" class="mode qr" id="modeQr" aria-expanded="false">📱 開房間（平板）<small>平板顯示全場，手機掃 QR Code 加入佈置＋開跑（平板也能參賽，最多共 4 人）</small></button>
@@ -159,14 +161,14 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
     <h1>⚛️ 物理競技場</h1>
     <div id="padCharBar" style="display:flex;gap:8px;justify-content:center;margin:6px 0"></div>
     <div id="padLobbyMount"></div>
-    <p class="sub">每回合每位選手只能放 1 個道具（8 秒），所有選手都放完就開始該回合比賽；道具保留累積，下一回合再各加 1 件——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。共 5 回合、每人累積最多 5 件道具，總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
+    <p class="sub">每回合每位選手只能放 1 個道具（30 秒），所有選手都放完就開始該回合比賽；道具保留累積，下一回合再各加 1 件——工業扇吹人、黑洞吸人、電磁加速軌、火箭、冰面黏膠——再開跑操控人物衝向目的地——爬上台北101最高點、滑下高山到谷底湖邊、太空站低重力跳躍 🏁<br>鏡頭會平滑 zoom 跟隨，掉坑、岩漿、尖刺會回檢查點。共 5 回合、每人累積最多 5 件道具，總分決勝，平板開房間、手機掃碼一起玩，還能語音聊天。</p>
   </section>
 
   <div id="toast"></div>
   <div class="modal" id="helpModal"><div class="box">
     <h2>⚛️ 物理競技場說明</h2>
     <ul>
-      <li><b>回合流程</b>：每一回合，每位選手只能放 1 個道具（限時 8 秒），所有選手都放完那 1 個之後，立刻倒數開始該回合比賽。放下即鎖定本回合、不能再放第二件，可調整剛放的那件（拖曳/旋轉/切換），按「✓ 本手已放，換下一位」換人；移除就少放一件、不能重放；不想放可「⏭ 跳過這回合」；逾時會自動隨機放一件。道具保留在場上累積，下一回合每人再各加 1 件（同一關卡打滿 5 回合，每人最多累積 5 件；換新比賽才清空）。名次＋時間計分，總分最高獲勝；全員陣亡直接結算進下一回合。</li>
+      <li><b>回合流程</b>：每一回合，每位選手只能放 1 個道具（限時 30 秒），所有選手都放完那 1 個之後，立刻倒數開始該回合比賽。放下即鎖定本回合、不能再放第二件，可調整剛放的那件（拖曳/旋轉/切換），按「✓ 本手已放，換下一位」換人；移除就少放一件、不能重放；不想放可「⏭ 跳過這回合」；逾時會自動隨機放一件。道具保留在場上累積，下一回合每人再各加 1 件（同一關卡打滿 5 回合，每人最多累積 5 件；換新比賽才清空）。名次＋時間計分，總分最高獲勝；全員陣亡直接結算進下一回合。</li>
       <li><b>開跑（立體移動）</b>：左搖桿左右跑、上下在平台深度內往前景/背景移動（可閃開尖刺/擺錘/道具）；右環按鈕：⬆跳躍、🌀翻滾（快速位移＋短暫無敵，冷卻 1.6 秒）、🐾前撲（撲躍，冷卻 2 秒）、🧭轉向（轉邊面向前方，視角平滑轉到前方、再按轉回側面，冷卻 1.2 秒），冷卻秒數顯示在按鍵上。鍵盤 P1：A/D 跑、W/S 景深、空白跳、F 翻滾、G 前撲、Q 轉向；同裝置 P2：方向鍵移動/景深、右 Shift 跳、, 翻滾、. 前撲、/ 轉向。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場比賽隨機一張、同一關卡打滿 5 回合（道具累積），下一場再換關卡。</li>
       <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——五大類排成一圈（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻），點類別後道具在該類別圓鈕旁邊放射展開，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；輪到你時選好點關卡放置 1 件；放下後可拖曳/左轉右轉/切換模式/移除重放剛放的那件，確認後換手（之前放的不能再改）。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
@@ -201,7 +203,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.19"></script>
+<script src="shared/milk-ui.js?v=1.4.21"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.6.0"></script>
 <script src="shared/milk-radial.js?v=1.1.0"></script>
@@ -209,7 +211,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /*PHYS-CORE-START*/
 /* ===== 物理競技場 v2 核心（純邏輯，無 DOM；host 權威模擬，node 單元測試直接載入這段） =====
    玩法：賽前佈置道具 → 開跑操控人物由最左跑到最右目的地，長關卡＋平滑 zoom 鏡頭。 */
-var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_PER_ROUND=1 /* 每回合每位選手只能放1個(使用者2026-12-31澄清) */,PROP_QUOTA=5 /* 5回合累積上限 */,PLACE_SEC=8,TURN_SEC=8 /* 每手限時8秒 */,RACE_SEC=90,ROUNDS=5;
+var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_PER_ROUND=1 /* 每回合每位選手只能放1個(使用者2026-12-31澄清) */,PROP_QUOTA=5 /* 5回合累積上限 */,PLACE_SEC=30,TURN_SEC=30 /* 每手限時30秒(使用者2026-12-31:秒數加到三十秒) */,RACE_SEC=90,ROUNDS=5;
 /* 道具尺寸表（世界座標 px；人物碰撞箱 30x46）：w/h=本體視覺與佈置判定範圍，
    field=力場作用半徑（畫面同步畫出同半徑的淡色場圈，看得到多大就影響多大），
    trig=觸發半徑（與本體大小一致）。繪圖／物理判定／拖曳命中全部讀這張表，不再各寫一份。 */
@@ -1642,13 +1644,13 @@ var EMBED={on:Q.get("embedded")==="monopoly",from:Q.get("from")||""};
 function $(id){return document.getElementById(id)}
 function postParent(type,extra){if(!EMBED.on)return;try{var m={source:"monopoly-physics",type:type};for(var k in extra)m[k]=extra[k];parent.postMessage(m,"*");}catch(e){}}
 var toastTimer=null;
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},2600);}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("on")},1800);}
 var bannerTimer=null;
 function banner(big,small,ms){
   var b=$("banner");b.querySelector(".big").textContent=big;
   b.querySelector(".small").innerHTML=small||"";
   b.classList.add("on");clearTimeout(bannerTimer);
-  if(ms!==0)bannerTimer=setTimeout(function(){b.classList.remove("on")},ms||2600);
+  if(ms!==0)bannerTimer=setTimeout(function(){b.classList.remove("on")},Math.min(ms||1600,2600)); /* 提示短時間自動淡出,不擋畫面 */
 }
 function hideBanner(){$("banner").classList.remove("on");}
 
@@ -1801,7 +1803,7 @@ function startRound(){
   phase="place";placeLeft=TURN_SEC;placeTurn=players.length?(round-1)%players.length:0;turnPlacedId=null;turnUsed=false;endReason="";countLeft=0;camFocus=null;turnSeq++;
   selPropId=null;simState=null;
   defaultManualCam();camSnap=true;updatePadVisibility();
-  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>每位選手本回合只能放 1 個道具（8 秒），全員放完就開跑"+(round>1?"<br>場上道具累積保留，再各加 1 件":"")+"<br>先由 "+players[placeTurn].icon+" "+players[placeTurn].name+" 開始",2800);
+  banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"・每人放 1 件（30 秒）・先由 "+players[placeTurn].icon+" "+players[placeTurn].name+" 開始",1600);
   sfx("whistle");
   refreshHud();refreshToolbar();broadcastState();
   scheduleAiTurn();
@@ -1837,7 +1839,7 @@ function startRace(){
         toast("🚩 "+players[r.owner].icon+" "+players[r.owner].name+" 還沒依序過完檢查點，先回去過 🚩 再進終點！");}
     }};
   camSnap=true;updatePadVisibility();
-  banner("🏃 開跑！","左搖桿跑＋上下景深、右邊跳躍/翻滾/前撲/轉向，"+(level.goalText||"先到右邊目的地！"),1600);sfx("whistle");
+  banner("🏃 開跑！",level.goalText||"先到右邊目的地！",1100);sfx("whistle");
   refreshHud();refreshToolbar();broadcastState();
 }
 function allRunnersDead(){ /* 全滅:未完賽者同時全部陣亡(已完賽者不算) */
@@ -1853,7 +1855,7 @@ function endRound(reason){
     return p.icon+" "+p.name+" "+(r.finished?"第 "+r.rank+" 名 "+r.finishT.toFixed(1)+"s":"未到達")+
       " +"+(roundScores[i]||0)+"（總分 "+p.score+"）";}).join("<br>");
   banner(endReason==="allDead"?"💀 全員陣亡！第 "+round+" 回合結算":"第 "+round+" 回合結算",
-    (endReason==="allDead"?"所有選手都死了，依當時進度計分，直接進下一輪<br>":"")+lines,endReason==="allDead"?3000:4400);
+    (endReason==="allDead"?"依當時進度計分，進下一輪<br>":"")+lines,2600);
   refreshHud();refreshToolbar();broadcastState();
   var gen=matchGen;
   setTimeout(function(){
@@ -1923,7 +1925,7 @@ function advanceTurn(){
   }
   players.forEach(function(p){p.ready=true;});
   phase="countdown";countLeft=3;
-  banner("🧩 全員都放完了！","開始第 "+round+" 回合比賽，3 秒後開跑…",2400);sfx("whistle");
+  banner("🧩 全員放完！","3 秒後開跑…",1400);sfx("whistle");
   refreshHud();refreshToolbar();broadcastState();
 }
 function scheduleAiTurn(){
@@ -2106,7 +2108,7 @@ function startSolo(){
 function startLocal(){
   mode="local";myIdx=0;showScreen("game");
   setupMatch([{name:"P1",kind:"local",charId:myCharId()},{name:"P2",kind:"local",charId:myCharId("p2")}]);
-  banner("🔴 P1 先佈置","每回合 P1、P2 各只放 1 件，全員放完就開跑；道具累積保留，開跑 P1 觸控、P2 鍵盤方向鍵",2600);
+  banner("🔴 P1 先佈置","P1 觸控、P2 鍵盤方向鍵",1600);
 }
 $("againBtn").onclick=function(){
   sfx("click");
@@ -4257,10 +4259,10 @@ function render(now,dt){
   drawForeground(now,w,h); /* 2.5D 前景視差層（比世界快，營造景深） */
   drawFilmGrade(w,h,now);
   if(phase==="race"&&viewYaw>0.35){ /* 前方視角提示＋景深車道指示 */
-    ctx.save();ctx.font="1000 15px sans-serif";ctx.textAlign="center";
-    var vl="🧭 前方視角（搖桿上下＝前後景深・2.5D）",vw2=ctx.measureText(vl).width+26;
-    ctx.fillStyle="rgba(8,16,40,.72)";rr(w/2-vw2/2,h-66,vw2,28,14);ctx.fill();
-    ctx.fillStyle="#a7f3d0";ctx.fillText(vl,w/2,h-47);ctx.restore();}
+    ctx.save();ctx.font="1000 12px sans-serif";ctx.textAlign="center";
+    var vl="🧭 前方視角",vw2=ctx.measureText(vl).width+18;
+    ctx.fillStyle="rgba(8,16,40,.45)";rr(w/2-vw2/2,h-58,vw2,22,11);ctx.fill();
+    ctx.fillStyle="#a7f3d0";ctx.fillText(vl,w/2,h-43);ctx.restore();}
   /* 進度條（螢幕座標） */
   if(players.length&&(phase==="race"||phase==="place")){
     var pw=Math.min(w-(phase==="place"?120:320),560),px=(w-pw)/2,py=h-(phase==="place"?104:24);
@@ -4751,15 +4753,15 @@ function applyGuestState(m){
     guestTargets=null;selPropId=null;defaultManualCam();camSnap=true;
   }
   if(phase==="place"&&prevPhase!=="place")
-    banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"<br>每位選手本回合只能放 1 個道具（8 秒），全員放完就開跑"+(round>1?"，道具累積保留":""),2400);
+    banner("第 "+round+" / "+ROUNDS+" 回合",level.name+"・每人放 1 件（30 秒）",1600);
   if(phase==="countdown"&&prevPhase!=="countdown")
-    banner("🧩 全員都放完了！","開始第 "+round+" 回合比賽，3 秒後開跑…",2400);
+    banner("🧩 全員放完！","3 秒後開跑…",1400);
   if(phase==="race"&&prevPhase!=="race"){
     runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
     guestTargets=null;camSnap=true;
     if(!simState)simState={time:0,crumble:{}};
     simState.time=m.simTime||0;
-    banner("🏃 開跑！","左搖桿跑＋上下景深、右邊跳躍/翻滾/前撲/轉向",1500);sfx("whistle");
+    banner("🏃 開跑！","",1100);sfx("whistle");
   }
   if(phase==="roundEnd"&&prevPhase!=="roundEnd"){
     var lines=players.map(function(p,i){
