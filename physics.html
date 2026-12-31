@@ -169,7 +169,7 @@ h1{font-size:34px;margin:10px 0 4px;text-align:center;text-shadow:0 3px 0 rgba(0
     <h2>⚛️ 物理競技場說明</h2>
     <ul>
       <li><b>回合流程</b>：每一回合，每位選手只能放 1 個道具（限時 30 秒），所有選手都放完那 1 個之後，立刻倒數開始該回合比賽。放下即鎖定本回合、不能再放第二件，可調整剛放的那件（拖曳/旋轉/切換），按「✓ 本手已放，換下一位」換人；移除就少放一件、不能重放；不想放可「⏭ 跳過這回合」；逾時會自動隨機放一件。道具保留在場上累積，下一回合每人再各加 1 件（同一關卡打滿 5 回合，每人最多累積 5 件；換新比賽才清空）。名次＋時間計分，總分最高獲勝；全員陣亡直接結算進下一回合。</li>
-      <li><b>開跑（立體移動）</b>：左搖桿左右跑、上下在平台深度內往前景/背景移動（可閃開尖刺/擺錘/道具）；右環按鈕：⬆跳躍、🌀翻滾（快速位移＋短暫無敵，冷卻 1.6 秒）、🐾前撲（撲躍，冷卻 2 秒）、🧭轉向（轉邊面向前方，視角平滑轉到前方、再按轉回側面，冷卻 1.2 秒），冷卻秒數顯示在按鍵上。鍵盤 P1：A/D 跑、W/S 景深、空白跳、F 翻滾、G 前撲、Q 轉向；同裝置 P2：方向鍵移動/景深、右 Shift 跳、, 翻滾、. 前撲、/ 轉向。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
+      <li><b>開跑（立體移動）</b>：左搖桿左右跑、上下在平台深度內往前景/背景移動（可閃開尖刺/擺錘/道具）；右環按鈕：⬆跳躍、💨衝刺（按住跑更快、跳更高，體力條約 3 秒耗盡、放開回復；基礎跑速已調慢）、🌀翻滾（快速位移＋短暫無敵，冷卻 1.6 秒）、🐾前撲（撲躍，冷卻 2 秒）、🧭轉向（轉邊面向前方，視角平滑轉到前方、再按轉回側面，冷卻 1.2 秒），冷卻秒數顯示在按鍵上。鍵盤 P1：A/D 跑、W/S 景深、空白跳、左 Shift（或 L）按住衝刺、F 翻滾、G 前撲、Q 轉向；同裝置 P2：方向鍵移動/景深、右 Shift 跳、M 按住衝刺、, 翻滾、. 前撲、/ 轉向。齒輪可開關音樂與調音量。鏡頭平滑 zoom 跟隨所有人與目的地。</li>
       <li><b>關卡</b>：7 張輪替——🌱草原衝刺、🌋岩漿工廠、💧溪谷瀑布、🏛️天空遺跡、🏙️台北101（垂直攀登，目標在最高點避雷針尖端，電梯＋高空側風）、⛰️高山低谷（山頂下坡滑向谷底湖邊，瀑布＋順風）、🚀太空站（低重力漂浮跳躍，通風口逆風＋上升氣流）。每場比賽隨機一張、同一關卡打滿 5 回合（道具累積），下一場再換關卡。</li>
       <li><b>佈置</b>：按「🎡 道具選單」開環狀選單——五大類排成一圈（🌬️風與氣流/🧲磁力與重力/⚙️機械/🔥元素/💣爆裂與科幻），點類別後道具在該類別圓鈕旁邊放射展開，中央看物理說明與剩餘配額，點選或按住滑到道具放開都可以；輪到你時選好點關卡放置 1 件；放下後可拖曳/左轉右轉/切換模式/移除重放剛放的那件，確認後換手（之前放的不能再改）。拖空白捲動、雙指捏合縮放預覽整張長關卡，「🗺️ 全關」看全圖。</li>
       <li><b>置放規則</b>：道具要放在合理的地方——🔥火把／🌀風扇／💣炸彈等要站地面或平台、🍯黏膠要黏在平面上（地／牆／天花板都可以）、⚡閃電加速帶／🧊冰面／💧水窪／❄️雪堆貼地面、🌉橋板至少一端搭著平台、🕳️黑洞／🛸幽浮等科幻道具可以懸空。靠近合法表面會自動吸附；綠框「✓可以放」、紅框會寫原因，放不下就換個位置。</li>
@@ -205,7 +205,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.24"></script>
+<script src="shared/milk-ui.js?v=1.4.26"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.6.1"></script>
 <script src="shared/milk-radial.js?v=1.1.0"></script>
@@ -213,7 +213,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 /*PHYS-CORE-START*/
 /* ===== 物理競技場 v2 核心（純邏輯，無 DOM；host 權威模擬，node 單元測試直接載入這段） =====
    玩法：賽前佈置道具 → 開跑操控人物由最左跑到最右目的地，長關卡＋平滑 zoom 鏡頭。 */
-var WORLD_H=720,GRAV=1500,RUN_SPEED=315,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_PER_ROUND=1 /* 每回合每位選手只能放1個(使用者2026-12-31澄清) */,PROP_QUOTA=5 /* 5回合累積上限 */,PLACE_SEC=30,TURN_SEC=30 /* 每手限時30秒(使用者2026-12-31:秒數加到三十秒) */,RACE_SEC=90,ROUNDS=5;
+var WORLD_H=720,GRAV=1500,RUN_SPEED=235 /* 基礎跑速調慢約25%(315->235,2027-01-01使用者:目前跑步太快);衝刺才快 */,JUMP_V=425 /* 正常跳高:425^2/(2*1500)=60px,約人物視覺高74px的0.8倍 */,PROP_PER_ROUND=1 /* 每回合每位選手只能放1個(使用者2026-12-31澄清) */,PROP_QUOTA=5 /* 5回合累積上限 */,PLACE_SEC=30,TURN_SEC=30 /* 每手限時30秒(使用者2026-12-31:秒數加到三十秒) */,RACE_SEC=120 /* 關卡加長後競賽120秒 */,ROUNDS=5;
 /* 道具尺寸表（世界座標 px；人物碰撞箱 30x46）：w/h=本體視覺與佈置判定範圍，
    field=力場作用半徑（畫面同步畫出同半徑的淡色場圈，看得到多大就影響多大），
    trig=觸發半徑（與本體大小一致）。繪圖／物理判定／拖曳命中全部讀這張表，不再各寫一份。 */
@@ -670,86 +670,107 @@ function progressOf(r,level){
 }
 /* 🏙️ 台北101：垂直攀登大樓外牆陽台，目標在最高點避雷針尖端；電梯移動平台＋高空風區 */
 function level101(){
-  var solids=[rect(-40,2540,1580,180)],wps=[],cps=[{x:180,y:2540,wp:0}];
+  /* 加高版（2027-01-01 使用者:場景再長一點、更難一點）:35層陽台,塔頂不變、地面下移 */
+  var FLOORS=35,GT=2540+(FLOORS-23)*88; /* 地面頂3596,塔高3756;35層頂層陽台與塔尖平台相鄰 */
+  var solids=[rect(-40,GT,1580,180)],wps=[],cps=[{x:180,y:GT,wp:0}];
   var xs=[180,560,940,560]; /* 正常跳高60px:陽台每階88px,靠固定彈簧墊彈上上一層 */
-  solids.push(rect(84,2526,76,14,"springpad")); /* 地面彈簧墊在陽台旁彈上去 */
-  for(var i=0;i<23;i++){
-    var y=2452-i*88,x=xs[i%4];
-    solids.push(rect(x,y,300,24,i%7===6?"crumble":"plat"));
-    var nx=xs[(i+1)%4];if(i<22)solids.push(rect(nx>x?x+228:x-4,y-14,76,14,"springpad")); /* 最後陽台正常跳上塔尖 */ /* 墊在朝下一層的邊緣 */
+  solids.push(rect(84,GT-14,76,14,"springpad")); /* 地面彈簧墊在陽台旁彈上去 */
+  for(var i=0;i<FLOORS;i++){
+    var y=GT-88-i*88,x=xs[i%4];
+    solids.push(rect(x,y,300,24,i%6===5?"crumble":"plat")); /* 崩塌陽台更密 */
+    var nx=xs[(i+1)%4];if(i<FLOORS-1)solids.push(rect(nx>x?x+228:x-4,y-14,76,14,"springpad"));
     wps.push({x:x+150,y:y-23});
-    if(i%4===3)cps.push({x:x+150,y:y,wp:Math.min(i+1,23)});
+    if(i%4===3)cps.push({x:x+150,y:y,wp:Math.min(i+1,FLOORS)});
   }
-  solids.push(rect(1240,472,260,24,"plat")); /* 塔尖平台（最後陽台正上方，彈簧墊彈上去） */
+  solids.push(rect(1240,472,260,24,"plat")); /* 塔尖平台 */
   wps.push({x:1370,y:449});
-  solids.push(mover(150,2050,130,"y",300,7,0));   /* 左側電梯 */
-  solids.push(mover(1330,1250,130,"y",300,7,0.5)); /* 右側電梯 */
-  solids.push(mover(150,650,130,"y",240,6.4,0.25));
-  return{name:"🏙️ 台北101",w:1500,h:2700,theme:4,vertical:true,decor:"tower101",
+  solids.push(mover(150,3200,130,"y",300,7,0));   /* 左側電梯 */
+  solids.push(mover(1330,2400,130,"y",300,7,0.5)); /* 右側電梯 */
+  solids.push(mover(150,1600,130,"y",280,6.8,0.25));
+  solids.push(mover(1330,850,130,"y",240,6.4,0.4));
+  return{name:"🏙️ 台北101",w:1500,h:GT+160,theme:4,vertical:true,decor:"tower101",
     goalText:"爬上台北101，目標在最高點避雷針尖端 ⚡",
     solids:solids,
-    hazards:[{kind:"spikes",x:1080,y:2524,w:120,h:16},
+    hazards:[{kind:"spikes",x:1080,y:GT-16,w:120,h:16},
       {kind:"pendulum",x:1320,y:300,len:260,r:32,period:3.4,phase:0.2},
-      {kind:"rock",x:1340,y:900,period:4.4,phase:0.6}],
-    zones:[{kind:"wind",x:0,y:1450,w:360,h:520,ax:380},   /* 高空側風（電梯側） */
-      {kind:"wind",x:1140,y:650,w:360,h:520,ax:-380}],
-    checkpoints:cps,starts:[180,180,180,180],startY:2517,waypoints:wps,
+      {kind:"rock",x:1340,y:900,period:4.4,phase:0.6},
+      {kind:"rock",x:180,y:1900,period:4.0,phase:0.1},
+      {kind:"pendulum",x:180,y:2650,len:280,r:32,period:3.6,phase:0.7}],
+    zones:[{kind:"wind",x:0,y:2600,w:360,h:560,ax:380},   /* 高空側風（電梯側） */
+      {kind:"wind",x:1140,y:1500,w:360,h:560,ax:-380},
+      {kind:"wind",x:0,y:650,w:360,h:520,ax:420}],
+    checkpoints:cps,starts:[180,180,180,180],startY:GT-23,waypoints:wps,
     goal:{x:1300,y:322,w:180,h:150}};
 }
 /* ⛰️ 高山低谷：山頂出發一路下坡（梯田＋瀑布）滑向谷底，目標在谷底湖邊 */
 function levelMountain(){
+  /* 加長版:12層梯田一路下到谷底（原7層）,梯田更窄、缺口更寬、危險更密 */
   var solids=[rect(-40,180,520,70)],wps=[{x:300,y:157}],cps=[{x:140,y:180,wp:1}];
-  for(var i=1;i<=7;i++){
-    var x=560+(i-1)*380,y=180+i*95;
-    solids.push(rect(x,y,320,26,i===5?"crumble":"plat"));
-    wps.push({x:x+160,y:y-23});
-    if(i%2===0)cps.push({x:x+160,y:y,wp:i+1});
+  for(var i=1;i<=12;i++){
+    var x=560+(i-1)*380,y=180+i*62;
+    solids.push(rect(x,y,280,26,(i===5||i===9)?"crumble":"plat"));
+    wps.push({x:x+140,y:y-23});
+    if(i%2===0)cps.push({x:x+140,y:y,wp:i+1});
   }
-  solids.push(rect(3220,980,700,140)); /* 谷底 */
-  solids.push(mover(2980,900,130,"x",60,3.2,0.3));
-  wps.push({x:3450,y:950},{x:3790,y:950});
-  cps.push({x:3350,y:980,wp:8});
-  return{name:"⛰️ 高山低谷",w:3920,h:1120,theme:5,decor:"mountain",
+  var VX=560+12*380+140; /* 谷底起點5260 */
+  solids.push(rect(VX,980,700,140)); /* 谷底 */
+  solids.push(mover(VX-240,920,130,"x",60,3.2,0.3));
+  wps.push({x:VX+230,y:950},{x:VX+570,y:950});
+  cps.push({x:VX+130,y:980,wp:14});
+  return{name:"⛰️ 高山低谷",w:VX+700,h:1120,theme:5,decor:"mountain",
     goalText:"從高山一路滑向低谷，目標在谷底湖邊 🏞️",
     solids:solids,
     hazards:[{kind:"rock",x:1500,y:120,period:3.8,phase:0.3},
-      {kind:"spikes",x:1760,y:544,w:110,h:16},
-      {kind:"pendulum",x:2350,y:430,len:280,r:32,period:3.6,phase:0.5}],
-    zones:[{kind:"wind",x:1150,y:300,w:720,h:320,ax:380}, /* 下山順風 */
-      {kind:"water",x:3170,y:790,w:80,h:190},          /* 瀑布 */
-      {kind:"water",x:3260,y:905,w:660,h:175}],        /* 谷底湖 */
+      {kind:"spikes",x:1780,y:412,w:110,h:16},
+      {kind:"pendulum",x:2350,y:300,len:280,r:32,period:3.6,phase:0.5},
+      {kind:"rock",x:3300,y:200,period:3.5,phase:0.8},
+      {kind:"spikes",x:3680,y:722,w:110,h:16},
+      {kind:"pendulum",x:4550,y:560,len:280,r:32,period:3.3,phase:0.2}],
+    zones:[{kind:"wind",x:1150,y:240,w:900,h:320,ax:380}, /* 下山順風 */
+      {kind:"wind",x:3400,y:480,w:800,h:320,ax:-360},   /* 後段逆風,沒那麼好滑 */
+      {kind:"water",x:VX-50,y:790,w:80,h:190},          /* 瀑布 */
+      {kind:"water",x:VX+40,y:905,w:660,h:175}],        /* 谷底湖 */
     checkpoints:cps,starts:[140,140,140,140],startY:157,waypoints:wps,
-    goal:{x:3720,y:830,w:180,h:150}};
+    goal:{x:VX+500,y:830,w:180,h:150}};
 }
 /* 🚀 太空站：低重力（grav 0.38）漂浮平台跳躍，目標右邊氣閘；通風口風區＋上升氣流 */
 function levelSpace(){
-  var plats=[[700,520],[1080,400],[1460,540],[1840,380],[2220,520],[2600,400]];
+  /* 加長版:10座漂浮平台（原6座）,平台更窄、缺口更寬、危險更密 */
+  var plats=[[700,520],[1080,400],[1460,540],[1840,380],[2220,520],[2600,400],
+             [2980,540],[3360,390],[3740,530],[4120,410]];
   var solids=[rect(-40,620,560,100)],wps=[],cps=[{x:120,y:620,wp:0}];
   plats.forEach(function(p,i){
-    solids.push(rect(p[0],p[1],240,24,"plat"));
-    wps.push({x:p[0]+120,y:p[1]-23});
-    if(i%2===1)cps.push({x:p[0]+120,y:p[1],wp:i+1});
+    solids.push(rect(p[0],p[1],210,24,i===4||i===8?"crumble":"plat"));
+    wps.push({x:p[0]+105,y:p[1]-23});
+    if(i%2===1)cps.push({x:p[0]+105,y:p[1],wp:i+1});
   });
   solids.push(rect(1650,430,130,22,"crumble"));
+  solids.push(rect(3180,450,130,22,"crumble"));
   solids.push(mover(950,470,120,"y",90,4.0,0));
   solids.push(mover(2050,460,120,"y",100,4.4,0.4));
+  solids.push(mover(3560,470,120,"y",100,4.2,0.2));
   solids.push(rect(620,692,500,28,"plat"),rect(1500,692,500,28,"plat"),
-    rect(2380,692,500,28,"plat")); /* 站體下殼（有缺口，掉下去回檢查點） */
-  solids.push(rect(2960,530,380,24,"plat")); /* 氣閘平台 */
-  wps.push({x:3140,y:507});
-  return{name:"🚀 太空站",w:3300,h:WORLD_H,theme:6,decor:"space",grav:0.38,
+    rect(2380,692,500,28,"plat"),rect(3260,692,500,28,"plat"),
+    rect(4140,692,420,28,"plat")); /* 站體下殼（有缺口，掉下去回檢查點） */
+  solids.push(rect(4520,530,380,24,"plat")); /* 氣閘平台 */
+  wps.push({x:4700,y:507});
+  return{name:"🚀 太空站",w:4900,h:WORLD_H,theme:6,decor:"space",grav:0.38,
     goalText:"低重力漂浮跳躍，目標在太空站氣閘 🛰️",
     solids:solids,
     hazards:[{kind:"gear",x:1280,y:575,r:44,dir:1},
       {kind:"pendulum",x:2000,y:110,len:300,r:32,period:3.8,phase:0.1},
-      {kind:"spikes",x:1650,y:676,w:120,h:16}],
+      {kind:"spikes",x:1650,y:676,w:120,h:16},
+      {kind:"gear",x:2850,y:575,r:44,dir:-1},
+      {kind:"pendulum",x:3550,y:110,len:300,r:32,period:3.5,phase:0.6},
+      {kind:"spikes",x:4250,y:676,w:120,h:16}],
     zones:[{kind:"wind",x:1500,y:280,w:260,h:340,ax:-520}, /* 通風口逆風 */
-      {kind:"wind",x:2420,y:240,w:200,h:420,ax:0,ay:-760}], /* 上升氣流 */
+      {kind:"wind",x:3050,y:280,w:260,h:340,ax:-520},
+      {kind:"wind",x:3980,y:240,w:200,h:420,ax:0,ay:-760}], /* 上升氣流 */
     checkpoints:cps,starts:[120,120,120,120],startY:597,waypoints:wps,
-    goal:{x:3060,y:380,w:160,h:150}};
+    goal:{x:4620,y:380,w:160,h:150}};
 }
 /* 長關卡：solids 平台、hazards 危險、zones 風/水、checkpoints 檢查點、goal 目的地 */
-function makeLevel(idx){
+function makeLevelBase(idx){
   var G=620; /* 主地面 top */
   if(idx===0)return{name:"🌱 草原衝刺",w:2600,h:WORLD_H,theme:0,
     solids:[rect(-40,G,760,140),rect(830,G,650,140),rect(1590,G,1050,140),
@@ -803,6 +824,43 @@ function makeLevel(idx){
     zones:[{kind:"wind",x:1960,y:420,w:280,h:200,ax:540}],
     checkpoints:[70,740,1400,2120,2820],starts:[70,70,70,70],goal:{x:3320,y:470,w:130,h:150}};
 }
+
+/* 關卡加長＋加難（2027-01-01 使用者:「整個遊戲場景的長度要再長一點,目前設計有點太過簡單,
+   掉下去的部分玩家只要隨便放一些道具就會很快速通過,應該再設計得更難一點」）:
+   橫向四關在原終點後接一段約2420px的延伸段——寬缺口(170~190,普通跳133px過不去,
+   要衝刺跳/翻滾/前撲或等移動平台)、移動平台、崩塌踏板、尖刺/齒輪/擺錘/落石/熔岩坑、
+   逆風區,檢查點間距拉長到約860px。單件道具位移封頂880速度但冷卻共用,
+   隨便放一件跨不過整段延伸;檢查點依序+AI回頭導航維持,不卡死。 */
+function extendHorizontal(level,idx){
+  var G=620,X=level.w; /* 原關寬,原地面約延伸到X+40 */
+  level.solids.push(
+    rect(X+150,G,500,140),
+    mover(X+690,592,124,"x",46,3.0,idx*0.17),
+    rect(X+1010,G,480,140),
+    rect(X+1530,560,170,22,"crumble"),
+    rect(X+1860,G,560,140),
+    rect(X+300,492,170,24,"plat"),rect(X+1180,486,170,24,"plat"),
+    rect(X+2050,492,180,24,"plat"),rect(X+2280,430,160,24,"plat"));
+  level.hazards.push(
+    {kind:"spikes",x:X+1150,y:G-16,w:130,h:16},
+    {kind:"pendulum",x:X+1350,y:250,len:310,r:33,period:3.1,phase:idx*0.23},
+    {kind:"gear",x:X+420,y:556,r:44,dir:idx%2?1:-1},
+    {kind:"spikes",x:X+1980,y:G-16,w:120,h:16});
+  if(idx===1||idx===3)level.hazards.push(
+    {kind:"lava",x:X+650,y:668,w:360,h:52},
+    {kind:"lava",x:X+1490,y:668,w:370,h:52});
+  if(idx===2)level.hazards.push({kind:"rock",x:X+2150,y:110,period:3.7,phase:0.4});
+  if(idx===0||idx===2)level.zones.push({kind:"wind",x:X+1460,y:420,w:340,h:200,ax:-320}); /* 逆風寬缺口 */
+  level.checkpoints.push(X+210,X+1070,X+1920);
+  level.goal={x:X+2260,y:470,w:130,h:150};
+  level.w=X+2420;
+  return level;
+}
+function makeLevel(idx){
+  var level=makeLevelBase(idx);
+  if(idx===0||idx===1||idx===2||idx===3)return extendHorizontal(level,idx);
+  return level;
+}
 var LEVEL_COUNT=7;
 function jetWindAt(jet,x,y){
   var dx=x-jet.x,dy=y-jet.y,dirx=Math.cos(jet.ang),diry=Math.sin(jet.ang);
@@ -835,6 +893,9 @@ function torchBoost(torch,props){
 /* 立體移動（2026-12-31 使用者定）：景深軸 z=-1 背景..+1 前景，平台有深度可前後移動閃避；
    轉向切換側面/前方視角；翻滾/前撲/轉向各有冷卻，host 權威在 stepRace 驗證。 */
 var ROLL_CD=1.6,POUNCE_CD=2.0,TURN_CD=1.2,DEPTH_SPEED=2.6;
+/* 衝刺(2027-01-01使用者):按住衝刺鍵跑速加快、跳更高;體力條約3秒耗盡,
+   放開約0.7秒後回復,耗盡鎖定到回35%才能再衝,避免無限衝。host權威驗證。 */
+var SPRINT_MUL=1.55,SPRINT_JUMP_MUL=1.22,STAM_DRAIN=1/3,STAM_REGEN=0.25,STAM_REGEN_DELAY=0.7;
 function depthNear(r,half){return Math.abs(r.z||0)<=(half===undefined?0.65:half);}
 function newRunner(owner,level,charId){
   var sx=level.starts[owner%level.starts.length]+(owner%2)*44;
@@ -848,7 +909,7 @@ function newRunner(owner,level,charId){
     z:0,vz:0,turnT:0,frontView:false,turnCd:0,prevTurn:false,
     rollT:0,rollCd:0,prevRoll:false,pounceT:0,pounceCd:0,prevPounce:false,
     kiteT:0,chuteT:0,bootsT:0,jetT:0,skateT:0,burnT:0,
-    pickupCd:{},animT:0,stuckT:0,landT:0,runDustT:0};
+    pickupCd:{},animT:0,stuckT:0,landT:0,runDustT:0,stamina:1,sprinting:false,stamLock:false,stamDelay:0,sprintBrakeT:0};
 }
 function hazardPos(hz,t){
   if(hz.kind==="pendulum"){
@@ -1259,6 +1320,14 @@ function stepRace(state,dt){
     /* 移動控制 */
     var move=clamp(+input.move||0,-1,1);
     if(move!==0)r.face=move>0?1:-1;
+    /* 衝刺狀態(host權威):按住+有移動+體力未鎖定才衝;水中不衝 */
+    if(r.stamina===undefined){r.stamina=1;r.stamLock=false;r.stamDelay=0;}
+    if(r.stamLock&&r.stamina>=0.35)r.stamLock=false;
+    r.sprinting=!!input.sprint&&move!==0&&!inWater&&!r.stamLock&&r.stamina>0;
+    if(r.sprinting){r.sprintBrakeT=0.8;r.stamina=Math.max(0,r.stamina-STAM_DRAIN*dt);r.stamDelay=STAM_REGEN_DELAY;
+      if(r.stamina<=0)r.stamLock=true;}
+    else if(r.stamDelay>0)r.stamDelay-=dt;
+    else r.stamina=Math.min(1,r.stamina+STAM_REGEN*dt);
     /* 景深移動：搖桿上下/鍵盤 W S 在平台深度內往前(+1 前景)/往後(-1 背景) */
     var depthIn=clamp(+input.depth||0,-1,1);
     var vzTarget=depthIn*DEPTH_SPEED*(r.ground?1:0.55);
@@ -1290,11 +1359,18 @@ function stepRace(state,dt){
       Math.abs(q.x-r.x)<130;}))glueSlow=0.92; /* 吹乾/導電燒掉黏性 */
     var surfMul=surf==="glue"?glueSlow:(surf==="water"?0.55:(surf==="snow"?0.6:
       (surf==="sand"?0.5:(surf==="acid"?0.92:(surf==="oil"?1.06:1)))));
-    var maxSp=RUN_SPEED*(r.ground?surfMul:1)*(inWater?0.62:1)*(r.skateT>0&&r.ground?1.55:1); /* 滑輪鞋加速 */ /* 越重陷越深；水窪/雪堆也慢 */
+    var maxSp=RUN_SPEED*(r.sprinting?SPRINT_MUL:1)*(r.ground?surfMul:1)*(inWater?0.62:1)*(r.skateT>0&&r.ground?1.55:1); /* 衝刺x1.55約364,比舊基礎315快 */ /* 滑輪鞋加速 */ /* 越重陷越深；水窪/雪堆也慢 */
     var accel=r.ground?((surf==="ice"||surf==="oil"||surf==="acid")?520:
       (surf==="glue"||surf==="water"||surf==="snow"||surf==="sand"?2600:3000)):1900;
+    if(r.sprintBrakeT>0)r.sprintBrakeT-=dt;
     if(move!==0){
       var target=move*maxSp;
+      /* 放開衝刺:地面平順煞回基礎速(只在剛放開0.8秒內,不吃彈簧/加速區外力速度) */
+      if(!r.sprinting&&r.sprintBrakeT>0&&r.ground&&!(r.skateT>0)&&!(r.burnT>0)&&
+         Math.sign(r.vx)===move&&Math.abs(r.vx)>maxSp){
+        var brake=(surf==="ice"||surf==="oil"||surf==="acid")?350:750;
+        r.vx=move*Math.max(maxSp,Math.abs(r.vx)-brake*dt);
+      }
       /* 只朝目標加速，不把加速區/電扇等外力推出的速度夾回去 */
       if(move>0&&r.vx<target)r.vx=Math.min(target,r.vx+accel*dt);
       else if(move<0&&r.vx>target)r.vx=Math.max(target,r.vx-accel*dt);
@@ -1329,11 +1405,11 @@ function stepRace(state,dt){
     var jumpEdge=input.jump&&!r.prevJump;
     if(jumpEdge){
       if(inWater){r.vy=-335;if(state.onEvent)state.onEvent("jump",r);}
-      else if(r.ground||r.coyote>0){r.vy=inAnti?JUMP_V:-JUMP_V;r.ground=false;r.coyote=0;r.ownJumpT=0.4;
+      else if(r.ground||r.coyote>0){var jv=JUMP_V*(r.sprinting?SPRINT_JUMP_MUL:1);r.vy=inAnti?jv:-jv; /* 衝刺跳更高x1.22 */r.ground=false;r.coyote=0;r.ownJumpT=0.4;
         if(state.onEvent)state.onEvent("jump",r);}
     }
     if(r.ownJumpT>0)r.ownJumpT-=dt;
-    if(!input.jump&&r.prevJump&&r.ownJumpT>0&&r.vy<-175&&r.vy>-465&&!inAnti)r.vy=-175; /* 只截斷自己跳躍，不截斷彈簧/彈簧墊彈跳 */
+    if(!input.jump&&r.prevJump&&r.ownJumpT>0&&r.vy<-175&&r.vy>-560&&!inAnti)r.vy=-175; /* 只截斷自己跳躍，不截斷彈簧/彈簧墊彈跳 */
     r.prevJump=!!input.jump;
     if(inWater&&input.jump)ay-=1500;
     /* 燃燒中：燙得往前加速亂跑；進水/踩水/雨中熄滅 */
@@ -1625,7 +1701,7 @@ function aiTarget(state,r){
 function aiInput(state,idx){
   var r=state.runners[idx],level=state.level;
   if(!r||r.finished||r.deadT>0){if(r){r._aiStuck=0;r._aiT=state.time;}
-    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};}
+    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false,sprint:false};}
   var inp=(level.waypoints&&level.waypoints.length)?aiWaypoint(state,idx):aiRight(state,idx);
   var prog=(r.checkpoint||0)*10+progressOf(r,level);
   var dtAi=clamp(state.time-(r._aiT===undefined?state.time:r._aiT),0,0.1);
@@ -1647,10 +1723,11 @@ function aiInput(state,idx){
        回最後通過的檢查點重跑路線補過，絕不卡死；人類玩家不強制傳送 */
     r.deaths++;respawnRunner(state,r);
     r._backWp=false;r._aiStuck=0;r._aiNoProg=0;r._aiBest=undefined;r._aiAx=undefined;
-    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};
+    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false,sprint:false};
   }
   if(r._aiStuck>1.8){ /* 卡住脫困：朝檢查點方向跳＋翻滾，週期性重試直到有進展 */
     inp.move=tgt0.x>=r.x?1:-1;
+    inp.sprint=r.ground&&r.stamina>0.2;
     if(r.ground){inp.jump=true;inp.pounce=false;
       if(!(r.rollCd>0)&&!level.vertical&&!level.grav)inp.roll=true;}
     if(r._aiStuck>2.6){r._aiStuck=0;r._aiAx=undefined;}
@@ -1688,7 +1765,7 @@ function aiWaypoint(state,idx){
   var dir=Math.abs(dx)>26?(dx>0?1:-1):0;
   var inWater=level.zones.some(function(z){return z.kind==="water"&&
     r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
-  if(inWater)return{move:dir||(tgt.x>=r.x?1:-1),jump:dy<-24||Math.sin(state.time*5+idx)>0.25,depth:-(r.z||0),roll:false,pounce:false,turn:false};
+  if(inWater)return{move:dir||(tgt.x>=r.x?1:-1),jump:dy<-24||Math.sin(state.time*5+idx)>0.25,depth:-(r.z||0),roll:false,pounce:false,turn:false,sprint:false};
   var jump=false,feet=r.y+r.h/2,forceJump=false,suppressJump=false,aiHazard=false,aiGap=false;
   /* 目標在上方且附近有彈簧墊：先走去踩墊彈上去（101 陽台） */
   if(dy<-36&&r.ground){
@@ -1742,8 +1819,11 @@ function aiWaypoint(state,idx){
   var aiDepth=aiHazard?((r.z||0)>0?-1:1):clamp(-(r.z||0)*1.6,-1,1);
   var aiRoll=aiHazard&&r.ground&&!(r.rollCd>0)&&Math.abs(r.z||0)<0.45&&!level.grav&&!level.vertical;
   var aiPounce=aiGap&&jump&&r.ground&&!(r.pounceCd>0)&&!level.vertical&&!level.grav&&((r.checkpoint+idx)%2===0); /* 低重力/垂直關不用位移動作，免跳過檢查點卡關 */
+  var aiSprint=dir!==0&&r.ground&&!aiHazard&&(r.stamina===undefined||r.stamina>0.25)&&
+    ((Math.abs(dx)>220&&Math.abs(dy)<70&&!aiGap)||
+     (level.vertical&&(aiGap||r._padSeek))); /* 直線長距離衝刺;101往彈簧墊/缺口衝刺補基礎跑速調慢的跳距,危險不衝 */
   return{move:dir,jump:(jump&&!aiPounce)||(!r.ground&&r.vy<0&&r.prevJump),
-    depth:aiDepth,roll:aiRoll,pounce:aiPounce,turn:aiHazard&&!(r.turnCd>0)};
+    depth:aiDepth,roll:aiRoll,pounce:aiPounce,turn:aiHazard&&!(r.turnCd>0),sprint:aiSprint};
 }
 function aiRight(state,idx){
   var r=state.runners[idx],level=state.level;
@@ -1753,7 +1833,7 @@ function aiRight(state,idx){
   var dir=Math.abs(tdx)>26?(tdx>0?1:-1):1; /* 已在目標 x 附近卻沒登記（高度不對）：續往前穿過登記窗落下 */
   var inWater=level.zones.some(function(z){return z.kind==="water"&&
     r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
-  if(inWater)return{move:dir,jump:r.y>560||Math.sin(state.time*5+idx)>0.2,depth:-(r.z||0),roll:false,pounce:false,turn:false};
+  if(inWater)return{move:dir,jump:r.y>560||Math.sin(state.time*5+idx)>0.2,depth:-(r.z||0),roll:false,pounce:false,turn:false,sprint:false};
   if(r.ground||r.coyote>0){
     var probeX=r.x+dir*34,groundAhead=false,wallAhead=false;
     level.solids.forEach(function(sp){
@@ -1778,9 +1858,11 @@ function aiRight(state,idx){
   /* 跳躍中放開按鍵會截斷跳高：AI 用節奏按放模擬按住 */
   var aiDepth2=aiHazard2?((r.z||0)>0?-1:1):clamp(-(r.z||0)*1.6,-1,1);
   var aiRoll2=aiHazard2&&r.ground&&!(r.rollCd>0)&&Math.abs(r.z||0)<0.45;
-  var aiPounce2=aiGap2&&jump&&r.ground&&!(r.pounceCd>0)&&((r.checkpoint+idx)%2===0);
+  var aiPounce2=aiGap2&&jump&&r.ground&&!(r.pounceCd>0);
+  var aiSprint2=r.ground&&!aiHazard2&&Math.abs(tdx)>220&& /* 缺口前也衝刺:寬缺口要衝刺跳才過得去 */
+    (r.stamina===undefined||r.stamina>0.25); /* 直線衝刺追檢查點 */
   return{move:dir,jump:(jump&&!aiPounce2)||(!r.ground&&r.vy<0&&r.prevJump),
-    depth:aiDepth2,roll:aiRoll2,pounce:aiPounce2,turn:aiHazard2&&!(r.turnCd>0)};
+    depth:aiDepth2,roll:aiRoll2,pounce:aiPounce2,turn:aiHazard2&&!(r.turnCd>0),sprint:aiSprint2};
 }
 /*PHYS-CORE-END*/
 
@@ -1839,6 +1921,106 @@ function sfx(name){
   else if(name==="portal"){beep(900,0.1);beep(1400,0.14,0.08);}
   else if(name==="whistle")beep(1560,0.22);
 }
+
+/* ===== 背景音樂（2027-01-01 使用者定：加入音樂）=====
+   WebAudio 程序生成、無外部檔案：佈置輕鬆版（慢、稀疏）、競賽節奏版
+   （快、加鼓點/hat）、選單中速；七關不同根音/波形/速度（音色變化）。
+   預設開啟，瀏覽器規定需使用者互動後才能播：首次點按/按鍵才啟動，
+   不擋操作；齒輪可開關與調音量（physicsMusicV1/physicsMusicVolV1 記住）。 */
+var musicOn=true,musicVol=0.5;
+try{musicOn=localStorage.getItem("physicsMusicV1")!=="0";
+  var mv=parseFloat(localStorage.getItem("physicsMusicVolV1"));
+  if(mv>=0&&mv<=1)musicVol=mv;}catch(e){}
+var musicGain=null,musicTimer=null,musicStep=0,musicNextT=0,musicMode="";
+var MUSIC_THEMES=[ /* 七關:根音midi/波形/競賽BPM */
+  {root:60,wave:"triangle",bpm:132}, /* 草原 */
+  {root:57,wave:"sawtooth",bpm:140}, /* 岩漿工廠 */
+  {root:62,wave:"sine",bpm:126},     /* 溪谷 */
+  {root:59,wave:"triangle",bpm:120}, /* 天空遺跡 */
+  {root:65,wave:"square",bpm:136},   /* 台北101 */
+  {root:62,wave:"sine",bpm:124},     /* 高山低谷 */
+  {root:55,wave:"sine",bpm:112}];    /* 太空站 */
+var MUSIC_CHORDS=[0,7,9,5]; /* I-V-vi-IV 根音偏移 */
+var MUSIC_MEL=[0,-1,4,-1,7,-1,4,2, 0,-1,4,-1,9,-1,7,4,
+               5,-1,9,-1,12,-1,9,7, 4,-1,2,-1,0,-1,-1,-1]; /* 五聲音階旋律(32步) */
+function musicEnsureCtx(){
+  if(!audioCtx){try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return false;}}
+  if(audioCtx.state==="suspended")audioCtx.resume();
+  if(!musicGain){musicGain=audioCtx.createGain();
+    musicGain.gain.value=musicOn?musicVol*0.32:0;musicGain.connect(audioCtx.destination);}
+  return true;
+}
+function musicNote(midi,t,dur,wave,vol){
+  var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type=wave;o.frequency.value=440*Math.pow(2,(midi-69)/12);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(musicGain);o.start(t);o.stop(t+dur+0.05);
+}
+function musicHat(t,vol){ /* 競賽鼓點:短噪聲 hat */
+  var len=audioCtx.sampleRate*0.04,buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate);
+  var d=buf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=audioCtx.createBufferSource();src.buffer=buf;
+  var f=audioCtx.createBiquadFilter();f.type="highpass";f.frequency.value=6500;
+  var g=audioCtx.createGain();g.gain.value=vol;
+  src.connect(f);f.connect(g);g.connect(musicGain);src.start(t);
+}
+function musicCurrentMode(){
+  if(typeof phase==="undefined"||!phase)return"menu";
+  if(phase==="race"||phase==="countdown")return"race";
+  if(phase==="place")return"place";
+  return"menu";
+}
+function musicSchedule(){
+  if(!musicOn||!audioCtx||audioCtx.state!=="running")return;
+  var mode=musicCurrentMode();
+  var theme=MUSIC_THEMES[(typeof level!=="undefined"&&level&&level.theme)||0]||MUSIC_THEMES[0];
+  var bpm=mode==="race"?theme.bpm:(mode==="place"?theme.bpm-30:theme.bpm-16);
+  var stepDur=60/bpm/2; /* 八分音符一步 */
+  if(musicNextT<audioCtx.currentTime+0.05){musicNextT=audioCtx.currentTime+0.06;musicStep=0;}
+  while(musicNextT<audioCtx.currentTime+0.35){
+    var st=musicStep%32,bar=(musicStep>>3)%4,t=musicNextT;
+    var chord=theme.root+MUSIC_CHORDS[bar];
+    if(st%8===0)musicNote(chord-12,t,stepDur*3.6,"triangle",0.20); /* 低音根音 */
+    if(mode!=="place"&&st%8===4)musicNote(chord-5,t,stepDur*1.8,"triangle",0.12);
+    var mel=MUSIC_MEL[st];
+    if(mel>=0&&(mode!=="place"||st%2===0)) /* 佈置版旋律減半、輕鬆 */
+      musicNote(theme.root+12+mel+(bar===2?2:0),t,stepDur*1.7,theme.wave,mode==="race"?0.10:0.075);
+    if(mode==="race"){ /* 競賽節奏:hat 每步、重拍低鼓感 */
+      musicHat(t,st%2?0.05:0.09);
+      if(st%8===0||st%8===4)musicNote(chord-24,t,0.16,"sine",0.30);
+    }
+    musicStep++;musicNextT+=stepDur;
+  }
+  musicMode=mode;
+}
+function musicStart(){
+  if(!musicOn)return;
+  if(!musicEnsureCtx())return;
+  if(musicGain)musicGain.gain.value=musicVol*0.32;
+  if(!musicTimer)musicTimer=setInterval(musicSchedule,110);
+  musicSchedule();
+}
+function musicStop(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+  if(musicGain&&audioCtx)musicGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.05);
+}
+function musicSetOn(on){
+  musicOn=!!on;
+  try{localStorage.setItem("physicsMusicV1",musicOn?"1":"0");}catch(e){}
+  if(musicOn)musicStart();else musicStop();
+}
+function musicSetVol(v){
+  musicVol=clamp(v,0,1);
+  try{localStorage.setItem("physicsMusicVolV1",String(musicVol));}catch(e){}
+  if(musicGain&&audioCtx&&musicOn)
+    musicGain.gain.setTargetAtTime(musicVol*0.32,audioCtx.currentTime,0.05);
+}
+/* 首次互動解鎖音訊（瀏覽器 autoplay 政策），之後音樂自動播、不擋操作 */
+["pointerdown","keydown","touchstart"].forEach(function(ev){
+  window.addEventListener(ev,function(){if(musicOn)musicStart();},{passive:true});
+});
 
 /* ===== 遊戲狀態 ===== */
 var PLAYER_COLORS=["#ef4444","#3b82f6","#22c55e","#f59e0b"];
@@ -1956,7 +2138,7 @@ function startRound(){
   roundScores=[];
   players.forEach(function(p){p.ready=false;p.passed=0;p.acted=false;});
   runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
-  inputs=players.map(function(){return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};});
+  inputs=players.map(function(){return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false,sprint:false};});
   phase="place";placeLeft=TURN_SEC;placeTurn=players.length?(round-1)%players.length:0;turnPlacedId=null;turnUsed=false;endReason="";countLeft=0;camFocus=null;turnSeq++;
   selPropId=null;simState=null;
   defaultManualCam();camSnap=true;updatePadVisibility();
@@ -1968,7 +2150,7 @@ function startRound(){
 function startRace(){
   phase="race";selPropId=null;
   runners=players.map(function(p,i){return newRunner(i,level,players[i]&&players[i].charId);});
-  inputs=players.map(function(){return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};});
+  inputs=players.map(function(){return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false,sprint:false};});
   props.forEach(function(p){p._rt={ang:0,vel:0,boost:1,anim:0,spent:0};});
   simState={level:level,props:props,runners:runners,time:0,inputs:inputs,
     crumble:{},finishCount:0,
@@ -2188,7 +2370,7 @@ function sendIntent(it){
 function applyControl(idx,ctrl){
   if(phase!=="race"||!players[idx]||!ctrl)return false;
   inputs[idx]={move:clamp(+ctrl.move||0,-1,1),jump:!!ctrl.jump,
-    depth:clamp(+ctrl.depth||0,-1,1),roll:!!ctrl.roll,pounce:!!ctrl.pounce,turn:!!ctrl.turn};
+    depth:clamp(+ctrl.depth||0,-1,1),roll:!!ctrl.roll,pounce:!!ctrl.pounce,turn:!!ctrl.turn,sprint:!!ctrl.sprint};
   return true;
 }
 
@@ -2422,7 +2604,7 @@ $("actMode").onclick=function(){var p=selProp();if(p)sendIntent({kind:"mode",id:
 $("actDel").onclick=function(){var p=selProp();if(p)sendIntent({kind:"remove",id:p.id});};
 
 /* ===== milk-pad 操作（左搖桿跑、右環跳躍；開跑才顯示） ===== */
-var pad=null,padMove={x:0,y:0},padJumpBtn=false,padRollBtn=false,padPounceBtn=false,padTurnBtn=false;
+var pad=null,padMove={x:0,y:0},padJumpBtn=false,padRollBtn=false,padPounceBtn=false,padTurnBtn=false,padSprintBtn=false;
 function ensurePad(){
   if(pad||!window.MilkPad)return;
   pad=MilkPad.create({
@@ -2431,6 +2613,8 @@ function ensurePad(){
     rightButtons:[
       {id:"jump",icon:"⬆",label:"跳躍",color:"#0369a1",primary:true,
        onDown:function(){padJumpBtn=true;},onUp:function(){padJumpBtn=false;}},
+      {id:"sprint",icon:"💨",label:"衝刺",color:"#ea580c",
+       onDown:function(){padSprintBtn=true;},onUp:function(){padSprintBtn=false;}},
       {id:"roll",icon:"🌀",label:"翻滾",color:"#7c3aed",
        onDown:function(){padRollBtn=true;},onUp:function(){padRollBtn=false;}},
       {id:"pounce",icon:"🐾",label:"前撲",color:"#dc2626",
@@ -2457,7 +2641,7 @@ function myPadInput(){
   var move=Math.abs(padMove.x)>0.18?padMove.x:0;
   var depth=Math.abs(padMove.y)>0.22?padMove.y:0; /* 搖桿下=往前景、上=往背景（立體景深） */
   return{move:move,jump:padJumpBtn,depth:depth,
-    roll:padRollBtn,pounce:padPounceBtn,turn:padTurnBtn};
+    roll:padRollBtn,pounce:padPounceBtn,turn:padTurnBtn,sprint:padSprintBtn};
 }
 /* 動作冷卻顯示在按鍵上（秒數倒數，冷卻中灰階） */
 var padCdAt=0;
@@ -2467,13 +2651,16 @@ function refreshPadCooldowns(now){
   function cd(id,label,v){pad.setButtonState(id,{disabled:v>0.05,
     label:v>0.05?label+" "+v.toFixed(1):label});}
   cd("roll","翻滾",r.rollCd||0);cd("pounce","前撲",r.pounceCd||0);cd("turn","轉向",r.turnCd||0);
+  var stam=r.stamina===undefined?1:r.stamina;
+  pad.setButtonState("sprint",{disabled:!!r.stamLock||stam<=0.02,active:!!r.sprinting,
+    label:"衝刺 "+Math.round(stam*100)+"%"}); /* 體力%顯示在衝刺鍵上 */
 }
 /* 鍵盤：P1/自己 A D W（或方向鍵，非同裝置時）；同裝置 P2 方向鍵 */
 var keysDown={};
 window.addEventListener("keydown",function(e){
   if(e.target&&(e.target.tagName==="INPUT"||e.target.tagName==="TEXTAREA"))return;
   keysDown[e.code]=true;
-  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].indexOf(e.code)>=0)e.preventDefault();
+  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft"].indexOf(e.code)>=0)e.preventDefault();
 });
 window.addEventListener("keyup",function(e){keysDown[e.code]=false;});
 function keyboardInput(playerSlot){
@@ -2481,12 +2668,13 @@ function keyboardInput(playerSlot){
     return{move:(keysDown.ArrowRight?1:0)-(keysDown.ArrowLeft?1:0),
       depth:(keysDown.ArrowDown?1:0)-(keysDown.ArrowUp?1:0),
       jump:!!(keysDown.ShiftRight||keysDown.Numpad0),
-      roll:!!keysDown.Comma,pounce:!!keysDown.Period,turn:!!keysDown.Slash};
+      roll:!!keysDown.Comma,pounce:!!keysDown.Period,turn:!!keysDown.Slash,sprint:!!keysDown.KeyM};
   /* P1/自己：A D 移動、W S 景深、空白跳、F翻滾 G前撲 Q轉向（方向鍵同義） */
   var move=((keysDown.KeyD||keysDown.ArrowRight)?1:0)-((keysDown.KeyA||keysDown.ArrowLeft)?1:0);
   var depth=((keysDown.KeyS||keysDown.ArrowDown)?1:0)-((keysDown.KeyW||keysDown.ArrowUp)?1:0);
   return{move:move,depth:depth,jump:!!keysDown.Space,
-    roll:!!keysDown.KeyF,pounce:!!keysDown.KeyG,turn:!!keysDown.KeyQ};
+    roll:!!keysDown.KeyF,pounce:!!keysDown.KeyG,turn:!!keysDown.KeyQ,
+    sprint:!!(keysDown.ShiftLeft||keysDown.KeyL)};
 }
 function localControlInput(slot){
   var b=keyboardInput(slot);
@@ -2494,7 +2682,7 @@ function localControlInput(slot){
   var a=myPadInput();
   return{move:b.move!==0?b.move:a.move,jump:a.jump||b.jump,
     depth:b.depth!==0?b.depth:a.depth,
-    roll:a.roll||b.roll,pounce:a.pounce||b.pounce,turn:a.turn||b.turn};
+    roll:a.roll||b.roll,pounce:a.pounce||b.pounce,turn:a.turn||b.turn,sprint:a.sprint||b.sprint};
 }
 
 /* ===== 粒子＋電影特效（純視覺；齒輪可關，localStorage 記住） ===== */
@@ -3202,8 +3390,8 @@ function drawParallax(now,w,h){
 /* 場景裝飾（純視覺，平台/物理在 solids）：101 玻璃帷幕塔身、高山岩層坡面、太空站 */
 function drawDecor(now,vb){
   if(level.decor==="tower101"){
-    for(var seg=0;seg<8;seg++){
-      var yBot=2540-seg*280,yTop=yBot-280,hwB=335-seg*21,hwT=335-(seg+1)*21;
+    for(var seg=0;seg<12;seg++){
+      var yBot=(level.h-160)-seg*280,yTop=yBot-280,hwB=335-seg*14,hwT=335-(seg+1)*14;
       if(vb&&(yBot<vb.y0||yTop>vb.y1))continue;
       ctx.save();ctx.beginPath();
       ctx.moveTo(750-hwB,yBot);ctx.lineTo(750-hwT,yTop);
@@ -3243,13 +3431,13 @@ function drawDecor(now,vb){
     ctx.beginPath();ctx.arc(750,112,9+3*Math.sin(now/280),0,Math.PI*2);
     ctx.fillStyle="#ef4444";ctx.fill();
     ctx.font="1000 44px sans-serif";ctx.textAlign="center";
-    ctx.fillStyle="rgba(10,40,58,.75)";ctx.fillText("101",752,2462);
-    ctx.fillStyle="#fef9c3";ctx.fillText("101",750,2460);
+    ctx.fillStyle="rgba(10,40,58,.75)";ctx.fillText("101",752,level.h-238);
+    ctx.fillStyle="#fef9c3";ctx.fillText("101",750,level.h-240);
   }else if(level.decor==="mountain"){
-    ctx.save();ctx.beginPath();ctx.moveTo(-60,180);ctx.lineTo(3220,980);
-    ctx.lineTo(3920,980);ctx.lineTo(3920,1120);ctx.lineTo(-60,1120);
+    ctx.save();ctx.beginPath();ctx.moveTo(-60,180);ctx.lineTo(level.w-700,980);
+    ctx.lineTo(level.w,980);ctx.lineTo(level.w,1120);ctx.lineTo(-60,1120);
     ctx.closePath();ctx.clip();
-    var mx0=vb?Math.max(-60,vb.x0):-60,mx1=vb?Math.min(3920,vb.x1):3920;
+    var mx0=vb?Math.max(-60,vb.x0):-60,mx1=vb?Math.min(level.w,vb.x1):level.w;
     var my0=vb?Math.max(120,vb.y0):120,my1=vb?Math.min(1120,vb.y1):1120;
     if(mx1>mx0&&my1>my0)fillTex(mx0,my0,mx1-mx0,my1-my0,"strata",0);
     var msh=ctx.createLinearGradient(0,120,0,1120);
@@ -3257,8 +3445,8 @@ function drawDecor(now,vb){
     msh.addColorStop(1,"rgba(20,50,24,.45)");
     ctx.fillStyle=msh;ctx.fillRect(mx0,my0,mx1-mx0,my1-my0);
     /* 草坡斑塊 */
-    for(var gi=0;gi<70;gi++){var gx2=hashRand(gi*3.7)*3300;
-      var gy2=180+(gx2+60)/3280*800+20+hashRand(gi*7.1)*90;
+    for(var gi=0;gi<70;gi++){var gx2=hashRand(gi*3.7)*(level.w-800);
+      var gy2=180+(gx2+60)/(level.w-760)*800+20+hashRand(gi*7.1)*90;
       ctx.fillStyle="rgba(76,148,44,"+(0.25+hashRand(gi)*0.4)+")";
       ctx.beginPath();ctx.ellipse(gx2,gy2,60+hashRand(gi*2)*110,16+hashRand(gi*5)*22,-0.24,0,Math.PI*2);ctx.fill();}
     ctx.restore();
@@ -3269,26 +3457,26 @@ function drawDecor(now,vb){
     ctx.strokeStyle="rgba(190,220,250,.8)";ctx.lineWidth=2.4;
     ctx.beginPath();ctx.moveTo(-60,180);ctx.lineTo(480,180);ctx.stroke();
     /* 松林 */
-    for(var tx=520;tx<3150;tx+=150){
-      var ty=180+(tx+60)/3280*800;
+    for(var tx=520;tx<level.w-800;tx+=150){
+      var ty=180+(tx+60)/(level.w-760)*800;
       if(hashRand(tx*1.31)>0.22)
         drawPine(tx+(hashRand(tx)-0.5)*50,ty+16,1.15+hashRand(tx*2.7)*0.9,
           "#1d4d2e","#2f7a44",ty<430);}
     /* 瀑布：水紋流動＋泡沫 */
-    ctx.save();ctx.beginPath();ctx.rect(3168,786,84,196);ctx.clip();
-    fillTex(3168,786,84,196,"water",0,0,-(now/7)%256);
+    ctx.save();ctx.beginPath();ctx.rect(level.w-752,786,84,196);ctx.clip();
+    fillTex(level.w-752,786,84,196,"water",0,0,-(now/7)%256);
     ctx.fillStyle="rgba(255,255,255,.35)";
     for(var fy=790;fy<980;fy+=26){
       var fo=((fy+now/6)%52);
-      ctx.beginPath();ctx.ellipse(3210+Math.sin(now/260+fy/40)*9,fy+fo*0.4,26,5,0,0,Math.PI*2);ctx.fill();}
+      ctx.beginPath();ctx.ellipse(level.w-710+Math.sin(now/260+fy/40)*9,fy+fo*0.4,26,5,0,0,Math.PI*2);ctx.fill();}
     ctx.restore();
-    for(var bi=0;bi<12;bi++){var bx3=3176+hashRand(bi*4.3+((now/420)|0))*68;
+    for(var bi=0;bi<12;bi++){var bx3=level.w-744+hashRand(bi*4.3+((now/420)|0))*68;
       ctx.fillStyle="rgba(255,255,255,.85)";ctx.beginPath();
       ctx.arc(bx3,976-hashRand(bi*9.1)*12,3+hashRand(bi*3)*6,0,Math.PI*2);ctx.fill();}
   }else if(level.decor==="space"){
     /* 星空（世界座標，閃爍） */
     for(var si=0;si<170;si++){
-      var sx=hashRand(si*3.1)*3300,sy=hashRand(si*7.7)*700;
+      var sx=hashRand(si*3.1)*level.w,sy=hashRand(si*7.7)*700;
       if(vb&&(sx<vb.x0||sx>vb.x1||sy<vb.y0||sy>vb.y1))continue;
       ctx.globalAlpha=0.3+0.65*Math.abs(Math.sin(now/800+si*1.9));
       ctx.fillStyle=si%9?"#fff":"#bfe0ff";ctx.beginPath();
@@ -3298,7 +3486,7 @@ function drawDecor(now,vb){
         ctx.moveTo(sx,sy-7);ctx.lineTo(sx,sy+7);ctx.stroke();}}
     ctx.globalAlpha=1;
     /* 地球：海洋漸層＋大陸＋雲帶＋晨昏線＋大氣光暈 */
-    var ex=3050,ey=110,er=150;
+    var ex=level.w-250,ey=110,er=150;
     var atm=ctx.createRadialGradient(ex,ey,er*0.92,ex,ey,er*1.22);
     atm.addColorStop(0,"rgba(96,180,255,.5)");atm.addColorStop(1,"rgba(96,180,255,0)");
     ctx.fillStyle=atm;ctx.beginPath();ctx.arc(ex,ey,er*1.22,0,Math.PI*2);ctx.fill();
@@ -3306,7 +3494,7 @@ function drawDecor(now,vb){
     var oc=ctx.createRadialGradient(ex-52,ey-58,20,ex,ey,er*1.15);
     oc.addColorStop(0,"#5db9f5");oc.addColorStop(0.55,"#2470c4");oc.addColorStop(1,"#0d3a78");
     ctx.fillStyle=oc;ctx.fillRect(ex-er,ey-er,er*2,er*2);
-    [[2980,60,52],[3090,130,64],[3010,170,38],[3130,52,30],[2952,140,26]].forEach(function(b){
+    [[ex-70,60,52],[ex+40,130,64],[ex-40,170,38],[ex+80,52,30],[ex-98,140,26]].forEach(function(b){
       ctx.fillStyle="#3d9e57";ctx.beginPath();
       ctx.ellipse(b[0],b[1],b[2],b[2]*0.55,0.5,0,Math.PI*2);ctx.fill();
       ctx.fillStyle="#7ac74f";ctx.beginPath();
@@ -3332,8 +3520,8 @@ function drawDecor(now,vb){
     for(var ri2=0;ri2<12;ri2++){var ra=ri2/12*Math.PI*2;
       ctx.fillStyle=ri2%3?"rgba(255,220,150,.9)":"rgba(120,220,255,.9)";
       ctx.beginPath();ctx.arc(1650+Math.cos(ra)*300,360+Math.sin(ra)*300,4.6,0,Math.PI*2);ctx.fill();}
-    fillTex(-40,648,3380,32,"hull",4);
-    ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(-40,672,3380,8);
+    fillTex(-40,648,level.w+80,32,"hull",4);
+    ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(-40,672,level.w+80,8);
     /* 衛星 */
     ctx.save();ctx.translate(420,150);ctx.rotate(Math.sin(now/2400)*0.08);
     ctx.fillStyle="#2a5ea8";ctx.fillRect(-96,-17,72,34);ctx.fillRect(24,-17,72,34);
@@ -4045,6 +4233,16 @@ function drawRunner(r,i,now){
   var label=p.icon+p.name+(i===myIdx?" ▼":""),tw=ctx.measureText(label).width+14;
   ctx.fillStyle="rgba(8,16,40,.75)";rr(r.x+doff.x-tw/2,r.y+doff.y-r.h/2-62-bob*0.55,tw,20,10);ctx.fill();
   ctx.fillStyle="#fff";ctx.fillText(label,r.x+doff.x,r.y+doff.y-r.h/2-47-bob*0.55);
+  /* 體力條:衝刺中或未滿才畫(不擋畫面),耗盡鎖定變紅 */
+  var stamV=r.stamina===undefined?1:r.stamina;
+  if(r.sprinting||stamV<0.99){
+    var bw2=44,bx2=r.x+doff.x-bw2/2,by2=r.y+doff.y-r.h/2-40-bob*0.55;
+    ctx.fillStyle="rgba(8,16,40,.7)";rr(bx2-1,by2-1,bw2+2,7,3);ctx.fill();
+    ctx.fillStyle=r.stamLock?"#f87171":(r.sprinting?"#fb923c":"#4ade80");
+    if(stamV>0.01){rr(bx2,by2,bw2*stamV,5,2);ctx.fill();}
+    if(r.sprinting){ctx.font="900 11px sans-serif";ctx.fillStyle="#ffedd5";
+      ctx.fillText("💨",bx2+bw2+9,by2+6);}
+  }
   /* 人類指引箭頭：永遠指向下一個未過檢查點（全過完指終點）；
      檢查點在身後（飛過頭）箭頭轉向＋紅字「回去過🚩」，不讓人卡在終點不知道要回頭。 */
   if(i===myIdx&&phase==="race"&&!r.finished&&typeof aiTarget==="function"){
@@ -4625,11 +4823,11 @@ function loop(ts){
     if(phase==="race"&&myIdx>=0&&padConn&&window.MilkNet){
       var c=localControlInput(0);
       var sig=[c.move.toFixed(2),c.depth.toFixed(2),c.jump?1:0,c.roll?1:0,
-        c.pounce?1:0,c.turn?1:0].join("/");
+        c.pounce?1:0,c.turn?1:0,c.sprint?1:0].join("/");
       if(sig!==lastCtrlSent||ts-ctrlSentAt>90){
         lastCtrlSent=sig;ctrlSentAt=ts;
         MilkNet.send(padConn,{t:"ctrl",move:+c.move.toFixed(2),jump:c.jump,
-          depth:+c.depth.toFixed(2),roll:c.roll,pounce:c.pounce,turn:c.turn});
+          depth:+c.depth.toFixed(2),roll:c.roll,pounce:c.pounce,turn:c.turn,sprint:c.sprint});
       }
     }
   }
@@ -4695,7 +4893,8 @@ function broadcastSim(){
       +(r.z||0).toFixed(2),+(r.turnT||0).toFixed(2),+(r.rollCd||0).toFixed(2),
       +(r.pounceCd||0).toFixed(2),+(r.turnCd||0).toFixed(2),
       +(r.rollT||0).toFixed(2),+(r.pounceT||0).toFixed(2),r.frontView?1:0,
-      +(r.landT||0).toFixed(2),+(r.burnT||0).toFixed(2)];}),
+      +(r.landT||0).toFixed(2),+(r.burnT||0).toFixed(2),
+      +(r.stamina===undefined?1:r.stamina).toFixed(2),r.sprinting?1:0,r.stamLock?1:0];}),
     seesaws:seesaws,boosts:boosts,spent:spent,crumble:crumble};
   seats.forEach(function(c){if(c&&window.MilkNet)MilkNet.send(c,m);});
 }
@@ -4714,7 +4913,8 @@ function guestInterpolate(dt){
     if(t.length>11){r.z=(r.z||0)+((+t[11]||0)-(r.z||0))*k;r.turnT=+t[12]||0;
       r.rollCd=+t[13]||0;r.pounceCd=+t[14]||0;r.turnCd=+t[15]||0;
       r.rollT=+t[16]||0;r.pounceT=+t[17]||0;r.frontView=!!t[18];
-      if(t.length>19)r.landT=+t[19]||0;if(t.length>20)r.burnT=+t[20]||0;}
+      if(t.length>19)r.landT=+t[19]||0;if(t.length>20)r.burnT=+t[20]||0;
+      if(t.length>21){r.stamina=+t[21];r.sprinting=!!t[22];r.stamLock=!!t[23];}}
     if(r.x>r.maxX)r.maxX=r.x;
   });
 }
@@ -5199,6 +5399,13 @@ if(window.MilkUI){
     /* extra 常駐顯示（不設 visible）：齒輪所有頁面常駐，回選單隨時可走；
        已在選單時點選為無害的原地重整，host/guest 清理見 backToMenu */
     extra:[{id:"backToMenu",icon:"🎮",label:"回遊戲選單",onClick:backToMenu},
+      {id:"musicToggle",icon:"🎵",label:"音樂開/關",onClick:function(){
+        musicSetOn(!musicOn);toast(musicOn?"🎵 音樂開啟":"🔇 音樂關閉");}},
+      {id:"musicVol",icon:"🔉",label:"音樂音量",onClick:function(){
+        var steps=[0.25,0.5,0.75,1],ni=0;
+        for(var vi=0;vi<steps.length;vi++)if(musicVol<steps[vi]-0.01){ni=vi;break;}
+        musicSetVol(steps[ni]);if(musicOn)musicStart();
+        toast("🎵 音樂音量 "+Math.round(musicVol*100)+"%");}},
       {id:"fxToggle",icon:"🎬",label:"電影特效開/關",onClick:function(){
         fxOn=!fxOn;
         try{localStorage.setItem("physicsFxV1",fxOn?"1":"0")}catch(e){}
@@ -5240,6 +5447,10 @@ window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   myCharId:myCharId,setMyChar:setMyChar,
   CHAR_PHYS:CHAR_PHYS,charPhys:charPhys,depthNear:depthNear,depthOff:depthOff,project:project,unproject:unproject,isoVec:isoVec,worldPos:worldPos,
   ACTION_CD:{roll:ROLL_CD,pounce:POUNCE_CD,turn:TURN_CD},
+  SPRINT:{runSpeed:RUN_SPEED,mul:SPRINT_MUL,jumpMul:SPRINT_JUMP_MUL,jumpV:JUMP_V},
+  MUSIC:{themes:MUSIC_THEMES,isOn:function(){return musicOn;},vol:function(){return musicVol;},
+    mode:function(){return musicMode;},setOn:musicSetOn,setVol:musicSetVol,start:musicStart,
+    currentMode:musicCurrentMode},
   getViewYaw:function(){return viewYaw;},FAN_TIERS:FAN_TIERS,fanTier:fanTier,
   PROP_CATS:PROP_CATS,PROP_INFO:PROP_INFO,propPlain:propPlain,showPropTip:showPropTip,igniteRunner:igniteRunner,propCatOf:propCatOf,propInteractions:propInteractions,explodeBomb:explodeBomb,openToolWheel:openToolWheel,refreshToolbar:refreshToolbar,
   setMatchRunning:function(v){matchRunning=!!v;},
