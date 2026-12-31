@@ -205,7 +205,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script>/* 顯示端/操控端分離（milk-lobby roleGate） */if(window.MilkLobby&&MilkLobby.roleGate)MilkLobby.roleGate({mount:".modes",watch:"#scr-mode",display:["#modeQr","#modeLocal","#modeAi"],control:["#modeJoin","#modeAi"],solo:["#modeAi"],onRole:function(r){if(r!=="display"&&typeof closeHostRoom==="function")closeHostRoom();if(r!=="control")document.getElementById("guestJoinMount").classList.add("hidden");}});</script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.23"></script>
+<script src="shared/milk-ui.js?v=1.4.24"></script>
 <script src="shared/milk-pad.js?v=1.0.0"></script>
 <script src="shared/milk-char.js?v=1.6.1"></script>
 <script src="shared/milk-radial.js?v=1.1.0"></script>
@@ -1608,34 +1608,87 @@ function computeCamera(runners,level,viewW,viewH,focusIdx){
   if(halfH*2>=level.h+80)cy=level.h/2;
   return{cx:cx,cy:cy,scale:scale};
 }
-/* AI 跑酷：往右跑、探測前方地面/牆/危險就跳、水中游泳、卡住就跳 */
+/* AI 目標永遠是「下一個未過檢查點」，不是終點（2027-01-01 使用者回報：
+   電腦被彈飛到最後面、沒過檢查點又不會跑回去，卡死在終點）。
+   檢查點全過完才以終點為目標；飛過頭就主動跑回去補過再回來。 */
+function aiTarget(state,r){
+  var level=state.level,next=(r.checkpoint||0)+1;
+  if(next<level.checkpoints.length){
+    var cp=cpPoint(level,next),raw=level.checkpoints[next];
+    /* 數字型檢查點登記窗 x∈[cp,cp+300)：目標取窗內 +110，跑回去也進得了窗 */
+    return{x:cp.x+(raw&&typeof raw==="object"?0:110),y:cp.topY-23,cp:true,idx:next,wp:cp.wp};
+  }
+  return{x:level.goal.x+level.goal.w/2,y:level.goal.y+level.goal.h/2,cp:false,idx:-1,wp:1e9};
+}
+/* AI 跑酷：朝下一個檢查點跑（飛過頭會回頭）、探測前方地面/牆/危險就跳、
+   水中游泳；卡住偵測：一段時間進度無進展就朝檢查點跳＋翻滾脫困，不卡死。 */
 function aiInput(state,idx){
   var r=state.runners[idx],level=state.level;
-  if(!r||r.finished||r.deadT>0)return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};
-  if(level.waypoints&&level.waypoints.length)return aiWaypoint(state,idx);
-  return aiRight(state,idx);
+  if(!r||r.finished||r.deadT>0){if(r){r._aiStuck=0;r._aiT=state.time;}
+    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};}
+  var inp=(level.waypoints&&level.waypoints.length)?aiWaypoint(state,idx):aiRight(state,idx);
+  var prog=(r.checkpoint||0)*10+progressOf(r,level);
+  var dtAi=clamp(state.time-(r._aiT===undefined?state.time:r._aiT),0,0.1);
+  r._aiT=state.time;
+  var tgt0=aiTarget(state,r),tdist=Math.hypot(tgt0.x-r.x,tgt0.y-r.y);
+  if(r._aiBest===undefined||prog<r._aiBest-0.5){r._aiBest=prog;r._aiStuck=0;r._aiNoProg=0;r._aiBestDist=tdist;} /* 重生/掉回：重置基準 */
+  else if(prog>r._aiBest+0.002){r._aiBest=prog;r._aiStuck=0;r._aiNoProg=0;r._aiBestDist=tdist;}
+  else{
+    /* 朝檢查點距離有縮短（回頭補過中）也算有進展，不誤判卡住 */
+    if(tdist<(r._aiBestDist===undefined?1e18:r._aiBestDist)-18){r._aiBestDist=tdist;r._aiNoProg=0;}
+    else r._aiNoProg=(r._aiNoProg||0)+dtAi;
+    /* 位置錨點：有在移動（攀爬/回跑）就不累積卡住，只抓真的困在原地 */
+    if(r._aiAx===undefined||Math.hypot(r.x-r._aiAx,r.y-r._aiAy)>140){
+      r._aiAx=r.x;r._aiAy=r.y;r._aiStuck=0;}
+    else if(r.ground)r._aiStuck=(r._aiStuck||0)+dtAi*(Math.abs(r.vx||0)<70?1:0.35);
+    else r._aiStuck=Math.max(0,(r._aiStuck||0)-dtAi*0.5);
+  }
+  if(r._aiNoProg>8){ /* 長時間無進展（例：高山被彈飛谷底、逆爬梯田跳不上去）：
+       回最後通過的檢查點重跑路線補過，絕不卡死；人類玩家不強制傳送 */
+    r.deaths++;respawnRunner(state,r);
+    r._backWp=false;r._aiStuck=0;r._aiNoProg=0;r._aiBest=undefined;r._aiAx=undefined;
+    return{move:0,jump:false,depth:0,roll:false,pounce:false,turn:false};
+  }
+  if(r._aiStuck>1.8){ /* 卡住脫困：朝檢查點方向跳＋翻滾，週期性重試直到有進展 */
+    inp.move=tgt0.x>=r.x?1:-1;
+    if(r.ground){inp.jump=true;inp.pounce=false;
+      if(!(r.rollCd>0)&&!level.vertical&&!level.grav)inp.roll=true;}
+    if(r._aiStuck>2.6){r._aiStuck=0;r._aiAx=undefined;}
+  }
+  return inp;
 }
 /* 路徑點 AI（101 攀登／高山下坡／太空站）：朝下一個路徑點跑，該跳就跳，掉太低重抓路徑點 */
 function aiWaypoint(state,idx){
   var r=state.runners[idx],level=state.level,wps=level.waypoints;
   if(r.wp===undefined)r.wp=0;
-  var wp=wps[Math.min(r.wp,wps.length-1)],dx=wp.x-r.x,dy=wp.y-r.y;
-  if(r.ground&&dy<-(level.grav?175:72)){ /* 掉到目標下方太遠（正常跳高上不去）：重抓自己這層的路徑點再往上 */
+  /* 路徑點不得越過「下一個未過檢查點」：沒過檢查點前 wp 上限＝該檢查點的 wp，
+     被彈飛到終點（wp 已在後面）就逐格往回走補過檢查點，不在終點卡死。 */
+  var tgt=aiTarget(state,r),capWp=Math.min(tgt.wp,wps.length-1);
+  if(r.wp>capWp)r._backWp=true;
+  if(r._backWp&&r.wp<=capWp)r._backWp=false;
+  if(r._backWp){
+    var bw=wps[Math.max(capWp,r.wp-1)];
+    if(Math.abs(bw.x-r.x)<70&&Math.abs(bw.y-r.y)<100)r.wp=Math.max(capWp,r.wp-1);
+    if(r.wp<=capWp)r._backWp=false;
+  }
+  var wp=wps[r._backWp?Math.max(capWp,r.wp-1):Math.min(r.wp,wps.length-1)],dx=wp.x-r.x,dy=wp.y-r.y;
+  if(!r._backWp&&r.ground&&dy<-(level.grav?175:72)){ /* 掉到目標下方太遠（正常跳高上不去）：重抓自己這層的路徑點再往上 */
     var best=0,bd=1e18;
-    wps.forEach(function(p,i){var d=Math.abs(p.y-r.y)*2+Math.abs(p.x-r.x)*0.3;
+    wps.forEach(function(p,i){if(i>capWp)return; /* 重抓也不得跳過未過檢查點 */
+      var d=Math.abs(p.y-r.y)*2+Math.abs(p.x-r.x)*0.3;
       if(d<bd){bd=d;best=i;}});
     r.wp=best;wp=wps[best];dx=wp.x-r.x;dy=wp.y-r.y;
   }
-  if(r.wp<wps.length-1&&((Math.abs(dx)<64&&dy>-45&&dy<85)||(dy>72&&Math.abs(dx)<85))){
+  if(!r._backWp&&r.wp<Math.min(wps.length-1,capWp)&&((Math.abs(dx)<64&&dy>-45&&dy<85)||(dy>72&&Math.abs(dx)<85))){
     r.wp++;wp=wps[r.wp];dx=wp.x-r.x;dy=wp.y-r.y;
   }
-  if(r.wp<wps.length-1&&dy>62&&r.ground){ /* 已落到路徑點上一層：推進到下一個 */
+  if(!r._backWp&&r.wp<Math.min(wps.length-1,capWp)&&dy>62&&r.ground){ /* 已落到路徑點上一層：推進到下一個 */
     r.wp++;wp=wps[r.wp];dx=wp.x-r.x;dy=wp.y-r.y;
   }
   var dir=Math.abs(dx)>26?(dx>0?1:-1):0;
   var inWater=level.zones.some(function(z){return z.kind==="water"&&
     r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
-  if(inWater)return{move:dir||1,jump:dy<-24||Math.sin(state.time*5+idx)>0.25,depth:-(r.z||0),roll:false,pounce:false,turn:false};
+  if(inWater)return{move:dir||(tgt.x>=r.x?1:-1),jump:dy<-24||Math.sin(state.time*5+idx)>0.25,depth:-(r.z||0),roll:false,pounce:false,turn:false};
   var jump=false,feet=r.y+r.h/2,forceJump=false,suppressJump=false,aiHazard=false,aiGap=false;
   /* 目標在上方且附近有彈簧墊：先走去踩墊彈上去（101 陽台） */
   if(dy<-36&&r.ground){
@@ -1695,25 +1748,29 @@ function aiWaypoint(state,idx){
 function aiRight(state,idx){
   var r=state.runners[idx],level=state.level;
   var feet=r.y+r.h/2,jump=false,aiHazard2=false,aiGap2=false;
+  /* 目標＝下一個未過檢查點（全過完才是終點）：飛過頭 dir=-1 主動跑回去補過 */
+  var tgt=aiTarget(state,r),tdx=tgt.x-r.x;
+  var dir=Math.abs(tdx)>26?(tdx>0?1:-1):1; /* 已在目標 x 附近卻沒登記（高度不對）：續往前穿過登記窗落下 */
   var inWater=level.zones.some(function(z){return z.kind==="water"&&
     r.x>z.x&&r.x<z.x+z.w&&r.y>z.y-30&&r.y<z.y+z.h;});
-  if(inWater)return{move:1,jump:r.y>560||Math.sin(state.time*5+idx)>0.2,depth:-(r.z||0),roll:false,pounce:false,turn:false};
+  if(inWater)return{move:dir,jump:r.y>560||Math.sin(state.time*5+idx)>0.2,depth:-(r.z||0),roll:false,pounce:false,turn:false};
   if(r.ground||r.coyote>0){
-    var probeX=r.x+34,groundAhead=false,wallAhead=false;
+    var probeX=r.x+dir*34,groundAhead=false,wallAhead=false;
     level.solids.forEach(function(sp){
       var s=platformAt(sp,state.time);
       if(probeX>s.x&&probeX<s.x+s.w&&s.y>feet-26&&s.y<feet+86)groundAhead=true;
-      if(r.x+34>s.x&&r.x+10<s.x+s.w&&s.y<feet-30&&s.y+s.h>feet-70)wallAhead=true;
+      if(dir>0&&r.x+34>s.x&&r.x+10<s.x+s.w&&s.y<feet-30&&s.y+s.h>feet-70)wallAhead=true;
+      if(dir<0&&r.x-34<s.x+s.w&&r.x-10>s.x&&s.y<feet-30&&s.y+s.h>feet-70)wallAhead=true;
     });
     state.props.forEach(function(p){var s=propSolid(p);if(!s)return;
       if(probeX>s.x&&probeX<s.x+s.w&&s.y>feet-26&&s.y<feet+86)groundAhead=true;});
     var hazardAhead=false;
     level.hazards.forEach(function(hz){
-      if((hz.kind==="spikes"||hz.kind==="lava")&&hz.x>r.x+6&&hz.x<r.x+96&&hz.y>feet-70&&hz.y<feet+50)
+      if((hz.kind==="spikes"||hz.kind==="lava")&&(hz.x+hz.w/2-r.x)*dir>6&&(hz.x+hz.w/2-r.x)*dir<96&&hz.y>feet-70&&hz.y<feet+50)
         hazardAhead=true;
-      if(hz.kind==="gear"&&hz.x>r.x&&hz.x<r.x+104&&Math.abs(hz.y-r.y)<90)hazardAhead=true;
+      if(hz.kind==="gear"&&(hz.x-r.x)*dir>0&&(hz.x-r.x)*dir<104&&Math.abs(hz.y-r.y)<90)hazardAhead=true;
       if(hz.kind==="pendulum"){var hp=hazardPos(hz,state.time);
-        if(hp.x>r.x&&hp.x<r.x+92&&Math.abs(hp.y-r.y)<96)hazardAhead=true;}
+        if((hp.x-r.x)*dir>0&&(hp.x-r.x)*dir<92&&Math.abs(hp.y-r.y)<96)hazardAhead=true;}
     });
     aiHazard2=hazardAhead;aiGap2=!groundAhead;
     if(!groundAhead||wallAhead||hazardAhead||r.stuckT>0.32)jump=true;
@@ -1722,7 +1779,7 @@ function aiRight(state,idx){
   var aiDepth2=aiHazard2?((r.z||0)>0?-1:1):clamp(-(r.z||0)*1.6,-1,1);
   var aiRoll2=aiHazard2&&r.ground&&!(r.rollCd>0)&&Math.abs(r.z||0)<0.45;
   var aiPounce2=aiGap2&&jump&&r.ground&&!(r.pounceCd>0)&&((r.checkpoint+idx)%2===0);
-  return{move:1,jump:(jump&&!aiPounce2)||(!r.ground&&r.vy<0&&r.prevJump),
+  return{move:dir,jump:(jump&&!aiPounce2)||(!r.ground&&r.vy<0&&r.prevJump),
     depth:aiDepth2,roll:aiRoll2,pounce:aiPounce2,turn:aiHazard2&&!(r.turnCd>0)};
 }
 /*PHYS-CORE-END*/
@@ -3988,6 +4045,30 @@ function drawRunner(r,i,now){
   var label=p.icon+p.name+(i===myIdx?" ▼":""),tw=ctx.measureText(label).width+14;
   ctx.fillStyle="rgba(8,16,40,.75)";rr(r.x+doff.x-tw/2,r.y+doff.y-r.h/2-62-bob*0.55,tw,20,10);ctx.fill();
   ctx.fillStyle="#fff";ctx.fillText(label,r.x+doff.x,r.y+doff.y-r.h/2-47-bob*0.55);
+  /* 人類指引箭頭：永遠指向下一個未過檢查點（全過完指終點）；
+     檢查點在身後（飛過頭）箭頭轉向＋紅字「回去過🚩」，不讓人卡在終點不知道要回頭。 */
+  if(i===myIdx&&phase==="race"&&!r.finished&&typeof aiTarget==="function"){
+    var gt=aiTarget({level:level},r),gdx=gt.x-r.x,gdy=gt.y-r.y;
+    var gdist=Math.hypot(gdx,gdy);
+    if(gdist>70){
+      var behind=gt.cp&&((level.vertical&&gdy>120)||(!level.vertical&&gdx<-40));
+      var ang=Math.atan2(gdy,gdx),pulse=1+0.16*Math.sin(now/180);
+      var ax0=r.x+doff.x,ay0=r.y+doff.y-r.h/2-92-bob*0.55;
+      ctx.save();ctx.translate(ax0,ay0);ctx.rotate(ang);ctx.scale(pulse,pulse);
+      ctx.fillStyle=behind?"#f87171":"#4ade80";
+      ctx.strokeStyle="rgba(8,16,40,.85)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(26,0);ctx.lineTo(4,-11);ctx.lineTo(4,-4.5);
+      ctx.lineTo(-20,-4.5);ctx.lineTo(-20,4.5);ctx.lineTo(4,4.5);ctx.lineTo(4,11);
+      ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+      var glab=(behind?"↩ 回去過🚩 ":"🚩 ")+Math.round(gdist/50)+"m";
+      if(!gt.cp)glab="🏆 "+Math.round(gdist/50)+"m";
+      ctx.font="1000 14px sans-serif";ctx.textAlign="center";
+      var gw=ctx.measureText(glab).width+16;
+      ctx.fillStyle=behind?"rgba(69,10,10,.88)":"rgba(8,16,40,.78)";
+      rr(ax0-gw/2,ay0-38,gw,21,10);ctx.fill();
+      ctx.fillStyle=behind?"#fecaca":"#bbf7d0";ctx.fillText(glab,ax0,ay0-23);
+    }
+  }
 }
 /* ===== 地面倒影（使用者 2026-12-31 定）=====
    角色/道具在平台頂面有倒影：翻轉繪製＋漸層遮罩淡出，依材質強弱——
@@ -5143,7 +5224,7 @@ if(window.MilkChar){
 }
 window.PHYSICS_TEST={makeLevel:makeLevel,stepRace:stepRace,newRunner:newRunner,
   raceRoundScore:raceRoundScore,fanWindAt:fanWindAt,torchBoost:torchBoost,
-  computeCamera:computeCamera,aiInput:aiInput,progressOf:progressOf,LEVEL_COUNT:LEVEL_COUNT,applyIntent:applyIntent,applyControl:applyControl,
+  computeCamera:computeCamera,aiInput:aiInput,aiTarget:aiTarget,progressOf:progressOf,LEVEL_COUNT:LEVEL_COUNT,applyIntent:applyIntent,applyControl:applyControl,
   aiPlace:aiPlace,aiPlaceOne:aiPlaceOne,advanceTurn:advanceTurn,turnTimeout:turnTimeout,remainCount:remainCount,canPlaceNow:canPlaceNow,startSolo:startSolo,startLocal:startLocal,
   setupMatch:setupMatch,startRound:startRound,startRace:startRace,endRound:endRound,allRunnersDead:allRunnersDead,TURN_SEC:TURN_SEC,
   hostOnData:hostOnData,openHostRoom:openHostRoom,closeHostRoom:closeHostRoom,
