@@ -7,46 +7,59 @@
 <meta name="description" content="台灣夜市風彈珠台：拉桿蓄力發射、左右擋板、彈跳器與目標靶連擊加分，3 顆球拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;
-  background:radial-gradient(120% 90% at 50% 0%,#3b1470 0%,#1b1035 55%,#0d3b4c 130%);
-  min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-#wrap{max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-#topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,6vw,27px);font-weight:900;letter-spacing:.03em;
-  text-shadow:0 0 14px rgba(255,80,180,.75),0 2px 0 rgba(0,0,0,.35)}
-#helpModal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
-  background:rgba(8,4,28,.72);padding:18px}
-#helpModal.on{display:flex}
-#hud{display:flex;gap:8px;margin-bottom:8px}
-.hud-chip{flex:1;background:rgba(10,6,35,.72);border:2px solid rgba(255,207,63,.5);border-radius:14px;
-  padding:6px 4px;text-align:center;box-shadow:inset 0 0 18px rgba(255,80,180,.18)}
-.hud-chip .lab{font-size:11.5px;font-weight:900;color:#ffd9f2;letter-spacing:.08em}
-.hud-chip .val{font-size:clamp(17px,5.4vw,23px);font-weight:900;color:#ffe9a8;line-height:1.15;
-  font-variant-numeric:tabular-nums}
-#msg{min-height:1.5em;text-align:center;font-weight:900;font-size:15.5px;color:#c9f7ff;margin:2px 0 6px;
-  text-shadow:0 1px 6px rgba(0,0,0,.6)}
-#stage{position:relative;margin:0 auto;width:min(100%,calc((100vh - 235px)*0.568));min-width:280px}
-@media (max-height:640px){#stage{width:min(100%,calc((100vh - 205px)*0.568))}}
-canvas{display:block;width:100%;height:auto;border-radius:20px;
-  box-shadow:0 0 0 3px rgba(255,207,63,.65),0 0 34px rgba(255,80,180,.45),0 22px 44px rgba(0,0,0,.5)}
-#powerWrap{position:absolute;right:4.5%;bottom:3.2%;width:5.5%;height:30%;border-radius:999px;
+  background:#1b1035;user-select:none;-webkit-user-select:none;touch-action:none}
+/* 全螢幕舞台（規格書 §0.21，比照打磚塊 §5.15）：畫布填滿整個視窗，
+   桌台邏輯座標 420x740 等比放大置中（不拉伸變形、不改物理），
+   桌台外區域由畫布夜市背景補滿；資訊全改浮動半透明框。 */
+#wrap{position:fixed;inset:0;width:100dvw;height:100dvh}
+body.force-land #wrap{width:100%;height:100%}
+#stage{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+/* 浮動資訊框：左上角半透明膠囊（避開右上齒輪），pointer-events none 不擋彈珠路徑 */
+#hud{position:absolute;z-index:20;left:calc(8px + env(safe-area-inset-left));
+  top:calc(8px + env(safe-area-inset-top));display:flex;gap:5px;align-items:center;
+  flex-wrap:wrap;max-width:calc(100% - 64px);pointer-events:none;
+  background:rgba(10,6,35,.42);border:1px solid rgba(255,207,63,.4);border-radius:16px;
+  padding:4px 10px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hud-chip{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.hud-chip .lab{font-size:10.5px;font-weight:900;color:rgba(255,217,242,.9)}
+.hud-chip .val{font-size:14.5px;font-weight:900;color:#ffe9a8;line-height:1.1;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#msg{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  bottom:calc(72px + env(safe-area-inset-bottom));max-width:min(92%,560px);
+  text-align:center;font-weight:900;font-size:13.5px;line-height:1.4;color:#c9f7ff;
+  pointer-events:none;background:rgba(10,6,35,.38);border-radius:999px;padding:3px 12px;
+  text-shadow:0 1px 5px rgba(0,0,0,.8)}
+#msg:empty{display:none}
+/* 蓄力條：位置由 layoutStage 對齊發射道（邏輯座標換算），不佔版面 */
+#powerWrap{position:absolute;z-index:19;border-radius:999px;pointer-events:none;
   background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.5);overflow:hidden;display:none}
 #powerFill{position:absolute;left:0;right:0;bottom:0;height:0%;
   background:linear-gradient(0deg,#2ee66b,#ffcf3f 60%,#ff4757)}
-#controls{display:flex;gap:10px;margin-top:10px}
-.ctl{flex:1;border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:16px;
-  padding:16px 6px;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
-.ctl:active{transform:translateY(3px)}
-#flipL{background:linear-gradient(150deg,#e8433f,#a4133c)}
-#flipR{background:linear-gradient(150deg,#0284c7,#0c4a6e)}
-#launchBtn{flex:1.15;background:linear-gradient(150deg,#f59e0b,#e8433f);color:#fff7e6}
-#launchBtn:disabled{opacity:.45}
-.hint{margin:9px 2px 0;text-align:center;color:#cfc6ff;font-size:13px;font-weight:700;line-height:1.65}
-#panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+/* 操作鈕：底部左右角半透明小浮動鈕（擋板）＋底部中央蓄力鈕，不佔版面、不擋中央；
+   蓄力鈕非待發射時淡出且不吃觸控（updateHUD 切換），打球中不擋掉球口/計時。
+   bottom 留 18px 讓右下版號角標看得清。 */
+.ctl{position:absolute;z-index:21;bottom:calc(18px + env(safe-area-inset-bottom));
+  border:1.5px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit;
+  font-weight:900;color:#fff;border-radius:999px;padding:12px 18px;font-size:15px;
+  text-shadow:0 1px 3px #000;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+.ctl:active{transform:translateY(2px)}
+#flipL{left:calc(10px + env(safe-area-inset-left));background:rgba(232,67,63,.5)}
+#flipR{right:calc(10px + env(safe-area-inset-right));background:rgba(2,132,199,.5)}
+#launchBtn{left:50%;transform:translateX(-50%);background:rgba(245,158,11,.55);
+  border-color:rgba(255,207,63,.65);color:#fff7e6;white-space:nowrap;
+  transition:opacity .18s}
+#launchBtn:active{transform:translateX(-50%) translateY(2px)}
+#launchBtn:disabled{opacity:0;pointer-events:none}
+@media (max-width:380px){.ctl{padding:10px 12px;font-size:13.5px}}
+.overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(8,4,28,.72);padding:18px}
-#panel.on{display:flex}
-.panel-card{width:min(420px,94vw);max-height:92vh;overflow:auto;text-align:center;border-radius:24px;
+.overlay.on{display:flex}
+#helpModal{z-index:45}
+.panel-card{width:min(420px,94vw);max-height:92dvh;overflow:auto;text-align:center;border-radius:24px;
   background:linear-gradient(165deg,#2b1a5e,#150b38);border:3px solid rgba(255,207,63,.7);
   box-shadow:0 0 40px rgba(255,80,180,.4),0 24px 50px rgba(0,0,0,.55);padding:24px 20px 20px}
 .panel-card h2{margin:0 0 8px;font-size:27px;font-weight:900}
@@ -59,25 +72,9 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;
 .panel-btns button.ghost{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;
   border:2px solid rgba(255,255,255,.45)}
 .panel-btns button:active{transform:translateY(3px)}
-/* 強制橫式（設定→全螢幕被擋時 milk-ui 旋轉舞台，舞台有效尺寸 844x390）：
-   桌面置中全高，左欄標題/HUD/訊息，右欄三顆大按鈕直排。
-   有效高度是 100dvw（直式 viewport 的寬），不用 100vh；vw 字級也要覆寫。 */
-body.force-land #wrap{max-width:none;height:100dvw;padding:10px 14px;
-  display:grid;gap:8px 14px;grid-template-columns:1fr auto 1fr;
-  grid-template-rows:auto auto 1fr;
-  grid-template-areas:"topbar stage controls" "hud stage controls" "msg stage controls"}
-body.force-land #topbar{grid-area:topbar;margin:0;align-self:end}
-body.force-land h1{font-size:25px}
-body.force-land #hud{grid-area:hud;margin:0;flex-wrap:wrap;align-content:start}
-body.force-land .hud-chip{flex:1 1 42%;padding:8px 4px}
-body.force-land .hud-chip .val{font-size:22px}
-body.force-land #msg{grid-area:msg;margin:0;align-self:start;font-size:15px}
-body.force-land #stage{grid-area:stage;align-self:center;min-width:0;
-  width:calc((100dvw - 20px)*0.568)}
-body.force-land #controls{grid-area:controls;flex-direction:column;margin:0}
-body.force-land .ctl{font-size:19px;padding:10px 6px}
-body.force-land .hint{display:none}
-body.force-land #panel,body.force-land #helpModal{padding:12px}
+/* 強制橫式：舞台已被 milk-ui 旋轉填滿，浮框/按鈕座標自動跟著舞台，不需重排；
+   只需結算/說明卡片依旋轉後尺寸調整（比照打磚塊）。 */
+body.force-land .overlay{padding:12px}
 body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw;padding:16px 20px 14px}
 body.force-land .panel-card h2{font-size:24px}
 body.force-land .panel-card .big{font-size:30px}
@@ -87,30 +84,23 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </head>
 <body>
 <div id="wrap">
-  <div id="topbar">
-    <h1>🕹️ 夜市彈珠台</h1>
-  </div>
-  <div id="hud">
-    <div class="hud-chip"><div class="lab">分數</div><div class="val" id="hudScore">0</div></div>
-    <div class="hud-chip"><div class="lab" id="hudBallLab">彈珠</div><div class="val" id="hudBall">●●●</div></div>
-    <div class="hud-chip"><div class="lab">倍率</div><div class="val" id="hudMult">×1</div></div>
-    <div class="hud-chip"><div class="lab">最高分</div><div class="val" id="hudHi">0</div></div>
-  </div>
-  <div id="msg">按住發射鈕蓄力，放開把彈珠打出去！</div>
   <div id="stage">
     <canvas id="cv" width="420" height="740" aria-label="彈珠台"></canvas>
     <div id="powerWrap"><div id="powerFill"></div></div>
   </div>
-  <div id="controls">
-    <button type="button" class="ctl" id="flipL">◀ 左擋板</button>
-    <button type="button" class="ctl" id="launchBtn">🚀 按住蓄力發射</button>
-    <button type="button" class="ctl" id="flipR">右擋板 ▶</button>
+  <div id="hud" aria-live="polite">
+    <div class="hud-chip"><span class="lab">🕹️ 分數</span><span class="val" id="hudScore">0</span></div>
+    <div class="hud-chip"><span class="lab" id="hudBallLab">彈珠</span><span class="val" id="hudBall">●●●</span></div>
+    <div class="hud-chip"><span class="lab">倍率</span><span class="val" id="hudMult">×1</span></div>
+    <div class="hud-chip"><span class="lab">最高</span><span class="val" id="hudHi">0</span></div>
   </div>
-  <p class="hint">觸控：點畫面左／右半邊或下方按鈕打擋板；鍵盤 Z／← 左擋板、/／→ 右擋板、空白鍵蓄力發射。<br>
-  撞彈跳器與目標靶連擊加分，集滿三靶或三滾道升倍率；3 顆球結算依分數賺金幣（1 萬 +10、3 萬 +20、6 萬 +30 🪙）。</p>
+  <div id="msg">按住發射鈕蓄力，放開把彈珠打出去！</div>
+  <button type="button" class="ctl" id="flipL">◀ 左擋板</button>
+  <button type="button" class="ctl" id="launchBtn">🚀 按住蓄力發射</button>
+  <button type="button" class="ctl" id="flipR">右擋板 ▶</button>
 </div>
 
-<div id="panel" role="dialog" aria-label="彈珠台結算">
+<div id="panel" class="overlay" role="dialog" aria-label="彈珠台結算">
   <div class="panel-card">
     <h2 id="panelTitle">🏁 結算</h2>
     <div class="big" id="panelScore">0 分</div>
@@ -121,10 +111,10 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
   </div>
 </div>
 
-<div id="helpModal" role="dialog" aria-label="彈珠台說明">
+<div id="helpModal" class="overlay" role="dialog" aria-label="彈珠台說明">
   <div class="panel-card">
     <h2>🕹️ 夜市彈珠台怎麼玩</h2>
-    <p>觸控：點畫面左／右半邊或下方按鈕打擋板；鍵盤 Z／← 左擋板、/／→ 右擋板、空白鍵蓄力發射。</p>
+    <p>觸控：點畫面左／右半邊或底部左右角按鈕打擋板，按住底部 🚀 按鈕蓄力、放開發射；鍵盤 Z／← 左擋板、/／→ 右擋板、空白鍵蓄力發射。</p>
     <p>撞彈跳器與目標靶連擊加分，集滿三靶或三滾道升倍率；3 顆球結算依分數賺金幣（1 萬 +10、3 萬 +20、6 萬 +30 🪙）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打彈珠！</button>
@@ -133,7 +123,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.28"></script>
+<script src="shared/milk-ui.js?v=1.4.29"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -224,6 +214,33 @@ function sfx(name){
 /* ===== 彈珠台物理（邏輯座標 420×740） ===== */
 var W=420,H=740,BALL_R=11,GRAV=1500;
 var cv=$("cv"),ctx=cv.getContext("2d");
+/* 全螢幕佈局（規格書 §0.21，比照打磚塊 layoutStage）：畫布填滿視窗，
+   桌台邏輯座標不變、以等比 scale 放大置中（橫式全高、直式全寬，
+   不拉伸變形、不裁切擋板/發射道，玩法平衡與金幣規則不變），
+   桌台外區域在 draw() 以夜市背景補滿。view 為 CSS px 的桌台矩形，
+   蓄力條依同一換算對齊發射道。 */
+var stageEl=$("stage"),lastStageW=0,lastStageH=0;
+var view={scale:1,ox:0,oy:0,w:W,h:H,dpr:1,stageW:W,stageH:H};
+function layoutStage(){
+  var w=stageEl.clientWidth||window.innerWidth,h=stageEl.clientHeight||window.innerHeight;
+  if(!w||!h)return;
+  if(w===lastStageW&&h===lastStageH)return;
+  lastStageW=w;lastStageH=h;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var scale=Math.min(w/W,h/H);
+  view={scale:scale,ox:(w-W*scale)/2,oy:(h-H*scale)/2,
+    w:W*scale,h:H*scale,dpr:dpr,stageW:w,stageH:h};
+  /* 蓄力條對齊發射道（邏輯 x378..401、y494..716，原右 4.5%/寬 5.5%/高 30%） */
+  var pw=$("powerWrap");
+  pw.style.left=(view.ox+378*scale)+"px";
+  pw.style.top=(view.oy+494*scale)+"px";
+  pw.style.width=Math.max(10,23*scale)+"px";
+  pw.style.height=(222*scale)+"px";
+}
+window.addEventListener("resize",layoutStage);
+window.addEventListener("orientationchange",function(){setTimeout(layoutStage,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",layoutStage);
 function seg(x1,y1,x2,y2,opt){
   opt=opt||{};
   return {x1:x1,y1:y1,x2:x2,y2:y2,rest:opt.rest!=null?opt.rest:0.35,
@@ -757,10 +774,34 @@ function roundRect(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function draw(){
+  /* 桌台外背景：先以 CSS px 座標填滿整個畫布（全螢幕不留邊），
+     再切換到桌台邏輯座標等比繪製（view 換算，見 layoutStage）。 */
+  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+  var obg=ctx.createLinearGradient(0,0,0,view.stageH);
+  obg.addColorStop(0,"#3b1470");obg.addColorStop(0.55,"#1b1035");obg.addColorStop(1,"#0d3b4c");
+  ctx.fillStyle=obg;ctx.fillRect(0,0,view.stageW,view.stageH);
+  /* 桌台外燈籠點綴（橫式左右留白/直式上下留白時不空洞；桌台內另有燈籠） */
+  var dotCols=["#ff4757","#ffa502","#2ee66b","#ff6bcd","#57c8f2"];
+  for(var di=0;di<28;di++){
+    var dx=((di*173)%Math.max(1,view.stageW-24))+12;
+    var dy=((di*211)%Math.max(1,view.stageH-24))+12;
+    if(dx>view.ox-16&&dx<view.ox+view.w+16&&dy>view.oy-16&&dy<view.oy+view.h+16)continue;
+    ctx.save();ctx.globalAlpha=0.5;ctx.shadowColor=dotCols[di%5];ctx.shadowBlur=12;
+    ctx.fillStyle=dotCols[di%5];
+    ctx.beginPath();ctx.ellipse(dx,dy,9,7,0,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  ctx.setTransform(view.scale*view.dpr,0,0,view.scale*view.dpr,
+    view.ox*view.dpr,view.oy*view.dpr);
   /* 背景：夜市霓虹 */
   var bg=ctx.createLinearGradient(0,0,0,H);
   bg.addColorStop(0,"#2b1055");bg.addColorStop(0.55,"#1b1035");bg.addColorStop(1,"#0d3b4c");
   ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+  /* 桌台霓虹框（全螢幕下標出桌台邊界，取代舊版 canvas 邊框/陰影） */
+  ctx.save();
+  ctx.shadowColor="#ff50b4";ctx.shadowBlur=18;
+  ctx.strokeStyle="rgba(255,207,63,.65)";ctx.lineWidth=3;
+  roundRect(2,2,W-4,H-4,18);ctx.stroke();
+  ctx.restore();
   /* 燈籠 */
   var lanternCols=["#ff4757","#ffa502","#2ee66b","#ff6bcd","#57c8f2"];
   for(var i=0;i<7;i++){
@@ -933,6 +974,7 @@ function frame(ts){
   requestAnimationFrame(frame);
   if(!lastTs)lastTs=ts;
   var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  layoutStage(); /* 每幀檢查：force-land 切換/旋轉後舞台尺寸變化即時跟上 */
   if(!G)return;
   /* 擋板角度 */
   flippers.forEach(function(f){
@@ -971,14 +1013,17 @@ function frame(ts){
   G.particles=G.particles.filter(function(p){return p.t<0.6;});
   draw();
 }
+layoutStage();
 newGame();
+layoutStage();
 requestAnimationFrame(frame);
 /* 供本地測試 */
 window.__pinball={
   get G(){return G;},launch:launch,newGame:newGame,
   setFlipper:setFlipper,coinsForScore:coinsForScore,
   addScore:addScore,drainBall:drainBall,EMBED:EMBED,
-  bumpers:bumpers,targets:targets,rollovers:rollovers,flippers:flippers
+  bumpers:bumpers,targets:targets,rollovers:rollovers,flippers:flippers,
+  layoutStage:layoutStage,get view(){return view;},W:W,H:H
 };
 </script>
 </body>
