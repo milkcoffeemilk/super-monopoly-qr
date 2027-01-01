@@ -7,48 +7,80 @@
 <meta name="description" content="9 號球撞球：拖曳拉桿瞄準擊球、先碰最小號、進 9 號獲勝，同裝置雙人或打電腦賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;
-  background:radial-gradient(120% 90% at 50% 0%,#14532d 0%,#0b2e1f 55%,#071a2e 130%);
-  min-height:100dvh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
-#wrap{max-width:1180px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-#topbar{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,5vw,30px);font-weight:900;letter-spacing:.03em;
-  text-shadow:0 2px 0 rgba(0,0,0,.4),0 0 16px rgba(74,222,128,.45)}
-#hud{display:flex;gap:8px;margin-bottom:6px;align-items:stretch}
-.player-chip{flex:1.4;background:rgba(6,24,16,.78);border:2px solid rgba(255,255,255,.28);border-radius:14px;
-  padding:5px 8px;text-align:center;transition:border-color .2s,box-shadow .2s}
-.player-chip.turn{border-color:#ffcf3f;box-shadow:0 0 14px rgba(255,207,63,.55)}
-.player-chip .lab{font-size:13px;font-weight:900;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.player-chip .val{font-size:clamp(18px,4.6vw,25px);font-weight:900;color:#ffe9a8;line-height:1.15;font-variant-numeric:tabular-nums}
-.player-chip .sub{font-size:11.5px;font-weight:800;color:#b7f4cf}
-.hud-chip{flex:1;background:rgba(6,24,16,.78);border:2px solid rgba(74,222,128,.45);border-radius:14px;
-  padding:5px 4px;text-align:center}
-.hud-chip .lab{font-size:11.5px;font-weight:900;color:#b7f4cf;letter-spacing:.08em}
-.hud-chip .val{font-size:clamp(17px,4.6vw,23px);font-weight:900;color:#fff;line-height:1.25}
-#targetBall{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;
-  background:#facc15;color:#111;font-weight:900;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45);vertical-align:-8px}
-#msg{min-height:1.55em;text-align:center;font-weight:900;font-size:clamp(14px,3.8vw,17px);color:#d9fbe7;margin:2px 0 6px;
-  text-shadow:0 1px 6px rgba(0,0,0,.65)}
-#stage{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
-canvas{display:block;width:100%;height:auto;border-radius:18px;touch-action:none;cursor:crosshair;
-  box-shadow:0 0 0 3px rgba(255,207,63,.55),0 20px 42px rgba(0,0,0,.55)}
-#powerRow{display:flex;align-items:center;gap:9px;margin:9px auto 0;width:100%}
-#powerLab{font-weight:900;font-size:13px;color:#d9fbe7;white-space:nowrap}
-#powerWrap{flex:1;height:18px;border-radius:999px;background:rgba(0,0,0,.5);
-  border:2px solid rgba(255,255,255,.5);overflow:hidden}
+  background:#071a12;user-select:none;-webkit-user-select:none;touch-action:none}
+/* 全螢幕舞台（規格書 §0.21 第 51 條，比照彈珠台 §5.5）：畫布填滿整個視窗，
+   球桌邏輯座標 1000x560 等比放大置中（橫式全高、直式全寬，不拉伸、
+   不改物理/玩法），桌外區域由畫布背景補滿；資訊全改浮動半透明框。 */
+#wrap{position:fixed;inset:0;width:100dvw;height:100dvh}
+body.force-land #wrap{width:100%;height:100%}
+#stage{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+/* 浮動資訊框：左上玩家 1、右上目標球＋玩家 2（右側留 56px 避開右上齒輪），
+   半透明膠囊、pointer-events:none 不擋球桌與瞄準拖曳；輪到誰金框高亮。 */
+.float-chip{position:absolute;z-index:20;top:calc(8px + env(safe-area-inset-top));
+  display:flex;align-items:center;gap:6px;pointer-events:none;white-space:nowrap;
+  background:rgba(6,24,16,.42);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;
+  padding:4px 11px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  text-shadow:0 1px 4px rgba(0,0,0,.75);transition:border-color .2s,box-shadow .2s,background .2s}
+#chip0{left:calc(8px + env(safe-area-inset-left));max-width:44%}
+#chip1{right:calc(56px + env(safe-area-inset-right));max-width:calc(56% - 64px)}
+.float-chip.turn{border-color:#ffcf3f;background:rgba(6,24,16,.62);
+  box-shadow:0 0 14px rgba(255,207,63,.55)}
+.float-chip .lab{font-size:13px;font-weight:900;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
+.float-chip .val{font-size:15px;font-weight:900;color:#ffe9a8;font-variant-numeric:tabular-nums}
+.float-chip .sub{font-size:11px;font-weight:800;color:#b7f4cf}
+.float-chip .tlab{font-size:11px;font-weight:900;color:#b7f4cf}
+#targetBall{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;
+  background:#facc15;color:#111;font-size:13px;font-weight:900;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+#raceLab{font-size:11px;font-weight:800;color:#b7f4cf}
+#msg{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  bottom:calc(48px + env(safe-area-inset-bottom));max-width:min(92%,620px);
+  text-align:center;font-weight:900;font-size:13.5px;line-height:1.4;color:#d9fbe7;
+  pointer-events:none;background:rgba(6,24,16,.38);border-radius:999px;padding:3px 12px;
+  text-shadow:0 1px 5px rgba(0,0,0,.8)}
+#msg:empty{display:none}
+/* 力度條：底部浮動半透明條，pointer-events:none，瞄準拉桿拖到它上面也照常擊球 */
+#powerRow{position:absolute;z-index:19;left:50%;transform:translateX(-50%);
+  bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 24px));
+  display:flex;align-items:center;gap:8px;pointer-events:none;
+  background:rgba(6,24,16,.38);border:1px solid rgba(255,255,255,.3);border-radius:999px;
+  padding:4px 12px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#powerLab{font-weight:900;font-size:12.5px;color:#d9fbe7;white-space:nowrap}
+#powerWrap{flex:1;height:12px;border-radius:999px;background:rgba(0,0,0,.5);
+  border:1.5px solid rgba(255,255,255,.5);overflow:hidden}
 #powerFill{height:100%;width:0%;border-radius:999px;
   background:linear-gradient(90deg,#2ee66b,#ffcf3f 60%,#ff4757)}
-#powerPct{font-weight:900;font-size:14px;color:#ffe9a8;min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
-#controls{display:flex;gap:10px;margin-top:9px;justify-content:center}
-.ctl{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:16px;
-  padding:13px 22px;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.4);display:none}
-.ctl:active{transform:translateY(3px)}
-#placeBtn{background:linear-gradient(150deg,#16a34a,#14532d)}
+#powerPct{font-weight:900;font-size:13px;color:#ffe9a8;min-width:40px;text-align:right;font-variant-numeric:tabular-nums}
+/* 放球確認：底部右角半透明小浮動鈕（在力度條上方、避開右下版號角標）；
+   放球時訊息/力度條自動讓出右角寬度（body.placing，updateHUD 切換） */
+#placeBtn{position:absolute;z-index:21;right:calc(10px + env(safe-area-inset-right));
+  bottom:calc(48px + env(safe-area-inset-bottom));display:none;
+  border:1.5px solid rgba(74,222,128,.7);cursor:pointer;font-family:inherit;font-weight:900;color:#eafff1;
+  border-radius:999px;padding:11px 18px;font-size:15px;background:rgba(22,163,74,.55);
+  text-shadow:0 1px 3px #000;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+  touch-action:none;user-select:none;-webkit-user-select:none}
+#placeBtn:active{transform:translateY(2px)}
 #placeBtn:disabled{opacity:.45}
-.hint{margin:8px 2px 0;text-align:center;color:#b7d8c4;font-size:13px;font-weight:700;line-height:1.65}
-#rotateHint{display:none}
+body.placing #msg{left:calc(50% - 62px);max-width:min(560px,calc(100% - 190px))}
+body.placing #powerRow{left:calc(50% - 62px);width:min(480px,calc(100% - 170px))}
+/* 直式旋轉提示：浮動小膠囊不佔版面，橫式/強制橫式自動隱藏 */
+#rotateHint{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  top:calc(50px + env(safe-area-inset-top));display:none;pointer-events:none;white-space:nowrap;
+  font-size:12px;font-weight:800;color:#b7d8c4;background:rgba(6,24,16,.38);
+  border-radius:999px;padding:3px 12px;text-shadow:0 1px 4px rgba(0,0,0,.8)}
 @media (orientation:portrait){#rotateHint{display:block}}
+body.force-land #rotateHint{display:none}
+@media (max-width:560px){
+  .float-chip .sub,#raceLab{display:none}
+  .float-chip{padding:3px 8px;gap:4px}
+  .float-chip .lab{font-size:12px}
+  .float-chip .val{font-size:13.5px}
+  #targetBall{width:21px;height:21px;font-size:12px}
+  #msg{font-size:12.5px}
+  #placeBtn{padding:10px 14px;font-size:14px}
+}
 #panel,#helpModal,#modeModal{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(4,18,12,.74);padding:16px}
 #panel.on,#helpModal.on,#modeModal.on{display:flex}
@@ -75,55 +107,31 @@ canvas{display:block;width:100%;height:auto;border-radius:18px;touch-action:none
 .diff-chip{border:2px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;
   font-family:inherit;font-weight:900;font-size:15px;border-radius:999px;padding:8px 16px}
 .diff-chip.on{background:#ffcf3f;color:#3a2200;border-color:#ffcf3f}
-/* 強制橫式（milk-ui 旋轉舞台，有效高度=100dvw）：球桌吃滿高度 */
-body.force-land #wrap{max-width:none;height:100dvw;padding:8px 14px;display:flex;flex-direction:column}
-body.force-land h1{font-size:24px}
-body.force-land #powerRow{width:100%}
-body.force-land .hint{display:none}
-body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw}
-@media (max-height:520px) and (orientation:landscape){
-  .hint{display:none}
-  h1{font-size:18px}
-  #topbar{margin-bottom:2px}
-  #hud{margin-bottom:2px}
-  .player-chip,.hud-chip{padding:2px 6px}
-  .player-chip .lab{font-size:11.5px;display:inline}
-  .player-chip .val{font-size:16px;display:inline;margin-left:6px}
-  .player-chip .sub,.hud-chip .lab,#raceLab{display:none}
-  #targetBall{width:24px;height:24px;vertical-align:-6px}
-  #msg{font-size:13.5px;margin:0 0 3px;min-height:1.3em}
-  #powerRow{margin-top:5px}
-  #controls{margin-top:5px}
-  .ctl{padding:8px 20px;font-size:15px}
-}
+/* 強制橫式（milk-ui 旋轉舞台）：#wrap 填滿旋轉後舞台，浮框/按鈕座標
+   自動跟著舞台；只需 modal 卡片依旋轉後尺寸調整（比照彈珠台）。 */
+body.force-land #panel,body.force-land #helpModal,body.force-land #modeModal{padding:12px}
+body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw;padding:16px 20px 14px}
+body.force-land .panel-card h2{font-size:24px}
+body.force-land .panel-card .big{font-size:30px}
+body.force-land .panel-btns{flex-direction:row}
+body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </style>
 </head>
 <body>
 <div id="wrap">
-  <div id="topbar"><h1>🎱 撞球・9 號球</h1></div>
-  <div id="hud">
-    <div class="player-chip" id="chip0"><div class="lab" id="name0">玩家 1</div>
-      <div class="val" id="wins0">0 勝</div><div class="sub" id="sub0">本局進球 0</div></div>
-    <div class="hud-chip"><div class="lab">先碰這顆</div>
-      <div class="val"><span id="targetBall">1</span></div>
-      <div class="sub" id="raceLab" style="font-size:11.5px;font-weight:800;color:#b7f4cf">先贏 2 局</div></div>
-    <div class="player-chip" id="chip1"><div class="lab" id="name1">電腦</div>
-      <div class="val" id="wins1">0 勝</div><div class="sub" id="sub1">本局進球 0</div></div>
-  </div>
-  <div id="msg">選模式開始打撞球！</div>
   <div id="stage">
-    <canvas id="cv" width="1600" height="896" aria-label="撞球桌"></canvas>
+    <canvas id="cv" width="1000" height="560" aria-label="撞球桌"></canvas>
   </div>
+  <div class="float-chip" id="chip0" aria-live="polite"><span class="lab" id="name0">玩家 1</span><span class="val" id="wins0">0 勝</span><span class="sub" id="sub0">本局進球 0</span></div>
+  <div class="float-chip" id="chip1" aria-live="polite"><span class="tlab">先碰</span><span id="targetBall">1</span><span id="raceLab">先贏 2 局</span><span class="lab" id="name1">電腦</span><span class="val" id="wins1">0 勝</span><span class="sub" id="sub1">本局進球 0</span></div>
+  <div id="rotateHint">📱 直式也能玩，橫式或 ⚙️ 全螢幕看得更清楚</div>
+  <div id="msg">選模式開始打撞球！</div>
   <div id="powerRow">
     <div id="powerLab">💪 力度</div>
     <div id="powerWrap"><div id="powerFill"></div></div>
     <div id="powerPct">0%</div>
   </div>
-  <div id="controls">
-    <button type="button" class="ctl" id="placeBtn">✓ 放好母球</button>
-  </div>
-  <p class="hint">按住球桌往後拉瞄準（拉越遠越強），放開擊球；先碰最小號球，進袋繼續打，合法進 9 號贏下這一局。
-  <span id="rotateHint">直式也能玩，橫式或 ⚙️ 全螢幕看得更清楚。</span></p>
+  <button type="button" id="placeBtn">✓ 放好母球</button>
 </div>
 
 <div id="modeModal" role="dialog" aria-label="撞球模式選擇">
@@ -164,7 +172,7 @@ body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw}
   <div class="panel-card">
     <h2>🎱 撞球怎麼玩</h2>
     <p>🖱️／👆 按住球桌<b>往後拉</b>瞄準（像拉弓：瞄準線在拉的反方向，拉越遠力度越強），放開擊球。拉太短放開＝取消。鍵盤 ←／→ 可微調角度。</p>
-    <p>🎯 每桿必須<b>先碰到桌上最小號球</b>（上方會標示）；碰到後任何球進袋都算，進袋繼續打，沒進換對手。</p>
+    <p>🎯 每桿必須<b>先碰到桌上最小號球</b>（右上角浮框會標示）；碰到後任何球進袋都算，進袋繼續打，沒進換對手。</p>
     <p>⚠️ 犯規：母球落袋、沒碰到任何球、先碰錯號 → 對手<b>自由球</b>（拖曳放母球到任意位置，按「✓ 放好母球」）。</p>
     <p>🏆 合法進 <b>9 號</b>贏下這一局（組合球／借力打 9 號也可以）；犯規進 9 號，9 號重擺且換對手自由球。先贏 2 局贏整場。</p>
     <p>🪙 打電腦贏整場 +30、輸 +10 金幣（每日上限 500 與小遊戲共用）；同裝置雙人不發幣。回大廳在 ⚙️ 設定裡。</p>
@@ -175,7 +183,7 @@ body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.29"></script>
+<script src="shared/milk-ui.js?v=1.4.30"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -597,7 +605,9 @@ function updateHUD(){
   tb.textContent=low?low.num:"–";
   tb.style.background=low?BALL_COLORS[low.num]:"#888";
   tb.style.color=(low&&(low.num===1||low.num===9))?"#111":"#fff";
-  $("placeBtn").style.display=(G.state==="place"&&!isAiTurn())?"block":"none";
+  var placing=G.state==="place"&&!isAiTurn();
+  $("placeBtn").style.display=placing?"block":"none";
+  document.body.classList.toggle("placing",placing);
   $("placeBtn").disabled=!G.placeValid;
 }
 function setPower(p){
@@ -868,12 +878,18 @@ $("helpClose").addEventListener("click",function(){
 
 /* ===== 輸入：拖曳拉桿瞄準（觸控＋滑鼠）／自由球放置 ===== */
 function pointerLogical(e){
+  /* 畫布填滿視窗、球桌等比置中（view）：先取畫布內 CSS 座標
+     （MilkUI.localPoint 已換算 force-land 旋轉），再扣桌台偏移除 scale
+     回 1000x560 邏輯座標；桌外拖曳也照常換算（瞄準拉桿不被浮框/桌邊擋）。 */
+  var px,py;
   if(window.MilkUI&&MilkUI.localPoint){
     var p=MilkUI.localPoint(cv,e.clientX,e.clientY);
-    return{x:p.fx*B_W,y:p.fy*B_H};
+    px=p.x;py=p.y;
+  }else{
+    var r=cv.getBoundingClientRect();
+    px=e.clientX-r.left;py=e.clientY-r.top;
   }
-  var r=cv.getBoundingClientRect();
-  return{x:(e.clientX-r.left)/r.width*B_W,y:(e.clientY-r.top)/r.height*B_H};
+  return{x:(px-view.ox)/view.scale,y:(py-view.oy)/view.scale};
 }
 var drag=null; /* {id,mode:"aim"|"place",sx,sy} */
 cv.addEventListener("pointerdown",function(e){
@@ -1165,8 +1181,26 @@ function drawAim(angle,power,strong){
   ctx.restore();
 }
 function draw(){
-  ctx.setTransform(1.6,0,0,1.6,0,0);
-  ctx.clearRect(0,0,B_W,B_H);
+  /* 桌外背景：先以 CSS px 座標填滿整個畫布（全螢幕不留邊），
+     再切換到球桌邏輯座標等比繪製（view 換算，見 layoutStage）。 */
+  ctx.setTransform(view.dpr,0,0,view.dpr,0,0);
+  var obg=ctx.createRadialGradient(view.stageW/2,view.stageH*0.42,80,
+    view.stageW/2,view.stageH/2,Math.max(view.stageW,view.stageH)*0.75);
+  obg.addColorStop(0,"#14532d");obg.addColorStop(0.55,"#0b2e1f");obg.addColorStop(1,"#071a2e");
+  ctx.fillStyle=obg;ctx.fillRect(0,0,view.stageW,view.stageH);
+  /* 桌外撞球點綴（直式上下/橫式左右留白時不空洞） */
+  var dotCols=["#facc15","#2563eb","#dc2626","#7c3aed","#f97316","#16a34a"];
+  for(var di=0;di<24;di++){
+    var dx=((di*197)%Math.max(1,view.stageW-28))+14;
+    var dy=((di*167)%Math.max(1,view.stageH-28))+14;
+    if(dx>view.ox-18&&dx<view.ox+view.w+18&&dy>view.oy-18&&dy<view.oy+view.h+18)continue;
+    ctx.save();ctx.globalAlpha=0.4;ctx.fillStyle=dotCols[di%6];
+    ctx.beginPath();ctx.arc(dx,dy,9,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=0.75;ctx.fillStyle="#fff";
+    ctx.beginPath();ctx.arc(dx,dy,4.6,0,Math.PI*2);ctx.fill();ctx.restore();
+  }
+  ctx.setTransform(view.scale*view.dpr,0,0,view.scale*view.dpr,
+    view.ox*view.dpr,view.oy*view.dpr);
   drawTable();
   if(!G)return;
   /* 自由球放置區提示 */
@@ -1204,18 +1238,26 @@ function draw(){
 }
 
 
-/* ===== Canvas 等比縮放：吃滿 stage 可用空間（橫式大、直式縮小也能玩） ===== */
-function fitCanvas(){
-  var stage=$("stage");
-  var aw=stage.clientWidth,ah=stage.clientHeight;
-  if(!aw||!ah)return;
-  var w=Math.min(aw,ah*(B_W/B_H));
-  cv.style.width=Math.floor(w)+"px";
-  cv.style.height=Math.floor(w*(B_H/B_W))+"px";
-  $("powerRow").style.width=Math.floor(w)+"px";
+/* ===== 全螢幕佈局（規格書 §0.21，比照彈珠台 layoutStage）：畫布填滿視窗，
+   球桌邏輯座標 1000x560 不變、以等比 scale 放大置中（橫式全高、
+   直式全寬，不拉伸變形、不裁切球桌，物理/玩法/金幣不變），
+   桌外區域在 draw() 以背景補滿。view 為 CSS px 的球桌矩形。 ===== */
+var stageEl=$("stage"),lastStageW=0,lastStageH=0;
+var view={scale:1,ox:0,oy:0,w:B_W,h:B_H,dpr:1,stageW:B_W,stageH:B_H};
+function layoutStage(){
+  var w=stageEl.clientWidth||window.innerWidth,h=stageEl.clientHeight||window.innerHeight;
+  if(!w||!h)return;
+  if(w===lastStageW&&h===lastStageH)return;
+  lastStageW=w;lastStageH=h;
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  var scale=Math.min(w/B_W,h/B_H);
+  view={scale:scale,ox:(w-B_W*scale)/2,oy:(h-B_H*scale)/2,
+    w:B_W*scale,h:B_H*scale,dpr:dpr,stageW:w,stageH:h};
 }
-window.addEventListener("resize",fitCanvas);
-window.addEventListener("orientationchange",function(){setTimeout(fitCanvas,60);});
+window.addEventListener("resize",layoutStage);
+window.addEventListener("orientationchange",function(){setTimeout(layoutStage,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",layoutStage);
 
 /* ===== 主迴圈 ===== */
 var lastTs=0,acc=0,settleT=0;
@@ -1223,6 +1265,7 @@ function frame(ts){
   requestAnimationFrame(frame);
   if(!lastTs)lastTs=ts;
   var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  layoutStage(); /* 每幀檢查：force-land 切換/旋轉後舞台尺寸變化即時跟上 */
   if(!G){draw();return;}
   if(G.state==="rolling"){
     acc+=dt;
@@ -1266,13 +1309,14 @@ if(EMBED.on){
   setMsg("選模式開始打撞球！");
   showModeModal();
 }
-fitCanvas();
-setTimeout(fitCanvas,80);
+layoutStage();
+setTimeout(layoutStage,80);
 requestAnimationFrame(frame);
 /* 供本地測試 */
 window.__billiards={
   get G(){return G;},newMatch:newMatch,shoot:shoot,resolveShot:resolveShot,
-  coinsForMatch:coinsForMatch,EMBED:EMBED,
+  coinsForMatch:coinsForMatch,EMBED:EMBED,layoutStage:layoutStage,
+  get view(){return view;},B_W:B_W,B_H:B_H,pointerLogical:pointerLogical,
   core:{rack:bRack,step:bStep,evaluate:bEvaluateShot,aiChoose:bAiChooseShot,
     aiPlace:bAiPlaceCue,lowest:bLowest,validPlacement:bValidPlacement,
     pocketAt:bPocketAt,allStopped:bAllStopped}
