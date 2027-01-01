@@ -7,41 +7,52 @@
 <meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，過關拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#fff;
-  background:radial-gradient(120% 90% at 50% 0%,#123a6e 0%,#101736 55%,#3b1470 130%);
-  min-height:100vh;overflow-x:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+  background:#101736;user-select:none;-webkit-user-select:none;touch-action:none}
 .mui-main{min-height:40px}.mui-item{min-height:36px}
-#wrap{max-width:480px;margin:0 auto;padding:calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
-#topbar{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-h1{flex:1;margin:0;text-align:center;font-size:clamp(21px,6vw,27px);font-weight:900;letter-spacing:.03em;
-  text-shadow:0 0 14px rgba(87,200,242,.8),0 2px 0 rgba(0,0,0,.35)}
-#hud{display:flex;gap:8px;margin-bottom:6px}
-.hud-chip{flex:1;background:rgba(8,10,38,.72);border:2px solid rgba(87,200,242,.55);border-radius:14px;
-  padding:6px 4px;text-align:center;box-shadow:inset 0 0 18px rgba(87,200,242,.16)}
-.hud-chip .lab{font-size:11.5px;font-weight:900;color:#bfe9ff;letter-spacing:.08em}
-.hud-chip .val{font-size:clamp(16px,5.2vw,22px);font-weight:900;color:#ffe9a8;line-height:1.15;
-  font-variant-numeric:tabular-nums;white-space:nowrap}
-#effects{min-height:26px;display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin-bottom:2px}
-.fx-chip{background:rgba(255,207,63,.18);border:1.5px solid rgba(255,207,63,.65);color:#ffe9a8;
-  border-radius:999px;padding:2px 10px;font-size:13px;font-weight:900}
-#msg{min-height:1.5em;text-align:center;font-weight:900;font-size:15.5px;color:#c9f7ff;margin:2px 0 6px;
-  text-shadow:0 1px 6px rgba(0,0,0,.6)}
-#stage{position:relative;margin:0 auto;width:min(100%,calc((100vh - 312px)*0.656));min-width:280px}
-@media (max-height:640px){#stage{width:min(100%,calc((100vh - 282px)*0.656))}}
-canvas{display:block;width:100%;height:auto;border-radius:20px;touch-action:none;
-  box-shadow:0 0 0 3px rgba(87,200,242,.65),0 0 34px rgba(87,200,242,.4),0 22px 44px rgba(0,0,0,.5)}
-#controls{display:flex;gap:10px;margin-top:10px}
-.ctl{border:none;cursor:pointer;font-family:inherit;font-weight:900;color:#fff;border-radius:16px;
-  padding:15px 6px;font-size:17px;box-shadow:0 5px 0 rgba(0,0,0,.4)}
-.ctl:active{transform:translateY(3px)}
-#pauseBtn{flex:1;background:linear-gradient(150deg,#475569,#1e293b)}
-#primaryBtn{flex:2.2;background:linear-gradient(150deg,#f59e0b,#e8433f);color:#fff7e6}
-.hint{margin:9px 2px 0;text-align:center;color:#cfc6ff;font-size:13px;font-weight:700;line-height:1.65}
+/* 全螢幕舞台：畫布填滿整個視窗（橫直式都一樣），資訊全改浮動半透明框 */
+#wrap{position:fixed;inset:0;width:100dvw;height:100dvh}
+body.force-land #wrap{width:100%;height:100%}
+#stage{position:absolute;inset:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+/* 浮動資訊框：左上角半透明小條，不擋磚塊/球路徑，pointer-events none */
+#hud{position:absolute;z-index:20;left:calc(8px + env(safe-area-inset-left));
+  top:calc(8px + env(safe-area-inset-top));display:flex;gap:5px;align-items:center;
+  max-width:calc(100% - 64px);pointer-events:none;
+  background:rgba(8,10,38,.42);border:1px solid rgba(87,200,242,.35);border-radius:999px;
+  padding:4px 10px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hud-chip{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.hud-chip .lab{font-size:10.5px;font-weight:900;color:rgba(191,233,255,.85)}
+.hud-chip .val{font-size:14.5px;font-weight:900;color:#ffe9a8;line-height:1.1;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#effects{position:absolute;z-index:20;left:calc(8px + env(safe-area-inset-left));
+  top:calc(42px + env(safe-area-inset-top));display:flex;gap:4px;flex-wrap:wrap;
+  max-width:min(70%,420px);pointer-events:none}
+.fx-chip{background:rgba(8,10,38,.42);border:1px solid rgba(255,207,63,.5);color:#ffe9a8;
+  border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900;
+  text-shadow:0 1px 3px rgba(0,0,0,.7)}
+#msg{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  bottom:calc(64px + env(safe-area-inset-bottom));max-width:92%;text-align:center;
+  font-weight:900;font-size:13.5px;color:#c9f7ff;pointer-events:none;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+  background:rgba(8,10,38,.38);border-radius:999px;padding:3px 12px;
+  text-shadow:0 1px 5px rgba(0,0,0,.8)}
+#msg:empty{display:none}
+/* 操作鈕：底部左右角小浮動鈕，半透明、不擋彈板中央 */
+.ctl{position:absolute;z-index:21;bottom:calc(10px + env(safe-area-inset-bottom));
+  border:1.5px solid rgba(255,255,255,.45);cursor:pointer;font-family:inherit;
+  font-weight:900;color:#fff;border-radius:999px;padding:9px 16px;font-size:14.5px;
+  background:rgba(15,23,42,.45);text-shadow:0 1px 3px #000;
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.ctl:active{transform:translateY(2px);background:rgba(15,23,42,.7)}
+#pauseBtn{left:calc(10px + env(safe-area-inset-left))}
+#primaryBtn{right:calc(10px + env(safe-area-inset-right));
+  background:rgba(232,67,63,.5);border-color:rgba(255,207,63,.6)}
 .overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(6,8,32,.74);padding:18px}
 .overlay.on{display:flex}
-.panel-card{width:min(420px,94vw);max-height:92vh;overflow:auto;text-align:center;border-radius:24px;
+.panel-card{width:min(420px,94vw);max-height:92dvh;overflow:auto;text-align:center;border-radius:24px;
   background:linear-gradient(165deg,#173a6e,#101736);border:3px solid rgba(87,200,242,.7);
   box-shadow:0 0 40px rgba(87,200,242,.4),0 24px 50px rgba(0,0,0,.55);padding:24px 20px 20px}
 .panel-card h2{margin:0 0 8px;font-size:27px;font-weight:900}
@@ -54,24 +65,7 @@ canvas{display:block;width:100%;height:auto;border-radius:20px;touch-action:none
 .panel-btns button.ghost{background:rgba(255,255,255,.13);color:#fff;box-shadow:none;
   border:2px solid rgba(255,255,255,.45)}
 .panel-btns button:active{transform:translateY(3px)}
-/* 強制橫式（設定→全螢幕被擋時 milk-ui 旋轉舞台）：左欄標題/HUD/訊息，
-   中間桌面全高，右欄按鈕直排。有效高度是 100dvw，不用 100vh。比照 pinball。 */
-body.force-land #wrap{max-width:none;height:100dvw;padding:10px 14px;
-  display:grid;gap:8px 14px;grid-template-columns:1fr auto 1fr;
-  grid-template-rows:auto auto auto 1fr;
-  grid-template-areas:"topbar stage controls" "hud stage controls" "effects stage controls" "msg stage controls"}
-body.force-land #topbar{grid-area:topbar;margin:0;align-self:end}
-body.force-land h1{font-size:25px}
-body.force-land #hud{grid-area:hud;margin:0;flex-wrap:wrap;align-content:start}
-body.force-land .hud-chip{flex:1 1 42%;padding:8px 4px}
-body.force-land .hud-chip .val{font-size:22px}
-body.force-land #effects{grid-area:effects;margin:0}
-body.force-land #msg{grid-area:msg;margin:0;align-self:start;font-size:15px}
-body.force-land #stage{grid-area:stage;align-self:center;min-width:0;
-  width:calc((100dvw - 20px)*0.656)}
-body.force-land #controls{grid-area:controls;flex-direction:column;margin:0;align-self:center}
-body.force-land .ctl{font-size:19px;padding:16px 6px}
-body.force-land .hint{display:none}
+/* 強制橫式：舞台已被 milk-ui 旋轉填滿，浮框/按鈕座標自動跟著舞台，不需重排 */
 body.force-land .overlay{padding:12px}
 body.force-land .panel-card{width:min(560px,92dvh);max-height:92dvw;padding:16px 20px 14px}
 body.force-land .panel-card h2{font-size:24px}
@@ -82,26 +76,19 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </head>
 <body>
 <div id="wrap">
-  <div id="topbar">
-    <h1>🏓 打磚塊</h1>
-  </div>
-  <div id="hud">
-    <div class="hud-chip"><div class="lab">分數</div><div class="val" id="hudScore">0</div></div>
-    <div class="hud-chip"><div class="lab">生命</div><div class="val" id="hudLives">❤️❤️❤️</div></div>
-    <div class="hud-chip"><div class="lab">關卡</div><div class="val" id="hudLevel">1</div></div>
-    <div class="hud-chip"><div class="lab">最高分</div><div class="val" id="hudHi">0</div></div>
-  </div>
-  <div id="effects" aria-live="polite"></div>
-  <div id="msg">拖曳移動彈板，點按或按空白鍵發射球！</div>
   <div id="stage">
     <canvas id="cv" width="420" height="640" aria-label="打磚塊"></canvas>
   </div>
-  <div id="controls">
-    <button type="button" class="ctl" id="pauseBtn">⏸️ 暫停</button>
-    <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
+  <div id="hud" aria-live="polite">
+    <div class="hud-chip"><span class="lab">🏓 分數</span><span class="val" id="hudScore">0</span></div>
+    <div class="hud-chip"><span class="lab">生命</span><span class="val" id="hudLives">❤️❤️❤️</span></div>
+    <div class="hud-chip"><span class="lab">關卡</span><span class="val" id="hudLevel">1</span></div>
+    <div class="hud-chip"><span class="lab">最高</span><span class="val" id="hudHi">0</span></div>
   </div>
-  <p class="hint">拖曳/滑動移動彈板，點按發射/放球；鍵盤 ←→ 移動、空白鍵發射、P 暫停。<br>
-  接道具：🧲 磁力吸附瞄準發射、🌍 重力加速、🔱 分裂、🔥🌩️❄️ 魔法彈珠、🕳️ 黑洞、⏳ 時間緩慢；結算賺金幣 🪙。</p>
+  <div id="effects" aria-live="polite"></div>
+  <div id="msg">拖曳移動彈板，點按或按空白鍵發射球！</div>
+  <button type="button" class="ctl" id="pauseBtn">⏸️ 暫停</button>
+  <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
 </div>
 
 <div id="panel" class="overlay" role="dialog" aria-label="打磚塊結算">
@@ -143,7 +130,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.27"></script>
+<script src="shared/milk-ui.js?v=1.4.28"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -151,8 +138,9 @@ var $=function(id){return document.getElementById(id);};
 /* ===== BREAKOUT-CORE-BEGIN =====
    純邏輯（不碰 DOM/localStorage），供 node 單元測試抽出驗證：
    彈板反彈角度、磚塊碰撞、道具效果、版型、球速、發幣門檻。 */
-var BW=420,BH=640,BALL_R=8;
+var BW=420,BH=640,BALL_R=8; /* BW 依視窗長寬比動態伸縮（全螢幕填滿，見 layoutStage） */
 var PADDLE_BASE_W=84,PADDLE_WIDE_W=132,PADDLE_H=14,PADDLE_Y=BH-54;
+function ballRadius(){return Math.max(7,Math.min(12,BW/52));}
 var MAX_BOUNCE_ANGLE=1.13; /* 約 65°（自垂直起算） */
 var POWER_DROP_CHANCE=0.18;
 var POWER_DEFS={
@@ -497,16 +485,48 @@ function sfx(name){
 
 /* ===== 遊戲狀態（邏輯座標 420×640） ===== */
 var cv=$("cv"),ctx=cv.getContext("2d");
-var BRICK_TOP=84,BRICK_H=21,BRICK_GAP_X=4,BRICK_GAP_Y=5,BRICK_MARGIN=14;
+var BRICK_TOP=76,BRICK_H=21,BRICK_GAP_X=4,BRICK_GAP_Y=5,BRICK_MARGIN=14;
 var BRICK_W=(BW-BRICK_MARGIN*2-BRICK_GAP_X*9)/10;
 var MAX_BALLS=9,MAX_LIVES=5;
+/* 全螢幕佈局：畫布填滿視窗；邏輯高固定 640、寬依長寬比伸縮（360..960），
+   磚塊/彈板/球徑比例跟著寬度適應，橫直式都盡量大、不留邊。 */
+var stageEl=$("stage"),lastStageW=0,lastStageH=0;
+function layoutStage(){
+  var w=stageEl.clientWidth||window.innerWidth,h=stageEl.clientHeight||window.innerHeight;
+  if(!w||!h)return;
+  if(w===lastStageW&&h===lastStageH)return;
+  lastStageW=w;lastStageH=h;
+  var oldBW=BW;
+  BW=Math.round(Math.max(360,Math.min(960,BH*w/h)));
+  var dpr=Math.min(2,window.devicePixelRatio||1);
+  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  BRICK_W=(BW-BRICK_MARGIN*2-BRICK_GAP_X*9)/10;
+  PADDLE_BASE_W=Math.round(BW*0.20);PADDLE_WIDE_W=Math.round(BW*0.314);
+  if(G&&oldBW!==BW){
+    var k=BW/oldBW;
+    G.paddle.x*=k;G.paddle.targetX*=k;G.paddle.w*=k;
+    G.balls.forEach(function(b){b.x*=k;b.offset*=k;b.trail.length=0;});
+    G.powerups.forEach(function(pu){pu.x*=k;});
+    G.particles.forEach(function(pt){pt.x*=k;});
+    G.popups.forEach(function(pu){pu.x*=k;});
+    G.bolts.forEach(function(bo){bo.x*=k;});
+    if(G.well)G.well.x*=k;
+    G.bricks.forEach(function(b){
+      b.x=BRICK_MARGIN+b.c*(BRICK_W+BRICK_GAP_X);b.w=BRICK_W;});
+    G.paddle.x=clamp(G.paddle.x,G.paddle.w/2,BW-G.paddle.w/2);
+    G.paddle.targetX=clamp(G.paddle.targetX,0,BW);
+  }
+}
+window.addEventListener("resize",layoutStage);
+window.addEventListener("orientationchange",function(){setTimeout(layoutStage,60);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",layoutStage);
 var G=null;
 function hiScore(){
   try{return coinNum(localStorage.getItem("breakoutHiScoreV1"));}catch(e){return 0;}
 }
 function fmt(n){return String(Math.floor(n)).replace(/\B(?=(\d{3})+(?!\d))/g,",");}
 function newBallStuck(){
-  return {x:G.paddle.x,y:PADDLE_Y-BALL_R-1,vx:0,vy:0,r:BALL_R,stuck:true,offset:0,trail:[]};
+  var r=ballRadius();return {x:G.paddle.x,y:PADDLE_Y-r-1,vx:0,vy:0,r:r,stuck:true,offset:0,trail:[]};
 }
 function setupLevel(level){
   var pat=patternForLevel(level);
@@ -637,7 +657,7 @@ function catchPowerup(p){
                                 :multiSpawns(G.balls,MAX_BALLS,G.speed);
     var wasStuck=G.balls.some(function(b){return b.stuck;});
     spawns.forEach(function(s){
-      G.balls.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,r:BALL_R,stuck:false,offset:0,trail:[]});
+      G.balls.push({x:s.x,y:s.y,vx:s.vx,vy:s.vy,r:ballRadius(),stuck:false,offset:0,trail:[]});
     });
     if(wasStuck)releaseStuckBalls();
     addScore(50,p.x,PADDLE_Y-24,def.icon+" "+def.label);
@@ -673,7 +693,7 @@ function releaseStuckBalls(){
     var ang=stuckAimAngle(b);
     b.vx=Math.sin(ang)*G.speed;
     b.vy=-Math.cos(ang)*G.speed;
-    b.y=PADDLE_Y-BALL_R-2;
+    b.y=PADDLE_Y-(b.r||ballRadius())-2;
     b.stuck=false;
   });
   if(any)sfx("launch");
@@ -758,7 +778,7 @@ function gameOver(){
 
 /* ===== 物理 ===== */
 function stepBall(b,dt){
-  b.r=G.giantT>0?15:BALL_R;
+  b.r=G.giantT>0?Math.max(15,ballRadius()*1.9):ballRadius();
   b.x+=b.vx*dt;b.y+=b.vy*dt;
   /* 牆 */
   if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx);sfx("wall");}
@@ -1010,22 +1030,15 @@ function roundRect(x,y,w,h,r){
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
 }
 function draw(){
+  ctx.setTransform(cv.width/BW,0,0,cv.height/BH,0,0);
   var bg=ctx.createLinearGradient(0,0,0,BH);
   bg.addColorStop(0,"#123a6e");bg.addColorStop(0.55,"#101736");bg.addColorStop(1,"#241047");
   ctx.fillStyle=bg;ctx.fillRect(0,0,BW,BH);
   ctx.fillStyle="rgba(255,255,255,.55)";
   STARS.forEach(function(s){
-    ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill();
+    ctx.beginPath();ctx.arc((s.x*BW/420)%BW,s.y,s.r,0,Math.PI*2);ctx.fill();
   });
-  /* 關卡名 */
-  ctx.save();
-  ctx.textAlign="center";ctx.font="900 19px system-ui,'Noto Sans TC',sans-serif";
-  ctx.shadowColor="#57c8f2";ctx.shadowBlur=12;ctx.fillStyle="#dff6ff";
-  ctx.fillText("🧱 第 "+G.level+" 關・"+G.levelName,BW/2,40);
-  ctx.shadowBlur=0;ctx.font="800 12.5px system-ui,'Noto Sans TC',sans-serif";
-  ctx.fillStyle="rgba(191,233,255,.85)";
-  ctx.fillText("🟩 1 下　🟧 2 下　🟥 3 下　⬜ 鋼磚打不破",BW/2,62);
-  ctx.restore();
+  /* 關卡名/分數/生命在浮動 HUD 框，畫布不畫標題擋磚塊 */
   /* 磚塊 */
   G.bricks.forEach(function(b){
     if(!b.alive)return;
@@ -1238,6 +1251,7 @@ function frame(ts){
   requestAnimationFrame(frame);
   if(!lastTs)lastTs=ts;
   var dt=Math.min(0.05,(ts-lastTs)/1000);lastTs=ts;
+  layoutStage();
   if(!G)return;
   if(!G.paused){
     if(G.state==="clear"){
@@ -1250,7 +1264,7 @@ function frame(ts){
       var dir=(keysDown["arrowleft"]||keysDown["a"]?-1:0)
              +(keysDown["arrowright"]||keysDown["d"]?1:0);
       if(dir!==0){
-        p.x=clamp(p.x+dir*560*dt,p.w/2,BW-p.w/2);
+        p.x=clamp(p.x+dir*Math.max(560,BW*1.35)*dt,p.w/2,BW-p.w/2);
         p.targetX=p.x;
       }else{
         var dx=p.targetX-p.x,maxStep=2600*dt;
@@ -1263,7 +1277,7 @@ function frame(ts){
       p.x=clamp(p.x,p.w/2,BW-p.w/2);
       /* 黏住/待發射的球跟著彈板 */
       G.balls.forEach(function(b){
-        if(b.stuck){b.r=G.giantT>0?15:BALL_R;
+        if(b.stuck){b.r=G.giantT>0?Math.max(15,ballRadius()*1.9):ballRadius();
           b.x=p.x+b.offset;b.y=PADDLE_Y-b.r-1;b.trail.length=0;}
       });
       /* 道具計時 */
@@ -1307,14 +1321,17 @@ function frame(ts){
   }
   draw();
 }
+layoutStage();
 newGame();
+layoutStage();
 requestAnimationFrame(frame);
 /* 供本地測試 */
 window.__breakout={
   get G(){return G;},newGame:newGame,primaryAction:primaryAction,
   togglePause:togglePause,coinsForScore:coinsForScore,
   patternForLevel:patternForLevel,damageBrick:damageBrick,
-  catchPowerup:catchPowerup,setupLevel:setupLevel,EMBED:EMBED
+  catchPowerup:catchPowerup,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
+  get BW(){return BW;},get BH(){return BH;}
 };
 </script>
 </body>
