@@ -56,7 +56,23 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
 #moveR1{left:calc(76px + env(safe-area-inset-left))}
 #moveL2{right:calc(76px + env(safe-area-inset-right));display:none;background:rgba(219,39,119,.4)}
 #moveR2{right:calc(10px + env(safe-area-inset-right));display:none;background:rgba(219,39,119,.4)}
-#modeBtn{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));padding:7px 12px;font-size:12.5px}
+/* 模式列：頂部中央常駐三顆大藥丸，一眼看見雙人、遊戲中可切換，不被底部鈕遮擋 */
+#modeBar{position:absolute;z-index:22;left:50%;transform:translateX(-50%);
+  top:calc(8px + env(safe-area-inset-top));display:flex;gap:6px;align-items:center}
+.modePill{border:2px solid rgba(255,255,255,.55);cursor:pointer;font-family:inherit;font-weight:900;
+  color:#fff;border-radius:999px;padding:8px 14px;font-size:14.5px;white-space:nowrap;
+  background:rgba(15,23,42,.55);text-shadow:0 1px 3px #000;backdrop-filter:blur(3px)}
+.modePill.on{background:linear-gradient(135deg,#ffcf3f,#ff8a3d);color:#3a2200;border-color:#ffe9a8;text-shadow:none}
+#fsBtn{background:rgba(46,230,107,.5)}
+/* 開局模式選擇：三張大卡＋全螢幕為主 */
+.modeCards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.modeCard{border:3px solid rgba(87,200,242,.7);cursor:pointer;font-family:inherit;text-align:left;
+  border-radius:18px;padding:14px 16px;color:#fff;background:rgba(87,200,242,.14)}
+.modeCard b{font-size:20px;display:block}
+.modeCard span{font-size:13.5px;font-weight:800;color:#c9f7ff}
+.modeCard.duo{border-color:#ff8ac2;background:rgba(219,39,119,.22)}
+body.force-land .modeCards{flex-direction:row}
+body.force-land .modeCard{flex:1}
 .ctl:disabled{opacity:.45}
 #primaryBtn{right:calc(10px + env(safe-area-inset-right));bottom:calc(74px + env(safe-area-inset-bottom));padding:7px 12px;font-size:12.5px;
   background:rgba(232,67,63,.5);border-color:rgba(255,207,63,.6)}
@@ -83,6 +99,14 @@ body.force-land .panel-card h2{font-size:24px}
 body.force-land .panel-card .big{font-size:30px}
 body.force-land .panel-btns{flex-direction:row}
 body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
+@media (orientation:landscape) and (max-height:520px){
+  #modeModal .panel-card{width:min(760px,96vw);padding:14px 18px}
+  #modeModal .panel-card h2{font-size:22px;margin-bottom:2px}
+  #modeModal .panel-card p{margin:2px 0}
+  .modeCards{flex-direction:row;margin-top:8px}
+  .modeCard{flex:1;padding:12px}
+}
+@media (max-width:640px){#modeBar{top:calc(46px + env(safe-area-inset-top))}.modePill{padding:7px 10px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -102,11 +126,29 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
   <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
   <button type="button" class="ctl" id="skillBtn1">✨ 主動技能（空）</button>
   <button type="button" class="ctl" id="skillBtn2">✨ P2 技能（空）</button>
-  <button type="button" class="ctl" id="modeBtn">👤 單人</button>
+  <div id="modeBar" role="group" aria-label="遊戲模式">
+    <button type="button" class="modePill" id="modeSolo">👤 單人</button>
+    <button type="button" class="modePill" id="modeDuo">👥 雙人合作</button>
+    <button type="button" class="modePill" id="modeAi">🤖 電腦夥伴</button>
+    <button type="button" class="modePill" id="fsBtn">🔲 全螢幕</button>
+  </div>
   <button type="button" class="ctl moveBtn" id="moveL1" aria-label="P1 向左移動">◀</button>
   <button type="button" class="ctl moveBtn" id="moveR1" aria-label="P1 向右移動">▶</button>
   <button type="button" class="ctl moveBtn" id="moveL2" aria-label="P2 向左移動">◀</button>
   <button type="button" class="ctl moveBtn" id="moveR2" aria-label="P2 向右移動">▶</button>
+</div>
+
+<div id="modeModal" class="overlay on" role="dialog" aria-label="選擇模式">
+  <div class="panel-card">
+    <h2>🏓 打磚塊</h2>
+    <p>選模式就開始，<b>自動全螢幕</b>（橫式）。</p>
+    <div class="modeCards">
+      <button type="button" class="modeCard" id="cardSolo"><b>👤 單人</b><span>一個人滑動接球打磚</span></button>
+      <button type="button" class="modeCard duo" id="cardDuo"><b>👥 雙人合作</b><span>兩個人同時玩，各守半邊、各自滑動</span></button>
+      <button type="button" class="modeCard" id="cardAi"><b>🤖 電腦夥伴</b><span>電腦守右邊，陪你一起打</span></button>
+    </div>
+    <p style="font-size:12.5px">遊戲中頂部模式列隨時可切換。</p>
+  </div>
 </div>
 
 <div id="panel" class="overlay" role="dialog" aria-label="打磚塊結算">
@@ -143,7 +185,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p><b>被動能力</b>接住立即生效（加長/多球/魔法彈珠/護盾/幸運/分數加倍等）；<b>主動技能</b>接住先存進技能槽（最多 3 個），自己決定何時按技能鈕發動：💥震波、🌀召回、⏸️時間停止、🧨爆破、💨彈板瞬移、🚀加速爆發。P1 按 F、P2 按 L。</p>
     <p>⚠️ <b>危險被動</b>（紅色膠囊＋「危險」標籤，接住只能接受）：🧬 磚塊增生——空位長出新磚、磚塊變多；🦘 磚塊跳動——磚塊上下跳動移位 10 秒，反彈角度會變，躲開或不接最安全。</p>
     <p>🔺⚪⬛ <b>彈板變形</b>（被動，18 秒、雙人各自形狀）：🔺三角形尖端把球往兩側斜彈、⚪圓形弧面角度最滑順、⬛正方形厚實穩定邊角會踢球、🔶菱形切面角度一格一格跳、🌗半圓彈性最強球速變快、🪜梯形中央平穩兩側斜面導向。</p>
-    <p><b>雙人同時玩</b>：點底部模式鈕切換 👤單人／👥雙人合作／🤖電腦夥伴。雙人時左右分區、各自在自己半邊滑動同時移動（多點觸控，滑出半邊也算自己的），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
+    <p><b>雙人同時玩</b>：開局選 👥雙人合作大卡，或遊戲中點頂部模式列切換 👤單人／👥雙人合作／🤖電腦夥伴；選模式自動全螢幕，也可點頂部「🔲 全螢幕」。雙人時左右分區、各自在自己半邊滑動同時移動（多點觸控，滑出半邊也算自己的），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打磚塊！</button>
@@ -152,7 +194,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.35"></script>
+<script src="shared/milk-ui.js?v=1.4.36"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -840,7 +882,9 @@ function updateHUD(force){
   $("skillBtn2").textContent=skillLabel(1);
   $("skillBtn2").disabled=!G.players[1].skills.length||G.players[1].skillCd>0;
   $("skillBtn2").style.display=G.mode==="solo"?"none":"block";
-  $("modeBtn").textContent=G.mode==="duo"?"👥 雙人合作":G.mode==="ai"?"🤖 電腦夥伴":"👤 單人";
+  $("modeSolo").classList.toggle("on",G.mode==="solo");
+  $("modeDuo").classList.toggle("on",G.mode==="duo");
+  $("modeAi").classList.toggle("on",G.mode==="ai");
   var duo=G.mode==="duo";
   $("moveL2").style.display=duo?"block":"none";
   $("moveR2").style.display=duo?"block":"none";
@@ -1321,8 +1365,22 @@ $("skillBtn2").addEventListener("click",function(){audio();activateSkill(1);});
   el.addEventListener("lostpointercapture",off);
   el.addEventListener("contextmenu",function(e){e.preventDefault();});
 });
-$("modeBtn").addEventListener("click",function(){audio();
-  newGame(gameMode==="solo"?"duo":gameMode==="duo"?"ai":"solo");});
+function goFullscreen(){
+  try{if(window.MilkUI&&MilkUI.toggleFullscreen&&!MilkUI.isFullscreen()&&!document.body.classList.contains("force-land"))MilkUI.toggleFullscreen({});}catch(e){}
+}
+function pickMode(mode){
+  audio();goFullscreen();
+  $("modeModal").classList.remove("on");
+  newGame(mode);
+}
+$("cardSolo").addEventListener("click",function(){pickMode("solo");});
+$("cardDuo").addEventListener("click",function(){pickMode("duo");});
+$("cardAi").addEventListener("click",function(){pickMode("ai");});
+$("modeSolo").addEventListener("click",function(){pickMode("solo");});
+$("modeDuo").addEventListener("click",function(){pickMode("duo");});
+$("modeAi").addEventListener("click",function(){pickMode("ai");});
+$("fsBtn").addEventListener("click",function(){audio();
+  try{if(window.MilkUI&&MilkUI.toggleFullscreen)MilkUI.toggleFullscreen({});}catch(e){}});
 $("pauseBtn").addEventListener("click",function(){audio();togglePause();});
 $("resumeBtn").addEventListener("click",function(){togglePause(false);});
 $("restartBtn").addEventListener("click",function(){newGame();});
