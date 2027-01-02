@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>🏓 打磚塊｜台灣超級大富翁</title>
-<meta name="description" content="經典打磚塊：按住左右鈕移動彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，小心危險道具讓磚塊增生與跳動，過關拚高分賺金幣。">
+<meta name="description" content="經典打磚塊：左右滑動移動彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，小心危險道具讓磚塊增生與跳動，過關拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden}
@@ -97,7 +97,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <div class="hud-chip"><span class="lab">最高</span><span class="val" id="hudHi">0</span></div>
   </div>
   <div id="effects" aria-live="polite"></div>
-  <div id="msg">按住 ◀ ▶ 左右移動彈板，點按或按空白鍵發射球！</div>
+  <div id="msg">👆 左右滑動移動彈板（左滑往左、右滑往右），點按發射球！</div>
   <button type="button" class="ctl" id="pauseBtn">⏸️ 暫停</button>
   <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
   <button type="button" class="ctl" id="skillBtn1">✨ 主動技能（空）</button>
@@ -134,7 +134,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 <div id="helpModal" class="overlay" role="dialog" aria-label="打磚塊說明">
   <div class="panel-card">
     <h2>🏓 打磚塊怎麼玩</h2>
-    <p>按住 ◀ ▶ 左右鈕移動彈板（以速度移動、放開停下，不會瞬移），按住畫面左/右邊也可，鍵盤 ←→ 或 A/D 也可；點按畫面或按空白鍵發射球、放開黏住的球、發射雷射。</p>
+    <p>👆 <b>左右滑動</b>移動彈板：左滑往左、右滑往右，滑多快移多快，放開有慣性滑行再減速停下（不是手指移到哪彈板就跳到哪）。也可按住 ◀ ▶ 左右鈕或鍵盤 ←→／A/D；點按畫面或按空白鍵發射球、放開黏住的球、發射雷射。</p>
     <p>磚塊硬度：🟩 1 下、🟧 2 下、🟥 3 下，灰色鋼磚打不破。球打到彈板邊緣反彈角度越大，善用角度瞄準。</p>
     <p>打碎磚塊有機會掉道具，用彈板接住（圖示就是效果）：↔ 加長彈板、✦ 多球、⚡ 雷射、❤️ 加命。</p>
     <p>🧲 磁力吸附：球吸在彈板上，移動彈板看箭頭瞄準，自由決定何時點按發射（3 次）。🌍 重力加速：撞到彈板瞬間加速衝出。🔱 分裂：一顆球變三顆。</p>
@@ -143,7 +143,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p><b>被動能力</b>接住立即生效（加長/多球/魔法彈珠/護盾/幸運/分數加倍等）；<b>主動技能</b>接住先存進技能槽（最多 3 個），自己決定何時按技能鈕發動：💥震波、🌀召回、⏸️時間停止、🧨爆破、💨彈板瞬移、🚀加速爆發。P1 按 F、P2 按 L。</p>
     <p>⚠️ <b>危險被動</b>（紅色膠囊＋「危險」標籤，接住只能接受）：🧬 磚塊增生——空位長出新磚、磚塊變多；🦘 磚塊跳動——磚塊上下跳動移位 10 秒，反彈角度會變，躲開或不接最安全。</p>
     <p>🔺⚪⬛ <b>彈板變形</b>（被動，18 秒、雙人各自形狀）：🔺三角形尖端把球往兩側斜彈、⚪圓形弧面角度最滑順、⬛正方形厚實穩定邊角會踢球、🔶菱形切面角度一格一格跳、🌗半圓彈性最強球速變快、🪜梯形中央平穩兩側斜面導向。</p>
-    <p><b>雙人同時玩</b>：點底部模式鈕切換 👤單人／👥雙人合作／🤖電腦夥伴。雙人時左右分區、各自按住自己的 ◀ ▶ 鈕同時移動（多點觸控），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
+    <p><b>雙人同時玩</b>：點底部模式鈕切換 👤單人／👥雙人合作／🤖電腦夥伴。雙人時左右分區、各自在自己半邊滑動同時移動（多點觸控，滑出半邊也算自己的），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打磚塊！</button>
@@ -152,7 +152,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.34"></script>
+<script src="shared/milk-ui.js?v=1.4.35"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -349,6 +349,29 @@ function stepPaddleMove(x,vx,dir,dt,min,max,maxSpeed){
     vx=clamp(vx,-cap,cap);
   }else if(vx>0)vx=Math.max(0,vx-PADDLE_DECEL*dt);
   else if(vx<0)vx=Math.min(0,vx+PADDLE_DECEL*dt);
+  x+=vx*dt;
+  if(x<min){x=min;if(vx<0)vx=0;}
+  if(x>max){x=max;if(vx>0)vx=0;}
+  return {x:x,vx:vx};
+}
+/* 滑動移動（2027-01-02 使用者修正）：手指左右滑動帶動彈板——左滑往左、右滑往右，
+   滑動速度×增益＝彈板目標速度（滑多快移多快），放開後慣性滑行、摩擦減速停下；
+   不是手指位置對應、彈板不會跳到手指處。targetVx=null 表示放開後的慣性滑行。 */
+var SWIPE_GAIN=1.35,SWIPE_MAX_SPEED=1500,SWIPE_ACCEL=14000,SWIPE_FRICTION=6.5,SWIPE_STOP=10;
+function swipeVelocity(dx,dt){
+  if(!(dt>0)||!isFinite(dx))return 0;
+  dt=clamp(dt,0.004,0.05); /* 事件間隔夾住，避免抖動爆速 */
+  return clamp(dx/dt*SWIPE_GAIN,-SWIPE_MAX_SPEED,SWIPE_MAX_SPEED);
+}
+function stepSwipeMove(x,vx,targetVx,dt,min,max,maxSpeed){
+  var cap=maxSpeed||SWIPE_MAX_SPEED;
+  if(targetVx==null){
+    vx*=Math.exp(-SWIPE_FRICTION*dt);
+    if(Math.abs(vx)<SWIPE_STOP)vx=0;
+  }else{
+    var dv=clamp(targetVx,-cap,cap)-vx,maxD=SWIPE_ACCEL*dt;
+    vx+=clamp(dv,-maxD,maxD);
+  }
   x+=vx*dt;
   if(x<min){x=min;if(vx<0)vx=0;}
   if(x>max){x=max;if(vx>0)vx=0;}
@@ -742,7 +765,7 @@ function newGame(mode){
   EMBED.reported=false;EMBED.coinIssued=false;
   $("panel").classList.remove("on");
   $("pauseModal").classList.remove("on");
-  setMsg("第 1 關「"+G.levelName+"」："+(G.mode==="duo"?"雙人各自按住 ◀ ▶ 同時移動！":G.mode==="ai"?"電腦夥伴守右邊！":"按住 ◀ ▶ 左右移動，點按發射球！"));
+  setMsg("第 1 關「"+G.levelName+"」："+(G.mode==="duo"?"雙人各自在自己半邊滑動移動！":G.mode==="ai"?"電腦夥伴守右邊，你滑動移動！":"👆 左右滑動移動彈板，點按發射球！"));
   updateHUD(true);
 }
 function setMsg(t){if(G)G.msg=t;$("msg").textContent=t;}
@@ -1217,30 +1240,47 @@ function pointerToGameX(e){
   return (e.clientX-r.left)/r.width*BW;
 }
 var pressInfo=null,pointers={};
-var btnDir=[0,0]; /* 左右鈕按住方向（P1/P2） */
+var btnDir=[0,0]; /* 左右鈕按住方向（P1/P2，輔助操作；主操作是滑動） */
 function paddleIdxForPointer(gx){return (G&&G.mode==="duo"&&gx>=BW/2)?1:0;}
-function pointerDir(idx,gx){
-  var pad=idx?G.paddle2:G.paddle;
-  return gx<pad.x-6?-1:(gx>pad.x+6?1:0);
-}
+/* 滑動：記錄每支手指的滑動速度（遊戲座標），左滑負、右滑正；
+   雙人依按下時半區歸屬，滑出半邊仍控制自己的彈板。 */
 cv.addEventListener("pointerdown",function(e){
   e.preventDefault();audio();
   pressInfo={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
   var gx0=pointerToGameX(e);
   var idx=G?paddleIdxForPointer(gx0):0;
-  pointers[e.pointerId]={idx:idx,dir:(G&&!G.paused)?pointerDir(idx,gx0):0};
+  pointers[e.pointerId]={idx:idx,lastGx:gx0,lastT:performance.now(),vel:0,swiped:false};
 });
 cv.addEventListener("pointermove",function(e){
   if(!G||G.paused||G.state==="over")return;
   var rec=pointers[e.pointerId];
   if(rec){
-    var gx=pointerToGameX(e);
-    rec.dir=pointerDir(rec.idx,gx);
+    var gx=pointerToGameX(e),now=performance.now();
+    var dx=gx-rec.lastGx,dtm=(now-rec.lastT)/1000;
+    if(Math.abs(dx)>=0.5){
+      var inst=swipeVelocity(dx,dtm);
+      rec.vel=rec.swiped?rec.vel*0.45+inst*0.55:inst; /* 平滑，避免單一事件抖動 */
+      rec.swiped=true;
+    }
+    rec.lastGx=gx;rec.lastT=now;
     if(pressInfo&&pressInfo.id===e.pointerId)
       pressInfo.moved=Math.max(pressInfo.moved,
         Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y));
   }
 });
+/* 某位玩家目前的滑動目標速度；沒手指回 null（交給慣性），手指停住不滑速度衰減到 0 */
+function swipeVelFor(idx){
+  var best=null;
+  for(var pid in pointers){
+    var rec=pointers[pid];
+    if(rec.idx!==idx)continue;
+    if(!best||rec.lastT>best.lastT)best=rec;
+  }
+  if(!best)return null;
+  var age=performance.now()-best.lastT;
+  if(age>90)return best.vel*Math.exp(-(age-90)/70);
+  return best.vel;
+}
 function pressEnd(e){
   delete pointers[e.pointerId];
   if(!pressInfo||pressInfo.id!==e.pointerId)return;
@@ -1626,10 +1666,21 @@ function frame(ts){
     if(G.state==="playing"){
       /* 彈板移動：鍵盤直接速度、指標目標快速跟隨 */
       var p=G.paddle;
-      function movePad(pp,idx,dir){
+      function movePad(pp,idx,dir,swipeVel){
         var old=pp.x,rg=paddleRange(G.mode,idx,BW,pp.w);
         var cap=Math.max(PADDLE_MAX_SPEED,BW*0.95)*(idx===1&&G.mode==="ai"?0.82:1);
-        var mv=stepPaddleMove(pp.x,pp.moveVx||0,dir,dt,rg.min,rg.max,cap);
+        var mv;
+        if(dir!==0){ /* 鍵盤/左右鈕：原速度移動 */
+          mv=stepPaddleMove(pp.x,pp.moveVx||0,dir,dt,rg.min,rg.max,cap);
+          pp.swipeInertia=false;
+        }else if(swipeVel!=null){ /* 滑動中：追滑動速度 */
+          mv=stepSwipeMove(pp.x,pp.moveVx||0,swipeVel,dt,rg.min,rg.max,
+            Math.max(SWIPE_MAX_SPEED,BW*1.6));
+          pp.swipeInertia=true;
+        }else if(pp.swipeInertia){ /* 放開：慣性滑行減速 */
+          mv=stepSwipeMove(pp.x,pp.moveVx||0,null,dt,rg.min,rg.max);
+          if(mv.vx===0)pp.swipeInertia=false;
+        }else mv=stepPaddleMove(pp.x,pp.moveVx||0,0,dt,rg.min,rg.max,cap);
         pp.x=mv.x;pp.moveVx=mv.vx;pp.targetX=pp.x;
         pp.vx=dt>0?(pp.x-old)/dt:0;
         var shape=(G.players[idx]&&G.players[idx].shape)||"bar";
@@ -1638,15 +1689,11 @@ function frame(ts){
         pp.w+=(tw-pp.w)*Math.min(1,dt*10);
         rg=paddleRange(G.mode,idx,BW,pp.w);pp.x=clamp(pp.x,rg.min,rg.max);
       }
-      function heldDir(idx){
-        var d=btnDir[idx];
-        for(var pid in pointers)if(pointers[pid].idx===idx&&pointers[pid].dir)d=pointers[pid].dir;
-        return d;
-      }
+      function heldDir(idx){return btnDir[idx];}
       var dir1=((keysDown["a"]||(G.mode!=="duo"&&keysDown["arrowleft"]))?-1:0)
               +((keysDown["d"]||(G.mode!=="duo"&&keysDown["arrowright"]))?1:0)
               ||heldDir(0);
-      movePad(p,0,dir1);
+      movePad(p,0,dir1,dir1?null:swipeVelFor(0));
       if(G.mode!=="solo"){
         if(G.mode==="ai"){
           var nb=null;
@@ -1661,7 +1708,7 @@ function frame(ts){
           var tx=G.paddle2.targetX;
           dir2=tx<G.paddle2.x-8?-1:(tx>G.paddle2.x+8?1:0);
         }
-        movePad(G.paddle2,1,dir2);
+        movePad(G.paddle2,1,dir2,(G.mode==="duo"&&!dir2)?swipeVelFor(1):null);
       }
       G.players.forEach(function(pl){
         if(pl.skillCd>0)pl.skillCd=Math.max(0,pl.skillCd-dt);
@@ -1734,6 +1781,7 @@ window.__breakout={
   catchPowerup:catchPowerup,activateSkill:activateSkill,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
   growBricks:growBricks,brickRect:brickRect,stepPhysics:stepPhysics,
   shapeBounceVelocity:shapeBounceVelocity,shapeTopDy:shapeTopDy,stepPaddleMove:stepPaddleMove,btnDir:btnDir,
+  swipeVelocity:swipeVelocity,stepSwipeMove:stepSwipeMove,swipeVelFor:swipeVelFor,pointers:pointers,
   get BW(){return BW;},get BH(){return BH;}
 };
 </script>
