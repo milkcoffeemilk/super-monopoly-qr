@@ -7,82 +7,123 @@
 <meta name="description" content="客人點餐、選食材、掌控火候出餐的台灣小吃廚房遊戲，90 秒拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,body{margin:0;padding:0;height:100%;overflow:hidden}
 body{font-family:system-ui,-apple-system,"Noto Sans TC","PingFang TC",sans-serif;color:#3a2200;
-  background:linear-gradient(180deg,#fff3d6 0%,#ffd9a0 42%,#ffb26b 100%);min-height:100vh}
-main{max-width:760px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(18px + env(safe-area-inset-bottom))}
-header{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-h1{margin:2px auto 2px 0;font-size:clamp(24px,6vw,34px);font-weight:900}
-.icon-btn{border:2px solid rgba(122,63,0,.35);background:rgba(255,255,255,.75);cursor:pointer;
-  border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:900;font-size:15px;color:#5b3400}
+  background:linear-gradient(180deg,#fff3d6 0%,#ffd9a0 42%,#ffb26b 100%);
+  user-select:none;-webkit-user-select:none;touch-action:manipulation}
+/* 全螢幕舞台（規格書 §0.21 第 51 條，比照打磚塊/彈珠台/撞球）：
+   移除標題列/HUD 四格/訊息列/段落標題佔版面，main 固定填滿視窗
+   （100dvw×100dvh），客人/櫃檯鍋子/食材以彈性 grid 填滿一屏不捲動；
+   上下 padding 帶留給浮動資訊膠囊，玩法/計時/金幣不變。 */
+main{position:fixed;inset:0;width:100dvw;height:100dvh;display:grid;
+  grid-template-rows:minmax(0,.92fr) minmax(0,1.18fr) minmax(0,1.38fr);
+  grid-template-areas:"customers" "counter" "ingredients";
+  gap:clamp(6px,1.2dvh,10px);
+  padding:calc(54px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right))
+    calc(74px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left))}
+body.force-land main{width:100%;height:100%}
+/* 浮動資訊框：分數/時間/連擊/最高分左上半透明膠囊（避開右上齒輪），
+   pointer-events:none 不擋客人與食材點按 */
+#hud{position:absolute;z-index:20;left:calc(8px + env(safe-area-inset-left));
+  top:calc(8px + env(safe-area-inset-top));display:flex;gap:8px;align-items:baseline;
+  flex-wrap:nowrap;max-width:calc(100% - 64px);pointer-events:none;color:#fff3d6;
+  background:rgba(58,30,0,.42);border:1px solid rgba(255,220,160,.45);border-radius:16px;
+  padding:5px 11px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.hud-chip{display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+.hud-chip .lab{font-size:10.5px;font-weight:900;color:#ffd9a0}
+.hud-chip .val{font-size:15.5px;font-weight:900;line-height:1.1;color:#fff;
+  font-variant-numeric:tabular-nums;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+#timeVal.low{color:#ff8787}
+/* 訊息：底部中央小浮動膠囊（版號角標在右下，寬度讓開），不擋觸控 */
+#msg{position:absolute;z-index:20;left:50%;transform:translateX(-50%);
+  bottom:calc(20px + env(safe-area-inset-bottom));width:max-content;
+  max-width:min(calc(100% - 116px),640px);text-align:center;font-weight:900;
+  font-size:13px;line-height:1.35;color:#fff3d6;pointer-events:none;
+  background:rgba(58,30,0,.42);border:1px solid rgba(255,220,160,.35);border-radius:16px;
+  padding:4px 12px;text-shadow:0 1px 5px rgba(0,0,0,.8);
+  backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#msg:empty{display:none}
 #helpModal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;
   background:rgba(58,30,0,.55);padding:16px}
 #helpModal.on{display:flex}
-.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.hud .box{background:rgba(255,255,255,.82);border:2px solid rgba(122,63,0,.22);border-radius:16px;
-  padding:7px 4px;text-align:center;box-shadow:0 4px 0 rgba(122,63,0,.18)}
-.hud .lab{font-size:12px;font-weight:900;color:#96600f}
-.hud .val{font-size:21px;font-weight:900;line-height:1.2}
-#timeVal.low{color:#d92d20}
-#msg{min-height:28px;text-align:center;font-weight:900;font-size:16.5px;color:#6b3a00;margin:2px 0 8px}
-.section-title{font-weight:900;font-size:15px;color:#7a3f00;margin:10px 2px 6px}
-#customers{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
-.customer{position:relative;border:3px solid rgba(122,63,0,.25);background:linear-gradient(180deg,#fffdf6,#fff1d6);
-  border-radius:20px;padding:9px 7px 10px;cursor:pointer;font-family:inherit;color:inherit;text-align:center;
-  box-shadow:0 5px 0 rgba(122,63,0,.22);min-height:158px}
+#customers{grid-area:customers;display:grid;grid-template-columns:repeat(3,1fr);
+  grid-template-rows:minmax(0,1fr);gap:clamp(6px,1.4dvw,10px);min-height:0}
+.customer{position:relative;height:100%;min-height:0;border:3px solid rgba(122,63,0,.25);
+  background:linear-gradient(180deg,#fffdf6,#fff1d6);border-radius:20px;padding:6px 4px;
+  cursor:pointer;font-family:inherit;color:inherit;text-align:center;overflow:hidden;
+  box-shadow:0 5px 0 rgba(122,63,0,.22);display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:1px}
 .customer.sel{border-color:#e8590c;box-shadow:0 0 0 3px #ffd43b,0 6px 0 rgba(122,63,0,.3)}
 .customer.empty{opacity:.55;cursor:default}
-.customer .face{font-size:42px;line-height:1.15;filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
-.customer .dish{font-weight:900;font-size:16.5px;margin-top:1px}
-.customer .need{font-size:19px;letter-spacing:1px;min-height:26px}
+.customer .face{font-size:clamp(32px,7.5dvh,56px);line-height:1.12;
+  filter:drop-shadow(0 4px 3px rgba(0,0,0,.25))}
+.customer .dish{font-weight:900;font-size:clamp(14px,2.6dvh,18px);line-height:1.25}
+.customer .need{font-size:clamp(16px,3dvh,21px);letter-spacing:1px;line-height:1.25}
 .customer .need .got{opacity:.32;filter:grayscale(1)}
-.patience{height:10px;border-radius:999px;background:#f1ddba;overflow:hidden;margin-top:6px}
+.patience{flex:none;width:100%;height:9px;border-radius:999px;background:#f1ddba;
+  overflow:hidden;margin-top:4px}
 .patience i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#51cf66,#94d82d)}
 .patience i.warn{background:linear-gradient(90deg,#fab005,#fd7e14)}
 .patience i.danger{background:linear-gradient(90deg,#fa5252,#e03131)}
-.customer .bubble{position:absolute;top:-7px;right:-3px;background:#e8590c;color:#fff;font-weight:900;
-  font-size:12.5px;border-radius:999px;padding:3px 9px;box-shadow:0 3px 8px rgba(0,0,0,.25)}
-.counter{background:linear-gradient(180deg,#8a4b16,#6b3408);border-radius:24px;padding:14px 14px 12px;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 10px 24px rgba(90,45,0,.35);color:#fff;margin-top:4px}
-#recipeLine{text-align:center;font-weight:900;font-size:17px;min-height:26px}
+.customer .bubble{position:absolute;z-index:2;top:3px;right:3px;background:#e8590c;color:#fff;
+  font-weight:900;font-size:12px;border-radius:999px;padding:2px 8px;
+  box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.counter{grid-area:counter;min-height:0;background:linear-gradient(180deg,#8a4b16,#6b3408);
+  border-radius:24px;padding:clamp(8px,1.6dvh,14px) 14px clamp(8px,1.4dvh,12px);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 10px 24px rgba(90,45,0,.35);color:#fff;
+  display:flex;flex-direction:column;justify-content:center}
+#recipeLine{flex:none;text-align:center;font-weight:900;
+  font-size:clamp(15px,2.7dvh,18px);line-height:1.35}
 #recipeLine .got{opacity:.45}
-.pot-wrap{display:flex;align-items:center;justify-content:center;gap:14px;margin:4px 0 2px}
-.pot{position:relative;width:132px;height:92px}
-.pot .steam{position:absolute;left:50%;top:-24px;transform:translateX(-50%);font-size:24px;opacity:0;pointer-events:none}
+.pot-wrap{flex:1 1 auto;min-height:0;display:flex;align-items:center;
+  justify-content:center;gap:14px;margin:2px 0}
+.pot{position:relative;flex:none;height:min(100%,152px);width:auto;max-width:56%;aspect-ratio:1.43}
+.pot .steam{position:absolute;left:50%;top:-27%;transform:translateX(-50%);
+  font-size:clamp(18px,3.4dvh,25px);opacity:0;pointer-events:none}
 .pot.cooking .steam{opacity:1;animation:steam 1s ease-in-out infinite alternate}
 @keyframes steam{from{transform:translate(-58%,3px) scale(.92)}to{transform:translate(-42%,-5px) scale(1.08)}}
-.pot .bowl{position:absolute;left:8px;right:8px;top:26px;height:58px;
+.pot .bowl{position:absolute;left:6%;right:6%;top:28%;height:63%;
   background:radial-gradient(ellipse at 50% 18%,#5a5a5a 0 34%,#262626 38%,#4a4a4a 72%,#171717 100%);
   border-radius:12px 12px 58px 58px;box-shadow:0 10px 16px rgba(0,0,0,.45),inset 0 -8px 12px rgba(255,255,255,.14)}
-.pot .rim{position:absolute;left:0;right:0;top:16px;height:26px;border-radius:50%;
+.pot .rim{position:absolute;left:0;right:0;top:17%;height:28%;border-radius:50%;
   background:radial-gradient(ellipse at center,#3d2b18 0 52%,#777 56%,#c9c9c9 78%,#666 100%)}
-.pot .food{position:absolute;left:0;right:0;top:8px;text-align:center;font-size:27px;letter-spacing:1px;min-height:34px}
-.pot .flame{position:absolute;left:0;right:0;bottom:-8px;text-align:center;font-size:22px;opacity:0}
+.pot .food{position:absolute;left:0;right:0;top:6%;text-align:center;
+  font-size:clamp(20px,3.8dvh,28px);letter-spacing:1px;line-height:1.2}
+.pot .flame{position:absolute;left:0;right:0;bottom:-11%;text-align:center;
+  font-size:clamp(16px,3dvh,22px);opacity:0}
 .pot.cooking .flame{opacity:1;animation:flick .28s ease-in-out infinite alternate}
 @keyframes flick{from{transform:scale(.92)}to{transform:scale(1.1)}}
-#potState{font-weight:900;font-size:16px;min-width:118px;line-height:1.5}
-#gaugeWrap{display:none;margin:10px 2px 2px}
+#potState{font-weight:900;font-size:clamp(13.5px,2.5dvh,16.5px);line-height:1.5}
+#gaugeWrap{display:none;flex:none;margin:clamp(5px,1.2dvh,10px) 2px 0}
 #gaugeWrap.on{display:block}
-.gauge{position:relative;height:26px;border-radius:999px;overflow:hidden;border:2px solid rgba(255,255,255,.7);
+.gauge{position:relative;height:clamp(18px,3.4dvh,26px);border-radius:999px;overflow:hidden;
+  border:2px solid rgba(255,255,255,.7);
   background:linear-gradient(90deg,#74c0fc 0 42%,#51cf66 42% 68%,#ffd43b 68% 84%,#fa5252 84% 100%)}
 .gauge .needle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;
   border:2px solid #3a2200;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.4)}
-.gauge-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;margin-top:3px;color:#ffe8c2}
-.actions{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:9px;margin-top:11px}
-.act{border:none;cursor:pointer;border-radius:16px;padding:14px 6px;font-family:inherit;
-  font-weight:900;font-size:17.5px;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.gauge-labels{display:flex;justify-content:space-between;font-size:12.5px;font-weight:900;
+  margin-top:3px;color:#ffe8c2}
+.actions{flex:none;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:9px;
+  margin-top:clamp(7px,1.6dvh,11px)}
+.act{border:none;cursor:pointer;border-radius:16px;padding:clamp(10px,2dvh,15px) 4px;
+  font-family:inherit;font-weight:900;font-size:clamp(14px,2.4dvh,17px);color:#fff;
+  white-space:nowrap;
+  box-shadow:0 5px 0 rgba(0,0,0,.35)}
 .act:active{transform:translateY(3px)}
 .act:disabled{opacity:.42;cursor:default;transform:none}
 #trashBtn{background:linear-gradient(135deg,#868e96,#495057)}
 #cookBtn{background:linear-gradient(135deg,#fd7e14,#e03131)}
 #serveBtn{background:linear-gradient(135deg,#37b24d,#1e7a34)}
-#ingredients{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.ing{border:3px solid rgba(122,63,0,.22);background:linear-gradient(180deg,#fffdf6,#ffe9c4);cursor:pointer;
-  border-radius:18px;padding:9px 2px 7px;font-family:inherit;color:inherit;text-align:center;
-  box-shadow:0 4px 0 rgba(122,63,0,.22)}
+#ingredients{grid-area:ingredients;display:grid;grid-template-columns:repeat(4,1fr);
+  grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1dvh,9px);min-height:0}
+.ing{height:100%;min-height:0;border:3px solid rgba(122,63,0,.22);
+  background:linear-gradient(180deg,#fffdf6,#ffe9c4);cursor:pointer;border-radius:18px;
+  padding:3px 2px;font-family:inherit;color:inherit;text-align:center;overflow:hidden;
+  box-shadow:0 4px 0 rgba(122,63,0,.22);display:flex;flex-direction:column;
+  align-items:center;justify-content:center}
 .ing:active{transform:translateY(2px)}
-.ing .e{font-size:31px;line-height:1.2;display:block}
-.ing .n{font-size:14px;font-weight:900}
+.ing .e{font-size:clamp(22px,4.8dvh,38px);line-height:1.15;display:block}
+.ing .n{font-size:clamp(12px,2.2dvh,14.5px);font-weight:900;line-height:1.25}
 .ing.need{border-color:#e8590c;background:linear-gradient(180deg,#fff4e0,#ffd8a8)}
 .ing.done{opacity:.4}
 .shake{animation:shake .32s ease-in-out}
@@ -92,8 +133,9 @@ h1{margin:2px auto 2px 0;font-size:clamp(24px,6vw,34px);font-weight:900}
 #panel{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
   background:rgba(58,30,0,.55);padding:16px}
 #panel.on{display:flex}
-.panel-card{background:linear-gradient(180deg,#fffdf6,#ffedcb);border-radius:26px;max-width:460px;width:100%;
-  padding:24px 22px;text-align:center;box-shadow:0 22px 50px rgba(0,0,0,.4);max-height:92vh;overflow:auto}
+.panel-card{background:linear-gradient(180deg,#fffdf6,#ffedcb);border-radius:26px;max-width:460px;
+  width:100%;padding:24px 22px;text-align:center;box-shadow:0 22px 50px rgba(0,0,0,.4);
+  max-height:92dvh;overflow:auto}
 .panel-card h2{margin:0 0 6px;font-size:27px;font-weight:900}
 .panel-card .big{font-size:42px;font-weight:900;color:#e8590c;margin:4px 0}
 .panel-card p{font-weight:800;line-height:1.65;color:#6b3a00;margin:8px 0}
@@ -101,53 +143,70 @@ h1{margin:2px auto 2px 0;font-size:clamp(24px,6vw,34px);font-weight:900}
   font-family:inherit;font-weight:900;font-size:18px;margin-top:10px;color:#fff;
   background:linear-gradient(135deg,#fd7e14,#e8590c);box-shadow:0 5px 0 #9a4a00}
 .panel-btn.ghost{background:linear-gradient(135deg,#868e96,#495057);box-shadow:0 5px 0 #343a40}
-@media (max-width:520px){
-  #ingredients{grid-template-columns:repeat(4,1fr);gap:7px}
-  .ing .e{font-size:27px}.ing .n{font-size:12.5px}
-  .customer{min-height:146px}.customer .face{font-size:36px}
-  .hud .val{font-size:18px}
-  #potState{min-width:96px;font-size:14.5px}
+/* 寬直式（平板）：食材 8x2、客人與櫃檯分到更多高度 */
+@media (orientation:portrait) and (min-width:700px){
+  main{grid-template-rows:minmax(0,1.05fr) minmax(0,1.15fr) minmax(0,.8fr)}
+  #ingredients{grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
+}
+/* 橫式（真橫式手機/桌面）：左欄三位客人直排、中欄鍋與操作、右欄食材 4x4，
+   浮動膠囊照舊在上下 padding 帶，一屏不捲動 */
+@media (orientation:landscape){
+  main{grid-template-columns:minmax(196px,27%) minmax(0,1fr) minmax(248px,34%);
+    grid-template-rows:minmax(0,1fr);
+    grid-template-areas:"customers counter ingredients";gap:10px;
+    padding-top:calc(50px + env(safe-area-inset-top));
+    padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  #customers{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));
+    gap:clamp(6px,1.6dvh,9px)}
+  .customer{display:grid;grid-template-columns:50px 1fr;column-gap:8px;
+    align-content:center;text-align:left;padding:6px 10px}
+  .customer .face{grid-row:1/3;font-size:clamp(28px,8dvh,38px);text-align:center}
+  .customer .dish{font-size:clamp(14px,4dvh,17px)}
+  .customer .need{font-size:clamp(15px,4.4dvh,19px)}
+  .patience{grid-column:1/-1}
+  .counter{padding:10px 12px}
+  #recipeLine{font-size:clamp(14px,4.2dvh,17px)}
+  .pot{height:min(100%,118px)}
+  .pot .food{font-size:clamp(19px,6dvh,26px)}
+  #potState{font-size:clamp(13px,3.8dvh,15.5px)}
+  .gauge{height:clamp(17px,5dvh,22px)}
+  .actions{gap:7px}
+  .act{padding:clamp(9px,3dvh,13px) 4px;font-size:clamp(14px,4.2dvh,17px)}
+  #ingredients{gap:clamp(5px,1.6dvh,8px)}
+  .ing .e{font-size:clamp(20px,6.4dvh,28px)}
+  .ing .n{font-size:clamp(11.5px,3.4dvh,13.5px)}
+  .panel-card{max-width:min(560px,94dvw);max-height:92dvh;padding:16px 22px}
+  .panel-card h2{font-size:24px}
+  .panel-card .big{font-size:32px}
+  .panel-btn{padding:12px;font-size:17px}
 }
 /* 強制橫式（設定→全螢幕被擋時 milk-ui 旋轉舞台，舞台有效尺寸 844x390）：
-   左欄三位客人直排、中欄鍋與操作、右欄食材 4x4，全部一屏不捲動。
-   有效高度是 100dvw；上方 max-width:520px media 以直式 viewport 寬判斷，
-   這裡逐項覆寫字級/尺寸。點擊全是 DOM button，瀏覽器自動對應旋轉命中。 */
-body.force-land main{max-width:none;height:100dvw;padding:8px 10px;
-  display:grid;gap:6px 10px;grid-template-columns:240px 1fr 280px;
-  grid-template-rows:auto 1fr;
-  grid-template-areas:"header hud msg" "customers counter ingredients"}
-body.force-land header{grid-area:header}
-body.force-land h1{font-size:23px;white-space:nowrap}
-body.force-land .hud{grid-area:hud;margin:0;gap:6px}
-body.force-land .hud .box{padding:4px 2px}
-body.force-land .hud .lab{font-size:11px}
-body.force-land .hud .val{font-size:17px}
-body.force-land #msg{grid-area:msg;margin:0;min-height:0;align-self:center;font-size:14.5px}
-body.force-land .section-title{display:none}
-body.force-land #customers{grid-area:customers;grid-template-columns:1fr;
-  grid-template-rows:repeat(3,1fr);gap:7px;min-height:0}
-body.force-land .customer{min-height:0;padding:6px 10px;text-align:left;
-  display:grid;grid-template-columns:46px 1fr;column-gap:8px;align-items:center}
-body.force-land .customer .face{grid-row:1/3;font-size:34px;text-align:center}
-body.force-land .customer .dish{font-size:16px;margin-top:0}
-body.force-land .customer .need{font-size:18px;min-height:24px}
-body.force-land .patience{grid-column:1/-1;margin-top:4px}
-body.force-land .counter{grid-area:counter;margin:0;padding:10px 12px;
-  display:flex;flex-direction:column;justify-content:center}
-body.force-land #recipeLine{font-size:16px;min-height:24px}
-body.force-land .pot-wrap{gap:10px;margin:2px 0}
-body.force-land .pot{width:120px;height:86px}
-body.force-land #potState{min-width:94px;font-size:14.5px}
-body.force-land #gaugeWrap{margin:6px 0 0}
-body.force-land .gauge{height:22px}
-body.force-land .actions{gap:7px;margin-top:8px}
-body.force-land .act{padding:12px 4px;font-size:16px}
-body.force-land #ingredients{grid-area:ingredients;grid-template-rows:repeat(4,1fr);
-  gap:7px;min-height:0}
-body.force-land .ing{padding:4px 2px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center}
-body.force-land .ing .e{font-size:24px}
-body.force-land .ing .n{font-size:12.5px}
+   同橫式三欄；dvh 仍指直式視窗高度，字級/尺寸改以 dvw（=舞台高度）計算，
+   逐項覆寫上方直式值。點擊全是 DOM button，瀏覽器自動對應旋轉命中。 */
+body.force-land main{grid-template-columns:minmax(196px,27%) minmax(0,1fr) minmax(248px,34%);
+  grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"customers counter ingredients";gap:10px;padding:50px 10px}
+body.force-land #customers{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));
+  gap:clamp(6px,1.6dvw,9px)}
+body.force-land .customer{display:grid;grid-template-columns:50px 1fr;column-gap:8px;
+  align-content:center;text-align:left;padding:6px 10px}
+body.force-land .customer .face{grid-row:1/3;font-size:clamp(28px,8dvw,38px);text-align:center}
+body.force-land .customer .dish{font-size:clamp(14px,4dvw,17px)}
+body.force-land .customer .need{font-size:clamp(15px,4.4dvw,19px)}
+body.force-land .patience{grid-column:1/-1}
+body.force-land .counter{padding:10px 12px}
+body.force-land #recipeLine{font-size:clamp(14px,4.2dvw,17px)}
+body.force-land .pot{height:min(100%,118px)}
+body.force-land .pot .steam{font-size:clamp(16px,5dvw,22px)}
+body.force-land .pot .food{font-size:clamp(19px,6dvw,26px)}
+body.force-land .pot .flame{font-size:clamp(15px,4.6dvw,20px)}
+body.force-land #potState{font-size:clamp(13px,3.8dvw,15.5px)}
+body.force-land .gauge{height:clamp(17px,5dvw,22px)}
+body.force-land .actions{gap:7px}
+body.force-land .act{padding:clamp(9px,3dvw,13px) 4px;font-size:clamp(14px,4.2dvw,17px)}
+body.force-land #ingredients{gap:clamp(5px,1.6dvw,8px)}
+body.force-land .ing .e{font-size:clamp(20px,6.4dvw,28px)}
+body.force-land .ing .n{font-size:clamp(11.5px,3.4dvw,13.5px)}
 body.force-land #panel,body.force-land #helpModal{padding:12px}
 body.force-land .panel-card{max-width:min(560px,92dvh);max-height:92dvw;padding:16px 22px}
 body.force-land .panel-card h2{font-size:24px}
@@ -157,19 +216,14 @@ body.force-land .panel-btn{padding:12px;font-size:17px}
 </head>
 <body>
 <main>
-  <header>
-    <h1>🍳 開心廚房</h1>
-  </header>
-
-  <div class="hud">
-    <div class="box"><div class="lab">分數</div><div class="val" id="scoreVal">0</div></div>
-    <div class="box"><div class="lab">剩餘時間</div><div class="val" id="timeVal">90</div></div>
-    <div class="box"><div class="lab">連擊</div><div class="val" id="comboVal">×0</div></div>
-    <div class="box"><div class="lab" id="hiLab">最高分</div><div class="val" id="hiVal">0</div></div>
+  <div id="hud" aria-live="polite">
+    <div class="hud-chip"><span class="lab">🍳 分數</span><span class="val" id="scoreVal">0</span></div>
+    <div class="hud-chip"><span class="lab">⏱️ 時間</span><span class="val" id="timeVal">90</span></div>
+    <div class="hud-chip"><span class="lab">連擊</span><span class="val" id="comboVal">×0</span></div>
+    <div class="hud-chip"><span class="lab" id="hiLab">最高分</span><span class="val" id="hiVal">0</span></div>
   </div>
   <div id="msg">客人來了！點客人看訂單，再點食材下鍋。</div>
 
-  <div class="section-title">🧑‍🤝‍🧑 客人訂單（點客人選訂單，食材不用背，照圖示點）</div>
   <div id="customers"></div>
 
   <div class="counter">
@@ -195,7 +249,6 @@ body.force-land .panel-btn{padding:12px;font-size:17px}
     </div>
   </div>
 
-  <div class="section-title">🧺 食材架（橘框＝目前訂單需要的）</div>
   <div id="ingredients"></div>
 </main>
 
@@ -218,7 +271,7 @@ body.force-land .panel-btn{padding:12px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.30"></script>
+<script src="shared/milk-ui.js?v=1.4.32"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};

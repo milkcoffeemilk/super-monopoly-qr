@@ -47,6 +47,10 @@ canvas{display:block;width:100%;height:100%;touch-action:none}
   backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 .ctl:active{transform:translateY(2px);background:rgba(15,23,42,.7)}
 #pauseBtn{left:calc(10px + env(safe-area-inset-left))}
+#skillBtn1{left:calc(10px + env(safe-area-inset-left));bottom:calc(58px + env(safe-area-inset-bottom));background:rgba(124,58,237,.55)}
+#skillBtn2{right:calc(10px + env(safe-area-inset-right));bottom:calc(58px + env(safe-area-inset-bottom));background:rgba(219,39,119,.55);display:none}
+#modeBtn{left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));padding:7px 12px;font-size:12.5px}
+.ctl:disabled{opacity:.45}
 #primaryBtn{right:calc(10px + env(safe-area-inset-right));
   background:rgba(232,67,63,.5);border-color:rgba(255,207,63,.6)}
 .overlay{position:fixed;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
@@ -89,6 +93,9 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
   <div id="msg">拖曳移動彈板，點按或按空白鍵發射球！</div>
   <button type="button" class="ctl" id="pauseBtn">⏸️ 暫停</button>
   <button type="button" class="ctl" id="primaryBtn">🚀 發射球</button>
+  <button type="button" class="ctl" id="skillBtn1">✨ 主動技能（空）</button>
+  <button type="button" class="ctl" id="skillBtn2">✨ P2 技能（空）</button>
+  <button type="button" class="ctl" id="modeBtn">👤 單人</button>
 </div>
 
 <div id="panel" class="overlay" role="dialog" aria-label="打磚塊結算">
@@ -122,6 +129,8 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p>🧲 磁力吸附：球吸在彈板上，移動彈板看箭頭瞄準，自由決定何時點按發射（3 次）。🌍 重力加速：撞到彈板瞬間加速衝出。🔱 分裂：一顆球變三顆。</p>
     <p>魔法彈珠（12 秒，接新元素會換掉舊的）：🔥 火彈珠穿透磚塊＋燒傷旁邊的磚、🌩️ 雷彈珠打中時連鎖閃電劈鄰近磚、❄️ 冰彈珠把磚凍脆（剩 1 下就碎）、球速變慢好控制。</p>
     <p>🕳️ 黑洞重力井會把球吸彎軌跡、⏳ 時間緩慢讓球變慢、🔴 巨大彈珠變大打 2 下、🛡️ 護盾在底部擋住掉下去的球一次。</p>
+    <p><b>被動能力</b>接住立即生效（加長/多球/魔法彈珠/護盾/幸運/分數加倍等）；<b>主動技能</b>接住先存進技能槽（最多 3 個），自己決定何時按技能鈕發動：💥震波、🌀召回、⏸️時間停止、🧨爆破、💨彈板瞬移、🚀加速爆發。P1 按 F、P2 按 L。</p>
+    <p><b>雙人同時玩</b>：點底部模式鈕切換 👤單人／👥雙人合作／🤖電腦夥伴。雙人時左右分區、兩支彈板同時拖曳（多點觸控），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打磚塊！</button>
@@ -130,7 +139,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.30"></script>
+<script src="shared/milk-ui.js?v=1.4.32"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -157,8 +166,34 @@ var POWER_DEFS={
   slow:  {icon:"⏳",label:"時間緩慢",weight:6,color:"#f9a8d4",plain:"球速變慢好控制（8 秒）"},
   giant: {icon:"🔴",label:"巨大彈珠",weight:6,color:"#fb7185",plain:"球變大、打磚 2 下傷害（12 秒）"},
   shield:{icon:"🛡️",label:"護盾",weight:6,color:"#34d399",plain:"底部護盾擋住掉球一次"},
-  life:  {icon:"❤️",label:"加命",weight:4,color:"#ff4757",plain:"生命 +1"}
+  life:  {icon:"❤️",label:"加命",weight:4,color:"#ff4757",plain:"生命 +1"},
+  lucky: {icon:"🍀",label:"幸運",weight:7,color:"#4ade80",plain:"被動：道具掉落率提高 20 秒"},
+  attract:{icon:"🧭",label:"道具吸附",weight:7,color:"#22d3ee",plain:"被動：掉落道具自動飄向彈板 15 秒"},
+  double:{icon:"✨",label:"分數加倍",weight:6,color:"#facc15",plain:"被動：得分 ×2，15 秒"},
+  shock: {icon:"💥",label:"震波",weight:6,color:"#fb923c",kind:"active",plain:"主動：全場磚塊受 1 下傷害"},
+  recall:{icon:"🌀",label:"召回",weight:6,color:"#38bdf8",kind:"active",plain:"主動：所有球召回彈板上方往上衝"},
+  timestop:{icon:"⏸️",label:"時間停止",weight:5,color:"#a78bfa",kind:"active",plain:"主動：球與磚停住 3 秒，彈板可移動"},
+  blast: {icon:"🧨",label:"爆破",weight:6,color:"#f87171",kind:"active",plain:"主動：炸掉最下面兩排磚"},
+  dash:  {icon:"💨",label:"彈板瞬移",weight:7,color:"#34d399",kind:"active",plain:"主動：彈板瞬移到最近的球下方"},
+  burst: {icon:"🚀",label:"加速爆發",weight:6,color:"#f472b6",kind:"active",plain:"主動：球速爆發 ×1.6，5 秒"}
 };
+var SKILL_CAP=3,SKILL_COOLDOWN=2;
+function isActivePower(type){return !!(POWER_DEFS[type]&&POWER_DEFS[type].kind==="active");}
+function storeSkill(player,type){
+  if(!isActivePower(type))return {stored:false,reason:"not-active"};
+  player.skills=player.skills||[];
+  if(player.skills.length>=SKILL_CAP)return {stored:false,reason:"full"};
+  player.skills.push(type);return {stored:true,count:player.skills.length};
+}
+function takeSkill(player){
+  if(!player.skills||!player.skills.length)return null;
+  if((player.skillCd||0)>0)return null;
+  var t=player.skills.shift();player.skillCd=SKILL_COOLDOWN;return t;
+}
+function paddleRange(mode,idx,bw,pw){
+  if(mode==="solo")return {min:pw/2,max:bw-pw/2};
+  return idx===0?{min:pw/2,max:bw/2-pw/2+pw*0.4}:{min:bw/2+pw/2-pw*0.4,max:bw-pw/2};
+}
 var ELEMENT_DEFS={
   fire:{icon:"🔥",label:"火彈珠",color:"#ff7a1a"},
   thunder:{icon:"🌩️",label:"雷彈珠",color:"#ffe93f"},
@@ -304,6 +339,10 @@ function applyPowerup(state,type){
   if(type==="slow"){state.slowT=8;return {applied:true,label:def.label};}
   if(type==="giant"){state.giantT=12;return {applied:true,label:def.label};}
   if(type==="shield"){state.shield=(state.shield||0)+1;return {applied:true,label:def.label};}
+  if(type==="lucky"){state.luckyT=20;return {applied:true,label:def.label};}
+  if(type==="attract"){state.attractT=15;return {applied:true,label:def.label};}
+  if(type==="double"){state.doubleT=15;return {applied:true,label:def.label};}
+  if(def.kind==="active")return {applied:true,label:def.label,active:true};
   if(ELEMENT_DEFS[type]){state.element=type;state.elementT=12;
     return {applied:true,label:def.label,element:type};}
   if(type==="life"){
@@ -505,6 +544,7 @@ function layoutStage(){
   if(G&&oldBW!==BW){
     var k=BW/oldBW;
     G.paddle.x*=k;G.paddle.targetX*=k;G.paddle.w*=k;
+    if(G.paddle2){G.paddle2.x*=k;G.paddle2.targetX*=k;G.paddle2.w*=k;}
     G.balls.forEach(function(b){b.x*=k;b.offset*=k;b.trail.length=0;});
     G.powerups.forEach(function(pu){pu.x*=k;});
     G.particles.forEach(function(pt){pt.x*=k;});
@@ -548,13 +588,20 @@ function resetEffects(){
   G.wideT=0;G.laserT=0;G.sticky=0;G.laserCool=0;G.bolts=[];G.zaps=[];
   G.gravT=0;G.wellT=0;G.well=null;G.slowT=0;G.giantT=0;G.shield=0;
   G.element=null;G.elementT=0;G.shieldFlash=0;
+  G.luckyT=0;G.attractT=0;G.doubleT=0;G.burstT=0;G.timeStopT=0;
 }
-function newGame(){
+var gameMode="solo"; /* solo|duo|ai */
+function newGame(mode){
+  if(mode)gameMode=mode;
   G={
     state:"playing", /* playing|clear|over（暫停為獨立 paused 旗標） */
     paused:false,score:0,lives:3,maxLives:MAX_LIVES,level:1,levelName:"",
     bricks:[],balls:[],powerups:[],bolts:[],popups:[],particles:[],
-    paddle:{x:BW/2,w:PADDLE_BASE_W,targetX:BW/2,vx:0},
+    mode:gameMode,
+    paddle:{x:gameMode==="solo"?BW/2:BW/4,w:PADDLE_BASE_W,targetX:gameMode==="solo"?BW/2:BW/4,vx:0},
+    paddle2:{x:BW*3/4,w:PADDLE_BASE_W,targetX:BW*3/4,vx:0},
+    players:[{skills:[],skillCd:0},{skills:[],skillCd:0}],
+    luckyT:0,attractT:0,doubleT:0,burstT:0,timeStopT:0,
     wideT:0,laserT:0,sticky:0,laserCool:0,
     gravT:0,wellT:0,well:null,slowT:0,giantT:0,shield:0,shieldFlash:0,
     element:null,elementT:0,zaps:[],
@@ -565,11 +612,12 @@ function newGame(){
   EMBED.reported=false;EMBED.coinIssued=false;
   $("panel").classList.remove("on");
   $("pauseModal").classList.remove("on");
-  setMsg("第 1 關「"+G.levelName+"」：拖曳移動彈板，點按發射球！");
+  setMsg("第 1 關「"+G.levelName+"」："+(G.mode==="duo"?"雙人左右分區同時拖曳！":G.mode==="ai"?"電腦夥伴守右邊！":"拖曳移動彈板，點按發射球！"));
   updateHUD(true);
 }
 function setMsg(t){if(G)G.msg=t;$("msg").textContent=t;}
 function addScore(pts,x,y,label){
+  if(G.doubleT>0)pts*=2;
   G.score+=pts;
   if(x!=null)G.popups.push({x:x,y:y,text:(label?label+" ":"")+"+"+fmt(pts),t:0});
   if(G.popups.length>14)G.popups.shift();
@@ -607,6 +655,11 @@ function updateHUD(force){
   if(G.giantT>0)fx.push("🔴 巨大彈珠 "+Math.ceil(G.giantT)+"s");
   if(G.shield>0)fx.push("🛡️ 護盾 ×"+G.shield);
   if(G.balls.length>1)fx.push("✦ "+G.balls.length+" 顆球");
+  if(G.luckyT>0)fx.push("🍀 幸運 "+Math.ceil(G.luckyT)+"s");
+  if(G.attractT>0)fx.push("🧭 道具吸附 "+Math.ceil(G.attractT)+"s");
+  if(G.doubleT>0)fx.push("✨ 分數×2 "+Math.ceil(G.doubleT)+"s");
+  if(G.burstT>0)fx.push("🚀 加速爆發 "+Math.ceil(G.burstT)+"s");
+  if(G.timeStopT>0)fx.push("⏸️ 時間停止 "+Math.ceil(G.timeStopT)+"s");
   var fxText=fx.join("|");
   if(force||fxText!==G.fxCache){
     G.fxCache=fxText;
@@ -618,6 +671,18 @@ function updateHUD(force){
     :stuck?"🚀 發射球"
     :(G.laserT>0?"⚡ 發射雷射":"🧱 打磚塊中…");
   $("pauseBtn").textContent=G.paused?"▶️ 繼續":"⏸️ 暫停";
+  function skillLabel(idx){
+    var pl=G.players[idx];
+    if(!pl.skills.length)return (idx?"✨ P2 技能（空）":"✨ 主動技能（空）");
+    return pl.skills.map(function(t){return POWER_DEFS[t].icon;}).join("")
+      +" "+POWER_DEFS[pl.skills[0]].label+(pl.skillCd>0?" "+Math.ceil(pl.skillCd)+"s":" 發動!");
+  }
+  $("skillBtn1").textContent=skillLabel(0);
+  $("skillBtn1").disabled=!G.players[0].skills.length||G.players[0].skillCd>0;
+  $("skillBtn2").textContent=skillLabel(1);
+  $("skillBtn2").disabled=!G.players[1].skills.length||G.players[1].skillCd>0;
+  $("skillBtn2").style.display=G.mode==="solo"?"none":"block";
+  $("modeBtn").textContent=G.mode==="duo"?"👥 雙人合作":G.mode==="ai"?"🤖 電腦夥伴":"👤 單人";
 }
 
 /* ===== 磚塊傷害 / 道具 ===== */
@@ -641,14 +706,25 @@ function damageBrick(b,dmg){
     var k=G.speed/oldSpeed;
     G.balls.forEach(function(ball){if(!ball.stuck){ball.vx*=k;ball.vy*=k;}});
   }
-  if(shouldDrop(Math.random())){
+  if(shouldDrop(Math.random()/(G.luckyT>0?1.9:1))){
     var type=pickPowerType(Math.random());
     G.powerups.push({x:b.x+b.w/2,y:b.y+b.h/2,vy:165,type:type,t:0});
   }
   if(!G.bricks.some(function(x){return x.alive&&!x.steel;}))G.pendingClear=true;
   updateHUD();
 }
-function catchPowerup(p){
+function catchPowerup(p,owner){
+  owner=owner||0;
+  if(isActivePower(p.type)){
+    var def0=POWER_DEFS[p.type];
+    var st=storeSkill(G.players[owner],p.type);
+    burst(p.x,PADDLE_Y,def0.color);
+    if(st.stored){addScore(50,p.x,PADDLE_Y-24,def0.icon+" "+def0.label);
+      setMsg(def0.icon+" 主動技能「"+def0.label+"」已存入"+(owner?" P2":"")+"技能槽，按技能鈕自己決定何時發動！");}
+    else{addScore(300,p.x,PADDLE_Y-24,def0.icon+" 技能槽滿");
+      setMsg("技能槽滿了（最多 "+SKILL_CAP+" 個），改加 300 分！");}
+    sfx("power");updateHUD(true);return;
+  }
   var res=applyPowerup(G,p.type);
   var def=POWER_DEFS[p.type];
   burst(p.x,PADDLE_Y,def.color);
@@ -680,6 +756,38 @@ function catchPowerup(p){
   }
   sfx("power");
   updateHUD();
+}
+function activateSkill(idx){
+  if(!G||G.state!=="playing"||G.paused)return false;
+  var type=takeSkill(G.players[idx]);
+  if(!type)return false;
+  var pad=idx?G.paddle2:G.paddle,def=POWER_DEFS[type];
+  if(type==="shock"){
+    G.bricks.filter(function(b){return b.alive&&!b.steel;})
+      .forEach(function(b){damageBrick(b,1);});
+    burst(BW/2,300,"#fb923c");
+  }else if(type==="recall"){
+    G.balls.forEach(function(b,i){
+      b.stuck=false;b.x=clamp(pad.x+(i-(G.balls.length-1)/2)*26,b.r,BW-b.r);
+      b.y=PADDLE_Y-90;b.vx=(i-(G.balls.length-1)/2)*60;b.vy=-G.speed;});
+  }else if(type==="timestop"){G.timeStopT=3;}
+  else if(type==="blast"){
+    var rows={};G.bricks.forEach(function(b){if(b.alive&&!b.steel)rows[b.r]=1;});
+    var sorted=Object.keys(rows).map(Number).sort(function(a,b){return b-a;}).slice(0,2);
+    G.bricks.filter(function(b){return b.alive&&!b.steel&&sorted.indexOf(b.r)>=0;})
+      .forEach(function(b){damageBrick(b,99);});
+    burst(BW/2,260,"#f87171");
+  }else if(type==="dash"){
+    var best=null,bd=1e9;
+    G.balls.forEach(function(b){var d=Math.abs(b.x-pad.x);if(d<bd){bd=d;best=b;}});
+    if(best){var rg=paddleRange(G.mode,idx,BW,pad.w);
+      pad.x=pad.targetX=clamp(best.x,rg.min,rg.max);}
+    burst(pad.x,PADDLE_Y,"#34d399");
+  }else if(type==="burst"){G.burstT=5;}
+  setMsg(def.icon+" "+(idx?"P2 ":"")+"發動主動技能「"+def.label+"」："+def.plain.replace("主動：",""));
+  sfx(type==="timestop"?"slow":type==="burst"?"gravity":"power");
+  if(G.pendingClear&&G.state==="playing")levelClear();
+  updateHUD(true);return true;
 }
 function stuckAimAngle(b){
   return clamp(b.offset/(G.paddle.w/2),-1,1)*0.55
@@ -828,8 +936,10 @@ function stepBall(b,dt){
       }
     }
   }
-  /* 彈板（只接上緣） */
-  var p=G.paddle;
+  /* 彈板（只接上緣；雙人兩支都接） */
+  var paddles=G.mode==="solo"?[G.paddle]:[G.paddle,G.paddle2];
+  for(var pi=0;pi<paddles.length;pi++){
+  var p=paddles[pi];
   if(b.vy>0&&b.y+b.r>=PADDLE_Y&&b.y<PADDLE_Y+PADDLE_H
      &&Math.abs(b.x-p.x)<=p.w/2+b.r*0.6){
     var offset=clamp((b.x-p.x)/(p.w/2),-1,1);
@@ -854,11 +964,13 @@ function stepBall(b,dt){
       if(G.gravT>0){burst(b.x,PADDLE_Y,"#38bdf8");sfx("gravity");}
       else sfx("paddle");
     }
+    break;
+  }
   }
 }
 function stepPhysics(dt){
   var i;
-  var target=targetBallSpeed(G.speed,G.slowT>0,G.elementT>0?G.element:null);
+  var target=targetBallSpeed(G.speed,G.slowT>0,G.elementT>0?G.element:null)*(G.burstT>0?1.6:1);
   for(i=0;i<G.balls.length;i++){
     var b=G.balls[i];
     if(b.stuck)continue;
@@ -911,14 +1023,22 @@ function stepPhysics(dt){
     if(dead)G.bolts.splice(i,1);
   }
   /* 道具掉落 */
-  var p=G.paddle;
   for(i=G.powerups.length-1;i>=0;i--){
     var pu=G.powerups[i];
     pu.t+=dt;pu.y+=pu.vy*dt;
-    if(pu.y>=PADDLE_Y-8&&pu.y<=PADDLE_Y+PADDLE_H+10
-       &&Math.abs(pu.x-p.x)<=p.w/2+14){
+    if(G.attractT>0){
+      var tp=(G.mode!=="solo"&&pu.x>BW/2)?G.paddle2:G.paddle;
+      pu.x+=(tp.x-pu.x)*Math.min(1,dt*3.2);
+    }
+    var caught=-1;
+    [G.paddle,G.paddle2].forEach(function(pp,idx){
+      if(idx===1&&G.mode==="solo")return;
+      if(pu.y>=PADDLE_Y-8&&pu.y<=PADDLE_Y+PADDLE_H+10
+         &&Math.abs(pu.x-pp.x)<=pp.w/2+14)caught=idx;
+    });
+    if(caught>=0){
       G.powerups.splice(i,1);
-      catchPowerup(pu);
+      catchPowerup(pu,caught);
     }else if(pu.y>BH+20){
       G.powerups.splice(i,1);
     }
@@ -934,35 +1054,41 @@ function pointerToGameX(e){
   var r=cv.getBoundingClientRect();
   return (e.clientX-r.left)/r.width*BW;
 }
-var pressInfo=null; /* {id,x,y,t,moved} 區分點按（發射）與拖曳（移彈板） */
+var pressInfo=null,pointers={};
+function paddleForPointer(gx){return (G&&G.mode==="duo"&&gx>=BW/2)?G.paddle2:G.paddle;}
 cv.addEventListener("pointerdown",function(e){
   e.preventDefault();audio();
   pressInfo={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:0};
-  if(G&&!G.paused)G.paddle.targetX=clamp(pointerToGameX(e),0,BW);
+  var gx0=pointerToGameX(e);pointers[e.pointerId]=gx0;
+  if(G&&!G.paused)paddleForPointer(gx0).targetX=clamp(gx0,0,BW);
 });
 cv.addEventListener("pointermove",function(e){
   if(!G||G.paused||G.state==="over")return;
-  if(e.pointerType==="mouse"||(pressInfo&&pressInfo.id===e.pointerId)){
-    G.paddle.targetX=clamp(pointerToGameX(e),0,BW);
+  if(e.pointerType==="mouse"||pointers[e.pointerId]!=null){
+    var gx=pointerToGameX(e);pointers[e.pointerId]=gx;
+    paddleForPointer(gx).targetX=clamp(gx,0,BW);
     if(pressInfo&&pressInfo.id===e.pointerId)
       pressInfo.moved=Math.max(pressInfo.moved,
         Math.hypot(e.clientX-pressInfo.x,e.clientY-pressInfo.y));
   }
 });
 function pressEnd(e){
+  delete pointers[e.pointerId];
   if(!pressInfo||pressInfo.id!==e.pointerId)return;
   var wasTap=pressInfo.moved<12&&performance.now()-pressInfo.t<400;
   pressInfo=null;
   if(wasTap)primaryAction();
 }
 cv.addEventListener("pointerup",function(e){e.preventDefault();pressEnd(e);});
-cv.addEventListener("pointercancel",function(){pressInfo=null;});
+cv.addEventListener("pointercancel",function(e){delete pointers[e.pointerId];pressInfo=null;});
 cv.addEventListener("contextmenu",function(e){e.preventDefault();});
 window.addEventListener("keydown",function(e){
   var k=e.key.toLowerCase();
   if(k==="arrowleft"||k==="arrowright"||k==="a"||k==="d"){
     keysDown[k]=true;audio();e.preventDefault();
-  }else if(k===" "){
+  }else if(k==="f"){if(!e.repeat){audio();activateSkill(0);}}
+  else if(k==="l"){if(!e.repeat){audio();activateSkill(1);}}
+  else if(k===" "){
     if(!e.repeat){audio();primaryAction();}
     e.preventDefault();
   }else if(k==="p"||k==="escape"){
@@ -973,6 +1099,10 @@ window.addEventListener("keyup",function(e){
   keysDown[e.key.toLowerCase()]=false;
 });
 $("primaryBtn").addEventListener("click",function(){primaryAction();});
+$("skillBtn1").addEventListener("click",function(){audio();activateSkill(0);});
+$("skillBtn2").addEventListener("click",function(){audio();activateSkill(1);});
+$("modeBtn").addEventListener("click",function(){audio();
+  newGame(gameMode==="solo"?"duo":gameMode==="duo"?"ai":"solo");});
 $("pauseBtn").addEventListener("click",function(){audio();togglePause();});
 $("resumeBtn").addEventListener("click",function(){togglePause(false);});
 $("restartBtn").addEventListener("click",function(){newGame();});
@@ -1091,6 +1221,10 @@ function draw(){
     ctx.fillStyle="#14213d";ctx.font="900 14px system-ui,'Noto Sans TC',sans-serif";
     ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText(def.icon,pu.x,pu.y+bob+1);
+    if(def.kind==="active"){ctx.strokeStyle="#fff";ctx.setLineDash([3,3]);
+      roundRect(pu.x-24,pu.y-15+bob,48,30,15);ctx.stroke();ctx.setLineDash([]);
+      ctx.fillStyle="#fff";ctx.font="900 9px system-ui,sans-serif";
+      ctx.fillText("主動",pu.x,pu.y-19+bob);}
     ctx.restore();
   });
   /* 雷射 */
@@ -1167,6 +1301,20 @@ function draw(){
     ctx.fillText("🧲 磁力吸附",p.x,PADDLE_Y+PADDLE_H+16);
   }
   ctx.restore();
+  if(G.mode!=="solo"){
+    var p2=G.paddle2;ctx.save();
+    ctx.shadowColor="#f472b6";ctx.shadowBlur=16;
+    var pg2=ctx.createLinearGradient(p2.x-p2.w/2,PADDLE_Y,p2.x+p2.w/2,PADDLE_Y);
+    pg2.addColorStop(0,"#be185d");pg2.addColorStop(0.5,"#ffe4f1");pg2.addColorStop(1,"#be185d");
+    ctx.fillStyle=pg2;roundRect(p2.x-p2.w/2,PADDLE_Y,p2.w,PADDLE_H,7);ctx.fill();
+    ctx.shadowBlur=0;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle="#fff";ctx.font="900 11px system-ui,sans-serif";ctx.textAlign="center";
+    ctx.fillText(G.mode==="ai"?"🤖 電腦":"P2",p2.x,PADDLE_Y+PADDLE_H+15);
+    ctx.fillText("P1",p.x,PADDLE_Y+PADDLE_H+15);
+    ctx.strokeStyle="rgba(255,255,255,.25)";ctx.setLineDash([4,7]);
+    ctx.beginPath();ctx.moveTo(BW/2,300);ctx.lineTo(BW/2,BH-30);ctx.stroke();
+    ctx.restore();
+  }
   /* 粒子 */
   G.particles.forEach(function(pt){
     ctx.save();ctx.globalAlpha=Math.max(0,1-pt.t*1.9);
@@ -1260,21 +1408,31 @@ function frame(ts){
     }
     if(G.state==="playing"){
       /* 彈板移動：鍵盤直接速度、指標目標快速跟隨 */
-      var p=G.paddle,oldX=p.x;
-      var dir=(keysDown["arrowleft"]||keysDown["a"]?-1:0)
-             +(keysDown["arrowright"]||keysDown["d"]?1:0);
-      if(dir!==0){
-        p.x=clamp(p.x+dir*Math.max(560,BW*1.35)*dt,p.w/2,BW-p.w/2);
-        p.targetX=p.x;
-      }else{
-        var dx=p.targetX-p.x,maxStep=2600*dt;
-        p.x=clamp(p.x+clamp(dx,-maxStep,maxStep),p.w/2,BW-p.w/2);
+      var p=G.paddle;
+      function movePad(pp,idx,dir){
+        var old=pp.x,rg=paddleRange(G.mode,idx,BW,pp.w);
+        if(dir!==0){pp.x=clamp(pp.x+dir*Math.max(560,BW*1.35)*dt,rg.min,rg.max);pp.targetX=pp.x;}
+        else{var dx2=pp.targetX-pp.x;pp.x=clamp(pp.x+clamp(dx2,-2600*dt,2600*dt),rg.min,rg.max);}
+        pp.vx=dt>0?(pp.x-old)/dt:0;
+        var tw=(G.wideT>0?PADDLE_WIDE_W:PADDLE_BASE_W)*(G.mode==="solo"?1:0.82);
+        pp.w+=(tw-pp.w)*Math.min(1,dt*10);
+        rg=paddleRange(G.mode,idx,BW,pp.w);pp.x=clamp(pp.x,rg.min,rg.max);
       }
-      p.vx=dt>0?(p.x-oldX)/dt:0;
-      /* 加長彈板寬度平滑伸縮 */
-      var targetW=G.wideT>0?PADDLE_WIDE_W:PADDLE_BASE_W;
-      p.w+=(targetW-p.w)*Math.min(1,dt*10);
-      p.x=clamp(p.x,p.w/2,BW-p.w/2);
+      var dir1=(keysDown["a"]||(G.mode==="solo"&&keysDown["arrowleft"])?-1:0)
+              +(keysDown["d"]||(G.mode==="solo"&&keysDown["arrowright"])?1:0);
+      movePad(p,0,dir1);
+      if(G.mode!=="solo"){
+        if(G.mode==="ai"){
+          var nb=null;
+          G.balls.forEach(function(b){if(!b.stuck&&b.vy>0&&(!nb||b.y>nb.y))nb=b;});
+          if(nb)G.paddle2.targetX=clamp(nb.x+BW*0.02,BW/2,BW);
+          if(G.players[1].skills.length&&G.players[1].skillCd<=0
+             &&G.balls.some(function(b){return b.y>BH-150&&b.vy>0;}))activateSkill(1);
+        }
+        var dir2=G.mode==="duo"?((keysDown["arrowleft"]?-1:0)+(keysDown["arrowright"]?1:0)):0;
+        movePad(G.paddle2,1,dir2);
+      }
+      G.players.forEach(function(pl){if(pl.skillCd>0)pl.skillCd=Math.max(0,pl.skillCd-dt);});
       /* 黏住/待發射的球跟著彈板 */
       G.balls.forEach(function(b){
         if(b.stuck){b.r=G.giantT>0?Math.max(15,ballRadius()*1.9):ballRadius();
@@ -1289,6 +1447,11 @@ function frame(ts){
       if(G.elementT>0){G.elementT=Math.max(0,G.elementT-dt);
         if(G.elementT<=0)G.element=null;}
       if(G.shieldFlash>0)G.shieldFlash=Math.max(0,G.shieldFlash-dt);
+      if(G.luckyT>0)G.luckyT=Math.max(0,G.luckyT-dt);
+      if(G.attractT>0)G.attractT=Math.max(0,G.attractT-dt);
+      if(G.doubleT>0)G.doubleT=Math.max(0,G.doubleT-dt);
+      if(G.burstT>0)G.burstT=Math.max(0,G.burstT-dt);
+      if(G.timeStopT>0)G.timeStopT=Math.max(0,G.timeStopT-dt);
       G.zaps.forEach(function(z){z.t+=dt;});
       G.zaps=G.zaps.filter(function(z){return z.t<0.22;});
       if(G.laserT>0){
@@ -1296,7 +1459,7 @@ function frame(ts){
         G.laserCool-=dt;
         if(G.laserCool<=0)fireLaser(); /* 雷射自動連射，點按可提前射 */
       }
-      acc+=dt;
+      acc+=G.timeStopT>0?0:dt; /* 時間停止：球/磚/道具停住，彈板仍可移動 */
       var h=1/240,guard=0;
       while(acc>=h&&guard<40){
         stepPhysics(h);
@@ -1330,7 +1493,7 @@ window.__breakout={
   get G(){return G;},newGame:newGame,primaryAction:primaryAction,
   togglePause:togglePause,coinsForScore:coinsForScore,
   patternForLevel:patternForLevel,damageBrick:damageBrick,
-  catchPowerup:catchPowerup,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
+  catchPowerup:catchPowerup,activateSkill:activateSkill,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
   get BW(){return BW;},get BH(){return BH;}
 };
 </script>
