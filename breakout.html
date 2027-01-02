@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>🏓 打磚塊｜台灣超級大富翁</title>
-<meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，過關拚高分賺金幣。">
+<meta name="description" content="經典打磚塊：拖曳彈板接球、打碎不同硬度的磚塊、接道具：磁力吸附/重力加速/分裂/火雷冰魔法彈珠/黑洞/時間緩慢，小心危險道具讓磚塊增生與跳動，過關拚高分賺金幣。">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;height:100%;overflow:hidden}
@@ -130,6 +130,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p>魔法彈珠（12 秒，接新元素會換掉舊的）：🔥 火彈珠穿透磚塊＋燒傷旁邊的磚、🌩️ 雷彈珠打中時連鎖閃電劈鄰近磚、❄️ 冰彈珠把磚凍脆（剩 1 下就碎）、球速變慢好控制。</p>
     <p>🕳️ 黑洞重力井會把球吸彎軌跡、⏳ 時間緩慢讓球變慢、🔴 巨大彈珠變大打 2 下、🛡️ 護盾在底部擋住掉下去的球一次。</p>
     <p><b>被動能力</b>接住立即生效（加長/多球/魔法彈珠/護盾/幸運/分數加倍等）；<b>主動技能</b>接住先存進技能槽（最多 3 個），自己決定何時按技能鈕發動：💥震波、🌀召回、⏸️時間停止、🧨爆破、💨彈板瞬移、🚀加速爆發。P1 按 F、P2 按 L。</p>
+    <p>⚠️ <b>危險被動</b>（紅色膠囊＋「危險」標籤，接住只能接受）：🧬 磚塊增生——空位長出新磚、磚塊變多；🦘 磚塊跳動——磚塊上下跳動移位 10 秒，反彈角度會變，躲開或不接最安全。</p>
     <p><b>雙人同時玩</b>：點底部模式鈕切換 👤單人／👥雙人合作／🤖電腦夥伴。雙人時左右分區、兩支彈板同時拖曳（多點觸控），P1 用 A/D、P2 用 ←→，共同生命與分數。</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
@@ -139,7 +140,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
 </div>
 
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.32"></script>
+<script src="shared/milk-ui.js?v=1.4.33"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -175,10 +176,13 @@ var POWER_DEFS={
   timestop:{icon:"⏸️",label:"時間停止",weight:5,color:"#a78bfa",kind:"active",plain:"主動：球與磚停住 3 秒，彈板可移動"},
   blast: {icon:"🧨",label:"爆破",weight:6,color:"#f87171",kind:"active",plain:"主動：炸掉最下面兩排磚"},
   dash:  {icon:"💨",label:"彈板瞬移",weight:7,color:"#34d399",kind:"active",plain:"主動：彈板瞬移到最近的球下方"},
-  burst: {icon:"🚀",label:"加速爆發",weight:6,color:"#f472b6",kind:"active",plain:"主動：球速爆發 ×1.6，5 秒"}
+  burst: {icon:"🚀",label:"加速爆發",weight:6,color:"#f472b6",kind:"active",plain:"主動：球速爆發 ×1.6，5 秒"},
+  grow:  {icon:"🧬",label:"磚塊增生",weight:5,color:"#ef4444",danger:true,plain:"危險被動：空位長出新磚，磚塊變多！"},
+  bounce:{icon:"🦘",label:"磚塊跳動",weight:5,color:"#dc2626",danger:true,plain:"危險被動：磚塊跳動移位 10 秒，小心反彈！"}
 };
 var SKILL_CAP=3,SKILL_COOLDOWN=2;
 function isActivePower(type){return !!(POWER_DEFS[type]&&POWER_DEFS[type].kind==="active");}
+function isDangerPower(type){return !!(POWER_DEFS[type]&&POWER_DEFS[type].danger);}
 function storeSkill(player,type){
   if(!isActivePower(type))return {stored:false,reason:"not-active"};
   player.skills=player.skills||[];
@@ -342,6 +346,9 @@ function applyPowerup(state,type){
   if(type==="lucky"){state.luckyT=20;return {applied:true,label:def.label};}
   if(type==="attract"){state.attractT=15;return {applied:true,label:def.label};}
   if(type==="double"){state.doubleT=15;return {applied:true,label:def.label};}
+  if(type==="grow")return {applied:true,label:def.label,grow:true,danger:true};
+  if(type==="bounce"){state.bounceT=BOUNCE_SEC;state.bounceClock=0;
+    return {applied:true,label:def.label,danger:true};}
   if(def.kind==="active")return {applied:true,label:def.label,active:true};
   if(ELEMENT_DEFS[type]){state.element=type;state.elementT=12;
     return {applied:true,label:def.label,element:type};}
@@ -426,6 +433,50 @@ function multiSpawns(balls,cap,speed){
     }
   }
   return out;
+}
+/* 危險被動・磚塊增生：空位（原版型空格/已被打碎的格/多一排 r=6）隨機長出新磚。
+   只長硬度 1 的新磚、不覆蓋活磚與鋼磚、上限 count 塊；回傳長出的磚（呼叫端補幾何座標）。
+   rand 為 0..1 函數（測試可注入固定值）。 */
+var BRICK_COLS=10,BRICK_ROWS=6,GROW_COUNT=6,BOUNCE_SEC=10;
+function growBricks(bricks,count,rand){
+  rand=rand||Math.random;
+  var occupied={},byCell={};
+  bricks.forEach(function(b){
+    byCell[b.c+","+b.r]=b;
+    if(b.alive)occupied[b.c+","+b.r]=1;
+  });
+  var empty=[];
+  for(var r=0;r<=BRICK_ROWS;r++)for(var c=0;c<BRICK_COLS;c++){
+    if(!occupied[c+","+r])empty.push({c:c,r:r});
+  }
+  /* 洗牌後取前 count 格，優先長在既有磚區（r<6）再長到新排 */
+  for(var i=empty.length-1;i>0;i--){
+    var j=Math.floor(rand()*(i+1)),tmp=empty[i];empty[i]=empty[j];empty[j]=tmp;
+  }
+  empty.sort(function(a,b){return (a.r>=BRICK_ROWS)-(b.r>=BRICK_ROWS);});
+  var spawned=[];
+  empty.slice(0,Math.max(0,count)).forEach(function(cell){
+    var b=byCell[cell.c+","+cell.r];
+    if(!b){b={c:cell.c,r:cell.r};bricks.push(b);}
+    b.hp=1;b.maxHp=1;b.steel=false;b.alive=true;b.frozen=false;
+    b.flash=1;b.grown=true;b.burnCd=0;
+    spawned.push(b);
+  });
+  return spawned;
+}
+/* 危險被動・磚塊跳動：磚依格位相位上下跳＋左右微移，振幅隨剩餘時間淡入淡出，
+   起訖位移連續不瞬移；碰撞與繪製共用 brickRect，球不會卡進磚裡。 */
+function brickBounceOffset(b,clock,remain){
+  if(!(remain>0))return {dx:0,dy:0};
+  var elapsed=BOUNCE_SEC-remain;
+  var amp=Math.min(1,elapsed/0.3,remain/0.5);
+  var phase=b.c*0.7+b.r*1.3;
+  return {dx:Math.sin(clock*3.5+phase)*3*amp,
+          dy:-Math.abs(Math.sin(clock*7+phase))*9*amp};
+}
+function brickRect(b,clock,remain){
+  var o=brickBounceOffset(b,clock,remain);
+  return {x:b.x+o.dx,y:b.y+o.dy,w:b.w,h:b.h};
 }
 /* ===== BREAKOUT-CORE-END ===== */
 
@@ -520,6 +571,8 @@ function sfx(name){
   else if(name==="well")beep(600,0.35,"sine",0.05,120);
   else if(name==="shield")beep(1047,0.18,"triangle",0.07,1568);
   else if(name==="slow")beep(880,0.3,"sine",0.05,330);
+  else if(name==="danger"){[392,311,233].forEach(function(f,i){
+    setTimeout(function(){beep(f,0.13,"sawtooth",0.055);},i*85);});}
 }
 
 /* ===== 遊戲狀態（邏輯座標 420×640） ===== */
@@ -589,6 +642,7 @@ function resetEffects(){
   G.gravT=0;G.wellT=0;G.well=null;G.slowT=0;G.giantT=0;G.shield=0;
   G.element=null;G.elementT=0;G.shieldFlash=0;
   G.luckyT=0;G.attractT=0;G.doubleT=0;G.burstT=0;G.timeStopT=0;
+  G.bounceT=0;G.bounceClock=0;
 }
 var gameMode="solo"; /* solo|duo|ai */
 function newGame(mode){
@@ -601,7 +655,7 @@ function newGame(mode){
     paddle:{x:gameMode==="solo"?BW/2:BW/4,w:PADDLE_BASE_W,targetX:gameMode==="solo"?BW/2:BW/4,vx:0},
     paddle2:{x:BW*3/4,w:PADDLE_BASE_W,targetX:BW*3/4,vx:0},
     players:[{skills:[],skillCd:0},{skills:[],skillCd:0}],
-    luckyT:0,attractT:0,doubleT:0,burstT:0,timeStopT:0,
+    luckyT:0,attractT:0,doubleT:0,burstT:0,timeStopT:0,bounceT:0,bounceClock:0,
     wideT:0,laserT:0,sticky:0,laserCool:0,
     gravT:0,wellT:0,well:null,slowT:0,giantT:0,shield:0,shieldFlash:0,
     element:null,elementT:0,zaps:[],
@@ -660,6 +714,7 @@ function updateHUD(force){
   if(G.doubleT>0)fx.push("✨ 分數×2 "+Math.ceil(G.doubleT)+"s");
   if(G.burstT>0)fx.push("🚀 加速爆發 "+Math.ceil(G.burstT)+"s");
   if(G.timeStopT>0)fx.push("⏸️ 時間停止 "+Math.ceil(G.timeStopT)+"s");
+  if(G.bounceT>0)fx.push("🦘 磚塊跳動 "+Math.ceil(G.bounceT)+"s");
   var fxText=fx.join("|");
   if(force||fxText!==G.fxCache){
     G.fxCache=fxText;
@@ -728,7 +783,23 @@ function catchPowerup(p,owner){
   var res=applyPowerup(G,p.type);
   var def=POWER_DEFS[p.type];
   burst(p.x,PADDLE_Y,def.color);
-  if((p.type==="multi"&&res.spawn)||(p.type==="split"&&res.split)){
+  if(p.type==="grow"&&res.grow){
+    var spawned=growBricks(G.bricks,GROW_COUNT,Math.random);
+    spawned.forEach(function(b){
+      b.x=BRICK_MARGIN+b.c*(BRICK_W+BRICK_GAP_X);
+      b.y=BRICK_TOP+b.r*(BRICK_H+BRICK_GAP_Y);
+      b.w=BRICK_W;b.h=BRICK_H;
+      burst(b.x+b.w/2,b.y+b.h/2,"#ef4444");
+    });
+    if(spawned.length){
+      G.pendingClear=false;
+      setMsg("⚠️🧬 磚塊增生！空位長出 "+spawned.length+" 塊新磚，磚塊變多了！");
+    }else{
+      addScore(300,p.x,PADDLE_Y-24,"🧬 沒空位增生");
+      setMsg("⚠️🧬 磚塊增生，但已經沒有空位了，改加 300 分！");
+    }
+    sfx("danger");
+  }else if((p.type==="multi"&&res.spawn)||(p.type==="split"&&res.split)){
     var spawns=p.type==="split"?splitSpawns(G.balls,MAX_BALLS,G.speed)
                                 :multiSpawns(G.balls,MAX_BALLS,G.speed);
     var wasStuck=G.balls.some(function(b){return b.stuck;});
@@ -752,6 +823,7 @@ function catchPowerup(p,owner){
     if(p.type==="gravity")sfx("gravity");
     if(p.type==="slow")sfx("slow");
     if(p.type==="shield")sfx("shield");
+    if(res.danger)sfx("danger");
     if(res.element)sfx(res.element);
   }
   sfx("power");
@@ -897,7 +969,7 @@ function stepBall(b,dt){
   for(var i=0;i<G.bricks.length;i++){
     var br=G.bricks[i];
     if(!br.alive)continue;
-    var hit=circleRectHit(b,br);
+    var hit=circleRectHit(b,brickRect(br,G.bounceClock,G.bounceT));
     if(hit&&(!bestHit||hit.pen>bestHit.pen)){best=br;bestHit=hit;}
   }
   if(best){
@@ -1012,8 +1084,9 @@ function stepPhysics(dt){
     if(!dead){
       for(var j=0;j<G.bricks.length;j++){
         var br=G.bricks[j];
-        if(br.alive&&bolt.x>=br.x&&bolt.x<=br.x+br.w
-           &&bolt.y>=br.y&&bolt.y<=br.y+br.h){
+        var lr=br.alive?brickRect(br,G.bounceClock,G.bounceT):null;
+        if(lr&&bolt.x>=lr.x&&bolt.x<=lr.x+lr.w
+           &&bolt.y>=lr.y&&bolt.y<=lr.y+lr.h){
           damageBrick(br);
           dead=true;
           break;
@@ -1172,8 +1245,10 @@ function draw(){
   /* 磚塊 */
   G.bricks.forEach(function(b){
     if(!b.alive)return;
+    var rect=brickRect(b,G.bounceClock,G.bounceT);
     ctx.save();
-    var col=brickColor(b);
+    ctx.translate(rect.x-b.x,rect.y-b.y);
+    var col=b.grown?"#f43f5e":brickColor(b);
     ctx.shadowColor=col;ctx.shadowBlur=b.flash>0?22:8;
     var g=ctx.createLinearGradient(b.x,b.y,b.x,b.y+b.h);
     g.addColorStop(0,b.flash>0?"#ffffff":col);
@@ -1199,6 +1274,11 @@ function draw(){
       ctx.lineTo(b.x+b.w*0.72,b.y+b.h*0.4);
       ctx.stroke();
     }
+    if(b.grown&&!b.frozen){
+      ctx.font="900 11px system-ui,sans-serif";
+      ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.fillText("🧬",b.x+b.w/2,b.y+b.h/2+0.5);
+    }
     if(b.frozen){
       ctx.fillStyle="rgba(125,211,252,.55)";
       roundRect(b.x,b.y,b.w,b.h,5);ctx.fill();
@@ -1221,6 +1301,10 @@ function draw(){
     ctx.fillStyle="#14213d";ctx.font="900 14px system-ui,'Noto Sans TC',sans-serif";
     ctx.textAlign="center";ctx.textBaseline="middle";
     ctx.fillText(def.icon,pu.x,pu.y+bob+1);
+    if(def.danger){ctx.strokeStyle="#fff";ctx.lineWidth=2.5;
+      roundRect(pu.x-24,pu.y-15+bob,48,30,15);ctx.stroke();
+      ctx.fillStyle="#fecaca";ctx.font="900 10px system-ui,sans-serif";
+      ctx.fillText("⚠️ 危險",pu.x,pu.y-20+bob);}
     if(def.kind==="active"){ctx.strokeStyle="#fff";ctx.setLineDash([3,3]);
       roundRect(pu.x-24,pu.y-15+bob,48,30,15);ctx.stroke();ctx.setLineDash([]);
       ctx.fillStyle="#fff";ctx.font="900 9px system-ui,sans-serif";
@@ -1452,6 +1536,7 @@ function frame(ts){
       if(G.doubleT>0)G.doubleT=Math.max(0,G.doubleT-dt);
       if(G.burstT>0)G.burstT=Math.max(0,G.burstT-dt);
       if(G.timeStopT>0)G.timeStopT=Math.max(0,G.timeStopT-dt);
+      else if(G.bounceT>0){G.bounceClock+=dt;G.bounceT=Math.max(0,G.bounceT-dt);}
       G.zaps.forEach(function(z){z.t+=dt;});
       G.zaps=G.zaps.filter(function(z){return z.t<0.22;});
       if(G.laserT>0){
@@ -1494,6 +1579,7 @@ window.__breakout={
   togglePause:togglePause,coinsForScore:coinsForScore,
   patternForLevel:patternForLevel,damageBrick:damageBrick,
   catchPowerup:catchPowerup,activateSkill:activateSkill,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
+  growBricks:growBricks,brickRect:brickRect,stepPhysics:stepPhysics,
   get BW(){return BW;},get BH(){return BH;}
 };
 </script>
