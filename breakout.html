@@ -213,6 +213,7 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
     <p>⚠️ <b>危險被動</b>（紅色膠囊＋「危險」標籤，接住只能接受）：🧬 磚塊增生——空位長出新磚、磚塊變多；🦘 磚塊跳動——磚塊上下跳動移位 10 秒，反彈角度會變，躲開或不接最安全。</p>
     <p>🔺⚪⬛ <b>彈板形狀自己選</b>（開局選、每種獨特能力）：▬長條接道具範圍大、🔺三角形切割（反彈後下一磚連帶切鄰磚）、⚪圓形磁吸（把下落的球吸向彈板）、⬛正方形護盾牆（定期自動生底部護盾）、🔶菱形稜鏡（每幾次反彈射出稜鏡光束）、🌗半圓彈力（球速最快）、🪜梯形導向（道具自動飄向你＋瞄準穩）。吃到形狀道具＝<b>強化</b>你選的形狀能力 18 秒。</p>
     <p><b>合作前後排</b>：一個人在前面（前排彈板）、一個人在後面（後排守底線），兩支彈板都可全寬移動。同裝置雙人：上半部滑動控前排、下半部滑動控後排（多點觸控），P1 用 A/D、P2 用 ←→。<b>跨裝置</b>：一台開房間（前排）、另一台掃 QR 或輸房間碼加入（後排），不同 WiFi 也可連，左上角可加入語音通話。共同生命與分數。</p>
+    <p>⬇️ <b>磚塊下壓</b>：球發射後，每隔一段時間磚塊整體往下壓一格（左上倒數＋紅色危險線，關卡越高壓越快）；壓到彈板高度扣一命、磚塊退回頂部。打快一點，別讓它壓下來！</p>
     <p>清光可打磚塊過關，版型輪替、球速漸快；球全掉光扣一條命，3 條命用完結算賺金幣（1,500 分 +10、4,000 +20、8,000 +30 🪙，每日上限 500 與小遊戲共用）。</p>
     <div class="panel-btns">
       <button type="button" id="helpClose">懂了，開始打磚塊！</button>
@@ -238,7 +239,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-lobby.js?v=1.7.0"></script>
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.37"></script>
+<script src="shared/milk-ui.js?v=1.4.38"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -674,9 +675,26 @@ function brickBounceOffset(b,clock,remain){
   return {dx:Math.sin(clock*3.5+phase)*3*amp,
           dy:-Math.abs(Math.sin(clock*7+phase))*9*amp};
 }
-function brickRect(b,clock,remain){
+function brickRect(b,clock,remain,pressOffset){
   var o=brickBounceOffset(b,clock,remain);
-  return {x:b.x+o.dx,y:b.y+o.dy,w:b.w,h:b.h};
+  return {x:b.x+o.dx,y:b.y+o.dy+(pressOffset||0),w:b.w,h:b.h};
+}
+/* 磚塊下壓（2027-01-02 使用者定：「每隔一段時間磚塊就往下壓」）：
+   球發射後每隔一段時間整體往下壓一格（26px），倒數提示、關卡越高壓越快；
+   壓到彈板高度（危險線）扣一命、磚塊退回頂部重新下壓，不卡死。
+   與增生/跳動共存：下壓是整體位移（brickRect 的 pressOffset），跳動是個別抖動。 */
+var PRESS_STEP=26;
+function pressIntervalForLevel(level){
+  return Math.max(6,13-Math.max(0,level-1)*0.8); /* L1 13 秒 → L10 起 6 秒封底 */
+}
+function pressDangerY(mode){return mode==="solo"?PADDLE_Y-26:PADDLE_FRONT_Y-26;}
+function lowestBrickBottom(bricks,pressOffset){
+  var m=-Infinity;
+  bricks.forEach(function(b){if(b.alive)m=Math.max(m,b.y+b.h+(pressOffset||0));});
+  return m;
+}
+function pressWouldCrush(bricks,pressOffset,mode){
+  return lowestBrickBottom(bricks,pressOffset+PRESS_STEP)>=pressDangerY(mode);
 }
 /* ===== BREAKOUT-CORE-END ===== */
 
@@ -838,6 +856,7 @@ function setupLevel(level){
   G.balls=[newBallStuck()];
   G.powerups=[];G.bolts=[];G.zaps=[];
   G.pendingClear=false;
+  G.pressOffset=0;G.pressT=pressIntervalForLevel(level);G.pressWarned=false;
 }
 function resetEffects(){
   G.wideT=0;G.laserT=0;G.sticky=0;G.laserCool=0;G.bolts=[];G.zaps=[];
@@ -869,6 +888,7 @@ function newGame(mode){
     players:[{skills:[],skillCd:0,shape:chosenShapes[0],shapeT:0,shapeBoostT:0,bounceCount:0,shieldCd:12},
              {skills:[],skillCd:0,shape:chosenShapes[1],shapeT:0,shapeBoostT:0,bounceCount:0,shieldCd:12}],
     luckyT:0,attractT:0,doubleT:0,burstT:0,timeStopT:0,bounceT:0,bounceClock:0,
+    pressOffset:0,pressT:pressIntervalForLevel(1),pressWarned:false,
     wideT:0,laserT:0,sticky:0,laserCool:0,
     gravT:0,wellT:0,well:null,slowT:0,giantT:0,shield:0,shieldFlash:0,
     element:null,elementT:0,zaps:[],
@@ -928,6 +948,7 @@ function updateHUD(force){
   if(G.burstT>0)fx.push("🚀 加速爆發 "+Math.ceil(G.burstT)+"s");
   if(G.timeStopT>0)fx.push("⏸️ 時間停止 "+Math.ceil(G.timeStopT)+"s");
   if(G.bounceT>0)fx.push("🦘 磚塊跳動 "+Math.ceil(G.bounceT)+"s");
+  if(G.state==="playing")fx.push("⬇️ 磚塊下壓 "+Math.ceil(G.pressT)+"s");
   G.players.forEach(function(pl,idx){
     if(G.mode==="solo"&&idx===1)return;
     if(pl.shapeBoostT>0)
@@ -1199,7 +1220,7 @@ function stepBall(b,dt){
   for(var i=0;i<G.bricks.length;i++){
     var br=G.bricks[i];
     if(!br.alive)continue;
-    var hit=circleRectHit(b,brickRect(br,G.bounceClock,G.bounceT));
+    var hit=circleRectHit(b,brickRect(br,G.bounceClock,G.bounceT,G.pressOffset));
     if(hit&&(!bestHit||hit.pen>bestHit.pen)){best=br;bestHit=hit;}
   }
   if(best){
@@ -1287,6 +1308,34 @@ function stepBall(b,dt){
   }
   }
 }
+function pressCrush(){
+  /* 磚塊壓到彈板高度：扣一命、磚塊退回頂部、球重新待發射（不卡死、不連扣） */
+  G.pressOffset=0;G.pressT=pressIntervalForLevel(G.level);G.pressWarned=false;
+  G.lives--;resetEffects();sfx("danger");burst(BW/2,pressDangerY(G.mode),"#ef4444");
+  if(G.lives<=0){setMsg("⬇️ 磚塊壓下來了！生命用完！");gameOver();return;}
+  G.balls=[newBallStuck()];G.powerups=[];G.bolts=[];
+  setMsg("⬇️ 磚塊壓到彈板了，扣一命！磚塊退回頂部，還剩 "+G.lives+" 條命，點按重新發射。");
+  updateHUD(true);
+}
+function stepPress(dt){
+  if(G.state!=="playing"||G.pendingClear)return;
+  if(G.timeStopT>0)return; /* 時間停止連下壓一起凍結 */
+  if(!G.balls.some(function(b){return !b.stuck;}))return; /* 球還沒發射不倒數 */
+  G.pressT-=dt;
+  if(G.pressT<=3&&!G.pressWarned){G.pressWarned=true;
+    setMsg("⚠️⬇️ 磚塊快往下壓了！");sfx("danger");}
+  if(G.pressT>0)return;
+  G.pressT=pressIntervalForLevel(G.level);G.pressWarned=false;
+  if(pressWouldCrush(G.bricks,G.pressOffset,G.mode)){pressCrush();return;}
+  G.pressOffset+=PRESS_STEP;
+  /* 下壓推球：被磚牆壓到的球往下推、避免卡進磚裡 */
+  var bottom=lowestBrickBottom(G.bricks,G.pressOffset);
+  G.balls.forEach(function(b){
+    if(!b.stuck&&b.y-b.r<bottom&&b.y>bottom-60){b.y=bottom+b.r+1;if(b.vy<0)b.vy=Math.abs(b.vy);}
+  });
+  setMsg("⬇️ 磚塊往下壓一格！再 "+Math.round(pressIntervalForLevel(G.level))+" 秒再壓！");
+  sfx("steel");updateHUD();
+}
 function stepPhysics(dt){
   var i;
   var target=targetBallSpeed(G.speed,G.slowT>0,G.elementT>0?G.element:null)*(G.burstT>0?1.6:1);
@@ -1339,7 +1388,7 @@ function stepPhysics(dt){
     if(!dead){
       for(var j=0;j<G.bricks.length;j++){
         var br=G.bricks[j];
-        var lr=br.alive?brickRect(br,G.bounceClock,G.bounceT):null;
+        var lr=br.alive?brickRect(br,G.bounceClock,G.bounceT,G.pressOffset):null;
         if(lr&&bolt.x>=lr.x&&bolt.x<=lr.x+lr.w
            &&bolt.y>=lr.y&&bolt.y<=lr.y+lr.h){
           damageBrick(br);
@@ -1716,7 +1765,7 @@ function serializeState(){
       well:G.well?{x:nx(G.well.x),y:G.well.y}:null,slowT:G.slowT,giantT:G.giantT,
       shield:G.shield,element:G.element,elementT:G.elementT,luckyT:G.luckyT,
       attractT:G.attractT,doubleT:G.doubleT,burstT:G.burstT,timeStopT:G.timeStopT,
-      bounceT:G.bounceT,bounceClock:G.bounceClock}};
+      bounceT:G.bounceT,bounceClock:G.bounceClock,pressOffset:G.pressOffset,pressT:G.pressT}};
 }
 function applyGuestState(st){
   if(!st||!G)return;
@@ -1738,7 +1787,7 @@ function applyGuestState(st){
   G.bolts=st.bolts.map(function(bo){return{x:bo.x*BW,y:bo.y,vy:-760};});
   var fx=st.fx||{};
   ["wideT","laserT","sticky","gravT","wellT","slowT","giantT","shield","element",
-   "elementT","luckyT","attractT","doubleT","burstT","timeStopT","bounceT","bounceClock"]
+   "elementT","luckyT","attractT","doubleT","burstT","timeStopT","bounceT","bounceClock","pressOffset","pressT"]
    .forEach(function(k){G[k]=fx[k];});
   G.well=fx.well?{x:fx.well.x*BW,y:fx.well.y}:null;
   updateHUD();
@@ -1816,10 +1865,22 @@ function draw(){
     ctx.beginPath();ctx.arc((s.x*BW/420)%BW,s.y,s.r,0,Math.PI*2);ctx.fill();
   });
   /* 關卡名/分數/生命在浮動 HUD 框，畫布不畫標題擋磚塊 */
+  /* 下壓危險線：磚塊壓過這條線扣命 */
+  if(G.state==="playing"){
+    var dy=pressDangerY(G.mode),warn=G.pressT<=3;
+    ctx.save();
+    ctx.strokeStyle=warn?"rgba(239,68,68,.95)":"rgba(239,68,68,.35)";
+    ctx.lineWidth=warn?3:2;ctx.setLineDash([10,7]);
+    ctx.beginPath();ctx.moveTo(6,dy);ctx.lineTo(BW-6,dy);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle=warn?"#fecaca":"rgba(254,202,202,.65)";
+    ctx.font="900 11px system-ui,'Noto Sans TC',sans-serif";ctx.textAlign="left";
+    ctx.fillText("⬇️ 危險線 "+Math.ceil(G.pressT)+"s",10,dy-5);
+    ctx.restore();
+  }
   /* 磚塊 */
   G.bricks.forEach(function(b){
     if(!b.alive)return;
-    var rect=brickRect(b,G.bounceClock,G.bounceT);
+    var rect=brickRect(b,G.bounceClock,G.bounceT,G.pressOffset);
     ctx.save();
     ctx.translate(rect.x-b.x,rect.y-b.y);
     var col=b.grown?"#f43f5e":brickColor(b);
@@ -2179,6 +2240,7 @@ function frame(ts){
       if(G.burstT>0)G.burstT=Math.max(0,G.burstT-dt);
       if(G.timeStopT>0)G.timeStopT=Math.max(0,G.timeStopT-dt);
       else if(G.bounceT>0){G.bounceClock+=dt;G.bounceT=Math.max(0,G.bounceT-dt);}
+      stepPress(dt);
       G.zaps.forEach(function(z){z.t+=dt;});
       G.zaps=G.zaps.filter(function(z){return z.t<0.22;});
       if(G.laserT>0){
@@ -2231,7 +2293,7 @@ window.__breakout={
   togglePause:togglePause,coinsForScore:coinsForScore,
   patternForLevel:patternForLevel,damageBrick:damageBrick,
   catchPowerup:catchPowerup,activateSkill:activateSkill,setupLevel:setupLevel,EMBED:EMBED,layoutStage:layoutStage,
-  growBricks:growBricks,brickRect:brickRect,stepPhysics:stepPhysics,
+  growBricks:growBricks,brickRect:brickRect,stepPhysics:stepPhysics,stepPress:stepPress,pressIntervalForLevel:pressIntervalForLevel,pressWouldCrush:pressWouldCrush,lowestBrickBottom:lowestBrickBottom,pressDangerY:pressDangerY,
   shapeBounceVelocity:shapeBounceVelocity,shapeTopDy:shapeTopDy,stepPaddleMove:stepPaddleMove,btnDir:btnDir,
   swipeVelocity:swipeVelocity,stepSwipeMove:stepSwipeMove,swipeVelFor:swipeVelFor,pointers:pointers,
   get BW(){return BW;},get BH(){return BH;},
