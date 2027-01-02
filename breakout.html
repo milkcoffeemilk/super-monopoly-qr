@@ -113,8 +113,51 @@ body.force-land .panel-btns button{flex:1;padding:13px 10px;font-size:17px}
   padding:11px 12px;color:#fff;background:rgba(255,255,255,.08)}
 .shapeCard b{font-size:17px;display:block}.shapeCard span{font-size:12.5px;font-weight:800;color:#c9f7ff;line-height:1.5}
 .shapeCard.on{border-color:#ffcf3f;background:rgba(255,207,63,.2)}
-#lobbyModal .panel-card{width:min(560px,96vw);text-align:left}
-#lobbyModal .panel-card h2{text-align:center}
+#lobbyModal .panel-card{width:min(680px,96vw);text-align:left;padding:12px 14px;touch-action:pan-y}
+#lobbyModal .panel-card h2{text-align:center;font-size:21px;margin:0 0 6px}
+#lobbyModal .panel-btns{margin-top:8px}
+#lobbyModal .panel-btns button{padding:10px 16px;font-size:15px}
+/* 開房間 QR 一屏看見（2027-01-02 使用者回報沒 QR 可掃：QR 有渲染但橫式被面板切掉下半、
+   直式強制橫式被切左邊，body touch-action:none 又擋捲動）：compact 大廳＋橫式/強制橫式
+   改 QR 左、房間碼/連結/座位右的兩欄排版，整張卡一屏放得下不用捲 */
+@media (orientation:landscape) and (max-height:560px){
+  #lobbyModal .panel-card{width:min(720px,97vw);max-height:96dvh;padding:8px 12px}
+  #lobbyModal .panel-card h2{font-size:18px;margin:0 0 4px}
+  #lobbyModal .ml-card{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:start;text-align:left}
+  #lobbyModal .ml-qr{grid-column:1;grid-row:1/span 9;align-self:center}
+  #lobbyModal .ml-head,#lobbyModal .ml-sub,#lobbyModal .ml-code,#lobbyModal .ml-url,
+  #lobbyModal .ml-conn,#lobbyModal .ml-status,#lobbyModal .ml-error,#lobbyModal .ml-players,
+  #lobbyModal .ml-extra,#lobbyModal .ml-hint,#lobbyModal .ml-qr-reopen{grid-column:2}
+  #lobbyModal .ml-head{justify-content:flex-start}
+  #lobbyModal .ml-sub{margin:2px 0 4px}
+  #lobbyModal .ml-code{margin:2px 0;text-align:left}
+  #lobbyModal .ml-code small{display:inline;margin-right:8px}
+  #lobbyModal .ml-url{margin:0 0 4px}
+  #lobbyModal .ml-status{margin:4px 0}
+  #lobbyModal .ml-players{justify-content:flex-start;margin:6px 0 2px}
+  #lobbyModal .ml-hint{margin:4px 0 0}
+}
+body.force-land #lobbyModal .panel-card{width:min(720px,97dvh);max-height:96dvw;padding:8px 12px}
+body.force-land #lobbyModal .panel-card h2{font-size:18px;margin:0 0 4px}
+body.force-land #lobbyModal .ml-card{display:grid;grid-template-columns:auto 1fr;column-gap:16px;align-items:start;text-align:left}
+body.force-land #lobbyModal .ml-qr{grid-column:1;grid-row:1/span 9;align-self:center}
+body.force-land #lobbyModal .ml-head,body.force-land #lobbyModal .ml-sub,body.force-land #lobbyModal .ml-code,
+body.force-land #lobbyModal .ml-url,body.force-land #lobbyModal .ml-conn,body.force-land #lobbyModal .ml-status,
+body.force-land #lobbyModal .ml-error,body.force-land #lobbyModal .ml-players,body.force-land #lobbyModal .ml-extra,
+body.force-land #lobbyModal .ml-hint,body.force-land #lobbyModal .ml-qr-reopen{grid-column:2}
+body.force-land #lobbyModal .ml-head{justify-content:flex-start}
+body.force-land #lobbyModal .ml-sub{margin:2px 0 4px}
+body.force-land #lobbyModal .ml-code{margin:2px 0;text-align:left}
+body.force-land #lobbyModal .ml-code small{display:inline;margin-right:8px}
+body.force-land #lobbyModal .ml-url{margin:0 0 4px}
+body.force-land #lobbyModal .ml-status{margin:4px 0}
+body.force-land #lobbyModal .ml-players{justify-content:flex-start;margin:6px 0 2px}
+body.force-land #lobbyModal .ml-hint{margin:4px 0 0}
+#lobbyModal .ml-qr img,#lobbyModal .ml-qr canvas{width:150px;height:150px}
+#lobbyModal .ml-hint{display:none}
+#lobbyModal .ml-seat .ml-ava{font-size:26px;height:34px}
+@media (orientation:landscape) and (max-height:560px){#lobbyModal .panel-card>h2{display:none}}
+body.force-land #lobbyModal .panel-card>h2{display:none}
 </style>
 </head>
 <body>
@@ -240,7 +283,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <script src="shared/milk-lobby.js?v=1.7.0"></script>
 <script src="shared/milk-voice.js?v=1.0.1"></script>
 <script src="shared/milk-wallet.js?v=1.0.0"></script>
-<script src="shared/milk-ui.js?v=1.4.39"></script>
+<script src="shared/milk-ui.js?v=1.4.40"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id);};
@@ -1747,8 +1790,8 @@ function openHostRoom(){
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){netFail();return;}
   NET.room=MilkNet.makeRoomCode(6);
   NET.lobby=MilkLobby.renderHost($("lobbyMount"),{
-    title:"打磚塊跨裝置合作",icon:"🏓",accent:"#2ee66b",
-    subtitle:"另一台裝置掃 QR 或輸入房間碼加入：你守前排、對方守後排底線（不同 WiFi 也可）",
+    title:"打磚塊跨裝置合作",icon:"🏓",accent:"#2ee66b",compact:true,
+    subtitle:"另一台掃 QR 或輸房間碼加入：你守前排、對方守後排（不同 WiFi 也可）",
     startLabel:"🏓 開始合作",startHint:"前後排合作打磚，共同生命與分數",
     backLabel:"← 重選模式",
     onStart:function(){hostStartOnline();},
@@ -1756,6 +1799,7 @@ function openHostRoom(){
     onBack:function(){$("lobbyClose").click();}
   });
   NET.lobby.setRoom(NET.room,MilkNet.inviteUrl(PUBLIC_URL,NET.room));
+  if(window.MilkLobby)MilkLobby.qrAutoCollapseReset(NET.lobby,{});
   NET.lobby.updatePlayers([
     {icon:"⚔️",name:"你（前排）",state:"✅ "+SHAPE_DEFS[chosenShapes[0]].icon+" "+SHAPE_DEFS[chosenShapes[0]].label,ready:true,empty:false,color:"#57c8f2"},
     {icon:"📱",name:"等待加入（後排）",state:"等待另一台裝置掃碼…",ready:false,empty:true,color:"#888"}]);
@@ -1769,7 +1813,8 @@ function openHostRoom(){
       conn.on("data",function(m){hostOnData(conn,m);});
       conn.on("close",function(){
         if(NET.conn===conn){NET.conn=null;NET.guestJoined=false;
-          if(NET.lobby)NET.lobby.setCanStart(false);
+          if(NET.lobby){NET.lobby.setCanStart(false);
+            if(window.MilkLobby)MilkLobby.qrAutoCollapse(NET.lobby,false,$("lobbyMount"),{});}
           setMsg("⚠️ 後排玩家離開了，等他重新掃碼加入…");}
       });
       conn.on("error",function(){});
@@ -1795,7 +1840,7 @@ function hostOnData(conn,m){
         {icon:"🛡️",name:"後排玩家",state:"✅ 已加入 "+SHAPE_DEFS[NET.guestShape].icon+" "+SHAPE_DEFS[NET.guestShape].label,ready:true,empty:false,color:"#f472b6"}]);
       NET.lobby.setStatus("✅ 後排已加入，按「開始合作」開打！左上角可加入語音","ok");
       NET.lobby.setCanStart(true);
-      if(window.MilkLobby)MilkLobby.qrAutoCollapse($("lobbyMount"),true,$("lobbyMount"),{});
+      if(window.MilkLobby)MilkLobby.qrAutoCollapse(NET.lobby,true,$("lobbyMount"),{});
     }
     broadcastVoiceRoster();
     if(voiceHandle)voiceHandle.show();
@@ -1822,7 +1867,7 @@ function openJoinLobby(code){
   $("lobbyModal").classList.add("on");
   if(!window.Peer||!window.MilkNet||!window.MilkLobby){netFail();return;}
   NET.lobby=MilkLobby.renderGuest($("lobbyMount"),{
-    title:"加入打磚塊合作",icon:"📲",accent:"#2ee66b",
+    title:"加入打磚塊合作",icon:"📲",accent:"#2ee66b",compact:true,
     subtitle:"輸入房主畫面的 6 碼房間碼加入，你守後排底線。",
     joinLabel:"加入房間",backLabel:"← 重選模式",
     identityCode:function(){return padToken;},
