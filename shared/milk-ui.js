@@ -56,8 +56,8 @@
    ============================================================ */
 (function(){
 "use strict";
-var MILK_UI_VERSION="1.4.35";
-var MILK_BUILD="2027.01.02.5"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
+var MILK_UI_VERSION="1.4.36";
+var MILK_BUILD="2027.01.02.6"; /* 全遊戲共用部署版號：每次部署 bump（日期.當日序號） */
 
 function settleWithin(p,ms){
   try{
